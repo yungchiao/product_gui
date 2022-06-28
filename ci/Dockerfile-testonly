@@ -1,0 +1,48 @@
+# --- Build the backend lab production API  ---
+FROM python:3.7-slim-buster AS backend-common-wheel
+
+# 這裡應要 build backend common api 產出 wheel file
+WORKDIR /src
+
+COPY ./common/backend ./
+# RUN pip3 install -r requirements.txt
+RUN pip3 install build
+RUN python3 -m build
+# ==>  {WORKDIR}/dist 
+
+# --- Build the frontend kubeflow library ---
+# FROM node:12-buster-slim as frontend-common-lib
+# TODO: build lab common of frontend module
+# WORKDIR /src
+
+# COPY ./common/frontend .
+# RUN npm run build
+
+# # --- Build the frontend ---
+FROM node:12-buster-slim as frontend
+
+WORKDIR /src
+COPY ./tests/build/fake_project/frontend/fake-ui-project .
+# install vue, vite AND project file
+RUN npm install
+RUN npm run build
+
+# ------ Built Flask and deploy frontend build into Flask static website ---------
+FROM python:3.7-slim-buster as web-server
+
+WORKDIR /src
+# copy commons and install
+COPY --from=backend-common-wheel /src ./
+RUN pip3 install .
+
+# build product backend
+COPY ./tests/build/fake_project/backend ./
+RUN pip3 install -r requirements.txt
+
+# deploy frontend build into webserver
+COPY --from=frontend /src/dist /src/app/static
+
+# start gunicorn
+# the default PORT to be listened is 8080 by Cloud Run
+# https://cloud.google.com/run/docs/container-contract#port
+ENTRYPOINT ["/bin/bash","-c","gunicorn -w 3 --bind 0.0.0.0:8080 --access-logfile - app.entrypoint:app"]

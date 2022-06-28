@@ -34,7 +34,7 @@ import {
   Tab,
   TabPanels,
   TabPanel
-} from '../../../../node_modules/@headlessui/vue'
+} from '@headlessui/vue'
 
 const props = defineProps({
   tabList: {
