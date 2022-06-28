@@ -25,7 +25,7 @@ const props = defineProps({
         'upload'
       ]
 
-      return iconTypes.includes(value)
+      return iconTypes.indexOf(value) > -1;
     }
   }
 })

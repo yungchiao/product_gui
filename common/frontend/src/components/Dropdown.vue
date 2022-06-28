@@ -50,7 +50,7 @@ import {
   ListboxButton,
   ListboxOptions,
   ListboxOption,
-} from '../../../../node_modules/@headlessui/vue'
+} from '@headlessui/vue'
 
 interface DropdownInfo {
   [key: string]: any

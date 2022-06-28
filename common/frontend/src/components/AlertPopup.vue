@@ -42,13 +42,11 @@ import {
   DialogDescription,
   TransitionRoot,
   TransitionChild
-} from '../../../../node_modules/@headlessui/vue'
+} from '@headlessui/vue'
 
 interface AlertPopupInfo {
   title: string,
-  description: string,
-  confirmEvent: Function,
-  cancelEvent: Function
+  description: string
 }
 
 const emits = defineEmits(["confirm", "cancel"])

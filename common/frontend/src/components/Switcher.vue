@@ -23,7 +23,7 @@ import {
   computed
 } from 'vue'
 
-import { Switch } from '../../../../node_modules/@headlessui/vue'
+import { Switch } from '@headlessui/vue'
 
 const emits = defineEmits(["changed"])
 const props = defineProps({

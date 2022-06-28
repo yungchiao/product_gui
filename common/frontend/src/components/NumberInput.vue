@@ -14,7 +14,6 @@
     <div :class="['minus', { 'active': isMinus }]"></div>
   </div>
 </div>
-<div v-if="isError" class="errorHint">{{ errorContent }}</div>
 
 </template>
 
@@ -30,8 +29,7 @@ import {
 interface NumberInputRangeInfo {
   min: number,
   max: number,
-  step: number,
-  errorContent: string
+  step: number
 }
 
 const emits = defineEmits(["changed"])
@@ -44,15 +42,11 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
-  isError: {
-    type: Boolean,
-    default: false
-  }
 })
 
 const numberInput = ref<number>(0)
-const { min, max, step, errorContent } = toRefs(props.config)
-const { isDisabled, isError } = toRefs(props)
+const { min, max, step } = toRefs(props.config)
+const { isDisabled } = toRefs(props)
 const isPlus = ref<boolean>(false)
 const isMinus = ref<boolean>(false)
 
@@ -97,8 +91,7 @@ const checkCurResult = () => {
 const numberInputClassList = computed(() => {
   return [
     'numberInputWrapper',
-    { 'disabled': isDisabled.value },
-    { 'error': isError.value }]
+    { 'disabled': isDisabled.value }]
 })
 
 </script>
@@ -118,12 +111,6 @@ const numberInputClassList = computed(() => {
   @apply bg-enabled pointer-events-none border-grey-400;
 }
 
-.numberInputWrapper.error {
-  @apply
-    border-alert text-black
-    bg-transparent pointer-events-auto;
-}
-
 .numberInputWrapper.disabled .plus {
   @apply
     border-t-transparent border-r-transparent
@@ -133,18 +120,6 @@ const numberInputClassList = computed(() => {
 .numberInputWrapper.disabled .minus {
   @apply
     border-t-grey-400 border-r-transparent
-    border-b-transparent border-l-transparent;
-}
-
-.numberInputWrapper.error .plus {
-  @apply
-    border-t-transparent border-r-transparent
-    border-b-grey-500 border-l-transparent;
-}
-
-.numberInputWrapper.error .minus {
-  @apply
-    border-t-grey-500 border-r-transparent
     border-b-transparent border-l-transparent;
 }
 
@@ -191,10 +166,6 @@ input[type=number]::-webkit-outer-spin-button {
   @apply
     border-t-primary border-r-transparent
     border-b-transparent border-l-transparent;
-}
-
-.errorHint {
-  @apply text-alert text-xs font-normal;
 }
 
 </style>
