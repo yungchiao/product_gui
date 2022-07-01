@@ -57,7 +57,8 @@ const getNumberDistance = computed(() => {
 .progressNumber {
   @apply
     text-xs text-black top-1/2
-    right-1.5 z-10 -translate-y-2/4;
+    right-1.5 z-10 -translate-y-2/4
+    duration-500;
 }
 
 .curProgress {
