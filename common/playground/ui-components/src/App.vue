@@ -263,6 +263,34 @@
       </template>
     </ToolTips>
   </div>
+
+  <div class="componentContainer">
+    <div class="componentName">Notifys Component</div>
+    <Notifys :state="notifyState" :active="isNotifyActive" />
+    <button
+      class="testButton relative z-50"
+      @click="isNotifyActive = !isNotifyActive"
+    >
+      isActive
+    </button>
+    <div class="flex">
+      <button
+        class="testButton"
+        :class="{ 'verify': notifyState === 'verify' }"
+        @click="notifyState = 'verify'"
+      >verify</button>
+      <button
+        class="testButton"
+        :class="{ 'fail': notifyState === 'fail' }"
+        @click="notifyState = 'fail'"
+      >fail</button>
+      <button
+        class="testButton"
+        :class="{ 'stop': notifyState === 'stop' }"
+        @click="notifyState = 'stop'"
+      >stop</button>
+    </div>
+  </div>
 </div>
 </template>
 
@@ -283,7 +311,8 @@ import {
   Icon,
   ProgressBar,
   LoadingIndicator,
-  ToolTips
+  ToolTips,
+  Notifys
 } from '../../../frontend/src/components'
 
 // buttons
@@ -393,6 +422,10 @@ const isOpenLoadingIndicator = ref<boolean>(false)
 // tooltips
 const tooltipTemp = ref<string>(`<div><p>i m test html script</p></div>`)
 
+// notifys
+const isNotifyActive = ref<boolean>(false)
+const notifyState = ref<string>("")
+
 </script>
 
 <style scoped>
@@ -411,11 +444,14 @@ const tooltipTemp = ref<string>(`<div><p>i m test html script</p></div>`)
 .testButton {
   @apply
     border bg-disabled py-1 px-2 inline-block
-    my-2 rounded mx-2 cursor-pointer !important
+    my-2 rounded mx-2 cursor-pointer
 }
 
 .stateText {
   @apply font-medium text-center my-0
 }
 
+.testButton.verify, .testButton.fail, .testButton.stop {
+  @apply bg-primary text-white
+}
 </style>
