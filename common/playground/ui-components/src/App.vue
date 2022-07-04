@@ -263,6 +263,11 @@
       </template>
     </ToolTips>
   </div>
+
+  <div class="componentContainer">
+    <div class="componentName">Login Component</div>
+    <Login />
+  </div>
 </div>
 </template>
 
@@ -283,7 +288,8 @@ import {
   Icon,
   ProgressBar,
   LoadingIndicator,
-  ToolTips
+  ToolTips,
+  Login
 } from '../../../frontend/src/components'
 
 // buttons
