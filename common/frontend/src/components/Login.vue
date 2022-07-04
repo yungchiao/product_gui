@@ -10,6 +10,9 @@
   </div>
   <button class="loginButton">Login</button>
 </div>
+
+<button class="guestLogin">Login as Guest</button>
+
 </template>
 
 <script lang="ts" setup>
@@ -53,6 +56,14 @@ input {
     w-24 border-2 text-center border-black
     self-end hover:bg-black hover:text-white
     duration-300
+}
+
+.guestLogin {
+  color: royalblue;
+  border-color:royalblue;
+  @apply
+    text-lg border-b-2 leading-4
+    text-center block mx-auto mt-6;
 }
 
 </style>
