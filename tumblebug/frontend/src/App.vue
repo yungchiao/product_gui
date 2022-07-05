@@ -1,5 +1,5 @@
 <template>
-<div>Hello tumblebug project</div>
+<router-view></router-view>
 </template>
 
 <script lang="ts" setup>
