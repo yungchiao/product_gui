@@ -1,5 +1,5 @@
 <template>
-<div class="notifyWrapper" :class="{ 'active': active }">
+<div class="notifyWrapper">
   <div class="notifyInner">
     <template v-if="state === 'verify'">
       <svg
@@ -62,34 +62,35 @@ const props = defineProps({
   }
 })
 
-const { state, active } = toRefs(props)
+const { state } = toRefs(props)
 
 </script>
 
 <style scoped>
 p {
-  @apply mt-4 mb-8 mx-auto text-3xl
+  @apply mt-4 mb-8 mx-auto text-3xl;
 }
 
 .notifyWrapper {
   @apply
     fixed top-0 left-0 w-full h-full
     flex justify-center items-center
-    text-2xl z-50 opacity-0 invisible
-    duration-500 bg-white
+    text-2xl z-50 bg-white;
 }
 
 .notifyWrapper.active {
-  @apply opacity-100 visible
+  @apply opacity-100 visible;
 }
 
 .active {
-  @apply opacity-100 visible
+  @apply opacity-100 visible;
 }
 
 .notifyInner {
   width: 600px;
-  @apply flex justify-center items-center flex-col
+  @apply
+    flex justify-center
+    items-center flex-col;
 }
 
 .spinner {
@@ -110,7 +111,7 @@ p {
 }
 
 .path {
-  @apply stroke-primary origin-center	;
+  @apply stroke-primary origin-center;
   stroke-dasharray: 187;
   stroke-dashoffset: 0;
   animation: dash 1.4s ease-in-out infinite;
@@ -132,13 +133,15 @@ p {
 
 .systemText {
   @apply
-    border-4 p-10 w-full relative text-xl
+    border-4 border-black
+    p-10 w-full relative text-xl;
 }
 
 .systemText:after {
   content: "系統訊息";
   @apply
     absolute -top-4 left-1/2
-    bg-white px-1 -translate-x-1/2
+    bg-white px-1 -translate-x-1/2;
 }
+
 </style>

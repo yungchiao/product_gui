@@ -266,7 +266,10 @@
 
   <div class="componentContainer">
     <div class="componentName">Notifys Component</div>
-    <Notifys :state="notifyState" :active="isNotifyActive" />
+    <Notifys
+      :class="{ 'notifys-hidden': !isNotifyActive }"
+      :state="notifyState"
+    />
     <button
       class="testButton relative z-50"
       @click="isNotifyActive = !isNotifyActive"
@@ -453,5 +456,9 @@ const notifyState = ref<string>("")
 
 .testButton.verify, .testButton.fail, .testButton.stop {
   @apply bg-primary text-white
+}
+
+.notifys-hidden {
+  @apply hidden
 }
 </style>
