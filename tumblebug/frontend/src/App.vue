@@ -1,5 +1,8 @@
 <template>
-<router-view></router-view>
+<transition>
+  <router-view></router-view>
+</transition>
+
 </template>
 
 <script lang="ts" setup>
@@ -7,5 +10,13 @@
 </script>
 
 <style scoped>
+.v-enter-active,
+.v-leave-active {
+  transition: opacity 0.5s ease;
+}
 
+.v-enter-from,
+.v-leave-to {
+  opacity: 0;
+}
 </style>
