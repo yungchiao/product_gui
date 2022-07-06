@@ -65,7 +65,8 @@ watch(numberInput, (curVal: number, preVal: number) => {
 const getSliceRange = () => {
   const minToStringLen = String(min.value).length
   const maxToStringLen = String(max.value).length
-  const getMaxValue = Math.max(minToStringLen, maxToStringLen)
+  const stepToStringLen = String(step.value).length
+  const getMaxValue = Math.max(minToStringLen, maxToStringLen, stepToStringLen)
   
   return getMaxValue + 1
 }
