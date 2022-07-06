@@ -169,7 +169,15 @@
         :config="textInputConfig"
         :isDisabled="textInputIsDisabled"
         @changed="getTextInputResult"
-      />
+      >
+        <template #hint>
+          <ToolTips>
+            <template #tooltip>
+              empty
+            </template>
+          </ToolTips>
+        </template>
+      </TextInput>
       <p class="stateText">result: {{ textInputResult }}</p>
       <button
         class="testButton"
