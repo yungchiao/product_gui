@@ -152,6 +152,8 @@ const getNumResult2 = (val: number) => { results.key5 = val }
 
 <style scoped>
 .labelTableWrapper {
+  min-width: 1540px;
+  width: 100%;
   @apply
     flex justify-start items-start
     py-12 px-14;

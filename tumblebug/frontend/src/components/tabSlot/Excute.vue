@@ -1,14 +1,8 @@
 <template>
-<p>Excute Component</p>
+<div class="excuteWrapper">
+
+</div>
 </template>
 
-<script lang="ts">
-import { defineComponent } from 'vue'
-
-export default defineComponent({
-  name: "Excute",
-  setup() {
-
-  }
-})
+<script lang="ts" setup>
 </script>

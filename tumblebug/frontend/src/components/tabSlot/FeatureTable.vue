@@ -1,7 +1,7 @@
 <template>
 <div class="featureTableWrapper">
   <div class="configBlocks mr-6">
-    <div class="configBlock mb-8">
+    <div class="configBlock mb-10">
       <div class="configTitle">The databases and tables to search</div>
       <div class="configContents">
         <div class="configContent">
@@ -39,21 +39,21 @@
       <div class="configTitle">Feature column filters</div>
       <div class="configContents">
         <div class="configContent">
-          <div class="groupFrame mb-6" data-title="Data">
+          <div class="groupFrame mb-8" data-title="Data">
             <TextInput
               :config="dateTypeConfig"
               :isDisabled="dateTypeDisabled"
               @changed="getDateTypeResult"
             />
           </div>
-          <div class="groupFrame mb-6" data-title="Time">
+          <div class="groupFrame mb-8" data-title="Time">
             <TextInput
               :config="timeTypeConfig"
               :isDisabled="timeTypeDisabled"
               @changed="getTimeTypeResult"
             />
           </div>
-          <div class="groupFrame mb-6" data-title="Numerical">
+          <div class="groupFrame mb-8" data-title="Numerical">
             <TextInput
               :config="numericalTypeConfig"
               :isDisabled="numericalTypeDisabled"
@@ -76,11 +76,13 @@
               :config="categoricalTypeConfig"
               :isDisabled="categoricalTypeDisabled"
               @changed="getCategoricalResult"
+              class="mb-4"
             />
             <TextInput
               :config="numDistinctTypeConfig"
               :isDisabled="numDistinctTypeDisabled"
               @changed="getNumDistinctResult"
+              class="mb-4"
             />
             <TextInput
               :config="distinctTypeConfig"
@@ -226,6 +228,8 @@ const getDistinctResult = (val: string) => {}
 
 <style scoped>
 .featureTableWrapper {
+  min-width: 1540px;
+  width: 100%;
   @apply py-12 px-14 flex;
 }
 
@@ -238,7 +242,7 @@ const getDistinctResult = (val: string) => {}
 }
 
 .configTitle {
-  @apply mb-6;
+  @apply mb-6 text-2xl font-normal;
 }
 
 .configDes {
@@ -246,6 +250,7 @@ const getDistinctResult = (val: string) => {}
 }
 
 .groupFrame {
+  width: 220px;
   @apply
     border-2 border-black
     pt-6 px-2 pb-2 relative;

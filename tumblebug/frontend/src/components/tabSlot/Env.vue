@@ -1,7 +1,7 @@
 <template>
 <div class="envTabWrapper">
-  <div class="envTabConfig">
-    <div class="configTop mb-8">
+  <div class="configBlocks">
+    <div class="configBlockTop mb-8">
       <p class="configTitle">Spark Configurations</p>
       <div class="checkboxGroup">
         <Checkbox
@@ -17,7 +17,7 @@
       </div>
     </div>
 
-    <div class="configBottom">
+    <div class="configBlockBottom">
       <div class="mr-10">
         <div class="inputGroup">
           <TextInput
@@ -173,6 +173,8 @@ const getResult5 = (val: string) => { results.key5 = val }
 
 <style scoped>
 .envTabWrapper {
+  min-width: 1540px;
+  width: 100%;
   @apply py-12 px-14 flex;
 }
 
@@ -190,11 +192,11 @@ const getResult5 = (val: string) => { results.key5 = val }
     border-black inline-block mb-6;
 }
 
-.configTop {
+.configBlockTop {
   @apply flex flex-col items-start justify-center;
 }
 
-.configBottom {
+.configBlockBottom {
   @apply flex;
 }
 
