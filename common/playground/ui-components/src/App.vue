@@ -263,6 +263,11 @@
       </template>
     </ToolTips>
   </div>
+
+  <div class="componentContainer">
+    <div class="componentName">Upload Component</div>
+    <Upload></Upload>
+  </div>
 </div>
 </template>
 
@@ -283,7 +288,8 @@ import {
   Icon,
   ProgressBar,
   LoadingIndicator,
-  ToolTips
+  ToolTips,
+  Upload
 } from '../../../frontend/src/components'
 
 // buttons
