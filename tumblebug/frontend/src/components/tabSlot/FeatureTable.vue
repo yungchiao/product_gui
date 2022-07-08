@@ -9,11 +9,13 @@
             :config="textConfig1"
             :isDisabled="textDisabled1"
             @changed="getTextResult1"
+            class="mb-4"
           />
           <TextInput
             :config="textConfig2"
             :isDisabled="textDisabled2"
             @changed="getTextResult2"
+            class="mb-4"
           />
           <TextInput
             :config="textConfig3"
