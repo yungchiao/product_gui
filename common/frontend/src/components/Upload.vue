@@ -173,7 +173,7 @@ li:last-of-type {
     border-2 border-black
     border-dashed flex
     justify-center items-center
-    px-10 py-10 flex-col relative
+    px-8 py-4 flex-col relative
     overflow-hidden rounded-lg
     duration-150;
 }
