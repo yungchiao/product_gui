@@ -1,43 +1,127 @@
 <template>
-<div class="uploadWrapper">
-  <ul class="uploadList">
-    <li v-for="file in files">
-      <img :src="file.thumb" alt="">
-      <span>Name: {{ file.name }}, Error: {{ file.error }}, Success: {{ file.success }}</span>
-      <button class="delFileBtn" @click="remove(file)">remove</button>
+<div class="uploadWrapper"
+  @dragover="dragEvent('over')"
+  @dragleave="dragEvent('leave')"
+  @dragend="dragEvent('end')"
+  @drop="dragEvent('drop')"
+  :class="{ 'isDrag': isDrag }"
+>
+  <div class="controlGroup">
+    <p class="drapHint">Drag and drop here for upload</p>
+    <FileUpload
+      class="uploadBtn"
+      ref="upload"
+      v-model="files"
+      :multiple="multiple"
+      :maximum="maximum"
+      :drop="true"
+      :post-action="postAction"
+      :put-action="putAction"
+      :accept="accept"
+      :extensions="extensions"
+    >
+      Upload File
+    </FileUpload>
+
+    <div class="buttonGroup">
+      <button
+        class="btn startUpload"
+        v-show="!upload || !upload.active"
+        @click="upload.active = true"
+      >
+        Start Upload
+      </button>
+      <button
+        v-if="filesLen > 1"
+        class="btn removeAll"
+        @click="removeAll"
+      >
+        remove all
+      </button>
+    </div>
+  </div>
+
+  <ul v-if="filesLen > 1" class="uploadList">
+    <li v-for="(file, idx) in files">
+      <p class="fileDetail">
+        <span>{{ idx + 1 }}.</span>
+        <span><b>FileName:</b> {{ file.name }}, </span>
+        <span v-if="file.error !== ''"><b>Error:</b> {{ file.error }}, </span>
+        <span><b>Success:</b> {{ file.success }}</span>
+      </p>
+      <button class="btn remove" @click="remove(file)">remove</button>
     </li>
   </ul>
-
-  <FileUpload
-    ref="upload"
-    v-model="files"
-    :multiple="true"
-    :maximum="10"
-    :drop="true"
-    class="uploadBtn"
-    @input-file="inputFile"
-  >
-    Upload file
-  </FileUpload>
-
-  <span v-show="upload && upload.dropActive">Drag and drop here for upload</span>
 
 </div>
 
 </template>
 
 <script lang="ts" setup>
-import { ref, Ref } from 'vue'
+import { ref, Ref, toRefs, computed } from 'vue'
 import FileUpload, { VueUploadItem } from 'vue-upload-component'
+
+const props = defineProps({
+  postAction: {
+    type: String,
+    default: ""
+  },
+  putAction: {
+    type: String,
+    default: ""
+  },
+  multiple: {
+    type: Boolean,
+    default: true
+  },
+  maximum: {
+    type: Number,
+    default: 5
+  },
+  accept: {
+    type: String,
+    default: undefined
+  },
+  extensions: {
+    type: String || RegExp || Array,
+    default: undefined
+  }
+})
+
+const {
+  postAction,
+  putAction,
+  multiple,
+  maximum,
+  accept,
+  extensions
+} = toRefs(props)
 
 let files: Ref<VueUploadItem[]> = ref([])
 const upload = ref<any>(null)
+const isDrag = ref<boolean>(false)
 
 const remove = (file: object) => upload.value.remove(file)
+const removeAll = () => files.value.forEach((item: object) => upload.value.remove(item))
+const filesLen = computed(() => files.value.length)
 
-const inputFile = (newFile: any, oldFile: any) => {
-  console.log('newFile type', newFile.name)
-  console.log('oldFile type', typeof oldFile)
+const dragEvent = ((type: string) => {
+  if (
+    type === 'end' ||
+    type === 'leave' ||
+    type === 'drop'
+  ) {
+    isDrag.value = false
+  } else if (type === 'over') isDrag.value = true
+  else return
+})
+
+const inputFiles = (
+  newFile: VueUploadItem | undefined,
+  oldFile: VueUploadItem | undefined
+) => {
+  console.log('newFile', newFile)
+  console.log('oldFile', oldFile)
   if (newFile && oldFile) {
     // update
     if (newFile.active && !oldFile.active) {
@@ -57,30 +141,19 @@ const inputFile = (newFile: any, oldFile: any) => {
       // success
     }
   }
+
   if (!newFile && oldFile) {
     // remove
-    if (oldFile.success && oldFile.response.id) {
 
-    }
   }
-  // Automatically activate upload
-  // if (Boolean(newFile) !== Boolean(oldFile) || oldFile.error !== newFile.error) {
-  //   if (this.uploadAuto && !this.$refs.upload.active) {
-  //     this.$refs.upload.active = true
-  //   }
-  // }
 }
 
-const inputFilter = (newFile: any, oldFile: any, prevent: any) => {
-  if (newFile && !oldFile) {
-    if (/(\/|^)(Thumbs\.db|desktop\.ini|\..+)$/.test(newFile.name)) {
-      return prevent()
-    }
-
-    if (/\.(php5?|html?|jsx?)$/i.test(newFile.name)) {
-      return prevent()
-    }
-  }
+const inputFilter = (
+  newFile: VueUploadItem | undefined,
+  oldFile: VueUploadItem | undefined,
+  prevent: (prevent?: boolean) => boolean
+) => {
+  if (newFile && !oldFile) {}
 }
 
 </script>
@@ -89,30 +162,63 @@ const inputFilter = (newFile: any, oldFile: any, prevent: any) => {
 li {
   @apply flex justify-between mb-2;
 }
+
+li:last-of-type {
+  @apply mb-0;
+}
+
 .uploadWrapper {
+  min-width: 400px;
   @apply
     border-2 border-black
     border-dashed flex
     justify-center items-center
-    px-10 py-10 flex-col;
+    px-10 py-10 flex-col relative
+    overflow-hidden rounded-lg
+    duration-150;
+}
+
+.uploadWrapper.isDrag {
+  background: rgba(0,0,0,0.2);
+}
+
+.controlGroup {
+  @apply text-center;
 }
 
 .uploadList {
-  @apply mb-6;
+  @apply mt-10;
+}
+
+.btn {
+  @apply
+    border-2 border-black rounded
+    hover:bg-black hover:text-white
+    duration-150 text-sm;
 }
 
 .uploadBtn {
-  @apply
-    border-2 border-black px-4 py-2 rounded
-    hover:bg-black hover:text-white duration-300
-    mb-4;
+  @apply px-4 py-2 rounded mb-2 bg-primary text-white;
 }
 
-.delFileBtn {
-  @apply
-    border-2 border-black px-2 rounded
-    hover:bg-black hover:text-white duration-300
-    mx-2;
+.remove, .startUpload, .removeAll {
+  @apply px-2 py-1 rounded;
+}
+
+.remove {
+  @apply ml-8;
+}
+
+.startUpload, .removeAll {
+  @apply mx-2;
+}
+
+.fileDetail > span:first-of-type {
+  @apply mr-2;
+}
+
+.drapHint {
+  @apply mb-6;
 }
 
 </style>
