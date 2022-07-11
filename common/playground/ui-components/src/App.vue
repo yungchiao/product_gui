@@ -271,6 +271,12 @@
       </template>
     </ToolTips>
   </div>
+
+  <div class="componentContainer">
+    <div class="componentName">Login Component</div>
+    <button class="testButton" @click="isShowLogin = true">showLogin</button>
+    <Login class="login-hidden" :class="{ 'login-show': isShowLogin }" />
+  </div>
 </div>
 </template>
 
@@ -291,7 +297,8 @@ import {
   Icon,
   ProgressBar,
   LoadingIndicator,
-  ToolTips
+  ToolTips,
+  Login
 } from '../../../frontend/src/components'
 
 // buttons
@@ -400,6 +407,9 @@ const isOpenLoadingIndicator = ref<boolean>(false)
 // tooltips
 const tooltipTemp = ref<string>(`<div><p>i m test html script</p></div>`)
 
+// login
+const isShowLogin = ref<boolean>(false)
+
 </script>
 
 <style scoped>
@@ -423,6 +433,14 @@ const tooltipTemp = ref<string>(`<div><p>i m test html script</p></div>`)
 
 .stateText {
   @apply font-medium text-center my-0
+}
+
+.login-hidden {
+  @apply hidden
+}
+
+.login-show {
+  @apply flex
 }
 
 </style>

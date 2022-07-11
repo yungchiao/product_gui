@@ -12,6 +12,7 @@ import Switcher from './Switcher.vue'
 import Tabs from './Tabs.vue'
 import TextInput from './TextInput.vue'
 import ToolTips from './ToolTips.vue'
+import Login from './Login.vue'
 
 export {
   Buttons,
@@ -27,5 +28,6 @@ export {
   Switcher,
   Tabs,
   TextInput,
-  ToolTips
+  ToolTips,
+  Login
 }
