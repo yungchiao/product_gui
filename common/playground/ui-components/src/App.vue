@@ -271,6 +271,28 @@
       </template>
     </ToolTips>
   </div>
+
+  <div class="componentContainer textarea">
+    <div class="componentName">Textarea Component</div>
+    <Textarea
+      :config="textareaConfig"
+      :isDisabled="isTextareaDisabled"
+      @changed="getTextareaResult"
+    >
+      <template #hint>
+        <ToolTips>
+          <template #tooltip>
+            empty
+          </template>
+        </ToolTips>
+      </template>
+    </Textarea>
+    <p class="textareaWord">texarea result: {{ textareaResult }}</p>
+    <button
+      class="testButton z-50 relative"
+      @click="isTextareaDisabled = !isTextareaDisabled"
+    >disabled</button>
+  </div>
 </div>
 </template>
 
@@ -291,7 +313,8 @@ import {
   Icon,
   ProgressBar,
   LoadingIndicator,
-  ToolTips
+  ToolTips,
+  Textarea
 } from '../../../frontend/src/components'
 
 // buttons
@@ -400,6 +423,17 @@ const isOpenLoadingIndicator = ref<boolean>(false)
 // tooltips
 const tooltipTemp = ref<string>(`<div><p>i m test html script</p></div>`)
 
+// Textarea
+const textareaConfig = {
+  textareaGroupTitle: "Textarea",
+  errorText: "error",
+  placeholder: "請輸入內容",
+  validator: () => {}
+}
+const isTextareaDisabled = ref<boolean>(false)
+const textareaResult = ref<string>("")
+const getTextareaResult = (val: string) => textareaResult.value = val
+
 </script>
 
 <style scoped>
@@ -423,6 +457,10 @@ const tooltipTemp = ref<string>(`<div><p>i m test html script</p></div>`)
 
 .stateText {
   @apply font-medium text-center my-0
+}
+
+.textareaWord {
+  @apply break-all w-80;
 }
 
 </style>
