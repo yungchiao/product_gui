@@ -41,7 +41,7 @@
     </div>
   </div>
 
-  <ul v-if="filesLen > 1" class="uploadList">
+  <ul v-if="filesLen > 0" class="uploadList">
     <li v-for="(file, idx) in files">
       <p class="fileDetail">
         <span>{{ idx + 1 }}.</span>
