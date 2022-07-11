@@ -13,6 +13,7 @@ import Tabs from './Tabs.vue'
 import TextInput from './TextInput.vue'
 import ToolTips from './ToolTips.vue'
 import Upload from './Upload.vue'
+import Textarea from './Textarea.vue'
 
 export {
   Buttons,
@@ -29,5 +30,6 @@ export {
   Tabs,
   TextInput,
   ToolTips,
-  Upload
+  Upload,
+  Textarea
 }
