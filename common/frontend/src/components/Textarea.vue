@@ -16,6 +16,7 @@
       :placeholder="placeholder"
     ></textarea>
   </div>
+  <div v-if="isError" class="errorHint">{{ errorText }}</div>
 </div>
 
 </template>
@@ -42,13 +43,13 @@ const props = defineProps({
 })
 const emits = defineEmits(["changed"])
 
-const { textareaGroupTitle, placeholder } = toRefs(props.config)
+const { textareaGroupTitle, placeholder, errorText } = toRefs(props.config)
 const { isDisabled } = toRefs(props)
 const { validator } = props.config
 
 const textareaResult = ref<string>("")
 const isFocus = ref<boolean>(false)
-const isError = ref<boolean>(false)
+const isError = ref<boolean>(true)
 const textareaEl: Ref<HTMLElement> = ref<any>(null)
 
 const autoTextareaHeight = () => {
@@ -86,7 +87,7 @@ textarea.focus {
 .textareaGroup {
   @apply
     border border-black rounded
-    px-2 py-1 overflow-hidden duration-150
+    px-2 py-1 duration-150
     inline-block;
 }
 
@@ -96,6 +97,10 @@ textarea.focus {
     border-grey-400;
 }
 
+.textareaGroup.error {
+  @apply border-alert;
+}
+
 .titleGroup {
   @apply flex items-center;
 }
@@ -103,4 +108,9 @@ textarea.focus {
 .titleGroup > p {
   @apply mr-1;
 }
+
+.errorHint {
+  @apply text-alert;
+}
+
 </style>
