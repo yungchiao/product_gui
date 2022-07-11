@@ -49,7 +49,7 @@ const { validator } = props.config
 
 const textareaResult = ref<string>("")
 const isFocus = ref<boolean>(false)
-const isError = ref<boolean>(true)
+const isError = ref<boolean>(false)
 const textareaEl: Ref<HTMLElement> = ref<any>(null)
 
 const autoTextareaHeight = () => {
