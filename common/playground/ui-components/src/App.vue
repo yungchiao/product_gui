@@ -169,7 +169,15 @@
         :config="textInputConfig"
         :isDisabled="textInputIsDisabled"
         @changed="getTextInputResult"
-      />
+      >
+        <template #hint>
+          <ToolTips>
+            <template #tooltip>
+              empty
+            </template>
+          </ToolTips>
+        </template>
+      </TextInput>
       <p class="stateText">result: {{ textInputResult }}</p>
       <button
         class="testButton"
@@ -402,9 +410,8 @@ const getTextInputResult = (val: string) => textInputResult.value = val
 // numberInput
 const numberInputConfig = reactive({
   min: 0,
-  max: 100,
-  step: 1,
-  errorContent: "請輸入數字" 
+  max: 1,
+  step: 0.01
 })
 const numberInputResult = ref<number>(0)
 const isNumberInputDisabled = ref<boolean>(false)
