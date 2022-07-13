@@ -1,5 +1,5 @@
 from collections import UserDict
-from typing import AnyStr, Dict, List, Type, Union
+from typing import AnyStr, Dict, List, Type, TypeVar, Union
 from jinja2 import Environment, FileSystemLoader
 from abc import ABC, abstractmethod
 
@@ -16,6 +16,7 @@ class DefaultEngineFactory(EngineFactory):
     def get_engine(self) -> "BaseEngine":
         return BaseEngine()
 
+T = TypeVar("T", UserDict, dict)
 
 class BaseEngine:
     """
@@ -30,10 +31,10 @@ class BaseEngine:
         """explict set template's dir. default is '.' """
         self.env.loader = FileSystemLoader(dir)
 
-    def build(self, *, template_file, template_data: Type[UserDict]) -> AnyStr:
+    def build(self, *, template_file, template_data: T) -> AnyStr:
         """Generate the code by template file and variables"""
         return self.__print_text(template_file=template_file, template_data=template_data)
 
-    def __print_text(self, *, template_file, template_data: Union[UserDict, dict]) -> AnyStr:
+    def __print_text(self, *, template_file, template_data: T) -> AnyStr:
         return self.env.get_template(template_file).render(**template_data)
 

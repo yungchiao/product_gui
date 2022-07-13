@@ -1,0 +1,55 @@
+# Import Package and Library
+import pydeequ
+from pyspark.sql import SparkSession
+
+from tumblebug.data_profiling.config.data_profiling_config import (
+    DataProfilerRunnerConfig,
+    DatasourceConfig,
+    ProfilingTableConfig,
+)
+from tumblebug.data_profiling.data_profiler_runner import DataProfilerRunner
+
+# Setup Profiler Runner Config
+data_profiler_runner_config = DataProfilerRunnerConfig(
+    datasource_config=DatasourceConfig(
+        time_column_name_value_pairs={{ time_column_name_value_pairs }},
+        use_databases={{ use_databases }},
+    ),
+    profiling_table_config=ProfilingTableConfig(
+        use_profile_table=False,
+        profiling_table_prefix="tb_profiling",
+        collect_new_profiling_info=True,
+        output_profiling_db="output_db",
+        output_profiling_table_suffix="test_runner_table",
+    ),
+)
+custom_spark_config={"spark.executor.instances":"2","hive.metastore.uris":"thrift://qa-test-gcp-hive-metastore:9083",}
+
+# Initial DataProfilerRunner
+data_profiler_runner = DataProfilerRunner(spark_config=custom_spark_config, data_profiler_runner_config=data_profiler_runner_config)
+
+# Clean And Show Ref Profile Table in Hive DB
+data_profiler_runner.spark.sql("DROP TABLE IF EXISTS output_db.tb_profiling_test_runner_table")
+data_profiler_runner.spark.sql("SHOW TABLES FROM output_db").count()
+
+# Run DataProfilerRunner
+data_profiler_runner.run()
+
+# Show Profiling Result DF
+if data_profiler_runner.profiling_result_df is not None:
+    display(data_profiler_runner.profiling_result_df.toPandas())
+else:
+    print('No profiling_result_df exist!')
+
+# Show Ref Result
+if data_profiler_runner.ref_profiling_result_df is not None:
+    display(data_profiler_runner.ref_profiling_result_df.toPandas())
+else:
+    print('No ref_profiling_result_df exist!')
+
+# Show Ref Src Result
+data_profiler_runner.ref_source_profiling_table_dict
+
+# Show Hive Output DB
+output_name = f'{data_profiler_runner_config.profiling_table_config.output_profiling_db}.{data_profiler_runner_config.profiling_table_config.profiling_table_prefix}_{data_profiler_runner_config.profiling_table_config.output_profiling_table_suffix}'
+data_profiler_runner.spark.sql(f'SELECT * FROM {output_name}').toPandas()

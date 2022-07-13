@@ -1,0 +1,20 @@
+"""Gets all variables from environments.
+有部分來自 KubeFlow, 為了之後整合用的, 在單機運行是用不到的.
+
+"""
+
+import os
+
+# Lab product backend usage
+DEFAULT_API_PORT = os.getenv("DEFAULT_API_PORT", "4400")
+DEPLOYMENT_MODE = os.getenv("DEPLOYMENT_MODE", "standalone")
+DEPLOYMENT_TARGET = os.getenv("DEPLOYMENT_TARGET", "development")
+ENALBE_ANONYMOUS_USER = os.getenv("ENALBE_ANONYMOUS_USER", "true").lower() == "true"
+APP_SECRET_KEY = os.getenv("APP_SECRET_KEY")
+
+# Kubeflow integration usage
+SECURE_COOKIES = os.getenv("APP_SECURE_COOKIES", "true").lower() == "true"
+DISABLE_AUTH = os.getenv("APP_DISABLE_AUTH", "false").lower() == "true"
+USER_HEADER = os.getenv("USERID_HEADER", "kubeflow-userid")
+USER_PREFIX = os.getenv("USERID_PREFIX", ":")
+
