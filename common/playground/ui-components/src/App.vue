@@ -273,6 +273,11 @@
   </div>
 
   <div class="componentContainer">
+    <div class="componentName">Upload Component</div>
+    <Upload></Upload>
+  </div>
+
+  <div class="componentContainer">
     <div class="componentName">Notifys Component</div>
     <Notifys
       :class="{ 'notifys-hidden': !isNotifyActive }"
@@ -323,6 +328,7 @@ import {
   ProgressBar,
   LoadingIndicator,
   ToolTips,
+  Upload,
   Notifys
 } from '../../../frontend/src/components'
 
