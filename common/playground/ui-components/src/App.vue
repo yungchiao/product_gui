@@ -272,40 +272,26 @@
     </ToolTips>
   </div>
 
-  <div class="componentContainer">
-    <div class="componentName">Upload Component</div>
-    <Upload></Upload>
-  </div>
-
-  <div class="componentContainer">
-    <div class="componentName">Notifys Component</div>
-    <Notifys
-      :class="{ 'notifys-hidden': !isNotifyActive }"
-      :state="notifyState"
-    />
-    <button
-      class="testButton relative z-50"
-      @click="isNotifyActive = !isNotifyActive"
+  <div class="componentContainer textarea">
+    <div class="componentName">Textarea Component</div>
+    <Textarea
+      :config="textareaConfig"
+      :isDisabled="isTextareaDisabled"
+      @changed="getTextareaResult"
     >
-      isActive
-    </button>
-    <div class="flex">
-      <button
-        class="testButton"
-        :class="{ 'verify': notifyState === 'verify' }"
-        @click="notifyState = 'verify'"
-      >verify</button>
-      <button
-        class="testButton"
-        :class="{ 'fail': notifyState === 'fail' }"
-        @click="notifyState = 'fail'"
-      >fail</button>
-      <button
-        class="testButton"
-        :class="{ 'stop': notifyState === 'stop' }"
-        @click="notifyState = 'stop'"
-      >stop</button>
-    </div>
+      <template #hint>
+        <ToolTips>
+          <template #tooltip>
+            empty
+          </template>
+        </ToolTips>
+      </template>
+    </Textarea>
+    <p class="textareaWord">texarea result: {{ textareaResult }}</p>
+    <button
+      class="testButton z-50 relative"
+      @click="isTextareaDisabled = !isTextareaDisabled"
+    >disabled</button>
   </div>
 </div>
 </template>
@@ -328,8 +314,7 @@ import {
   ProgressBar,
   LoadingIndicator,
   ToolTips,
-  Upload,
-  Notifys
+  Textarea
 } from '../../../frontend/src/components'
 
 // buttons
@@ -438,9 +423,16 @@ const isOpenLoadingIndicator = ref<boolean>(false)
 // tooltips
 const tooltipTemp = ref<string>(`<div><p>i m test html script</p></div>`)
 
-// notifys
-const isNotifyActive = ref<boolean>(false)
-const notifyState = ref<string>("")
+// Textarea
+const textareaConfig = {
+  textareaGroupTitle: "Textarea",
+  errorText: "error",
+  placeholder: "請輸入內容",
+  validator: () => {}
+}
+const isTextareaDisabled = ref<boolean>(false)
+const textareaResult = ref<string>("")
+const getTextareaResult = (val: string) => textareaResult.value = val
 
 </script>
 
@@ -467,11 +459,8 @@ const notifyState = ref<string>("")
   @apply font-medium text-center my-0
 }
 
-.testButton.verify, .testButton.fail, .testButton.stop {
-  @apply bg-primary text-white
+.textareaWord {
+  @apply break-all w-80;
 }
 
-.notifys-hidden {
-  @apply hidden
-}
 </style>
