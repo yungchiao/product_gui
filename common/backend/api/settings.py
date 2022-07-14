@@ -11,6 +11,7 @@ DEPLOYMENT_MODE = os.getenv("DEPLOYMENT_MODE", "standalone")
 DEPLOYMENT_TARGET = os.getenv("DEPLOYMENT_TARGET", "development")
 ENALBE_ANONYMOUS_USER = os.getenv("ENALBE_ANONYMOUS_USER", "true").lower() == "true"
 APP_SECRET_KEY = os.getenv("APP_SECRET_KEY")
+ENABLE_CORS = os.getenv("ENALBE_CORS", "true").lower() == "true"
 
 # Kubeflow integration usage
 SECURE_COOKIES = os.getenv("APP_SECURE_COOKIES", "true").lower() == "true"

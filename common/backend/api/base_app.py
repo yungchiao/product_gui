@@ -1,6 +1,7 @@
 
 import logging
 from typing import Type
+from flask_cors import CORS
 
 from flask_login import LoginManager
 
@@ -44,6 +45,8 @@ def create_app(*, name:str, config:Config) -> Flask:
         current_app.config['app_config'] = config
         _app.debug = config.env == Env.Dev
         _app.register_blueprint(bp_authn, url_prefix='/user')
+        if config.enable_cors:
+            CORS(_app)
     
 
     return _app
