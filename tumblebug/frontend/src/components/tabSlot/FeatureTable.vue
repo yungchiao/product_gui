@@ -5,22 +5,22 @@
       <div class="configTitle">The databases and tables to search</div>
       <div class="configContents">
         <div class="configContent">
-          <TextInput
-            :config="textConfig1"
-            :isDisabled="textDisabled1"
-            @changed="getTextResult1"
+          <Textarea
+            :config="textareaConfig1"
+            :isDisabled="textareaDisabled1"
+            @changed="getTextareaResult1"
             class="mb-4"
           />
-          <TextInput
-            :config="textConfig2"
-            :isDisabled="textDisabled2"
-            @changed="getTextResult2"
+          <Textarea
+            :config="textareaConfig2"
+            :isDisabled="textareaDisabled2"
+            @changed="getTextareaResult2"
             class="mb-4"
           />
-          <TextInput
-            :config="textConfig3"
-            :isDisabled="textDisabled3"
-            @changed="getTextResult3"
+          <Textarea
+            :config="textareaConfig3"
+            :isDisabled="textareaDisabled3"
+            @changed="getTextareaResult3"
           />
         </div>
         <div class="configContent">
@@ -42,21 +42,21 @@
       <div class="configContents">
         <div class="configContent">
           <div class="groupFrame mb-8" data-title="Data">
-            <TextInput
+            <NumberInput
               :config="dateTypeConfig"
               :isDisabled="dateTypeDisabled"
               @changed="getDateTypeResult"
             />
           </div>
           <div class="groupFrame mb-8" data-title="Time">
-            <TextInput
+            <NumberInput
               :config="timeTypeConfig"
               :isDisabled="timeTypeDisabled"
               @changed="getTimeTypeResult"
             />
           </div>
           <div class="groupFrame mb-8" data-title="Numerical">
-            <TextInput
+            <NumberInput
               :config="numericalTypeConfig"
               :isDisabled="numericalTypeDisabled"
               @changed="getNumericalResult"
@@ -65,7 +65,7 @@
         </div>
         <div class="configContent">
           <div class="groupFrame mx-4" data-title="Boolean">
-            <TextInput
+            <NumberInput
               :config="booleanTypeConfig"
               :isDisabled="booleanTypeDisabled"
               @changed="getBooleanTypeResult"
@@ -74,19 +74,19 @@
         </div>
         <div class="configContent">
           <div class="groupFrame flex flex-col" data-title="Categorical">
-            <TextInput
+            <NumberInput
               :config="categoricalTypeConfig"
               :isDisabled="categoricalTypeDisabled"
               @changed="getCategoricalResult"
               class="mb-4"
             />
-            <TextInput
+            <NumberInput
               :config="numDistinctTypeConfig"
               :isDisabled="numDistinctTypeDisabled"
               @changed="getNumDistinctResult"
               class="mb-4"
             />
-            <TextInput
+            <NumberInput
               :config="distinctTypeConfig"
               :isDisabled="distinctTypeDisabled"
               @changed="getDistinctResult"
@@ -104,7 +104,7 @@
 
 <script lang="ts" setup>
 import { ref, reactive } from 'vue'
-import { TextInput, NumberInput } from '../../../../../common/frontend/src/components'
+import { Textarea, TextInput, NumberInput } from '../../../../../common/frontend/src/components'
 
 const searchResults = reactive({
   key1: "",
@@ -123,34 +123,34 @@ const filterResults = reactive({
   key7: ""
 })
 
-const textConfig1 = {
-  inputGroupTitle: "use datebases",
+const textareaConfig1 = {
+  textareaGroupTitle: "use datebases",
   errorText: "請輸入正確格式",
   placeholder: "請輸入指定格式",
   validator: () => { console.log("validator") }
 }
 
-const textConfig2 = {
-  inputGroupTitle: "inclued tables",
+const textareaConfig2 = {
+  textareaGroupTitle: "inclued tables",
   errorText: "請輸入正確格式",
   placeholder: "請輸入指定格式",
   validator: () => { console.log("validator") }
 }
 
-const textConfig3 = {
-  inputGroupTitle: "exclued tables",
+const textareaConfig3 = {
+  textareaGroupTitle: "exclued tables",
   errorText: "請輸入正確格式",
   placeholder: "請輸入指定格式",
   validator: () => { console.log("validator") }
 }
 
-const textDisabled1 = ref<boolean>(false)
-const textDisabled2 = ref<boolean>(false)
-const textDisabled3 = ref<boolean>(false)
+const textareaDisabled1 = ref<boolean>(false)
+const textareaDisabled2 = ref<boolean>(false)
+const textareaDisabled3 = ref<boolean>(false)
 
-const getTextResult1 = (val: string) => {}
-const getTextResult2 = (val: string) => {}
-const getTextResult3 = (val: string) => {}
+const getTextareaResult1 = (val: string) => {}
+const getTextareaResult2 = (val: string) => {}
+const getTextareaResult3 = (val: string) => {}
 
 const numberConfig = {
   min: 0,
@@ -162,52 +162,45 @@ const numDisabled = ref<boolean>(false)
 const getNumResult = (val: number) => {}
 
 const dateTypeConfig = {
-  inputGroupTitle: "% Null Value",
-  errorText: "請輸入正確格式",
-  placeholder: "請輸入指定格式",
-  validator: () => { console.log("validator") }
+  min: 0.01,
+  max: 1,
+  step: 0.01
 }
 
 const timeTypeConfig = {
-  inputGroupTitle: "% Null Value",
-  errorText: "請輸入正確格式",
-  placeholder: "請輸入指定格式",
-  validator: () => { console.log("validator") }
+  min: 0.01,
+  max: 1,
+  step: 0.01
 }
 
 const numericalTypeConfig = {
-  inputGroupTitle: "% Null Value",
-  errorText: "請輸入正確格式",
-  placeholder: "請輸入指定格式",
-  validator: () => { console.log("validator") }
+  min: 0.01,
+  max: 1,
+  step: 0.01
 }
 
 const booleanTypeConfig = {
-  inputGroupTitle: "% Null Value",
-  errorText: "請輸入正確格式",
-  placeholder: "請輸入指定格式",
-  validator: () => { console.log("validator") }
+  min: 0.01,
+  max: 1,
+  step: 0.01
 }
 
 const categoricalTypeConfig = {
-  inputGroupTitle: "% Null Value",
-  errorText: "請輸入正確格式",
-  placeholder: "請輸入指定格式",
-  validator: () => { console.log("validator") }
+  min: 0.01,
+  max: 1,
+  step: 0.01
 }
 
 const numDistinctTypeConfig = {
-  inputGroupTitle: "Num Distinct Counter",
-  errorText: "請輸入正確格式",
-  placeholder: "請輸入指定格式",
-  validator: () => { console.log("validator") }
+  min: 0.01,
+  max: 1,
+  step: 0.01
 }
 
 const distinctTypeConfig = {
-  inputGroupTitle: "% Distinct",
-  errorText: "請輸入正確格式",
-  placeholder: "請輸入指定格式",
-  validator: () => { console.log("validator") }
+  min: 0.01,
+  max: 1,
+  step: 0.01
 }
 
 const dateTypeDisabled = ref<boolean>(false)

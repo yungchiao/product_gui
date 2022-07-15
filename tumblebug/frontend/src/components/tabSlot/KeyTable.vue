@@ -1,18 +1,18 @@
 <template>
 <div class="keyTableWrapper">
   <div class="configBlock">
-    <TextInput
+    <Textarea
       :config="config1"
       :isDisabled="isDisabled1"
       @changed="getResult1"
     />
-    <TextInput
+    <Textarea
       :config="config2"
       :isDisabled="isDisabled2"
       @changed="getResult2"
       class="my-6"
     />
-    <TextInput
+    <Textarea
       :config="config3"
       :isDisabled="isDisabled3"
       @changed="getResult3"
@@ -24,7 +24,7 @@
 
 <script lang="ts" setup>
 import { ref, reactive } from 'vue'
-import { TextInput } from '../../../../../common/frontend/src/components'
+import { Textarea } from '../../../../../common/frontend/src/components'
 
 const results = reactive({
   key1: "",
@@ -33,21 +33,21 @@ const results = reactive({
 })
 
 const config1 = {
-  inputGroupTitle: "full table name",
+  textareaGroupTitle: "full table name",
   errorText: "請輸入正確格式",
   placeholder: "請輸入指定格式",
   validator: () => { console.log("validator") }
 }
 
 const config2 = {
-  inputGroupTitle: "target id column name",
+  textareaGroupTitle: "target id column name",
   errorText: "請輸入正確格式",
   placeholder: "請輸入指定格式",
   validator: () => { console.log("validator") }
 }
 
 const config3 = {
-  inputGroupTitle: "time column name",
+  textareaGroupTitle: "time column name",
   errorText: "請輸入正確格式",
   placeholder: "請輸入指定格式",
   validator: () => { console.log("validator") }

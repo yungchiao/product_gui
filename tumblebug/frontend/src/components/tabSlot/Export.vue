@@ -1,6 +1,6 @@
 <template>
 <div class="exportWrapper">
-  <div class="pageTitle mb-24">Summary</div>
+  <div class="pageTitle mb-10">Summary</div>
   <div class="resultBlocks">
     <div class="resultBlock">
       <div class="resultTitle">Spark Configs</div>
@@ -26,10 +26,31 @@
       <div class="resultContent w-80">Lorem ipsum, dolor sit amet consectetur adipisicing elit. Asperiores et dolorem voluptatum, similique officia distinctio nostrum? Omnis necessitatibus culpa ducimus dicta quibusdam vel eius perferendis, quia sed est tempore consequatur facilis voluptatum excepturi minima quo obcaecati repellendus molestiae? Ratione minima placeat corrupti doloribus pariatur. Perferendis, incidunt id? Voluptate, quis quibusdam ipsam illum, veniam culpa nobis cupiditate porro, similique animi minima. Consequuntur veritatis cumque dolorem culpa veniam quasi sint. Laborum vel obcaecati minima, aspernatur explicabo maiores voluptates numquam sequi iure voluptas assumenda deserunt! Voluptatum vero sequi harum natus voluptates. Cumque, tenetur! Dolor iste alias tempora vero fuga. Adipisci inventore rerum odio!</div>
     </div>
   </div>
+  <div class="generateBtnGroup">
+    <svg
+      class="spinner"
+      :class="{ 'isGenerate': isGenerate }"
+      width="40px"
+      height="40px"
+      viewBox="0 0 66 66"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <circle
+        class="path"
+        fill="none"
+        stroke-width="6"
+        stroke-linecap="round"
+        cx="33" cy="33" r="30"></circle>
+    </svg>
+    <button class="gererateBtn">Generate Code</button>
+  </div>
 </div>
 </template>
 
 <script lang="ts" setup>
+import { ref } from 'vue'
+
+const isGenerate = ref<boolean>(false)
 
 </script>
 
@@ -37,7 +58,7 @@
 .exportWrapper {
   min-width: 1540px;
   width: 100%;
-  @apply py-12 px-14;
+  @apply py-12 px-14 flex flex-col;
 }
 
 .pageTitle, .resultTitle {
@@ -45,7 +66,60 @@
 }
 
 .resultBlocks {
-  @apply flex
+  @apply flex justify-between;
+}
+
+.generateBtnGroup {
+  @apply
+    mt-24 flex justify-center items-center
+    self-end;
+}
+
+.gererateBtn {
+  @apply
+    px-20 py-3 bg-white text-black
+    border-2 border-black inline-block
+    hover:bg-black hover:text-white
+    duration-150;
+}
+
+.spinner {
+  animation: rotator 1.4s linear infinite;
+  @apply mr-4 opacity-0 invisible duration-300;
+}
+
+.spinner.isGenerate {
+  @apply opacity-100 visible;
+}
+
+@keyframes rotator {
+	0% {
+		transform: rotate(0deg);
+	}
+	100% {
+		transform: rotate(270deg);
+	}
+}
+
+.path {
+  @apply stroke-primary origin-center	;
+  stroke-dasharray: 187;
+  stroke-dashoffset: 0;
+  animation: dash 1.4s ease-in-out infinite;
+}
+
+@keyframes dash {
+  0% {
+    stroke-dashoffset: 187;
+  }
+  50% {
+    stroke-dashoffset: 46.75;
+    transform: rotate(135deg);
+  }
+  100% {
+    stroke-dashoffset: 187;
+    transform: rotate(380deg);
+  }
 }
 
 </style>

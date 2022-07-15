@@ -2,10 +2,10 @@
 <div class="labelTableWrapper">
   <div class="configBlock">
     <div class="inputGroup">
-      <TextInput
-        :config="textConfig1"
-        :isDisabled="textDisabled1"
-        @changed="getTextResult1"
+      <Textarea
+        :config="textareaConfig1"
+        :isDisabled="textareaDisabled1"
+        @changed="getTextareaResult1"
       >
         <template #hint>
           <ToolTips>
@@ -14,13 +14,13 @@
             </template>
           </ToolTips>
         </template>
-      </TextInput>
+      </Textarea>
     </div>
     <div class="inputGroup">
-      <TextInput
-        :config="textConfig2"
-        :isDisabled="textDisabled2"
-        @changed="getTextResult2"
+      <Textarea
+        :config="textareaConfig2"
+        :isDisabled="textareaDisabled2"
+        @changed="getTextareaResult2"
       >
         <template #hint>
           <ToolTips>
@@ -29,13 +29,13 @@
             </template>
           </ToolTips>
         </template>
-      </TextInput>
+      </Textarea>
     </div>
     <div class="inputGroup">
-      <TextInput
-        :config="textConfig3"
-        :isDisabled="textDisabled3"
-        @changed="getTextResult3"
+      <Textarea
+        :config="textareaConfig3"
+        :isDisabled="textareaDisabled3"
+        @changed="getTextareaResult3"
       >
         <template #hint>
           <ToolTips>
@@ -44,10 +44,25 @@
             </template>
           </ToolTips>
         </template>
-      </TextInput>
+      </Textarea>
     </div>
   </div>
   <div class="configBlock mx-12">
+    <div class="inputGroup">
+      <Textarea
+        :config="textareaConfig4"
+        :isDisabled="textareaDisabled4"
+        @changed="getTextareaResult4"
+      >
+        <template #hint>
+          <ToolTips>
+            <template #tooltip>
+              empty
+            </template>
+          </ToolTips>
+        </template>
+      </Textarea>
+    </div>
     <div class="numberInputGroup">
       <div class="groupTitle">
         <p>sampling records</p>
@@ -88,46 +103,60 @@
 
 <script lang="ts" setup>
 import { ref, reactive } from 'vue'
-import { TextInput, NumberInput, ToolTips } from '../../../../../common/frontend/src/components'
+import {
+  Textarea,
+  NumberInput,
+  ToolTips
+} from '../../../../../common/frontend/src/components'
 
 // finel results
 const results = reactive({
   key1: "",
   key2: "",
   key3: "",
-  key4: 0,
+  key4: "",
   key5: 0,
+  key6: 0
 })
 
 // textInput config
-const textConfig1 = {
-  inputGroupTitle: "full table name",
+const textareaConfig1 = {
+  textareaGroupTitle: "full table name",
   errorText: "請輸入正確格式",
   placeholder: "請輸入指定格式",
   validator: () => { console.log("validator") }
 }
 
-const textConfig2 = {
-  inputGroupTitle: "target id column name",
+const textareaConfig2 = {
+  textareaGroupTitle: "target id column name",
   errorText: "請輸入正確格式",
   placeholder: "請輸入指定格式",
   validator: () => { console.log("validator") }
 }
 
-const textConfig3 = {
-  inputGroupTitle: "time_column_name",
+const textareaConfig3 = {
+  textareaGroupTitle: "time_column_name",
   errorText: "請輸入正確格式",
   placeholder: "請輸入指定格式",
   validator: () => { console.log("validator") }
 }
 
-const textDisabled1 = ref<boolean>(false)
-const textDisabled2 = ref<boolean>(false)
-const textDisabled3 = ref<boolean>(false)
+const textareaConfig4 = {
+  textareaGroupTitle: "label column name",
+  errorText: "請輸入正確格式",
+  placeholder: "請輸入指定格式",
+  validator: () => { console.log("validator") }
+}
 
-const getTextResult1 = (val: string) => { results.key1 = val }
-const getTextResult2 = (val: string) => { results.key2 = val }
-const getTextResult3 = (val: string) => { results.key3 = val }
+const textareaDisabled1 = ref<boolean>(false)
+const textareaDisabled2 = ref<boolean>(false)
+const textareaDisabled3 = ref<boolean>(false)
+const textareaDisabled4 = ref<boolean>(false)
+
+const getTextareaResult1 = (val: string) => { results.key1 = val }
+const getTextareaResult2 = (val: string) => { results.key2 = val }
+const getTextareaResult3 = (val: string) => { results.key3 = val }
+const getTextareaResult4 = (val: string) => { results.key4 = val }
 
 // numberInput config
 const numberConfig1 = {
@@ -145,8 +174,8 @@ const numberConfig2 = {
 const numDisabled1 = ref<boolean>(false)
 const numDisabled2 = ref<boolean>(false)
 
-const getNumResult1 = (val: number) => { results.key4 = val }
-const getNumResult2 = (val: number) => { results.key5 = val }
+const getNumResult1 = (val: number) => { results.key5 = val }
+const getNumResult2 = (val: number) => { results.key6 = val }
 
 </script>
 
