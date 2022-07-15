@@ -24,13 +24,9 @@ class User(UserMixin):
 
 class AnonymousUser(AnonymousUserMixin):
 
-    def __init__(self, user_id:str) -> None:
+    def __init__(self) -> None:
         super().__init__()
-        self.__id = user_id
         self._permission_map = []
-    
-    def get_id(self):
-        return self.__id
     
     def get_authorized_map(self) -> List[Permission]:
         return self._permission_map

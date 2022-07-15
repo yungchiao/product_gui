@@ -5,6 +5,10 @@ from flask_cors import CORS
 
 from flask_login import LoginManager
 
+from .authentication import always_anonymous_user
+
+from .user import AnonymousUser as CommonAnonymousUser
+
 from .settings import APP_SECRET_KEY
 from .config import Config, Env
 from flask import Flask, current_app
@@ -40,7 +44,9 @@ def create_app(*, name:str, config:Config) -> Flask:
         logger.error("Secret key is not set. set a environment variable(APP_SECRET_KEY) with a solid value.")
 
     with _app.app_context():
-        login_manager = LoginManager()
+        login_manager = LoginManager() # TODO: extract the creation of login-manager to Authentication classes.
+        login_manager.anonymous_user = CommonAnonymousUser
+        login_manager.user_loader(always_anonymous_user)
         login_manager.init_app(_app)
         current_app.config['app_config'] = config
         _app.debug = config.env == Env.Dev
