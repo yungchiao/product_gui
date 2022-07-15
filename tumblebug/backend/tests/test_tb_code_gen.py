@@ -1,7 +1,7 @@
 from typing import AnyStr
 
 import pytest
-from api.code_gen import CodeGenFactory, TbCodeData
+from tumblebug_api.code_gen import CodeGenFactory, TbCodeData
 
 DEFAULT_TEMPLATES_DIR = "./tests/"
 

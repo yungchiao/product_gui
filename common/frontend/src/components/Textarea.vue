@@ -7,9 +7,8 @@
   <div class="textareaGroup" :class="textareaClassList">
     <textarea
       v-model="textareaResult"
-      ref="textareaEl"
       cols="40"
-      rows="2"
+      rows="3"
       @blur="isFocus = false"
       @focus="isFocus = true"
       @input="emitResult"
@@ -22,13 +21,13 @@
 </template>
 
 <script lang="ts" setup>
-import { toRefs, Ref, ref, PropType, computed } from 'vue'
+import { toRefs, ref, PropType, computed } from 'vue'
 
 interface TextareaInfo {
   textareaGroupTitle: string,
   errorText: string,
   placeholder: string,
-  validator: Function
+  validator?: Function
 }
 
 const props = defineProps({
@@ -50,16 +49,9 @@ const { validator } = props.config
 const textareaResult = ref<string>("")
 const isFocus = ref<boolean>(false)
 const isError = ref<boolean>(false)
-const textareaEl: Ref<HTMLElement> = ref<any>(null)
 
-const autoTextareaHeight = () => {
-  textareaEl.value.style.height = 'auto'
-  textareaEl.value.style.cssText =
-    `height: ${textareaEl.value.scrollHeight}px`
-}
 const emitResult = () => {
-  autoTextareaHeight()
-  isError.value = validator(textareaResult.value)
+  isError.value = validator?.(textareaResult.value)
   emits('changed', textareaResult.value)
 }
 const textareaClassList = computed(() => {
@@ -76,7 +68,7 @@ const textareaClassList = computed(() => {
 textarea {
   box-sizing: border-box;
   @apply
-    resize-none outline-none overflow-hidden
+    resize-none outline-none
     bg-transparent;
 }
 

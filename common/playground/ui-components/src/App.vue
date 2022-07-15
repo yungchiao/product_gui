@@ -272,9 +272,26 @@
     </ToolTips>
   </div>
 
-  <div class="componentContainer">
-    <div class="componentName">Upload Component</div>
-    <Upload></Upload>
+  <div class="componentContainer textarea">
+    <div class="componentName">Textarea Component</div>
+    <Textarea
+      :config="textareaConfig"
+      :isDisabled="isTextareaDisabled"
+      @changed="getTextareaResult"
+    >
+      <template #hint>
+        <ToolTips>
+          <template #tooltip>
+            empty
+          </template>
+        </ToolTips>
+      </template>
+    </Textarea>
+    <p class="textareaWord">texarea result: {{ textareaResult }}</p>
+    <button
+      class="testButton z-50 relative"
+      @click="isTextareaDisabled = !isTextareaDisabled"
+    >disabled</button>
   </div>
 
   <div class="componentContainer textarea">
@@ -458,7 +475,7 @@ const getTextareaResult = (val: string) => textareaResult.value = val
 .testButton {
   @apply
     border bg-disabled py-1 px-2 inline-block
-    my-2 rounded mx-2 cursor-pointer !important
+    my-2 rounded mx-2 cursor-pointer
 }
 
 .stateText {
