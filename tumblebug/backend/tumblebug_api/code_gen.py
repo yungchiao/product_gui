@@ -42,18 +42,39 @@ class TbCodeEngine(BaseEngine):
 # TODO: move to env vars
 DEFAULT_TEMPLATES_DIR= './tumblebug_api/templates/'
 
-@bp.route("/generate", methods=['GET', 'POST']) # TODO: should only accept POST
+__internal_cache = {}
+""" Demo Only. internal in-memory cache for generated code body. """
+
+def simple_gen_code_cache(code:str) -> str:
+    import secrets
+    key = secrets.token_hex()[:6]
+    __internal_cache[key] = code
+    return key
+
+@bp.route("/code_snippet", methods=['POST']) # TODO: should only accept POST
 def generate():
     engine = CodeGenFactory().get_engine()
     file = "tb_complete.jinja"
     engine.set_template_dir(DEFAULT_TEMPLATES_DIR)
+
     # TODO: use request body params
-    data = TbCodeData()
-    data[TbCodeData.USE_DATABASES] = """['test_db1']"""
-    data[TbCodeData.TIME_COLUMN_NAME_VALUE_PAIRS] = """[{"yyyymm": "202201"}, {"yyyymm": "202202"}]"""
-    result = engine.build(template_file=file, template_data=data)
-    return {
-        'code': result
-    }
+
+    try:
+        data = TbCodeData()
+        data[TbCodeData.USE_DATABASES] = """['test_db1']"""
+        data[TbCodeData.TIME_COLUMN_NAME_VALUE_PAIRS] = """[{"yyyymm": "202201"}, {"yyyymm": "202202"}]"""
+        code_body = engine.build(template_file=file, template_data=data)
+        snippet_id = simple_gen_code_cache(code_body)
+        return {
+            'code': code_body,
+            'snippet_id': snippet_id,
+            'result': 'ok',
+        }
+    except Exception as e:
+        logger.error(e)
+        return {
+            'result': 'error',
+            'reason': 'can not generate code snippet.'
+        }
 
 

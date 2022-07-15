@@ -27,5 +27,5 @@ def runner(app):
 
 def test_anonymous_request_should_raise_unauthorize_error(client):
     
-    response:Response = client.post("/user/authenticate")
-    assert response.status_code == 401
+    response:Response = client.post("/user/login")
+    assert response.status_code == 404
