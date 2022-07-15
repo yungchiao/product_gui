@@ -28,7 +28,7 @@ def runner(app):
 
 def test_request_auth_anonymous_should_pass(client):
     
-    response:Response = client.post("/user/authenticate")
+    response:Response = client.post("v1/user/anonymous_login")
     o = response.get_json()
     
     # assert o['is_authenticated'] == False
@@ -45,8 +45,8 @@ def test_authz_anonymous_user_should_has_login_permission_but_no_profile_permiss
     assert Permission.PROFILE not in user.get_authorized_map()
 
 def test_logout_anonymous_user_should_return_ok(client):
-    rsp = client.post('/user/authenticate')
+    rsp = client.post('v1/user/anonymous_login')
     assert rsp.status_code == 200
-    rsp = client.post('/user/logout') 
+    rsp = client.post('v1/user/logout') 
     assert rsp.get_json()['result'] == 'ok'
     assert rsp.status_code == 200

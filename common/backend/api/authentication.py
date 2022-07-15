@@ -58,7 +58,7 @@ def always_anonymous_user(user_id: str) -> Type[User]:
         return None
 
 
-@bp.route("/authenticate", methods=["POST"])
+@bp.route("/anonymous_login", methods=["POST"])
 def login() -> Dict:
 
     from . import API
