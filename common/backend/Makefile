@@ -2,7 +2,7 @@
 test:
 	$(info **** NOTE! You have to activate venv first. **** )
 	pip install -e .
-	python3 -m pytest -s
+	python3 -m pytest -s  --log-cli-level=INFO --verbose
 
 
 run-dev:

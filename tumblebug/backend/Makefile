@@ -4,7 +4,7 @@ install-commons:
 
 test: install-commons
 	pip install -e .
-	python3 -m pytest -s
+	python3 -m pytest -s --log-cli-level=INFO --verbose
 
 
 clean-venv:

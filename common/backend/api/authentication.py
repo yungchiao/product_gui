@@ -1,17 +1,15 @@
 import logging
 import time
-from tkinter import E
+from abc import ABC, abstractmethod
 from typing import Dict, Set, Type
 
-from flask_login import current_user, login_user, logout_user, user_unauthorized
+from flask import Blueprint, current_app, g, jsonify, session
+from flask_login import (current_user, login_user, logout_user,
+                         user_unauthorized)
 from requests import request
 from werkzeug.exceptions import Unauthorized
 
-from .config import Config
-
 from .user import AnonymousUser, User
-from abc import ABC, abstractmethod
-from flask import Blueprint, current_app, jsonify, session, g
 
 bp = Blueprint("authn", __name__)
 
@@ -24,7 +22,7 @@ class Authentication(ABC):
     預計有三種:
     1. Guest(匿名)
     2. Kubeflow 的 authentication -- 用 USERID_HEADER 在 Http Request 做驗證
-    3. Email/Password - LDAP 或其他外部驗證 (2023前不會實作)
+    3. Email/Password - LDAP 或其他外部驗證 (西元2023年前不會實作)
     """
 
     def __init__(self) -> None:
@@ -42,13 +40,7 @@ class LdapAuthentication(Authentication):
 
 class AnonymousLdapAuthentication(LdapAuthentication):
     def authenticate(self, user: User) -> User:
-        if user is None:
-            raise Exception("user can not be None")
-
-        logger.info(f"starting to authenticating user={user.get_id()}")
-
-        time.sleep(1)
-        return user
+        raise NotImplementedError()
 
 
 class KubeflowAuthentication(Authentication):
@@ -56,66 +48,47 @@ class KubeflowAuthentication(Authentication):
         raise NotImplementedError()
 
 
-users: Dict[str, User] = {}
-"""global user pool"""
+def always_anonymous_user(user_id: str) -> Type[User]:
+    if user_id is None:
+        if current_app.config.get("app_config").enable_anonymous_user:
+            return AnonymousUser()
+        else:
+            return None
+    else:
+        return None
 
 
-def get_user(user_id: str) -> Type[User]:
-    """Gets the user object by user id. Get User.get_id() for the key."""
-    return users[user_id]
-
-
-@bp.route("/authenticate", methods=['POST'])
+@bp.route("/authenticate", methods=["POST"])
 def login() -> Dict:
 
     from . import API
-    app_config = current_app.config.get('app_config')
 
-    current_user: Type[User] = None
-
-    logger.info(f"authenticating user={current_user}")
+    app_config = current_app.config.get("app_config")
 
     if app_config.enable_anonymous_user:
-        if not "_user_id" in session or session["_user_id"] is None:
-            import secrets
+        if current_user is None:
+            login_user(AnonymousUser())
+            API.get().authz().authorize(current_user)
 
-            user_id = secrets.token_hex()
-            user = AnonymousUser(user_id)
-            login_user(user=user, remember=False)
-            current_user = users[user_id] = user
-
-        else:
-            user_id = session["_user_id"]
-            current_user = get_user()
-            if current_user is None:
-                raise Exception("user session not found")
-            login_user(current_user)
+        logger.info(f"current_user={current_user}")
     else:
         """implements the email/password login here."""
-        raise NotImplementedError('not implemented.')
+        return Unauthorized("You need to authenticate first to use Lab product API.")
 
-    
-    # authorize the user
-    API.get().authz().authorize(current_user)
+    return {"result": "ok"}
 
-    return {
-        "user_id": current_user.get_id(),
-        "is_authenticated": current_user.is_authenticated,
-    }
 
-@bp.route('/logout', methods=["POST"])
+@bp.route("/logout", methods=["POST"])
 def logout():
-    return {'result': 'ok'}
-
-    # should use logout_user() via Flask_Logout
-    # if current_user.is_anonymous:
-    #     # logout_user() # FIXME: logout_user by Flask_logout should go with proper user_loader()
-    #     return {'result': 'ok'}
-    # else:
-    #     raise Unauthorized("user does not exist.")
+    if current_user:
+        logger.info(f"trying to logout current user {current_user}")
+        logout_user()
+        return {"result": "ok"}
+    else:
+        raise Unauthorized("Not logged in.")
 
 
 @bp.before_app_request
 def check_authentication():
-    # TODO
+    # TODO : 有接 k8s 再做. 現在沒時間做
     pass
