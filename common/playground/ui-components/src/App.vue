@@ -293,6 +293,28 @@
       @click="isTextareaDisabled = !isTextareaDisabled"
     >disabled</button>
   </div>
+
+  <div class="componentContainer textarea">
+    <div class="componentName">Textarea Component</div>
+    <Textarea
+      :config="textareaConfig"
+      :isDisabled="isTextareaDisabled"
+      @changed="getTextareaResult"
+    >
+      <template #hint>
+        <ToolTips>
+          <template #tooltip>
+            empty
+          </template>
+        </ToolTips>
+      </template>
+    </Textarea>
+    <p class="textareaWord">texarea result: {{ textareaResult }}</p>
+    <button
+      class="testButton z-50 relative"
+      @click="isTextareaDisabled = !isTextareaDisabled"
+    >disabled</button>
+  </div>
 </div>
 </template>
 
@@ -314,6 +336,7 @@ import {
   ProgressBar,
   LoadingIndicator,
   ToolTips,
+  Upload,
   Textarea
 } from '../../../frontend/src/components'
 

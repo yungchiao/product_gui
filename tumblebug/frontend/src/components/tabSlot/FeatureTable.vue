@@ -1,14 +1,261 @@
 <template>
-<p>FeatureTable Component</p>
+<div class="featureTableWrapper">
+  <div class="configBlocks mr-6">
+    <div class="configBlock mb-10">
+      <div class="configTitle">The databases and tables to search</div>
+      <div class="configContents">
+        <div class="configContent">
+          <Textarea
+            :config="textareaConfig1"
+            :isDisabled="textareaDisabled1"
+            @changed="getTextareaResult1"
+            class="mb-4"
+          />
+          <Textarea
+            :config="textareaConfig2"
+            :isDisabled="textareaDisabled2"
+            @changed="getTextareaResult2"
+            class="mb-4"
+          />
+          <Textarea
+            :config="textareaConfig3"
+            :isDisabled="textareaDisabled3"
+            @changed="getTextareaResult3"
+          />
+        </div>
+        <div class="configContent">
+          <div class="numberInputGroup mx-10">
+            <div class="groupTitle">
+              <p class="mb-1">max num dataframes per selection</p>
+            </div>
+            <NumberInput
+              :config="numberConfig"
+              :isDisabled="numDisabled"
+              @changed="getNumResult"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="configBlock">
+      <div class="configTitle">Feature column filters</div>
+      <div class="configContents">
+        <div class="configContent">
+          <div class="groupFrame mb-8" data-title="Data">
+            <NumberInput
+              :config="dateTypeConfig"
+              :isDisabled="dateTypeDisabled"
+              @changed="getDateTypeResult"
+            />
+          </div>
+          <div class="groupFrame mb-8" data-title="Time">
+            <NumberInput
+              :config="timeTypeConfig"
+              :isDisabled="timeTypeDisabled"
+              @changed="getTimeTypeResult"
+            />
+          </div>
+          <div class="groupFrame mb-8" data-title="Numerical">
+            <NumberInput
+              :config="numericalTypeConfig"
+              :isDisabled="numericalTypeDisabled"
+              @changed="getNumericalResult"
+            />
+          </div>
+        </div>
+        <div class="configContent">
+          <div class="groupFrame mx-4" data-title="Boolean">
+            <NumberInput
+              :config="booleanTypeConfig"
+              :isDisabled="booleanTypeDisabled"
+              @changed="getBooleanTypeResult"
+            />
+          </div>
+        </div>
+        <div class="configContent">
+          <div class="groupFrame flex flex-col" data-title="Categorical">
+            <NumberInput
+              :config="categoricalTypeConfig"
+              :isDisabled="categoricalTypeDisabled"
+              @changed="getCategoricalResult"
+              class="mb-4"
+            />
+            <NumberInput
+              :config="numDistinctTypeConfig"
+              :isDisabled="numDistinctTypeDisabled"
+              @changed="getNumDistinctResult"
+              class="mb-4"
+            />
+            <NumberInput
+              :config="distinctTypeConfig"
+              :isDisabled="distinctTypeDisabled"
+              @changed="getDistinctResult"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="configDes">
+    Lorem ipsum dolor sit amet consectetur adipisicing elit. Repudiandae, accusantium temporibus molestiae optio excepturi qui harum iusto amet. Illum earum perspiciatis quia maiores possimus non minus delectus harum exercitationem repudiandae vitae ab maxime temporibus cupiditate, numquam eaque adipisci in distinctio vel commodi quasi accusantium minima? Voluptate asperiores consectetur iste autem modi ducimus eum est velit voluptates quas? Sequi deleniti eius doloremque qui inventore laborum labore et. Sit quaerat placeat odit, at cupiditate, sunt minima perspiciatis pariatur dolore architecto commodi, similique natus porro. Natus repellat doloribus nihil itaque totam dolor aspernatur, consectetur possimus odit id hic fugiat porro velit molestiae qui?
+  </div>
+</div>
 </template>
 
-<script lang="ts">
-import { defineComponent } from 'vue'
+<script lang="ts" setup>
+import { ref, reactive } from 'vue'
+import { Textarea, TextInput, NumberInput } from '../../../../../common/frontend/src/components'
 
-export default defineComponent({
-  name: "FeatureTable",
-  setup() {
-
-  }
+const searchResults = reactive({
+  key1: "",
+  key2: "",
+  key3: "",
+  key4: 0
 })
+
+const filterResults = reactive({
+  key1: "",
+  key2: "",
+  key3: "",
+  key4: "",
+  key5: "",
+  key6: "",
+  key7: ""
+})
+
+const textareaConfig1 = {
+  textareaGroupTitle: "use datebases",
+  errorText: "請輸入正確格式",
+  placeholder: "請輸入指定格式",
+  validator: () => { console.log("validator") }
+}
+
+const textareaConfig2 = {
+  textareaGroupTitle: "inclued tables",
+  errorText: "請輸入正確格式",
+  placeholder: "請輸入指定格式",
+  validator: () => { console.log("validator") }
+}
+
+const textareaConfig3 = {
+  textareaGroupTitle: "exclued tables",
+  errorText: "請輸入正確格式",
+  placeholder: "請輸入指定格式",
+  validator: () => { console.log("validator") }
+}
+
+const textareaDisabled1 = ref<boolean>(false)
+const textareaDisabled2 = ref<boolean>(false)
+const textareaDisabled3 = ref<boolean>(false)
+
+const getTextareaResult1 = (val: string) => {}
+const getTextareaResult2 = (val: string) => {}
+const getTextareaResult3 = (val: string) => {}
+
+const numberConfig = {
+  min: 0,
+  max: 100,
+  step: 1
+}
+
+const numDisabled = ref<boolean>(false)
+const getNumResult = (val: number) => {}
+
+const dateTypeConfig = {
+  min: 0.01,
+  max: 1,
+  step: 0.01
+}
+
+const timeTypeConfig = {
+  min: 0.01,
+  max: 1,
+  step: 0.01
+}
+
+const numericalTypeConfig = {
+  min: 0.01,
+  max: 1,
+  step: 0.01
+}
+
+const booleanTypeConfig = {
+  min: 0.01,
+  max: 1,
+  step: 0.01
+}
+
+const categoricalTypeConfig = {
+  min: 0.01,
+  max: 1,
+  step: 0.01
+}
+
+const numDistinctTypeConfig = {
+  min: 0.01,
+  max: 1,
+  step: 0.01
+}
+
+const distinctTypeConfig = {
+  min: 0.01,
+  max: 1,
+  step: 0.01
+}
+
+const dateTypeDisabled = ref<boolean>(false)
+const timeTypeDisabled = ref<boolean>(false)
+const numericalTypeDisabled = ref<boolean>(false)
+const booleanTypeDisabled = ref<boolean>(false)
+const categoricalTypeDisabled = ref<boolean>(false)
+const numDistinctTypeDisabled = ref<boolean>(false)
+const distinctTypeDisabled = ref<boolean>(false)
+
+const getDateTypeResult = (val: string) => {}
+const getTimeTypeResult = (val: string) => {}
+const getNumericalResult = (val: string) => {}
+const getBooleanTypeResult = (val: string) => {}
+const getCategoricalResult = (val: string) => {}
+const getNumDistinctResult = (val: string) => {}
+const getDistinctResult = (val: string) => {}
+
 </script>
+
+<style scoped>
+.featureTableWrapper {
+  min-width: 1540px;
+  width: 100%;
+  @apply py-12 px-14 flex;
+}
+
+.configContents {
+  @apply flex;
+}
+
+.configContent {
+  @apply flex flex-col;
+}
+
+.configTitle {
+  @apply mb-6 text-2xl font-normal;
+}
+
+.configDes {
+  @apply w-96;
+}
+
+.groupFrame {
+  width: 220px;
+  @apply
+    border-2 border-black
+    pt-6 px-2 pb-2 relative;
+}
+
+.groupFrame:after {
+  content: attr(data-title)" Type";
+  left: 6px;
+  @apply
+    bg-white px-2 -top-4 absolute
+    inline-block whitespace-nowrap;
+}
+</style>
