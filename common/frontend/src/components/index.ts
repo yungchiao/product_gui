@@ -4,16 +4,18 @@ import Checkbox from './Checkbox.vue'
 import Dropdown from './Dropdown.vue'
 import Icon from './Icon.vue'
 import LoadingIndicator from './LoadingIndicator.vue'
+import Login from './Login.vue'
+import Notifys from './Notifys.vue'
 import NumberInput from './NumberInput.vue'
 import ProgressBar from './ProgressBar.vue'
 import Slider from './Slider.vue'
 import Step from './Step.vue'
 import Switcher from './Switcher.vue'
 import Tabs from './Tabs.vue'
+import Textarea from './Textarea.vue'
 import TextInput from './TextInput.vue'
 import ToolTips from './ToolTips.vue'
 import Upload from './Upload.vue'
-import Textarea from './Textarea.vue'
 
 export {
   Buttons,
@@ -22,14 +24,16 @@ export {
   Dropdown,
   Icon,
   LoadingIndicator,
+  Login,
+  Notifys,
   NumberInput,
   ProgressBar,
   Slider,
   Step,
   Switcher,
   Tabs,
+  Textarea,
   TextInput,
   ToolTips,
-  Upload,
-  Textarea
+  Upload
 }
