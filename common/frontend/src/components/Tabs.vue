@@ -1,6 +1,6 @@
 <template>
 <div>
-  <TabGroup>
+  <TabGroup :selectedIndex="selectedIndex">
     <TabList>
       <Tab
         v-slot="{ selected }"
@@ -40,10 +40,14 @@ const props = defineProps({
   tabList: {
     type: Array,
     default: () => ([])
+  },
+  selectedIndex: {
+    type: Number,
+    default: 0
   }
 })
 
-const { tabList } = toRefs(props)
+const { tabList, selectedIndex } = toRefs(props)
 
 </script>
 
