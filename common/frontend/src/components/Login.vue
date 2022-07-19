@@ -52,18 +52,32 @@
       </div>
       <button class="loginButton">Login</button>
     </div>
-    <button class="guestLogin">Login as Guest</button>
+    <button class="guestLogin" @click="gusetLogin">Login as Guest</button>
   </div>
 </div>
 
 </template>
 
 <script lang="ts" setup>
-import { ref, reactive } from 'vue'
+import { ref, computed } from 'vue'
 
-const emits = defineEmits({
-
+const props = defineProps({
+  params: {
+    type: Object,
+    required: true
+  }
 })
+
+const { login, router, isLogin } = props.params
+
+const loginState = computed(() => isLogin)
+
+const gusetLogin = async () => {
+  await login()
+  if (loginState) {
+    router.push({ path: '/startPage' })
+  } else return
+}
 
 const account = ref<string>("")
 const password = ref<string>("")

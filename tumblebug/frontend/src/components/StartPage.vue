@@ -1,7 +1,10 @@
 <template>
 <div class="startPageWrapper">
   <p class="pageTitle">Tumblebug</p>
+
   <a href="#" class="helpLink">Help</a>
+  <button class="logoutBtn" @click="logout">Logout</button>
+
   <div class="startPageInner">
     <div class="projectStartGroup">
       <div class="group mb-10">
@@ -20,7 +23,7 @@
               <p>請輸入英文、中文...</p>
             </div>
           </div>
-          <button class="startBtn">Start</button>
+          <button class="startBtn" @click="createProject">Start</button>
         </div>
       </div>
       <div class="group">
@@ -36,13 +39,42 @@
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '../store'
+
+const auth = useAuthStore()
+const router = useRouter()
 
 const projectName = ref<string>("")
 const isError = ref<boolean>(false)
+
 const verifyName = () => {
   const regexp = /\d+/
-  isError.value = regexp.test(projectName.value)
+  const containNum = regexp.test(projectName.value)
+
+  if (containNum || projectName.value === "") {
+    isError.value = true
+  } else isError.value = false
+}
+
+const createProject = () => {
+  verifyName()
+  if (isError.value) return
+
+  router.push(
+    {
+      name: 'mainPage',
+      params: { name: projectName.value }
+    }
+  )
+}
+
+const isLogin = computed(() => auth.isLogin)
+
+const logout = async () => {
+  await auth.logout()
+  if (!isLogin.value) router.push('/login')
 }
 
 </script>
@@ -79,6 +111,17 @@ input.isError {
   top: 5%;
   text-decoration: revert;
   @apply text-primary text-2xl absolute;
+}
+
+.logoutBtn {
+  right: 10%;
+  top: 5%;
+  text-decoration: revert;
+  @apply
+    text-black text-xl
+    absolute border-2 border-black
+    px-4 hover:bg-black hover:text-white
+    duration-150;
 }
 
 .projectStartGroup {
