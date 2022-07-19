@@ -123,26 +123,26 @@ const filterResults = reactive({
   key7: ""
 })
 
-const textareaConfig1 = {
+const textareaConfig1 = reactive({
   textareaGroupTitle: "use datebases",
   errorText: "請輸入正確格式",
   placeholder: "請輸入指定格式",
   validator: () => { console.log("validator") }
-}
+})
 
-const textareaConfig2 = {
+const textareaConfig2 = reactive({
   textareaGroupTitle: "inclued tables",
   errorText: "請輸入正確格式",
   placeholder: "請輸入指定格式",
   validator: () => { console.log("validator") }
-}
+})
 
-const textareaConfig3 = {
+const textareaConfig3 = reactive({
   textareaGroupTitle: "exclued tables",
   errorText: "請輸入正確格式",
   placeholder: "請輸入指定格式",
   validator: () => { console.log("validator") }
-}
+})
 
 const textareaDisabled1 = ref<boolean>(false)
 const textareaDisabled2 = ref<boolean>(false)
@@ -152,56 +152,58 @@ const getTextareaResult1 = (val: string) => {}
 const getTextareaResult2 = (val: string) => {}
 const getTextareaResult3 = (val: string) => {}
 
-const numberConfig = {
+const numberConfig = reactive({
   min: 0,
   max: 100,
   step: 1
-}
+})
+
+const num = ref<number>(0)
 
 const numDisabled = ref<boolean>(false)
-const getNumResult = (val: number) => {}
+const getNumResult = (val: number) => { num.value = val }
 
-const dateTypeConfig = {
+const dateTypeConfig = reactive({
   min: 0.01,
   max: 1,
   step: 0.01
-}
+})
 
-const timeTypeConfig = {
+const timeTypeConfig = reactive({
   min: 0.01,
   max: 1,
   step: 0.01
-}
+})
 
-const numericalTypeConfig = {
+const numericalTypeConfig = reactive({
   min: 0.01,
   max: 1,
   step: 0.01
-}
+})
 
-const booleanTypeConfig = {
+const booleanTypeConfig = reactive({
   min: 0.01,
   max: 1,
   step: 0.01
-}
+})
 
-const categoricalTypeConfig = {
+const categoricalTypeConfig = reactive({
   min: 0.01,
   max: 1,
   step: 0.01
-}
+})
 
-const numDistinctTypeConfig = {
+const numDistinctTypeConfig = reactive({
   min: 0.01,
   max: 1,
   step: 0.01
-}
+})
 
-const distinctTypeConfig = {
+const distinctTypeConfig = reactive({
   min: 0.01,
   max: 1,
   step: 0.01
-}
+})
 
 const dateTypeDisabled = ref<boolean>(false)
 const timeTypeDisabled = ref<boolean>(false)

@@ -42,15 +42,28 @@
         stroke-linecap="round"
         cx="33" cy="33" r="30"></circle>
     </svg>
-    <button class="gererateBtn">Generate Code</button>
+    <button class="gererateBtn" @click="genertate">Generate Code</button>
   </div>
 </div>
 </template>
 
 <script lang="ts" setup>
 import { ref } from 'vue'
+import { useSourceStore, useTabsStore } from '../../store'
 
+const source = useSourceStore()
+const tabs = useTabsStore()
 const isGenerate = ref<boolean>(false)
+
+const genertate = () => {
+  isGenerate.value = true
+  source.getCode()
+
+  setTimeout(() => {
+    isGenerate.value = false
+    tabs.changeCurTabIdx(6)
+  }, 1500)
+}
 
 </script>
 

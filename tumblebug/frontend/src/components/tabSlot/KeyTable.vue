@@ -32,26 +32,26 @@ const results = reactive({
   key3: ""
 })
 
-const config1 = {
+const config1 = reactive({
   textareaGroupTitle: "full table name",
   errorText: "請輸入正確格式",
   placeholder: "請輸入指定格式",
   validator: () => { console.log("validator") }
-}
+})
 
-const config2 = {
+const config2 = reactive({
   textareaGroupTitle: "target id column name",
   errorText: "請輸入正確格式",
   placeholder: "請輸入指定格式",
   validator: () => { console.log("validator") }
-}
+})
 
-const config3 = {
+const config3 = reactive({
   textareaGroupTitle: "time column name",
   errorText: "請輸入正確格式",
   placeholder: "請輸入指定格式",
   validator: () => { console.log("validator") }
-}
+})
 
 const isDisabled1 = ref<boolean>(false)
 const isDisabled2 = ref<boolean>(false)

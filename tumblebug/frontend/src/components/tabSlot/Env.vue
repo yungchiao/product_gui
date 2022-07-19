@@ -122,40 +122,40 @@ const isCheckboxDisabled = ref<boolean>(false)
 const isChecked = ref<boolean>(false)
 const getState = (val: boolean) => isChecked.value = val
 
-const config1 = {
+const config1 = reactive({
   inputGroupTitle: "Desired CPU cores for Driver",
   errorText: "請輸入正確格式",
   placeholder: "請輸入指定格式",
   validator: () => { console.log("validator") }
-}
+})
 
-const config2 = {
+const config2 = reactive({
   inputGroupTitle: "Desired RAM for Driver",
   errorText: "請輸入正確格式",
   placeholder: "請輸入指定格式",
   validator: () => { console.log("validator") }
-}
+})
 
-const config3 = {
+const config3 = reactive({
   inputGroupTitle: "Executor instances",
   errorText: "請輸入正確格式",
   placeholder: "請輸入指定格式",
   validator: () => { console.log("validator") }
-}
+})
 
-const config4 = {
+const config4 = reactive({
   inputGroupTitle: "Desired RAM cores for Executors",
   errorText: "請輸入正確格式",
   placeholder: "請輸入指定格式",
   validator: () => { console.log("validator") }
-}
+})
 
-const config5 = {
+const config5 = reactive({
   inputGroupTitle: "Desired RAM for Driver",
   errorText: "請輸入正確格式",
   placeholder: "請輸入指定格式",
   validator: () => { console.log("validator") }
-}
+})
 
 const disabled1 = ref<boolean>(false)
 const disabled2 = ref<boolean>(false)
@@ -179,7 +179,7 @@ const getResult5 = (val: string) => { results.key5 = val }
 }
 
 .configDes {
-  @apply w-96 h-40 bg-black;
+  /* @apply w-96 h-40 bg-black; */
 }
 
 .checkboxGroup {

@@ -4,6 +4,7 @@ import Export from './Export.vue'
 import FeatureTable from './FeatureTable.vue'
 import KeyTable from './KeyTable.vue'
 import LableTable from './LabelTable.vue'
+import Code from './Code.vue'
 
 export {
   Env,
@@ -11,5 +12,6 @@ export {
   Export,
   FeatureTable,
   KeyTable,
-  LableTable
+  LableTable,
+  Code
 }

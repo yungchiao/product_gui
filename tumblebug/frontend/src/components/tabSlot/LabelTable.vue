@@ -120,33 +120,33 @@ const results = reactive({
 })
 
 // textInput config
-const textareaConfig1 = {
+const textareaConfig1 = reactive({
   textareaGroupTitle: "full table name",
   errorText: "請輸入正確格式",
   placeholder: "請輸入指定格式",
   validator: () => { console.log("validator") }
-}
+})
 
-const textareaConfig2 = {
+const textareaConfig2 = reactive({
   textareaGroupTitle: "target id column name",
   errorText: "請輸入正確格式",
   placeholder: "請輸入指定格式",
   validator: () => { console.log("validator") }
-}
+})
 
-const textareaConfig3 = {
+const textareaConfig3 = reactive({
   textareaGroupTitle: "time_column_name",
   errorText: "請輸入正確格式",
   placeholder: "請輸入指定格式",
   validator: () => { console.log("validator") }
-}
+})
 
-const textareaConfig4 = {
+const textareaConfig4 = reactive({
   textareaGroupTitle: "label column name",
   errorText: "請輸入正確格式",
   placeholder: "請輸入指定格式",
   validator: () => { console.log("validator") }
-}
+})
 
 const textareaDisabled1 = ref<boolean>(false)
 const textareaDisabled2 = ref<boolean>(false)
@@ -159,17 +159,17 @@ const getTextareaResult3 = (val: string) => { results.key3 = val }
 const getTextareaResult4 = (val: string) => { results.key4 = val }
 
 // numberInput config
-const numberConfig1 = {
+const numberConfig1 = reactive({
   min: 0,
   max: 1,
   step: 0.1
-}
+})
 
-const numberConfig2 = {
+const numberConfig2 = reactive({
   min: 0,
   max: 1,
   step: 0.1
-}
+})
 
 const numDisabled1 = ref<boolean>(false)
 const numDisabled2 = ref<boolean>(false)
