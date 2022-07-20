@@ -77,18 +77,19 @@ const updateNumberResult = () => {
   emits('changed', formatResult)
 }
 
-
-const isInteger = [min.value, max.value, step.value].every(item => {
-  return Number.isInteger(item)
-})
-
 const checkCurResult = () => {
+  const isInteger = Number.isInteger(step.value)
+
   if (numberInput.value > max.value) {
     numberInput.value = max.value
   }
 
-  if ((numberInput.value < min.value) || isInteger) {
+  if (numberInput.value < min.value) {
     numberInput.value = min.value
+  }
+
+  if (isInteger) {
+    numberInput.value = Math.round(numberInput.value)
   }
 
   emits('changed', numberInput.value)
