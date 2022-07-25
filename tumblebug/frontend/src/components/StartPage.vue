@@ -1,38 +1,47 @@
 <template>
 <div class="startPageWrapper">
-  <p class="pageTitle">Tumblebug</p>
+  <div class="nav">
+    <div class="navTitle">
+      <img src="../assets/logo_32.png" alt="">
+      <div class="pageTitle">Tumblebug</div>
+    </div>
+    <div class="navBtns">
+      <a href="#" class="helpLink">Help</a>
+      <div class="fakeSlash"></div>
+      <a href="#" class="logoutBtn" @click="logout">Logout</a>
+    </div>
+  </div>
 
-  <a href="#" class="helpLink">Help</a>
-  <button class="logoutBtn" @click="logout">Logout</button>
-
-  <div class="startPageInner">
-    <div class="projectStartGroup">
-      <div class="group mb-10">
-        <p class="mb-2">Project Name</p>
-        <div class="flex justify-between items-center">
-          <div class="inputGroup">
-            <input
-              type="text"
-              v-model="projectName"
-              @change="verifyName"
-              :class="{ 'isError': isError }"
-              placeholder="project id or project name"
-            />
-            <div class="errorTip" :class="{ 'show': isError }">
-              <div class="material"></div>
-              <p>請輸入英文、中文...</p>
+  <div class="flex-box">
+    <div class="startPageInner">
+      <div class="projectStartGroup">
+        <div class="group mb-10">
+          <p class="mb-2">Project Name</p>
+          <div class="flex justify-between items-center">
+            <div class="inputGroup">
+              <input
+                type="text"
+                v-model="projectName"
+                @change="verifyName"
+                :class="{ 'isError': isError }"
+                placeholder="project id or project name"
+              />
+              <div class="errorTip" :class="{ 'show': isError }">
+                <div class="material"></div>
+                <p>請輸入英文、中文...</p>
+              </div>
             </div>
+            <button class="startBtn" @click="createProject">Start</button>
           </div>
-          <button class="startBtn" @click="createProject">Start</button>
+        </div>
+        <div class="group">
+          <p class="mb-2">Or, you can import on existed project settings</p>
+          <button class="importBtn">Import</button>
         </div>
       </div>
-      <div class="group">
-        <p class="mb-2">Or, you can import on existed project settings</p>
-        <button class="importBtn">Import</button>
+      <div class="projectDesGroup">
+        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Dolore laudantium facere modi? Sapiente, eos neque? Omnis deleniti doloribus ab repellat molestiae sed aut esse fuga rerum sequi id a libero consequuntur eligendi, unde quam qui atque ullam vero totam ad repellendus, architecto recusandae. Dolorem expedita nisi rem aut molestiae dolor sapiente similique, ipsa porro modi laborum? Nulla quisquam quaerat harum dicta. Maiores consequuntur ratione quis cumque suscipit. Sed, hic itaque nihil possimus distinctio mollitia, voluptates nulla officia qui officiis, eum nisi optio dolorum excepturi dolore voluptatem? Possimus repellat commodi nobis voluptatum, voluptatem, beatae nihil quam animi eius deserunt numquam aliquam?</p>
       </div>
-    </div>
-    <div class="projectDesGroup">
-      <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Dolore laudantium facere modi? Sapiente, eos neque? Omnis deleniti doloribus ab repellat molestiae sed aut esse fuga rerum sequi id a libero consequuntur eligendi, unde quam qui atque ullam vero totam ad repellendus, architecto recusandae. Dolorem expedita nisi rem aut molestiae dolor sapiente similique, ipsa porro modi laborum? Nulla quisquam quaerat harum dicta. Maiores consequuntur ratione quis cumque suscipit. Sed, hic itaque nihil possimus distinctio mollitia, voluptates nulla officia qui officiis, eum nisi optio dolorum excepturi dolore voluptatem? Possimus repellat commodi nobis voluptatum, voluptatem, beatae nihil quam animi eius deserunt numquam aliquam?</p>
     </div>
   </div>
 </div>
@@ -90,38 +99,54 @@ input {
 input.isError {
   @apply border-alert;
 }
+
 .startPageWrapper {
   @apply
     fixed left-0 top-0 w-screen h-screen
-    flex justify-center items-center;
+    flex items-center flex-col;
+}
+
+.flex-box {
+  height: calc(100vh - 72px);
+  @apply flex justify-center items-center;
 }
 
 .startPageInner {
+  min-width: 1540px;
+  width: 100%;
   @apply w-3/5 flex justify-between;
 }
 
-.pageTitle {
-  top: 5%;
-  left: 5%;
-  @apply text-4xl font-bold absolute;
-}
-
-.helpLink {
-  right: 5%;
-  top: 5%;
-  text-decoration: revert;
-  @apply text-primary text-2xl absolute;
-}
-
-.logoutBtn {
-  right: 10%;
-  top: 5%;
-  text-decoration: revert;
+.nav {
   @apply
-    text-black text-xl
-    absolute border-2 border-black
-    px-4 hover:bg-black hover:text-white
-    duration-150;
+    flex justify-between mb-10 w-full
+    items-center shadow-lg px-8 py-4 rounded;
+}
+
+.navTitle {
+  @apply flex justify-center items-center;
+}
+
+.navTitle img {
+  @apply w-10 h-10 mr-4;
+}
+
+.navBtns {
+  @apply flex items-center
+}
+
+.navBtns a {
+  @apply decoration-2 underline;
+}
+
+.fakeSlash {
+  width: 2px;
+  height: 16px;
+  @apply mx-4 bg-black;
+}
+
+.pageTitle {
+  @apply text-2xl font-semibold;
 }
 
 .projectStartGroup {
@@ -166,4 +191,5 @@ input.isError {
     left-1/2 -translate-x-1/2
     rotate-45;
 }
+
 </style>

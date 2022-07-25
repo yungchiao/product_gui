@@ -1,10 +1,18 @@
 <template>
 <div class="mainPageWrapper">
-  <div class="tabsWrapper">
-    <div class="titleGroup">
-      <div class="pageTitle">Tumblebug - {{ name }}</div>
-      <button class="logoutBtn" @click="logout">Logout</button>
+  <div class="nav">
+    <div class="navTitle">
+      <img src="../assets/logo_32.png" alt="">
+      <div class="pageTitle">Tumblebug {{ `- ${name}` }}</div>
     </div>
+    <div class="navBtns">
+      <a href="#" class="helpLink">Help</a>
+      <div class="fakeSlash"></div>
+      <a href="#" class="logoutBtn" @click="logout">Logout</a>
+    </div>
+  </div>
+
+  <div class="tabsWrapper">
     <Tabs :tabList="tabList" :selectedIndex="selectedIndex">
       <template #1> <Env /> </template>
       <template #2> <LableTable /> </template>
@@ -59,26 +67,46 @@ const tabList = [
 </script>
 
 <style scoped>
-.titleGroup {
-  @apply flex justify-between mb-10;
+.nav {
+  @apply
+    flex justify-between mb-10 w-full
+    items-center shadow-lg px-8 py-4 rounded;
 }
 
-.logoutBtn {
-  @apply
-    text-xl border-2 border-black
-    px-4 hover:bg-black hover:text-white
-    duration-150;
+.navTitle {
+  @apply flex justify-center items-center;
+}
+
+.navTitle img {
+  @apply w-10 h-10 mr-4;
+}
+
+.navBtns {
+  @apply flex items-center
+}
+
+.navBtns a {
+  @apply decoration-2 underline;
+}
+
+.fakeSlash {
+  width: 2px;
+  height: 16px;
+  @apply mx-4 bg-black;
 }
 
 .mainPageWrapper {
+  width: 100%;
+  margin: 0 auto;
   @apply
-    w-screen min-h-full
+    min-h-full w-screen
     flex flex-col
     justify-center items-center
-    bg-white z-50 pt-20;
+    bg-white z-50;
 }
 
 .pageTitle {
-  @apply text-4xl font-bold;
+  @apply text-2xl font-semibold;
 }
+
 </style>
