@@ -49,7 +49,7 @@ const logout = async () => {
 
 const tabList = [
   "Env",
-  "Lable Table",
+  "Label Table",
   "Feature Table",
   "Key Table",
   "Export", "Excute",

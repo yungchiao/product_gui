@@ -10,7 +10,7 @@
         <template #hint>
           <ToolTips>
             <template #tooltip>
-              empty
+              完整的資料表名稱，當系統存在多個資料庫時，名稱必須包含資料庫名
             </template>
           </ToolTips>
         </template>
@@ -25,7 +25,7 @@
         <template #hint>
           <ToolTips>
             <template #tooltip>
-              empty
+              Id 欄位用於 join 其他資料表
             </template>
           </ToolTips>
         </template>
@@ -65,10 +65,10 @@
     </div>
     <div class="numberInputGroup">
       <div class="groupTitle">
-        <p>sampling records</p>
+        <h3>針對特徵篩選資料表的抽樣比率</h3>
         <ToolTips>
           <template #tooltip>
-            empty
+            <p>應設定為 0 至 1 的浮點數值，設定為 1 則不抽樣。 </p>
           </template>
         </ToolTips>
       </div>
@@ -80,10 +80,11 @@
     </div>
     <div class="numberInputGroup">
       <div class="groupTitle">
-        <p>positive sampling records</p>
+        <p>正樣本進行抽樣比率</p>
         <ToolTips>
           <template #tooltip>
-            empty
+            <p class="break-normal">應設定為 0 至 0.5 的 float 值，設定為 None 則不抽樣。 
+              <p>分類問題中，通常正樣本比率會低於負樣本，即所謂資料不平衡(Imbalanced Data)問題。當正樣本比率過低，可能造成搜尋出的特徵較不具代表性，使用可以視情況調整</p></p>
           </template>
         </ToolTips>
       </div>
@@ -121,30 +122,30 @@ const results = reactive({
 
 // textInput config
 const textareaConfig1 = reactive({
-  textareaGroupTitle: "full table name",
+  textareaGroupTitle: "標籤資料表的名稱",
   errorText: "請輸入正確格式",
-  placeholder: "請輸入指定格式",
+  placeholder: "例子： vp_bank.tmep_table_abc",
   validator: () => { console.log("validator") }
 })
 
 const textareaConfig2 = reactive({
-  textareaGroupTitle: "target id column name",
+  textareaGroupTitle: "目標 Id 的欄位名稱",
   errorText: "請輸入正確格式",
-  placeholder: "請輸入指定格式",
+  placeholder: "例子: customer_id",
   validator: () => { console.log("validator") }
 })
 
 const textareaConfig3 = reactive({
-  textareaGroupTitle: "time_column_name",
+  textareaGroupTitle: "時間欄位名稱",
   errorText: "請輸入正確格式",
-  placeholder: "請輸入指定格式",
+  placeholder: "例子: yyyymm",
   validator: () => { console.log("validator") }
 })
 
 const textareaConfig4 = reactive({
-  textareaGroupTitle: "label column name",
+  textareaGroupTitle: "標籤欄位名稱",
   errorText: "請輸入正確格式",
-  placeholder: "請輸入指定格式",
+  placeholder: "例子: y_label",
   validator: () => { console.log("validator") }
 })
 

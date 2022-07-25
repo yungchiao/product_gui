@@ -17,6 +17,7 @@ const config = {
       "grey-200": "#F2F2F2",
       "grey-400": "#A7A7A7",
       "grey-500": "#383838",
+      "red-500": "#EF4444",
       "enabled": "#DFDEE0",
       "transparent": "transparent"
     },
