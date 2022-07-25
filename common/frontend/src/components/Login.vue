@@ -1,10 +1,13 @@
 <template>
 <div class="loginWrapper">
-  <p class="pageTitle">Please Login</p>
+  <div class="titleGroup">
+    <img class="logo" src="../assets/img/logo_32.png" alt="">
+    <p class="hint">Login to your account</p>
+  </div>
   <div class="loginInner">
     <div class="loginInfo">
       <div class="inputGroup">
-        <p class="mb-4px">User Name/Email</p>
+        <p class="mb-4px inputTitle">User Name / Email</p>
         <input
           type="text"
           v-model="account"
@@ -12,7 +15,7 @@
         >
       </div>
       <div class="inputGroup">
-        <p class="mb-4px">Password</p>
+        <p class="mb-4px inputTitle">Password</p>
         <div class="passwordGroup">
           <input
             :type="passwordInputType"
@@ -51,8 +54,8 @@
         </div>
       </div>
       <button class="loginButton">Login</button>
+      <button class="guestLogin" @click="gusetLogin">Guest</button>
     </div>
-    <button class="guestLogin" @click="gusetLogin">Login as Guest</button>
   </div>
 </div>
 
@@ -101,18 +104,29 @@ const verifyPassword = () => {
 <style scoped>
 input {
   @apply
-    border-2 outline-none
-    text-center w-full;
+    outline-none h-8
+    text-center w-full rounded ring-disabled ring-1;
 }
 
-.pageTitle {
-  top: 5%;
-  left: 5%;
-  @apply text-4xl font-bold absolute;
+.titleGroup {
+  @apply text-3xl font-bold;
+}
+
+.logo {
+  margin: 0 auto;
+  @apply w-16 h-16;
+}
+
+.hint {
+  @apply my-6;
 }
 
 .mb-4px {
   @apply mb-1;
+}
+
+.inputTitle {
+  @apply font-semibold leading-6 text-sm;
 }
 
 .loginWrapper {
@@ -125,32 +139,36 @@ input {
 
 .loginInfo {
   @apply
-    w-96 border-2 border-black
+    w-96 shadow-lg
     p-14 flex flex-col bg-white;
 }
 
 .inputGroup:nth-of-type(1) {
-  @apply mb-7;
+  @apply mb-6;
 }
 
 .inputGroup:nth-of-type(2) {
-  @apply mb-5;
+  @apply mb-6;
 }
 
 .loginButton {
+  background: #3D5CD9;
   @apply
-    w-24 border-2 text-center border-black
-    self-end hover:bg-black hover:text-white
-    duration-300;
+    text-center text-white text-sm
+    duration-300 py-2 rounded-lg;
+}
+
+.loginButton:hover {
+  background: #458ACC;
 }
 
 .guestLogin {
-  color: royalblue;
-  border-color:royalblue;
+  color: #3D5CD9;
+  border-color: #3D5CD9;
   @apply
-    text-lg border-b-2 leading-4
-    text-center block mx-auto mt-6
-    bg-transparent;
+    text-lg border-2 leading-4
+    text-center mt-2 text-sm
+    bg-transparent w-full py-2 rounded-lg;
 }
 
 .passwordGroup {
