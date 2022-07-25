@@ -132,15 +132,11 @@
     </div>
     <button
       class="testButton"
-      @click="direction = 'horizontal'"
+      :class="{ 'active': direction === item }"
+      v-for="item in stepType"
+      @click="direction = item"
     >
-      horizontal
-    </button>
-    <button
-      class="testButton"
-      @click="direction = 'vertical'"
-    >
-      vertical
+      {{ item }}
     </button>
   </div>
 
@@ -215,6 +211,7 @@
     </div>
     <button
       class="testButton"
+      :class="{ 'active': iconName === iconType }"
       v-for="iconType in iconList"
       @click="iconName = iconType"
     >
@@ -249,12 +246,14 @@
     <div class="text-center">
       <button
         class="testButton z-50 relative"
+        :class="{ 'active': isOpenLoadingIndicator }"
         @click="isOpenLoadingIndicator = true"
       >
         open
       </button>
       <button
         class="testButton z-50 relative"
+        :class="{ 'active': !isOpenLoadingIndicator }"
         @click="isOpenLoadingIndicator = false"
       >
         close
@@ -293,6 +292,54 @@
       @click="isTextareaDisabled = !isTextareaDisabled"
     >disabled</button>
   </div>
+
+  <div class="componentContainer login">
+    <div class="componentName">Login Component</div>
+      <Login class="full-hidden" :class="{ 'full-open': loginOpen }" />
+      <div class="componentInnerBox">
+        <button
+          class="testButton z-50 relative"
+          @click="loginOpen = !loginOpen"
+        >
+          open login
+        </button>
+      </div>
+  </div>
+
+  <div class="componentContainer notifys">
+    <div class="componentName">Notifys Component</div>
+    <Notifys
+      class="full-hidden"
+      :class="{ 'full-open': notifyOpen }"
+      :state="curNotifyType"
+    />
+    <div class="componentInnerBox row">
+      <button
+        class="testButton z-50 relative"
+        :class="{ 'active': curNotifyType === item }"
+        v-for="item in notifyType"
+        @click="curNotifyType = item"
+      >
+        {{ item }}
+      </button>
+    </div>
+    <div class="componentInnerBox">
+      <button
+        class="testButton z-50 relative"
+        :class="{ 'active': notifyOpen }"
+        @click="notifyOpen = !notifyOpen"
+      >
+        open
+      </button>
+    </div>
+  </div>
+
+  <div class="componentContainer upload">
+    <div class="componentName">Upload Component</div>
+    <div class="componentInnerBox">
+      <Upload />
+    </div>
+  </div>
 </div>
 </template>
 
@@ -300,24 +347,27 @@
 import { ref, reactive } from 'vue'
 
 import {
-  Switcher,
   Buttons,
   AlertPopup,
-  Dropdown,
   Checkbox,
-  Tabs,
-  Step,
-  Slider,
-  TextInput,
-  NumberInput,
+  Dropdown,
   Icon,
-  ProgressBar,
   LoadingIndicator,
+  Login,
+  Notifys,
+  NumberInput,
+  ProgressBar,
+  Slider,
+  Step,
+  Switcher,
+  Tabs,
+  Textarea,
+  TextInput,
   ToolTips,
-  Textarea
+  Upload
 } from '../../../frontend/src/components'
 
-// buttons
+// Buttons
 const isBtnDisabled = ref<boolean>(false)
 const buttonConfig1 = reactive({
   buttonType: "primary",
@@ -340,12 +390,12 @@ const buttonConfig4 = reactive({
   isNormalSize: true
 })
 
-// switcher
+// Switcher
 const switchResult = ref<boolean>(false)
 const isSwitchDisabled = ref<boolean>(false)
 const getSwitchResult = (val: boolean) => switchResult.value = val
 
-// alertPopup
+// AlertPopup
 const isOpen = ref<boolean>(false)
 const dailogConfig = reactive({
   title: "警示標題",
@@ -353,7 +403,7 @@ const dailogConfig = reactive({
 })
 const closeDailog = (val: boolean) => isOpen.value = val
 
-// dropdown
+// Dropdown
 const dropdownList = reactive([
   { id: 1, name: 'Durward Reynolds', unavailable: false },
   { id: 2, name: 'Kenton Towne', unavailable: false },
@@ -364,20 +414,21 @@ const dropdownList = reactive([
 const dropdownResult = ref<string>("")
 const getDropdownResult = (val: string) => dropdownResult.value = val
 
-// checkbox
+// Checkbox
 const checkboxState = ref<boolean>(false)
 const isChDisabled = ref<boolean>(false)
 const getCheckboxState = (val: boolean) => checkboxState.value = val
 
-// tabs
+// Tabs
 const tabList = ['Env', 'Excute', 'Feature table', 'Key table', 'Label table', 'Export']
 
-// step
+// Step
+const stepType = ["vertical", "horizontal"]
 const numSteps = ref<number>(5)
 const curStep = ref<number>(3)
 const direction = ref<string>("vertical")
 
-// slider
+// Slider
 const sliderConfig = reactive({
   min: 0,
   max: 100,
@@ -387,7 +438,7 @@ const isSliderEnabled = ref<boolean>(false)
 const sliderResult = ref<number>(0)
 const updateSliderResult = (val: number) => sliderResult.value = val
 
-// textInput
+// TextInput
 const textInputConfig = reactive({
   inputGroupTitle: "Text Input",
   errorText: "請輸入正確格式",
@@ -398,7 +449,7 @@ const textInputIsDisabled = ref<boolean>(false)
 const textInputResult = ref<string>("")
 const getTextInputResult = (val: string) => textInputResult.value = val
 
-// numberInput
+// NumberInput
 const numberInputConfig = reactive({
   min: 0,
   max: 1,
@@ -409,30 +460,38 @@ const isNumberInputDisabled = ref<boolean>(false)
 const isNumberInputError = ref<boolean>(false)
 const getNumberInputResult = (val: number) => numberInputResult.value = val
 
-// icon
+// Icon
 const iconList = ["notStart", "inProgress", "done", "upload", "download"]
 const iconName = ref<string>("notStart")
 
-// progressBar
+// ProgressBar
 const progressNumber = ref<number>(0)
 const isShowNumber = ref<boolean>(false)
 
-// loadingIndicator
+// LoadingIndicator
 const isOpenLoadingIndicator = ref<boolean>(false)
 
-// tooltips
+// Tooltips
 const tooltipTemp = ref<string>(`<div><p>i m test html script</p></div>`)
 
 // Textarea
-const textareaConfig = {
+const textareaConfig = reactive({
   textareaGroupTitle: "Textarea",
   errorText: "error",
   placeholder: "請輸入內容",
   validator: () => {}
-}
+})
 const isTextareaDisabled = ref<boolean>(false)
 const textareaResult = ref<string>("")
 const getTextareaResult = (val: string) => textareaResult.value = val
+
+// Login
+const loginOpen = ref<boolean>(false)
+
+// Notifys
+const notifyType = ["verify", "fail", "stop"]
+const curNotifyType = ref<string>("")
+const notifyOpen = ref<boolean>(false)
 
 </script>
 
@@ -445,14 +504,24 @@ const getTextareaResult = (val: string) => textareaResult.value = val
   @apply flex justify-center flex-col items-center
 }
 
+.componentInnerBox.row {
+  @apply flex-row;
+}
+
 .componentName {
   @apply text-center mb-3 text-xl font-bold border-b-2 pb-2
 }
 
 .testButton {
   @apply
-    border bg-disabled py-1 px-2 inline-block
-    my-2 rounded mx-2 cursor-pointer
+    border bg-secondary text-black
+    py-1 px-2 inline-block
+    my-2 rounded mx-2
+    cursor-pointer duration-150;
+}
+
+.testButton.active {
+  @apply bg-primary text-white;
 }
 
 .stateText {
@@ -461,6 +530,14 @@ const getTextareaResult = (val: string) => textareaResult.value = val
 
 .textareaWord {
   @apply break-all w-80;
+}
+
+.full-hidden {
+  @apply opacity-0 invisible duration-150;
+}
+
+.full-open {
+  @apply opacity-100 visible;
 }
 
 </style>
