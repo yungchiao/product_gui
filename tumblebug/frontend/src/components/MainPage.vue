@@ -105,6 +105,10 @@ const tabList = [
     bg-white z-50;
 }
 
+.tabsWrapper {
+  @apply shadow-lg px-14 py-6 my-6 rounded-lg;
+}
+
 .pageTitle {
   @apply text-2xl font-semibold;
 }
