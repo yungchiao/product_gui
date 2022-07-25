@@ -108,13 +108,15 @@ input.isError {
 
 .flex-box {
   height: calc(100vh - 72px);
-  @apply flex justify-center items-center;
+  @apply flex justify-center items-center my-6;
 }
 
 .startPageInner {
   min-width: 1540px;
   width: 100%;
-  @apply w-3/5 flex justify-between;
+  @apply
+    w-3/5 flex justify-between h-full
+    items-center shadow-lg px-28 rounded-lg;
 }
 
 .nav {
