@@ -96,7 +96,12 @@
     </div>
   </div>
   <div class="configDes">
-    <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Laudantium accusamus distinctio quis eos architecto qui maiores earum placeat animi? Non voluptatum reprehenderit soluta voluptatibus eaque, ad harum natus nobis, officiis culpa recusandae aliquid consequuntur optio temporibus odio, ipsam est! Officiis veritatis aut quos quaerat sint beatae hic libero modi voluptate corporis nobis temporibus quia, corrupti quam eveniet? Corrupti et neque totam cumque quisquam reprehenderit accusantium. Mollitia perspiciatis illo reiciendis ad aperiam! Fugit ipsam eligendi illo voluptatibus eius voluptate inventore eum aut amet corrupti rerum suscipit distinctio blanditiis deserunt vitae sit deleniti quisquam, voluptatum fugiat itaque saepe sint earum. Aut, non?</p>
+    
+      <h2 class="text-xl">Label Table 的意義</h2>
+      <p class="text-s text-grey-500">從 Hive 讀取前處理資訊 (Profiling Table)，並依此篩選資料表與欄位。亦可能需要進行前處理補算任務 </p>
+      <p class="text-s text-grey-500">從 Hive 讀取特徵蒐集所需資料表 (FeatureTable) 與使用者提供之資料表 (Label Table)，並進行分組、抽樣</p>
+    
+    
   </div>
 </div>
 

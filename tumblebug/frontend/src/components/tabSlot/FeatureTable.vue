@@ -2,7 +2,7 @@
 <div class="featureTableWrapper">
   <div class="configBlocks mr-6">
     <div class="configBlock mb-10">
-      <div class="configTitle">The databases and tables to search</div>
+      <div class="configTitle">設定您要搜尋的資料庫與資料表範圍</div>
       <div class="configContents">
         <div class="configContent">
           <Textarea
@@ -26,7 +26,7 @@
         <div class="configContent">
           <div class="numberInputGroup mx-10">
             <div class="groupTitle">
-              <p class="mb-1">max num dataframes per selection</p>
+              <p class="mb-1">每組最大的資料表數量</p>
             </div>
             <NumberInput
               :config="numberConfig"
@@ -38,10 +38,13 @@
       </div>
     </div>
     <div class="configBlock">
-      <div class="configTitle">Feature column filters</div>
+      <div class="configTitle">特徵欄位篩選條件</div>
+      
+      
       <div class="configContents">
         <div class="configContent">
           <div class="groupFrame mb-8" data-title="Data">
+            <p class="text-xs py-2 text-grey-500">空值比率門檻，超過設定比率的欄位會被濾掉，不納入特徵搜尋流程</p>
             <NumberInput
               :config="dateTypeConfig"
               :isDisabled="dateTypeDisabled"
@@ -49,6 +52,7 @@
             />
           </div>
           <div class="groupFrame mb-8" data-title="Time">
+            <p class="text-xs py-2 text-grey-500">空值比率門檻，超過設定比率的欄位會被濾掉，不納入特徵搜尋流程</p>
             <NumberInput
               :config="timeTypeConfig"
               :isDisabled="timeTypeDisabled"
@@ -56,6 +60,7 @@
             />
           </div>
           <div class="groupFrame mb-8" data-title="Numerical">
+            <p class="text-xs py-2 text-grey-500">空值比率門檻，超過設定比率的欄位會被濾掉，不納入特徵搜尋流程</p>
             <NumberInput
               :config="numericalTypeConfig"
               :isDisabled="numericalTypeDisabled"
@@ -65,6 +70,7 @@
         </div>
         <div class="configContent">
           <div class="groupFrame mx-4" data-title="Boolean">
+            <p class="text-xs py-2 text-grey-500">空值比率門檻，超過設定比率的欄位會被濾掉，不納入特徵搜尋流程</p>
             <NumberInput
               :config="booleanTypeConfig"
               :isDisabled="booleanTypeDisabled"
@@ -74,18 +80,21 @@
         </div>
         <div class="configContent">
           <div class="groupFrame flex flex-col" data-title="Categorical">
+            <p class="text-xs py-2 text-grey-500">空值比率門檻，超過設定比率的欄位會被濾掉，不納入特徵搜尋流程</p>
             <NumberInput
               :config="categoricalTypeConfig"
               :isDisabled="categoricalTypeDisabled"
               @changed="getCategoricalResult"
               class="mb-4"
             />
+            <p class="text-xs py-2 text-grey-500">最高相異值數量，超過門檻者會被濾掉</p>
             <NumberInput
               :config="numDistinctTypeConfig"
               :isDisabled="numDistinctTypeDisabled"
               @changed="getNumDistinctResult"
               class="mb-4"
             />
+            <p class="text-xs py-2 text-grey-500">相異值比率，超過門檻者會被濾掉</p>
             <NumberInput
               :config="distinctTypeConfig"
               :isDisabled="distinctTypeDisabled"
@@ -124,23 +133,23 @@ const filterResults = reactive({
 })
 
 const textareaConfig1 = reactive({
-  textareaGroupTitle: "use datebases",
+  textareaGroupTitle: "要搜尋的資料庫",
   errorText: "請輸入正確格式",
-  placeholder: "請輸入指定格式",
+  placeholder: "例子: vp_bank, scjic, database5",
   validator: () => { console.log("validator") }
 })
 
 const textareaConfig2 = reactive({
-  textareaGroupTitle: "inclued tables",
+  textareaGroupTitle: "要搜尋的資料表",
   errorText: "請輸入正確格式",
-  placeholder: "請輸入指定格式",
+  placeholder: "例子: my_table, her_table, his_table",
   validator: () => { console.log("validator") }
 })
 
 const textareaConfig3 = reactive({
-  textareaGroupTitle: "exclued tables",
+  textareaGroupTitle: "不要搜尋的資料表",
   errorText: "請輸入正確格式",
-  placeholder: "請輸入指定格式",
+  placeholder: "例子: not_my_table, not_her_table, not_his_table",
   validator: () => { console.log("validator") }
 })
 

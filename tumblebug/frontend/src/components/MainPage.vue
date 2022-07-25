@@ -56,12 +56,12 @@ const logout = async () => {
 }
 
 const tabList = [
-  "Env",
+  "Spark Settings",
   "Label Table",
   "Feature Table",
   "Key Table",
   "Export", "Excute",
-  "Code"
+  "Code Preview"
 ]
 
 </script>

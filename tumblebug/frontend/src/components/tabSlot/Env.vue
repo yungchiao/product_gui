@@ -107,7 +107,7 @@ const results = reactive({
   key5: ""
 })
 
-const checkboxName = "動態調整資料配置"
+const checkboxName = "動態調整資源配置"
 const isCheckboxDisabled = ref<boolean>(false)
 const isChecked = ref<boolean>(false)
 const getState = (val: boolean) => isChecked.value = val

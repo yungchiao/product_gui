@@ -18,7 +18,7 @@
       @changed="getResult3"
     />
   </div>
-  <div class="configDes">Lorem ipsum dolor, sit amet consectetur adipisicing elit. Fuga officiis ab non architecto saepe. Totam quasi dolor cumque hic sapiente soluta, neque ab eius laboriosam deserunt facere ullam odit. Eos hic omnis ullam ratione architecto aspernatur delectus vel reprehenderit, eius cupiditate perferendis dolore ipsam qui reiciendis dicta, libero nostrum saepe velit maiores nam tempora consectetur. Enim, laboriosam eius. Aspernatur, quo veniam delectus vel quasi illum iste similique consectetur doloribus magnam voluptate omnis a. Ut officiis earum nulla, maiores impedit expedita aspernatur omnis suscipit eius modi dolor! Ipsam voluptates magni tempora, quae distinctio quis exercitationem animi labore voluptas id deserunt sit?</div>
+  <div class="configDes">根據使用者提供的目標欄位(如: 客戶 Id) 聚合其他資料表，產生最後的特徵列表</div>
 </div>
 </template>
 
@@ -33,23 +33,23 @@ const results = reactive({
 })
 
 const config1 = reactive({
-  textareaGroupTitle: "full table name",
+  textareaGroupTitle: "完整資料表名稱",
   errorText: "請輸入正確格式",
-  placeholder: "請輸入指定格式",
+  placeholder: "例子: vp_bank.temp123",
   validator: () => { console.log("validator") }
 })
 
 const config2 = reactive({
-  textareaGroupTitle: "target id column name",
+  textareaGroupTitle: "目標 ID 欄位名稱",
   errorText: "請輸入正確格式",
-  placeholder: "請輸入指定格式",
+  placeholder: "例子: customer_id",
   validator: () => { console.log("validator") }
 })
 
 const config3 = reactive({
-  textareaGroupTitle: "time column name",
+  textareaGroupTitle: "特徵資料的時間區間",
   errorText: "請輸入正確格式",
-  placeholder: "請輸入指定格式",
+  placeholder: "例子: 202207(yyyymm)",
   validator: () => { console.log("validator") }
 })
 
