@@ -55,10 +55,6 @@ const props = defineProps({
   state: {
     type: String,
     default: ""
-  },
-  active: {
-    type: Boolean,
-    default: false
   }
 })
 
