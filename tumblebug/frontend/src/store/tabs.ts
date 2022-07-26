@@ -5,7 +5,7 @@ export const useTabsStore = defineStore('tabs', {
     curTabIdx: 0
   }),
   actions: {
-    changeCurTabIdx(idx: any) {
+    changeCurTabIdx(idx: number) {
       this.curTabIdx = idx
     }
   }

@@ -1,6 +1,6 @@
 <template>
 <div>
-  <TabGroup :selectedIndex="selectedIndex">
+  <TabGroup :selectedIndex="getSelected" @change="updateActiveTab">
     <TabList>
       <Tab
         v-slot="{ selected }"
@@ -17,7 +17,7 @@
     </TabList>
 
     <TabPanels>
-      <TabPanel v-for="(tab, idx) in tabList">
+      <TabPanel v-for="(_, idx) in tabList">
         <slot :name="idx + 1"></slot>
       </TabPanel>
     </TabPanels>
@@ -27,7 +27,7 @@
 </template>
 
 <script lang="ts" setup>
-import { toRefs } from 'vue'
+import { toRefs, computed } from 'vue'
 import {
   TabGroup,
   TabList,
@@ -46,8 +46,22 @@ const props = defineProps({
     default: 0
   }
 })
+const emits = defineEmits(["curTabIdx"])
 
 const { tabList, selectedIndex } = toRefs(props)
+
+const getSelected = computed(() => {
+  const result =
+    (selectedIndex.value > tabList.value.length - 1) ||
+    (selectedIndex.value < 1) ?
+      undefined : selectedIndex.value
+
+  return result 
+})
+
+const updateActiveTab = (index: number) => {
+  emits("curTabIdx", index)
+}
 
 </script>
 

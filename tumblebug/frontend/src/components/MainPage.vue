@@ -13,7 +13,11 @@
   </div>
 
   <div class="tabsWrapper">
-    <Tabs :tabList="tabList" :selectedIndex="selectedIndex">
+    <Tabs
+      :tabList="tabList"
+      :selectedIndex="selectedIndex"
+      @curTabIdx="updateCurTabIdx"
+    >
       <template #1> <Env /> </template>
       <template #2> <LableTable /> </template>
       <template #3> <FeatureTable /> </template>
@@ -49,6 +53,7 @@ const { name } = route.params
 
 const isLogin = computed(() => auth.isLogin)
 const selectedIndex = computed(() => tabs.curTabIdx)
+const updateCurTabIdx = (val: number) => tabs.changeCurTabIdx(val)
 
 const logout = async () => {
   await auth.logout()
