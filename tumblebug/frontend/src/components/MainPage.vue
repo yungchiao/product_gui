@@ -56,7 +56,7 @@ const logout = async () => {
 }
 
 const tabList = [
-  "Spark Settings",
+  "Spark Configs",
   "Label Table",
   "Feature Table",
   "Key Table",
@@ -69,7 +69,7 @@ const tabList = [
 <style scoped>
 .nav {
   @apply
-    flex justify-between mb-10 w-full
+    flex justify-between w-full
     items-center shadow-lg px-8 py-4 rounded;
 }
 
@@ -106,7 +106,7 @@ const tabList = [
 }
 
 .tabsWrapper {
-  @apply shadow-lg px-14 py-6 my-6 rounded-lg;
+  @apply shadow-lg px-14 py-0 my-6 rounded-lg;
 }
 
 .pageTitle {

@@ -1,6 +1,6 @@
 <template>
 <div class="codeWrapper">
-  <div class="pageTitle">Result (Vallina Python)</div>
+  <div class="pageTitle">原始碼 (Python 3.6+)</div>
   <div class="snippetFrame" v-if="code !== ''">
     <code>
       {{ code }}

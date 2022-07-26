@@ -16,31 +16,35 @@
     <div class="startPageInner">
       <div class="projectStartGroup">
         <div class="group mb-10">
-          <p class="mb-2">Project Name</p>
+          <h3 class="mb-2 text-2xl">建立新專案</h3>
           <div class="flex justify-between items-center">
             <div class="inputGroup">
               <input
                 type="text"
                 v-model="projectName"
                 @change="verifyName"
+                class="h-10"
                 :class="{ 'isError': isError }"
-                placeholder="project id or project name"
+                placeholder="專案名稱"
               />
               <div class="errorTip" :class="{ 'show': isError }">
                 <div class="material"></div>
                 <p>請輸入英文、中文...</p>
               </div>
             </div>
-            <button class="startBtn" @click="createProject">Start</button>
+            <button class="startBtn" @click="createProject">開始</button>
           </div>
         </div>
         <div class="group">
-          <p class="mb-2">Or, you can import on existed project settings</p>
-          <button class="importBtn">Import</button>
+          <h4 class="mb-2 text-xl text-grey-500">或者，您可輸入之前的專案檔</h4>
+          <button class="importBtn">引入</button>
         </div>
       </div>
       <div class="projectDesGroup">
-        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Dolore laudantium facere modi? Sapiente, eos neque? Omnis deleniti doloribus ab repellat molestiae sed aut esse fuga rerum sequi id a libero consequuntur eligendi, unde quam qui atque ullam vero totam ad repellendus, architecto recusandae. Dolorem expedita nisi rem aut molestiae dolor sapiente similique, ipsa porro modi laborum? Nulla quisquam quaerat harum dicta. Maiores consequuntur ratione quis cumque suscipit. Sed, hic itaque nihil possimus distinctio mollitia, voluptates nulla officia qui officiis, eum nisi optio dolorum excepturi dolore voluptatem? Possimus repellat commodi nobis voluptatum, voluptatem, beatae nihil quam animi eius deserunt numquam aliquam?</p>
+        <h3 class="text-2xl">Tumblebug - 自動化大規模特徵搜尋工具</h3>
+        <p class="text-grey-400 text-lg">他可以協助我們處理分析師在進行分析前，經常需要花費大量時間從資料庫中搜尋適合的資料表。而全行環境中數量龐大的資料表也讓分析師們在做特徵搜尋時只能著重在特定的資料表上，忽略了潛在有用的資料表。
+ 分析專案中，資料盤點常有重工的情形，例如：多人盤點各自的資料集合，產出不同的特徵集合，需要再整合一次。
+ 分析師必須人工發現變數與標籤關係，例如：correlation。</p>
       </div>
     </div>
   </div>
@@ -121,7 +125,7 @@ input.isError {
 
 .nav {
   @apply
-    flex justify-between mb-10 w-full
+    flex justify-between w-full
     items-center shadow-lg px-8 py-4 rounded;
 }
 
@@ -167,7 +171,7 @@ input.isError {
   @apply
     border-2 border-black px-8 py-1
     hover:bg-black hover:text-white
-    duration-300;
+    duration-300 h-10;
 }
 
 .errorTip {
