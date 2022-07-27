@@ -19,7 +19,7 @@
       @curTabIdx="updateCurTabIdx"
     >
       <template #1> <Env /> </template>
-      <template #2> <LableTable /> </template>
+      <template #2> <LabelTable /> </template>
       <template #3> <FeatureTable /> </template>
       <template #4> <KeyTable /> </template>
       <template #5> <Export /> </template>
@@ -40,7 +40,7 @@ import {
   Export,
   FeatureTable,
   KeyTable,
-  LableTable,
+  LabelTable,
   Code
 } from '../components/tabSlot'
 import { useTabsStore, useAuthStore } from '../store'
@@ -57,7 +57,10 @@ const updateCurTabIdx = (val: number) => tabs.changeCurTabIdx(val)
 
 const logout = async () => {
   await auth.logout()
-  if (!isLogin.value) router.push('/login') 
+  if (!isLogin.value) {
+    tabs.changeCurTabIdx(0)
+    router.replace({ path: '/login'})
+  }
 }
 
 const tabList = [

@@ -54,9 +54,10 @@
 <script lang="ts" setup>
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { useAuthStore } from '../store'
+import { useAuthStore, useTabsStore } from '../store'
 
 const auth = useAuthStore()
+const tabs = useTabsStore()
 const router = useRouter()
 
 const projectName = ref<string>("")
@@ -75,7 +76,7 @@ const createProject = () => {
   verifyName()
   if (isError.value) return
 
-  router.push(
+  router.replace(
     {
       name: 'mainPage',
       params: { name: projectName.value }
@@ -87,7 +88,10 @@ const isLogin = computed(() => auth.isLogin)
 
 const logout = async () => {
   await auth.logout()
-  if (!isLogin.value) router.push('/login')
+  if (!isLogin.value) {
+    tabs.changeCurTabIdx(0)
+    router.replace({ path: '/login'})
+  }
 }
 
 </script>
