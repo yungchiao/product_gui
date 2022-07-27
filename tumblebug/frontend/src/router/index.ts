@@ -1,41 +1,47 @@
-import { createRouter, createWebHistory, RouteRecordRaw, useRouter } from 'vue-router'
-import { Login } from '../../../../common/frontend/src/components'
-import StartPage from '../components/StartPage.vue'
-import MainPage from '../components/MainPage.vue'
+import {
+  createRouter,
+  createWebHistory,
+  RouteRecordRaw,
+  useRouter
+} from 'vue-router'
+
 import { useAuthStore } from '../store'
-import App from '../App.vue'
 
 const routes: Array<RouteRecordRaw> = [
   {
-    path: '/',
-    name: 'home',
-    component: App
-  },
-  {
-    path: "/login",
-    name: "login",
-    component: Login,
-    props: () => {
-      const { login, isLogin } = useAuthStore()
-      const router = useRouter()
-      const params = {
-        login,
-        isLogin,
-        router
+    path: "/",
+    name: "home",
+    component: () => import("../App.vue"),
+    children: [
+      {
+        path: "/login",
+        name: "login",
+        component: () => import("../../../../common/frontend/src/components/Login.vue"),
+        props: () => {
+          const { login, isLogin } = useAuthStore()
+          const router = useRouter()
+          const params = {
+            login,
+            isLogin,
+            router
+          }
+          
+          return { params }
+        }
+      },
+      {
+        path: "/startPage",
+        name: "startPage",
+        component: () => import("../components/StartPage.vue"),
+        meta: { requiresAuth: true }
+      },
+      {
+        path: "/mainPage",
+        name: "mainPage",
+        component: () => import("../components/MainPage.vue"),
+        meta: { requiresAuth: true }
       }
-      
-      return { params }
-    }
-  },
-  {
-    path: "/startPage",
-    name: "startPage",
-    component: StartPage
-  },
-  {
-    path: "/mainPage",
-    name: "mainPage",
-    component: MainPage
+    ]
   }
 ]
 
@@ -44,9 +50,15 @@ const router = createRouter({
   routes
 })
 
-// router.beforeEach((to, from) => {
-//   console.log('to', to)
-//   console.log('from', from)
-// })
+router.beforeEach((to, from) => {
+  const auth = useAuthStore()
+  if (to.meta.requiresAuth) {
+    if (!auth.isLogin) {
+      router.push("/login")
+
+      return false
+    }
+  }
+})
 
 export default router
