@@ -8,6 +8,13 @@
 </template>
 
 <script lang="ts" setup>
+// import MainPage from './components/MainPage.vue'
+import { useRouter } from "vue-router"
+
+const router = useRouter()
+
+router.push("/login")
+
 </script>
 
 <style scoped>

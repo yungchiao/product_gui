@@ -1,14 +1,272 @@
 <template>
-<p>FeatureTable Component</p>
+<div class="featureTableWrapper">
+  <div class="configBlocks mr-6">
+    <div class="configBlock mb-10">
+      <div class="configTitle">設定您要搜尋的資料庫與資料表範圍</div>
+      <div class="configContents">
+        <div class="configContent">
+          <Textarea
+            :config="textareaConfig1"
+            :isDisabled="textareaDisabled1"
+            @changed="getTextareaResult1"
+            class="mb-4"
+          />
+          <Textarea
+            :config="textareaConfig2"
+            :isDisabled="textareaDisabled2"
+            @changed="getTextareaResult2"
+            class="mb-4"
+          />
+          <Textarea
+            :config="textareaConfig3"
+            :isDisabled="textareaDisabled3"
+            @changed="getTextareaResult3"
+          />
+        </div>
+        <div class="configContent">
+          <div class="numberInputGroup mx-10">
+            <div class="groupTitle">
+              <p class="mb-1">每組最大的資料表數量</p>
+            </div>
+            <NumberInput
+              :config="numberConfig"
+              :isDisabled="numDisabled"
+              @changed="getNumResult"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="configBlock">
+      <div class="configTitle">特徵欄位篩選條件</div>
+      
+      
+      <div class="configContents">
+        <div class="configContent">
+          <div class="groupFrame mb-8" data-title="Data">
+            <p class="text-xs py-2 text-grey-500">空值比率門檻，超過設定比率的欄位會被濾掉，不納入特徵搜尋流程</p>
+            <NumberInput
+              :config="dateTypeConfig"
+              :isDisabled="dateTypeDisabled"
+              @changed="getDateTypeResult"
+            />
+          </div>
+          <div class="groupFrame mb-8" data-title="Time">
+            <p class="text-xs py-2 text-grey-500">空值比率門檻，超過設定比率的欄位會被濾掉，不納入特徵搜尋流程</p>
+            <NumberInput
+              :config="timeTypeConfig"
+              :isDisabled="timeTypeDisabled"
+              @changed="getTimeTypeResult"
+            />
+          </div>
+          <div class="groupFrame mb-8" data-title="Numerical">
+            <p class="text-xs py-2 text-grey-500">空值比率門檻，超過設定比率的欄位會被濾掉，不納入特徵搜尋流程</p>
+            <NumberInput
+              :config="numericalTypeConfig"
+              :isDisabled="numericalTypeDisabled"
+              @changed="getNumericalResult"
+            />
+          </div>
+        </div>
+        <div class="configContent">
+          <div class="groupFrame mx-4" data-title="Boolean">
+            <p class="text-xs py-2 text-grey-500">空值比率門檻，超過設定比率的欄位會被濾掉，不納入特徵搜尋流程</p>
+            <NumberInput
+              :config="booleanTypeConfig"
+              :isDisabled="booleanTypeDisabled"
+              @changed="getBooleanTypeResult"
+            />
+          </div>
+        </div>
+        <div class="configContent">
+          <div class="groupFrame flex flex-col" data-title="Categorical">
+            <p class="text-xs py-2 text-grey-500">空值比率門檻，超過設定比率的欄位會被濾掉，不納入特徵搜尋流程</p>
+            <NumberInput
+              :config="categoricalTypeConfig"
+              :isDisabled="categoricalTypeDisabled"
+              @changed="getCategoricalResult"
+              class="mb-4"
+            />
+            <p class="text-xs py-2 text-grey-500">最高相異值數量，超過門檻者會被濾掉</p>
+            <NumberInput
+              :config="numDistinctTypeConfig"
+              :isDisabled="numDistinctTypeDisabled"
+              @changed="getNumDistinctResult"
+              class="mb-4"
+            />
+            <p class="text-xs py-2 text-grey-500">相異值比率，超過門檻者會被濾掉</p>
+            <NumberInput
+              :config="distinctTypeConfig"
+              :isDisabled="distinctTypeDisabled"
+              @changed="getDistinctResult"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="configDes">
+    Lorem ipsum dolor sit amet consectetur adipisicing elit. Repudiandae, accusantium temporibus molestiae optio excepturi qui harum iusto amet. Illum earum perspiciatis quia maiores possimus non minus delectus harum exercitationem repudiandae vitae ab maxime temporibus cupiditate, numquam eaque adipisci in distinctio vel commodi quasi accusantium minima? Voluptate asperiores consectetur iste autem modi ducimus eum est velit voluptates quas? Sequi deleniti eius doloremque qui inventore laborum labore et. Sit quaerat placeat odit, at cupiditate, sunt minima perspiciatis pariatur dolore architecto commodi, similique natus porro. Natus repellat doloribus nihil itaque totam dolor aspernatur, consectetur possimus odit id hic fugiat porro velit molestiae qui?
+  </div>
+</div>
 </template>
 
-<script lang="ts">
-import { defineComponent } from 'vue'
+<script lang="ts" setup>
+import { ref, reactive } from 'vue'
+import { Textarea, TextInput, NumberInput } from '../../../../../common/frontend/src/components'
 
-export default defineComponent({
-  name: "FeatureTable",
-  setup() {
-
-  }
+const searchResults = reactive({
+  key1: "",
+  key2: "",
+  key3: "",
+  key4: 0
 })
+
+const filterResults = reactive({
+  key1: "",
+  key2: "",
+  key3: "",
+  key4: "",
+  key5: "",
+  key6: "",
+  key7: ""
+})
+
+const textareaConfig1 = reactive({
+  textareaGroupTitle: "要搜尋的資料庫",
+  errorText: "請輸入正確格式",
+  placeholder: "例子: vp_bank, scjic, database5",
+  validator: () => { console.log("validator") }
+})
+
+const textareaConfig2 = reactive({
+  textareaGroupTitle: "要搜尋的資料表",
+  errorText: "請輸入正確格式",
+  placeholder: "例子: my_table, her_table, his_table",
+  validator: () => { console.log("validator") }
+})
+
+const textareaConfig3 = reactive({
+  textareaGroupTitle: "不要搜尋的資料表",
+  errorText: "請輸入正確格式",
+  placeholder: "例子: not_my_table, not_her_table, not_his_table",
+  validator: () => { console.log("validator") }
+})
+
+const textareaDisabled1 = ref<boolean>(false)
+const textareaDisabled2 = ref<boolean>(false)
+const textareaDisabled3 = ref<boolean>(false)
+
+const getTextareaResult1 = (val: string) => {}
+const getTextareaResult2 = (val: string) => {}
+const getTextareaResult3 = (val: string) => {}
+
+const numberConfig = reactive({
+  min: 0,
+  max: 100,
+  step: 1
+})
+
+const num = ref<number>(0)
+
+const numDisabled = ref<boolean>(false)
+const getNumResult = (val: number) => { num.value = val }
+
+const dateTypeConfig = reactive({
+  min: 0.01,
+  max: 1,
+  step: 0.01
+})
+
+const timeTypeConfig = reactive({
+  min: 0.01,
+  max: 1,
+  step: 0.01
+})
+
+const numericalTypeConfig = reactive({
+  min: 0.01,
+  max: 1,
+  step: 0.01
+})
+
+const booleanTypeConfig = reactive({
+  min: 0.01,
+  max: 1,
+  step: 0.01
+})
+
+const categoricalTypeConfig = reactive({
+  min: 0.01,
+  max: 1,
+  step: 0.01
+})
+
+const numDistinctTypeConfig = reactive({
+  min: 0.01,
+  max: 1,
+  step: 0.01
+})
+
+const distinctTypeConfig = reactive({
+  min: 0.01,
+  max: 1,
+  step: 0.01
+})
+
+const dateTypeDisabled = ref<boolean>(false)
+const timeTypeDisabled = ref<boolean>(false)
+const numericalTypeDisabled = ref<boolean>(false)
+const booleanTypeDisabled = ref<boolean>(false)
+const categoricalTypeDisabled = ref<boolean>(false)
+const numDistinctTypeDisabled = ref<boolean>(false)
+const distinctTypeDisabled = ref<boolean>(false)
+
+const getDateTypeResult = (val: string) => {}
+const getTimeTypeResult = (val: string) => {}
+const getNumericalResult = (val: string) => {}
+const getBooleanTypeResult = (val: string) => {}
+const getCategoricalResult = (val: string) => {}
+const getNumDistinctResult = (val: string) => {}
+const getDistinctResult = (val: string) => {}
+
 </script>
+
+<style scoped>
+.featureTableWrapper {
+  min-width: 1540px;
+  width: 100%;
+  @apply py-12 px-14 flex;
+}
+
+.configContents {
+  @apply flex;
+}
+
+.configContent {
+  @apply flex flex-col;
+}
+
+.configTitle {
+  @apply mb-6 text-2xl font-normal;
+}
+
+.configDes {
+  @apply w-96;
+}
+
+.groupFrame {
+  width: 220px;
+  @apply
+    border-2 border-black
+    pt-6 px-2 pb-2 relative;
+}
+
+.groupFrame:after {
+  content: attr(data-title)" Type";
+  left: 6px;
+  @apply
+    bg-white px-2 -top-4 absolute
+    inline-block whitespace-nowrap;
+}
+</style>

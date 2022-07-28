@@ -2,7 +2,7 @@ import axios from 'axios'
 
 // axios instance
 const axiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_DEV_API_BASE_URL,
+  baseURL: import.meta.env.VITE_API_BASE_URL,
   timeout: 5000
 })
 

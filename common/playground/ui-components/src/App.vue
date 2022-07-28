@@ -295,7 +295,11 @@
 
   <div class="componentContainer login">
     <div class="componentName">Login Component</div>
-      <Login class="full-hidden" :class="{ 'full-open': loginOpen }" />
+      <Login
+        :params="loginParams"
+        class="full-hidden"
+        :class="{ 'full-open': loginOpen }"
+      />
       <div class="componentInnerBox">
         <button
           class="testButton z-50 relative"
@@ -487,6 +491,7 @@ const getTextareaResult = (val: string) => textareaResult.value = val
 
 // Login
 const loginOpen = ref<boolean>(false)
+const loginParams = reactive({})
 
 // Notifys
 const notifyType = ["verify", "fail", "stop"]

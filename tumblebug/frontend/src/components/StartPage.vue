@@ -1,48 +1,97 @@
 <template>
 <div class="startPageWrapper">
-  <p class="pageTitle">Tumblebug</p>
-  <a href="#" class="helpLink">Help</a>
-  <div class="startPageInner">
-    <div class="projectStartGroup">
-      <div class="group mb-10">
-        <p class="mb-2">Project Name</p>
-        <div class="flex justify-between items-center">
-          <div class="inputGroup">
-            <input
-              type="text"
-              v-model="projectName"
-              @change="verifyName"
-              :class="{ 'isError': isError }"
-              placeholder="project id or project name"
-            />
-            <div class="errorTip" :class="{ 'show': isError }">
-              <div class="material"></div>
-              <p>請輸入英文、中文...</p>
+  <div class="nav">
+    <div class="navTitle">
+      <img src="../assets/logo_32.png" alt="">
+      <div class="pageTitle">Tumblebug</div>
+    </div>
+    <div class="navBtns">
+      <a href="#" class="helpLink">Help</a>
+      <div class="fakeSlash"></div>
+      <a href="#" class="logoutBtn" @click="logout">Logout</a>
+    </div>
+  </div>
+
+  <div class="flex-box">
+    <div class="startPageInner">
+      <div class="projectStartGroup">
+        <div class="group mb-10">
+          <h3 class="mb-2 text-2xl">建立新專案</h3>
+          <div class="flex justify-between items-center">
+            <div class="inputGroup">
+              <input
+                type="text"
+                v-model="projectName"
+                @change="verifyName"
+                class="h-10"
+                :class="{ 'isError': isError }"
+                placeholder="專案名稱"
+              />
+              <div class="errorTip" :class="{ 'show': isError }">
+                <div class="material"></div>
+                <p>請輸入英文、中文...</p>
+              </div>
             </div>
+            <button class="startBtn" @click="createProject">開始</button>
           </div>
-          <button class="startBtn">Start</button>
+        </div>
+        <div class="group">
+          <h4 class="mb-2 text-xl text-grey-500">或者，您可輸入之前的專案檔</h4>
+          <button class="importBtn">引入</button>
         </div>
       </div>
-      <div class="group">
-        <p class="mb-2">Or, you can import on existed project settings</p>
-        <button class="importBtn">Import</button>
+      <div class="projectDesGroup">
+        <h3 class="text-2xl">Tumblebug - 自動化大規模特徵搜尋工具</h3>
+        <p class="text-grey-400 text-lg">他可以協助我們處理分析師在進行分析前，經常需要花費大量時間從資料庫中搜尋適合的資料表。而全行環境中數量龐大的資料表也讓分析師們在做特徵搜尋時只能著重在特定的資料表上，忽略了潛在有用的資料表。
+ 分析專案中，資料盤點常有重工的情形，例如：多人盤點各自的資料集合，產出不同的特徵集合，需要再整合一次。
+ 分析師必須人工發現變數與標籤關係，例如：correlation。</p>
       </div>
-    </div>
-    <div class="projectDesGroup">
-      <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Dolore laudantium facere modi? Sapiente, eos neque? Omnis deleniti doloribus ab repellat molestiae sed aut esse fuga rerum sequi id a libero consequuntur eligendi, unde quam qui atque ullam vero totam ad repellendus, architecto recusandae. Dolorem expedita nisi rem aut molestiae dolor sapiente similique, ipsa porro modi laborum? Nulla quisquam quaerat harum dicta. Maiores consequuntur ratione quis cumque suscipit. Sed, hic itaque nihil possimus distinctio mollitia, voluptates nulla officia qui officiis, eum nisi optio dolorum excepturi dolore voluptatem? Possimus repellat commodi nobis voluptatum, voluptatem, beatae nihil quam animi eius deserunt numquam aliquam?</p>
     </div>
   </div>
 </div>
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAuthStore, useTabsStore } from '../store'
+
+const auth = useAuthStore()
+const tabs = useTabsStore()
+const router = useRouter()
 
 const projectName = ref<string>("")
 const isError = ref<boolean>(false)
+
 const verifyName = () => {
   const regexp = /\d+/
-  isError.value = regexp.test(projectName.value)
+  const containNum = regexp.test(projectName.value)
+
+  if (containNum || projectName.value === "") {
+    isError.value = true
+  } else isError.value = false
+}
+
+const createProject = () => {
+  verifyName()
+  if (isError.value) return
+
+  router.replace(
+    {
+      name: 'mainPage',
+      params: { name: projectName.value }
+    }
+  )
+}
+
+const isLogin = computed(() => auth.isLogin)
+
+const logout = async () => {
+  await auth.logout()
+  if (!isLogin.value) {
+    tabs.changeCurTabIdx(0)
+    router.replace({ path: '/login'})
+  }
 }
 
 </script>
@@ -58,27 +107,56 @@ input {
 input.isError {
   @apply border-alert;
 }
+
 .startPageWrapper {
   @apply
     fixed left-0 top-0 w-screen h-screen
-    flex justify-center items-center;
+    flex items-center flex-col;
+}
+
+.flex-box {
+  height: calc(100vh - 72px);
+  @apply flex justify-center items-center my-6;
 }
 
 .startPageInner {
-  @apply w-3/5 flex justify-between;
+  min-width: 1540px;
+  width: 100%;
+  @apply
+    w-3/5 flex justify-between h-full
+    items-center shadow-lg px-28 rounded-lg;
+}
+
+.nav {
+  @apply
+    flex justify-between w-full
+    items-center shadow-lg px-8 py-4 rounded;
+}
+
+.navTitle {
+  @apply flex justify-center items-center;
+}
+
+.navTitle img {
+  @apply w-10 h-10 mr-4;
+}
+
+.navBtns {
+  @apply flex items-center
+}
+
+.navBtns a {
+  @apply decoration-2 underline;
+}
+
+.fakeSlash {
+  width: 2px;
+  height: 16px;
+  @apply mx-4 bg-black;
 }
 
 .pageTitle {
-  top: 5%;
-  left: 5%;
-  @apply text-4xl font-bold absolute;
-}
-
-.helpLink {
-  right: 5%;
-  top: 5%;
-  text-decoration: revert;
-  @apply text-primary text-2xl absolute;
+  @apply text-2xl font-semibold;
 }
 
 .projectStartGroup {
@@ -97,7 +175,7 @@ input.isError {
   @apply
     border-2 border-black px-8 py-1
     hover:bg-black hover:text-white
-    duration-300;
+    duration-300 h-10;
 }
 
 .errorTip {
@@ -123,4 +201,5 @@ input.isError {
     left-1/2 -translate-x-1/2
     rotate-45;
 }
+
 </style>
