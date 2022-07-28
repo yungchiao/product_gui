@@ -31,6 +31,12 @@ docker-build-demo:
 docker-build-gui-playground:
 	docker build . -f ci/Dockerfile-ui-playground -t ${IMG_ID_GUI_PLAYGROUND}:${TAG}
 
+docker-build-gui-tumblebug:
+	docker build . -f ci/Dockerfile-ui-tumblebug -t ${IMG_ID_TUMBLEBUG}:${TAG}
+
+docker-run-gui-tumblebug:
+	docker run -p 8080:8080 ${IMG_ID_TUMBLEBUG}:latest
+
 # Prerequistes - push images
 # ============================================
 # 1. gcloud auth login
@@ -44,6 +50,8 @@ docker-push-demo:
 docker-push-gui-playground:
 	docker push ${IMG_ID_GUI_PLAYGROUND}:${TAG}
 
+docker-push-gui-tumblebug:
+	docker push ${IMG_ID_TUMBLEBUG}:${TAG}
 
 
 # Call gcloud CLI to deploy the image you just made.
@@ -55,3 +63,6 @@ docker-deploy-demo:
 
 docker-deploy-gui-playground:
 	gcloud run deploy product-gui-playground --image=${IMG_ID_GUI_PLAYGROUND}:${TAG}
+
+docker-deploy-gui-tumblebug:
+	gcloud run deploy product-gui-tumblebug --image=${IMG_ID_TUMBLEBUG}:${TAG}

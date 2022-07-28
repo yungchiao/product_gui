@@ -1,6 +1,7 @@
 from collections import UserDict
 import logging
 from sys import prefix
+from datetime import datetime
 from typing import AnyStr
 
 from flask import Blueprint
@@ -77,4 +78,7 @@ def generate():
             'reason': 'can not generate code snippet.'
         }
 
+@bp.route("/health", methods=['GET'])
+def healthy_check():
+    return {'status': 'ok', 'datetime': datetime.now().isoformat()}
 

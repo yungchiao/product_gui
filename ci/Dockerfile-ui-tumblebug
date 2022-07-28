@@ -1,0 +1,48 @@
+# --- Build the backend lab production API  ---
+FROM python:3.7-slim-buster AS backend-common-wheel
+
+# 這裡應要 build backend common api 產出 wheel file
+WORKDIR /src
+
+COPY ./common/backend ./
+# RUN pip3 install -r requirements.txt
+RUN pip3 install build
+RUN python3 -m build
+# ==>  {WORKDIR}/dist 
+
+
+# # --- Build the frontend ---
+FROM node:12-buster-slim as frontend
+
+WORKDIR /src
+COPY ./common/frontend/ ./common/frontend
+COPY ./tumblebug/frontend/ ./tumblebug/frontend
+# install vue, vite AND project file
+# NOTE: we should maintain the source project structures to ensure module lookup path is correct.
+RUN cd ./common/frontend; npm install
+RUN cd ./common/frontend; npm run build
+RUN cd ./tumblebug/frontend; npm install
+RUN cd ./tumblebug/frontend; npm run build production
+
+# ------ Built Flask and deploy frontend build into Flask static website ---------
+FROM python:3.7-slim-buster as web-server
+
+WORKDIR /src
+# copy commons and install it
+COPY --from=backend-common-wheel /src ./common
+RUN cd ./common; pip3 install .
+
+# build product backend
+COPY ./tumblebug/backend ./api
+RUN cd ./api; pip3 install -r requirements.txt
+RUN cd ./api; pip3 install . 
+COPY ./tumblebug/backend/entrypoint.py .
+
+
+# deploy frontend build into webserver
+COPY --from=frontend src/tumblebug/frontend/dist ./static
+
+# start gunicorn
+# the default PORT to be listened is 8080 by Cloud Run
+# https://cloud.google.com/run/docs/container-contract#port
+ENTRYPOINT ["/bin/bash","-c","gunicorn -w 3 --bind 0.0.0.0:8080 --access-logfile - entrypoint:app"]
