@@ -1,23 +1,6 @@
 <template>
 <div class="notifyWrapper">
   <div class="notifyInner">
-    <template v-if="state === 'verify'">
-      <svg
-        class="spinner"
-        width="40px"
-        height="40px"
-        viewBox="0 0 66 66"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <circle
-          class="path"
-          fill="none"
-          stroke-width="6"
-          stroke-linecap="round"
-          cx="33" cy="33" r="30"></circle>
-      </svg>
-      <p>系統驗證中...</p>
-    </template>
     <template v-if="state === 'fail' || state === 'stop'">
       <svg
         class="exclamation"
@@ -49,16 +32,15 @@
 </template>
 
 <script lang="ts" setup>
-import { toRefs } from 'vue'
-
 const props = defineProps({
-  state: {
-    type: String,
-    default: ""
+  params: {
+    type: Object,
+    required: true
   }
 })
 
-const { state } = toRefs(props)
+const { route } = props.params
+const state = route.params.state
 
 </script>
 
@@ -74,14 +56,6 @@ p {
     text-2xl z-50 bg-white;
 }
 
-.notifyWrapper.active {
-  @apply opacity-100 visible;
-}
-
-.active {
-  @apply opacity-100 visible;
-}
-
 .notifyInner {
   width: 600px;
   @apply
@@ -89,42 +63,8 @@ p {
     items-center flex-col;
 }
 
-.spinner {
-  animation: rotator 1.4s linear infinite;
-}
-
 .exclamation {
   @apply w-20 h-20
-}
-
-@keyframes rotator {
-	0% {
-		transform: rotate(0deg);
-	}
-	100% {
-		transform: rotate(270deg);
-	}
-}
-
-.path {
-  @apply stroke-primary origin-center;
-  stroke-dasharray: 187;
-  stroke-dashoffset: 0;
-  animation: dash 1.4s ease-in-out infinite;
-}
-
-@keyframes dash {
-  0% {
-    stroke-dashoffset: 187;
-  }
-  50% {
-    stroke-dashoffset: 46.75;
-    transform: rotate(135deg);
-  }
-  100% {
-    stroke-dashoffset: 187;
-    transform: rotate(380deg);
-  }
 }
 
 .systemText {

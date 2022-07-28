@@ -16,6 +16,7 @@ import Textarea from './Textarea.vue'
 import TextInput from './TextInput.vue'
 import ToolTips from './ToolTips.vue'
 import Upload from './Upload.vue'
+import Verify from './Verify.vue'
 
 export {
   Buttons,
@@ -35,5 +36,6 @@ export {
   Textarea,
   TextInput,
   ToolTips,
-  Upload
+  Upload,
+  Verify
 }
