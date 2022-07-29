@@ -6,7 +6,7 @@
 import os
 
 # Lab product backend usage
-DEFAULT_API_PORT = os.getenv("DEFAULT_API_PORT", "4400")
+DEFAULT_API_PORT = os.getenv("DEFAULT_API_PORT", 4400)
 DEPLOYMENT_MODE = os.getenv("DEPLOYMENT_MODE", "standalone")
 DEPLOYMENT_TARGET = os.getenv("DEPLOYMENT_TARGET", "development")
 ENALBE_ANONYMOUS_USER = os.getenv("ENALBE_ANONYMOUS_USER", "true").lower() == "true"

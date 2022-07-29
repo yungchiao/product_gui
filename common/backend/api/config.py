@@ -23,13 +23,15 @@ class Config:
     """
 
     def __init__(
-        self, mode: str, env: str, port: int, enable_anonymous_user: bool = False, enable_cors: bool = False
+        self, mode: str, env: str, port: int, enable_anonymous_user: bool = False, enable_cors: bool = False,
+        static_folder: str = None
     ):
         self.mode = mode if mode else Mode.Standalone
         self.env = env if env else Env.Dev
         self.port = int(port)
         self.enable_anonymous_user = enable_anonymous_user
         self.enable_cors = enable_cors
+        self.static_folder = static_folder
 
     def from_env():
         """constructs a config object from environment variables. see settings.py"""

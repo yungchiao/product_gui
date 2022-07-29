@@ -11,13 +11,13 @@ IMG_ID_DEMO ?= asia.gcr.io/dataecolab-lab/product-gui-demo
 IMG_ID_GUI_PLAYGROUND ?= asia.gcr.io/dataecolab-lab/product-gui-playground
 
 # Tumblebug
-IMG_ID_TUMBLEBUG ?= asia.gcr.io/product-gui-tumblebug
+IMG_ID_TUMBLEBUG ?= asia.gcr.io/dataecolab-lab/product-gui-tumblebug
 
 # Mole
-IMG_ID_MOLE ?= asia.gcr.io/product-gui-mole
+IMG_ID_MOLE ?= asia.gcr.io/dataecolab-lab/product-gui-mole
 
 # Beaver
-IMG_ID_BEAVER ?= asia.gcr.io/product-gui-beaver
+IMG_ID_BEAVER ?= asia.gcr.io/dataecolab-lab/product-gui-beaver
 
 
 # run all build targets
@@ -30,6 +30,12 @@ docker-build-demo:
 
 docker-build-gui-playground:
 	docker build . -f ci/Dockerfile-ui-playground -t ${IMG_ID_GUI_PLAYGROUND}:${TAG}
+
+docker-build-gui-tumblebug:
+	docker build . -f ci/Dockerfile-ui-tumblebug -t ${IMG_ID_TUMBLEBUG}:${TAG}
+
+docker-run-gui-tumblebug:
+	docker run -p 8080:8080 ${IMG_ID_TUMBLEBUG}:latest
 
 # Prerequistes - push images
 # ============================================
@@ -44,6 +50,8 @@ docker-push-demo:
 docker-push-gui-playground:
 	docker push ${IMG_ID_GUI_PLAYGROUND}:${TAG}
 
+docker-push-gui-tumblebug:
+	docker push ${IMG_ID_TUMBLEBUG}:${TAG}
 
 
 # Call gcloud CLI to deploy the image you just made.
@@ -55,3 +63,6 @@ docker-deploy-demo:
 
 docker-deploy-gui-playground:
 	gcloud run deploy product-gui-playground --image=${IMG_ID_GUI_PLAYGROUND}:${TAG}
+
+docker-deploy-gui-tumblebug:
+	gcloud run deploy product-gui-tumblebug --image=${IMG_ID_TUMBLEBUG}:${TAG}

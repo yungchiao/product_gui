@@ -43,7 +43,8 @@ def create_app(*, name: str, config: Config) -> Flask:
 
     API.init(config)
 
-    _app = Flask(__name__)
+    _app = Flask(__name__, static_folder=config.static_folder, static_url_path='')
+    logger.info(f'serving static files at {config.static_folder}')
     _app.secret_key = APP_SECRET_KEY
     if APP_SECRET_KEY is None:
         logger.warning(
