@@ -11,13 +11,13 @@ IMG_ID_DEMO ?= asia.gcr.io/dataecolab-lab/product-gui-demo
 IMG_ID_GUI_PLAYGROUND ?= asia.gcr.io/dataecolab-lab/product-gui-playground
 
 # Tumblebug
-IMG_ID_TUMBLEBUG ?= asia.gcr.io/product-gui-tumblebug
+IMG_ID_TUMBLEBUG ?= asia.gcr.io/dataecolab-lab/product-gui-tumblebug
 
 # Mole
-IMG_ID_MOLE ?= asia.gcr.io/product-gui-mole
+IMG_ID_MOLE ?= asia.gcr.io/dataecolab-lab/product-gui-mole
 
 # Beaver
-IMG_ID_BEAVER ?= asia.gcr.io/product-gui-beaver
+IMG_ID_BEAVER ?= asia.gcr.io/dataecolab-lab/product-gui-beaver
 
 
 # run all build targets
