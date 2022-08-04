@@ -9,7 +9,6 @@ DEFAULT_TEMPLATES_DIR = "./tests/"
 class TestTbCodeGenEngine:
     def setup_method(self, method):
         self.engine = CodeGenFactory().get_engine()
-        self.engine.set_template_dir(DEFAULT_TEMPLATES_DIR)
 
     def teardown_method(self, method):
         pass

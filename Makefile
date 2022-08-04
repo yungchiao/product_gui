@@ -35,7 +35,7 @@ docker-build-gui-tumblebug:
 	docker build . -f ci/Dockerfile-ui-tumblebug -t ${IMG_ID_TUMBLEBUG}:${TAG}
 
 docker-run-gui-tumblebug:
-	docker run -p 8080:8080 ${IMG_ID_TUMBLEBUG}:latest
+	docker run -p 8080:8080 ${IMG_ID_TUMBLEBUG}:${TAG}
 
 # Prerequistes - push images
 # ============================================

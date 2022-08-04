@@ -32,6 +32,8 @@ class Config:
         self.enable_anonymous_user = enable_anonymous_user
         self.enable_cors = enable_cors
         self.static_folder = static_folder
+        self.local_template_folder = "."
+        self.static_template_folder = "."
 
     def from_env():
         """constructs a config object from environment variables. see settings.py"""
