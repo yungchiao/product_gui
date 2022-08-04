@@ -41,6 +41,8 @@ COPY ./tumblebug/backend/entrypoint.py .
 
 # deploy frontend build into webserver
 COPY --from=frontend src/tumblebug/frontend/dist ./static
+# deploy the code-template files(jinja) for code-generation.
+COPY ./tumblebug/backend/code_templates ./static/code_templates
 
 # start gunicorn
 # the default PORT to be listened is 8080 by Cloud Run
