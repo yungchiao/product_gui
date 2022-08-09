@@ -11,11 +11,14 @@
       v-model="inputResult"
       @blur="isFocus = false"
       @focus="isFocus = true"
-      @change="emitResult"
+      @input="emitResult"
       :placeholder="placeholder"
     >
   </div>
-  <div v-if="isError" class="errorHint">{{ errorText }}</div>
+  <div class="errorHint" v-if="isEmptyError || isPatternError">
+    <p v-if="isEmptyError">必填欄位</p>
+    <p v-if="isPatternError">{{ errorText }}</p>
+  </div>
 </div>
 </template>
 
@@ -31,14 +34,19 @@ interface TextInputInfo {
   inputGroupTitle: string,
   errorText: string,
   placeholder: string,
+  isRequired: boolean,
   validator: Function
 }
 
-const emits = defineEmits(["changed"])
+const emits = defineEmits(["changed", "isError"])
 const props = defineProps({
   config: {
     type: Object as PropType<TextInputInfo>,
     required: true
+  },
+  defVal: {
+    type: String,
+    default: ""
   },
   isDisabled: {
     type: Boolean,
@@ -46,23 +54,53 @@ const props = defineProps({
   }
 })
 
-const { inputGroupTitle, errorText, placeholder } = toRefs(props.config)
+const { inputGroupTitle, errorText, placeholder, isRequired } = toRefs(props.config)
 const { validator } = props.config
-const { isDisabled } = toRefs(props)
-const inputResult = ref<string>("")
+const { isDisabled, defVal } = toRefs(props)
 const isFocus = ref<boolean>(false)
-const isError = ref<boolean>(false)
+const isPatternError = ref<boolean>(false)
+const isEmptyError = ref<boolean>(false)
+
+const inputResult = ref<string>("")
+
+const bindDefVal = () => {
+  inputResult.value = defVal.value
+}
+
+bindDefVal()
+
+const getTextLen = computed(() => inputResult.value.length)
+
+const verifyIsEmpty = () => {
+  return isRequired.value && (getTextLen.value === 0)
+    ? isEmptyError.value = true
+    : isEmptyError.value = false
+}
+
+const verifyIsMatchPattern = () => {
+  const result = validator(inputResult.value)
+
+  return result && getTextLen.value > 0
+    ? isPatternError.value = true
+    : isPatternError.value = false
+}
+
+const isError = computed(() => {
+  return isEmptyError.value || isPatternError.value ? true : false
+})
 
 const textInputClassList = computed(() => {
   return [
     { 'focus': isFocus.value },
-    { 'error': isError.value },
+    { 'error':  isEmptyError.value || isPatternError.value },
     { 'disabled': isDisabled.value }
   ]
 })
 
 const emitResult = () => {
-  isError.value = validator(inputResult.value)
+  verifyIsEmpty()
+  verifyIsMatchPattern()
+  emits("isError", isError.value)
   emits('changed', inputResult.value)
 }
 
@@ -130,7 +168,7 @@ input {
 }
 
 .errorHint {
-  @apply text-alert;
+  @apply text-alert text-xs mt-0.5;
 }
 
 </style>

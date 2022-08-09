@@ -35,7 +35,7 @@
 <script lang="ts" setup>
 import { ref, toRefs, computed } from 'vue'
 
-const emits = defineEmits(["isChecked"])
+const emits = defineEmits(["changed"])
 const props = defineProps({
   name: {
     type: String,
@@ -44,13 +44,18 @@ const props = defineProps({
   isDisabled: {
     type: Boolean,
     default: false
+  },
+  defVal: {
+    type: Boolean,
+    default: false
   }
 })
 
-const { name, isDisabled } = toRefs(props)
+const { name, isDisabled, defVal } = toRefs(props)
 const isChecked = ref<boolean>(false)
+isChecked.value = defVal.value
 
-const emitCheckboxResult = () => emits("isChecked", isChecked)
+const emitCheckboxResult = () => emits("changed", isChecked.value)
 const dynamicCheckboxClassList = computed(() => {
   return [
     { 'isBoxChecked': isChecked.value },

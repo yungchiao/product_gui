@@ -1,23 +1,24 @@
 <template>
 <div>
   <TabGroup :selectedIndex="getSelected" @change="updateActiveTab">
-    <TabList>
+    <TabList class="tabList">
       <Tab
         v-slot="{ selected }"
         as="template"
-        class="tab" v-for="tab in tabList"
+        class="tab" v-for="(tab, idx) in tabList"
       >
         <button
           class="tabButton"
           :class="[selected ? 'isTabSelected' : 'tabNotSeleted']"
         >
+          <ExclamationIcon class="errorIcon" v-if="checkIsError(idx)" />
           {{ tab }}
         </button>
       </Tab>
     </TabList>
 
     <TabPanels>
-      <TabPanel v-for="(_, idx) in tabList">
+      <TabPanel v-for="(_, idx) in tabList" :unmount="false">
         <slot :name="idx + 1"></slot>
       </TabPanel>
     </TabPanels>
@@ -28,6 +29,8 @@
 
 <script lang="ts" setup>
 import { toRefs, computed } from 'vue'
+import { ExclamationIcon } from '@heroicons/vue/solid'
+
 import {
   TabGroup,
   TabList,
@@ -41,6 +44,10 @@ const props = defineProps({
     type: Array,
     default: () => ([])
   },
+  errorTabIdxs: {
+    type: Array,
+    default: () => ([])
+  },
   selectedIndex: {
     type: Number,
     default: 0
@@ -48,7 +55,11 @@ const props = defineProps({
 })
 const emits = defineEmits(["curTabIdx"])
 
-const { tabList, selectedIndex } = toRefs(props)
+const { tabList, selectedIndex, errorTabIdxs } = toRefs(props)
+
+const checkIsError = (idx: number) => {
+  return errorTabIdxs.value.includes(idx)
+}
 
 const getSelected = computed(() => {
   const result =
@@ -66,20 +77,31 @@ const updateActiveTab = (index: number) => {
 </script>
 
 <style scoped>
+.errorIcon {
+  @apply h-5 w-5 text-alert absolute -top-3.5;
+}
+
+.tabList {
+  @apply flex;
+}
+
 .tab {
-  @apply px-3 py-1
+  @apply px-2.5 py-1;
 }
 
 .tabButton {
-  @apply mx-px outline-0 transition-colors
+  @apply
+    mx-px outline-0 transition-colors
+    flex flex-col items-center justify-center
+    relative;
 }
 
 .isTabSelected {
-  @apply text-primary border-b border-primary
+  @apply text-primary border-b border-primary;
 }
 
 .tabNotSeleted {
-  @apply border-white
+  @apply border-white;
 }
 
 </style>
