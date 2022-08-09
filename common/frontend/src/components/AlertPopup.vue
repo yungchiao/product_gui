@@ -1,35 +1,43 @@
 <template>
-<div>
-  <TransitionRoot :show="isOpen" as="template">
-    <Dialog as="div" :open="isOpen" class="dailog">
-      <div class="dailogWrapper">
-        <div
-          class="dailogInner"
-        >
-          <TransitionChild
-            as="template"
-            enter="transitionChild-enter"
-            enter-from="tns-opacity-0"
-            enter-to="tns-opacity-100"
-            leave="transitionChild-leave"
-            leave-from="tns-opacity-100"
-            leave-to="tns-opacity-0"
-          >
-            <DialogPanel class="dailogPanel">
-              <DialogTitle class="dailogTitle">{{ title }}</DialogTitle>
-              <DialogDescription class="dailogDescription">
-                {{ description }}
-              </DialogDescription>
+<TransitionRoot :show="isOpen" as="template">
+  <Dialog as="div" class="dailog">
+    <TransitionChild
+      as="template"
+      enter="transitionChild-enter"
+      enter-from="tns-opacity-0"
+      enter-to="tns-opacity-100"
+      leave="transitionChild-leave"
+      leave-from="tns-opacity-100"
+      leave-to="tns-opacity-0"
+    >
+      <div class="dailogBg" />
+    </TransitionChild>
 
-              <button class="dailogButton" @click="cancel">取消</button>
-              <button class="dailogButton" @click="confirm">確定</button>
-            </DialogPanel>
-          </TransitionChild>
-        </div>
+    <div class="dailogWrapper">
+      <div class="dailogInner">
+        <TransitionChild
+          as="template"
+          enter="transitionChild-enter"
+          enter-from="tns-opacity-0"
+          enter-to="tns-opacity-100"
+          leave="transitionChild-leave"
+          leave-from="tns-opacity-100"
+          leave-to="tns-opacity-0"
+        >
+          <DialogPanel class="dailogPanel">
+            <DialogTitle class="dailogTitle">{{ title }}</DialogTitle>
+            <DialogDescription class="dailogDescription">
+              {{ description }}
+            </DialogDescription>
+
+            <button class="dailogButton" @click="cancel">取消</button>
+            <button class="dailogButton" @click="confirm">確定</button>
+          </DialogPanel>
+        </TransitionChild>
       </div>
-    </Dialog>
-  </TransitionRoot>
-</div>
+    </div>
+  </Dialog>
+</TransitionRoot>
 
 </template>
 
@@ -64,13 +72,9 @@ const props = defineProps({
 const { title, description } = toRefs(props.config)
 const { isOpen } = toRefs(props)
 
-const confirm = () => {
-  emits("confirm", "confirm")
-}
+const confirm = () => emits("confirm", "confirm")
+const cancel = () => emits("cancel", "cancel")
 
-const cancel = () => {
-  emits("cancel", "cancel")
-}
 </script>
 
 <style scoped>
@@ -106,20 +110,24 @@ const cancel = () => {
 
 .dailogPanel {
   @apply
-    w-80 max-w-md p-5 pb-1
+    w-80 max-w-md p-8 pb-4
     rounded-lg border bg-white;
 }
 
+.dailogBg {
+  @apply fixed inset-0 bg-black bg-opacity-25;
+}
+
 .dailogTitle {
-  @apply text-lg;
+  @apply text-lg pb-4 font-medium;
 }
 
 .dailogDescription {
-  @apply text-sm my-3;
+  @apply text-sm my-6;
 }
 
 .dailogButton {
-  @apply hover:text-primary w-1/2 text-sm py-3;
+  @apply hover:text-primary w-1/2 text-sm py-3 duration-300;
 }
 
 </style>

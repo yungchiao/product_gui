@@ -38,6 +38,10 @@ const props = defineProps({
     type: Object as PropType<NumberInputRangeInfo>,
     required: true
   },
+  defVal: {
+    type: Number,
+    default: 0
+  },
   isDisabled: {
     type: Boolean,
     default: false
@@ -46,9 +50,11 @@ const props = defineProps({
 
 const numberInput = ref<number>(0)
 const { min, max, step } = toRefs(props.config)
-const { isDisabled } = toRefs(props)
+const { isDisabled, defVal } = toRefs(props)
 const isPlus = ref<boolean>(false)
 const isMinus = ref<boolean>(false)
+
+numberInput.value = defVal.value
 
 watch(numberInput, (curVal: number, preVal: number) => {
   if (curVal > preVal) {

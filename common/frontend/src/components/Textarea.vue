@@ -15,7 +15,10 @@
       :placeholder="placeholder"
     ></textarea>
   </div>
-  <div v-if="isError" class="errorHint">{{ errorText }}</div>
+  <div class="errorHint" v-if="isEmptyError || isPatternError">
+    <p v-if="isEmptyError">必填欄位</p>
+    <p v-if="isPatternError">{{ errorText }}</p>
+  </div>
 </div>
 
 </template>
@@ -27,6 +30,7 @@ interface TextareaInfo {
   textareaGroupTitle: string,
   errorText: string,
   placeholder: string,
+  isRequired: boolean,
   validator?: Function
 }
 
@@ -35,29 +39,63 @@ const props = defineProps({
     type: Object as PropType<TextareaInfo>,
     required: true
   },
+  defVal: {
+    type: String,
+    default: ""
+  },
   isDisabled: {
     type: Boolean,
     default: false
   }
 })
-const emits = defineEmits(["changed"])
+const emits = defineEmits(["changed", "isError"])
 
-const { textareaGroupTitle, placeholder, errorText } = toRefs(props.config)
-const { isDisabled } = toRefs(props)
+const { textareaGroupTitle, placeholder, errorText, isRequired } = toRefs(props.config)
+const { isDisabled, defVal } = toRefs(props)
 const { validator } = props.config
 
 const textareaResult = ref<string>("")
 const isFocus = ref<boolean>(false)
-const isError = ref<boolean>(false)
+const isPatternError = ref<boolean>(false)
+const isEmptyError = ref<boolean>(false)
+
+const bindDefVal = () => {
+  textareaResult.value = defVal.value
+}
+
+bindDefVal()
+
+const getTextareaLen = computed(() => textareaResult.value.length)
+
+const verifyIsEmpty = () => {
+  return isRequired.value && (getTextareaLen.value === 0)
+    ? isEmptyError.value = true
+    : isEmptyError.value = false
+}
+
+const verifyIsMatchPattern = () => {
+  const result = validator?.(textareaResult.value)
+
+  return result && getTextareaLen.value > 0
+    ? isPatternError.value = true
+    : isPatternError.value = false
+}
+
+const isError = computed(() => {
+  return isEmptyError.value || isPatternError.value ? true : false
+})
 
 const emitResult = () => {
-  isError.value = validator?.(textareaResult.value)
+  verifyIsEmpty()
+  verifyIsMatchPattern()
+  emits('isError', isError.value)
   emits('changed', textareaResult.value)
 }
+
 const textareaClassList = computed(() => {
   return [
     { 'focus': isFocus.value },
-    { 'error': isError.value },
+    { 'error': isEmptyError.value ||isPatternError.value },
     { 'disabled': isDisabled.value }
   ]
 })
@@ -102,7 +140,7 @@ textarea.focus {
 }
 
 .errorHint {
-  @apply text-alert;
+  @apply text-alert text-xs mt-0.5;
 }
 
 </style>
