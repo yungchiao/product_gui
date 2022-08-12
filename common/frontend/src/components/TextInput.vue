@@ -27,7 +27,8 @@ import {
   ref,
   toRefs,
   computed,
-  PropType
+  PropType,
+  watch
 } from 'vue'
 
 interface TextInputInfo {

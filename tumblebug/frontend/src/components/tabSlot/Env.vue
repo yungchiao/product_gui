@@ -16,7 +16,12 @@
         <h3 class="configTitle">Apache Spark 相關設定</h3>
 
         <div class="checkboxGroup">
-          <Checkbox :name="checkboxName" :isDisabled="isCheckboxDisabled" @isChecked="getState" />
+          <Checkbox
+            :name="checkboxName"
+            :defVal="dynamicalAllocation"
+            :isDisabled="isDynamicalDisabled"
+            @changed="tumblebug.setSparkDynamicalAllocation"
+          />
           <ToolTips class="ml-2">
             <template #tooltip>
               <section>Dynamically resource allocation. <p>Please consult your system administrator.</p>
@@ -29,18 +34,22 @@
       <div class="configBlockBottom">
         <div class="mr-10">
           <div class="inputGroup">
-            <TextInput :config="config1" :isDisabled="disabled1" @changed="getResult1">
-              <template #hint>
-                <ToolTips>
-                  <template #tooltip>
-                    empty
-                  </template>
-                </ToolTips>
-              </template>
-            </TextInput>
+            <p class="mb-1">Driver 的 CPU 核心數量</p>
+            <NumberInput
+              :config="cpuCoreNumConfig"
+              :defVal="cpuCoreNum"
+              :isDisabled="cpuCoreNumDisabled"
+              @changed="tumblebug.setSparkCpuCoreNum"
+            />
           </div>
           <div class="inputGroup">
-            <TextInput :config="config2" :isDisabled="disabled2" @changed="getResult2">
+            <TextInput
+              :config="ramDriverConfig"
+              :isDisabled="ramDriverDisabled"
+              :defVal="ramDriver"
+              @changed="tumblebug.setSparkRamDriver"
+              @isError="tumblebug.setSparkRamDriverError"
+            >
               <template #hint>
                 <ToolTips>
                   <template #tooltip>
@@ -53,29 +62,31 @@
         </div>
         <div>
           <div class="inputGroup">
-            <TextInput :config="config3" :isDisabled="disabled3" @changed="getResult3">
-              <template #hint>
-                <ToolTips>
-                  <template #tooltip>
-                    empty
-                  </template>
-                </ToolTips>
-              </template>
-            </TextInput>
+            <p class="mb-1">Executor 節點總數</p>
+            <NumberInput
+              :config="executorsConfig"
+              :defVal="executors"
+              :isDisabled="executorsDisabled"
+              @changed="tumblebug.setSparkExecutors"
+            />
           </div>
           <div class="inputGroup">
-            <TextInput :config="config4" :isDisabled="disabled4" @changed="getResult4">
-              <template #hint>
-                <ToolTips>
-                  <template #tooltip>
-                    empty
-                  </template>
-                </ToolTips>
-              </template>
-            </TextInput>
+            <p class="mb-1">單一 Executor 的 CPU 核心數量</p>
+            <NumberInput
+              :config="cpuCoreExecutorConfig"
+              :defVal="cpuCoreExecutor"
+              :isDisabled="cpuCoreExecutorDisabled"
+              @changed="tumblebug.setSparkCpuCoreExecutor"
+            />
           </div>
           <div class="inputGroup">
-            <TextInput :config="config5" :isDisabled="disabled5" @changed="getResult5">
+            <TextInput
+              :config="ramExecutorConfig"
+              :isDisabled="ramExecutorDisabled"
+              :defVal="ramExecutor"
+              @changed="tumblebug.setSparkRamExecutor"
+              @isError="tumblebug.setSparkRamExecutorError"
+            >
               <template #hint>
                 <ToolTips>
                   <template #tooltip>
@@ -94,70 +105,73 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, reactive } from 'vue'
-import { Checkbox, TextInput, ToolTips } from '../../../../../common/frontend/src/components'
+import { ref, reactive, computed } from 'vue'
+import { Checkbox, TextInput, NumberInput, ToolTips } from '../../../../../common/frontend/src/components'
 import { ExclamationIcon } from '@heroicons/vue/solid'
+import { useTumblebugStore } from '../../store'
 
-// finel results
-const results = reactive({
-  key1: "",
-  key2: "",
-  key3: "",
-  key4: "",
-  key5: ""
-})
+const tumblebug = useTumblebugStore()
+
+const dynamicalAllocation = computed(() => tumblebug.viewData.sparkDynamicalAllocation)
+const cpuCoreNum = computed(() => tumblebug.viewData.sparkCpuCoreNum)
+const ramDriver = computed(() => tumblebug.viewData.sparkRamDriver)
+const executors = computed(() => tumblebug.viewData.sparkExecutors)
+const cpuCoreExecutor = computed(() => tumblebug.viewData.sparkCpuCoreExecutor)
+const ramExecutor = computed(() => tumblebug.viewData.sparkRamExecutor)
 
 const checkboxName = "動態調整資源配置"
-const isCheckboxDisabled = ref<boolean>(false)
-const isChecked = ref<boolean>(false)
-const getState = (val: boolean) => isChecked.value = val
+const isDynamicalDisabled = ref<boolean>(false)
 
-const config1 = reactive({
-  inputGroupTitle: "Driver 的 CPU 核心數量",
-  errorText: "請輸入正確格式",
-  placeholder: "請輸入指定格式",
-  validator: () => { console.log("validator") }
+const cpuCoreNumConfig = reactive({
+  min: 1,
+  max: 255,
+  step: 1
+})
+const executorsConfig = reactive({
+  min: 1,
+  max: 255,
+  step: 1
+})
+const cpuCoreExecutorConfig = reactive({
+  min: 1,
+  max: 64,
+  step: 1
 })
 
-const config2 = reactive({
+const cpuCoreNumDisabled = ref<boolean>(false)
+const executorsDisabled = ref<boolean>(false)
+const cpuCoreExecutorDisabled = ref<boolean>(false)
+
+const ramDriverConfig = reactive({
   inputGroupTitle: "Driver 的 RAM 數量",
-  errorText: "請輸入正確格式",
-  placeholder: "請輸入指定格式",
-  validator: () => { console.log("validator") }
+  errorText: "例如2GB, 0.5GB",
+  placeholder: "2GB, 0.5GB",
+  isRequired: false,
+  validator: (val: string) => {
+    const verifyPattern = /^[0-9]+(GB|MB)$/gi
+    const hasError = !verifyPattern.test(val)
+
+    return hasError
+  },
+  defaultVal: ramDriver.value
 })
 
-const config3 = reactive({
-  inputGroupTitle: "Executor 節點總數",
-  errorText: "請輸入正確格式",
-  placeholder: "請輸入指定格式",
-  validator: () => { console.log("validator") }
-})
-
-const config4 = reactive({
-  inputGroupTitle: "單一 Executor 的 CPU 核心數量",
-  errorText: "請輸入正確格式",
-  placeholder: "請輸入指定格式",
-  validator: () => { console.log("validator") }
-})
-
-const config5 = reactive({
+const ramExecutorConfig = reactive({
   inputGroupTitle: "單一 Executor 的 RAM 數量",
-  errorText: "請輸入正確格式",
-  placeholder: "請輸入指定格式",
-  validator: () => { console.log("validator") }
+  errorText: "例如2GB, 0.5GB",
+  placeholder: "2GB, 0.5GB",
+  isRequired: false,
+  validator: (val: string) => {
+    const verifyPattern = /^[0-9]+(GB|MB)$/gi
+    const hasError = !verifyPattern.test(val)
+
+    return hasError
+  },
+  defaultVal: ramExecutor.value
 })
 
-const disabled1 = ref<boolean>(false)
-const disabled2 = ref<boolean>(false)
-const disabled3 = ref<boolean>(false)
-const disabled4 = ref<boolean>(false)
-const disabled5 = ref<boolean>(false)
-
-const getResult1 = (val: string) => { results.key1 = val }
-const getResult2 = (val: string) => { results.key2 = val }
-const getResult3 = (val: string) => { results.key3 = val }
-const getResult4 = (val: string) => { results.key4 = val }
-const getResult5 = (val: string) => { results.key5 = val }
+const ramDriverDisabled = ref<boolean>(false)
+const ramExecutorDisabled = ref<boolean>(false)
 
 </script>
 
@@ -177,7 +191,9 @@ const getResult5 = (val: string) => { results.key5 = val }
 }
 
 .configTitle {
-  @apply text-2xl font-medium border-b-2 border-black inline-block mb-6 pt-1;
+  @apply
+    text-2xl font-medium border-b-2
+    border-black inline-block mb-6 pt-1;
 }
 
 .configBlockTop {

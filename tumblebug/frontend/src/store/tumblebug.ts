@@ -1,0 +1,397 @@
+import { defineStore } from 'pinia'
+import axios from '../api/axiosConfig'
+
+type ViewData = {
+  // spark
+  sparkDynamicalAllocation: boolean,
+  sparkCpuCoreNum: number,
+  sparkRamDriver: string,
+  sparkExecutors: number,
+  sparkCpuCoreExecutor: number,
+  sparkRamExecutor: string,
+  // labelTable
+  labelTableName: string,
+  labelColName: string,
+  labelTimeColName: string
+  labelFieldName: string
+  labelRate: number,
+  labelPositiveRate: number,
+  // featureTable
+  featureDatabase: string,
+  featureIncluded: string,
+  featureExcluded: string,
+  featureMaxNum: number,
+  featureDateType: number,
+  featureTimeType: number,
+  featureNumericalType: number,
+  featureBooleanType: number,
+  featureCateogrical: number,
+  featureNumDistinctCount: number,
+  featureDistinct: number,
+  // keyTable
+  keyTableName: string,
+  keyIdCol: string
+  keyTimeCol: string
+}
+
+type Errors = {
+  sparkRamDriver: {
+    isError: boolean,
+    errorRes: string
+  },
+  sparkRamExecutor: {
+    isError: boolean,
+    errorRes: string
+  },
+  labelTableName: {
+    isError: boolean,
+    errorRes: string
+  },
+  labelColName: {
+    isError: boolean,
+    errorRes: string
+  },
+  labelTimeColName: {
+    isError: boolean,
+    errorRes: string
+  },
+  labelFieldName: {
+    isError: boolean,
+    errorRes: string
+  },
+  featureDatabase: {
+    isError: boolean,
+    errorRes: string
+  },
+  featureIncluded: {
+    isError: boolean,
+    errorRes: string
+  },
+  featureExcluded: {
+    isError: boolean,
+    errorRes: string
+  },
+  keyTableName: {
+    isError: boolean,
+    errorRes: string
+  },
+  keyIdCol: {
+    isError: boolean,
+    errorRes: string
+  },
+  keyTimeCol: {
+    isError: boolean,
+    errorRes: string
+  },
+}
+
+type Tumblebug = {
+  projectName: string
+  curTabIdx: number,
+  sourceCode: string,
+  sourceCodeId: string,
+  sourceFile: null,
+  errorTableIndices: Array<number>,
+  tabList: Array<string>,
+  viewData: ViewData,
+  errors: Errors
+}
+
+export const useTumblebugStore = defineStore('tumblebug', {
+  state: (): Tumblebug => ({
+    projectName: "",
+    curTabIdx: 0,
+    sourceCode: "",
+    sourceCodeId: "",
+    sourceFile: null,
+    tabList: [
+      "Spark Configs",
+      "Label Table",
+      "Feature Table",
+      "Key Table",
+      "Export",
+      "Excute",
+      "Code Preview"
+    ],
+    errorTableIndices: [],
+    viewData: {
+      // spark
+      sparkDynamicalAllocation: true,
+      sparkCpuCoreNum: 2,
+      sparkRamDriver: "16GB",
+      sparkExecutors: 2,
+      sparkCpuCoreExecutor: 1,
+      sparkRamExecutor: "2GB",
+      // labelTable
+      labelTableName: "",
+      labelColName: "",
+      labelTimeColName: "",
+      labelFieldName: "label",
+      labelRate: 0.8,
+      labelPositiveRate: 0.5,
+      // featureTable
+      featureDatabase: "",
+      featureIncluded: "",
+      featureExcluded: "",
+      featureMaxNum: 20,
+      featureDateType: 0.95,
+      featureTimeType: 0.95,
+      featureNumericalType: 0.95,
+      featureBooleanType: 0.95,
+      featureCateogrical: 0.95,
+      featureNumDistinctCount: 100,
+      featureDistinct: 0.97,
+      // keyTable
+      keyTableName: "",
+      keyIdCol: "",
+      keyTimeCol: ""
+    },
+    errors: {
+      sparkRamDriver: {
+        isError: false,
+        errorRes: ""
+      },
+      sparkRamExecutor: {
+        isError: false,
+        errorRes: ""
+      },
+      labelTableName: {
+        isError: false,
+        errorRes: ""
+      },
+      labelColName: {
+        isError: false,
+        errorRes: ""
+      },
+      labelTimeColName: {
+        isError: false,
+        errorRes: ""
+      },
+      labelFieldName: {
+        isError: false,
+        errorRes: ""
+      },
+      featureDatabase: {
+        isError: false,
+        errorRes: ""
+      },
+      featureIncluded: {
+        isError: false,
+        errorRes: ""
+      },
+      featureExcluded: {
+        isError: false,
+        errorRes: ""
+      },
+      keyTableName: {
+        isError: false,
+        errorRes: ""
+      },
+      keyIdCol: {
+        isError: false,
+        errorRes: ""
+      },
+      keyTimeCol: {
+        isError: false,
+        errorRes: ""
+      },
+    }
+  }),
+  actions: {
+    createProjectName(name: string) {
+      this.projectName = name
+    },
+    changeCurTabIdx(idx: number) {
+      this.curTabIdx = idx
+    },
+    clearErrorTableIndices() {
+      this.errorTableIndices = []
+    },
+    setErrorTableIndex(idx: number) {
+      this.errorTableIndices.push(idx)
+    },
+    setSparkDynamicalAllocation(val: boolean) {
+      this.viewData.sparkDynamicalAllocation = val
+    },
+    setSparkCpuCoreNum(val: number) {
+      this.viewData.sparkCpuCoreNum = val
+    },
+    setSparkExecutors(val: number) {
+      this.viewData.sparkExecutors = val
+    },
+    setSparkCpuCoreExecutor(val: number) {
+      this.viewData.sparkCpuCoreExecutor = val
+    },
+    setSparkRamDriver(val: string) {
+      this.viewData.sparkRamDriver = val
+    },
+    setSparkRamExecutor(val: string) {
+      this.viewData.sparkRamExecutor = val
+    },
+    setLabelTableName(val: string) {
+      this.viewData.labelTableName = val
+    },
+    setLabelColName(val: string) {
+      this.viewData.labelColName = val
+    },
+    setLabelTimeColName(val: string) {
+      this.viewData.labelTimeColName = val
+    },
+    setLabelFieldName(val: string) {
+      this.viewData.labelFieldName = val
+    },
+    setLabelRate(val: number) {
+      this.viewData.labelRate = val
+    },
+    setLabelPositiveRate(val: number) {
+      this.viewData.labelPositiveRate = val
+    },
+    setFeatureDatabase(val: string) {
+      this.viewData.featureDatabase = val
+    },
+    setFeatureIncluded(val: string) {
+      this.viewData.featureIncluded = val
+    },
+    setFeatureExcluded(val: string) {
+      this.viewData.featureExcluded = val
+    },
+    setFeatureMaxNum(val: number) {
+      this.viewData.featureMaxNum = val
+    },
+    setFeatureDateType(val: number) {
+      this.viewData.featureDateType = val
+    },
+    setFeatureTimeType(val: number) {
+      this.viewData.featureTimeType = val
+    },
+    setFeatureNumericalType(val: number) {
+      this.viewData.featureNumericalType = val
+    },
+    setFeatureBooleanType(val: number) {
+      this.viewData.featureBooleanType = val
+    },
+    setFeatureCateogrical(val: number) {
+      this.viewData.featureCateogrical = val
+    },
+    setFeatureNumDistinctCount(val: number) {
+      this.viewData.featureNumDistinctCount = val
+    },
+    setFeatureDistinct(val: number) {
+      this.viewData.featureDistinct = val
+    },
+    setKeyTableName(val: string) {
+      this.viewData.keyTableName = val
+    },
+    setKeyIdCol(val: string) {
+      this.viewData.keyIdCol = val
+    },
+    setKeyTimeCol(val: string) {
+      this.viewData.keyTimeCol = val
+    },
+    setSparkRamDriverError(val: boolean) {
+      this.errors.sparkRamDriver.isError = val
+    },
+    setSparkRamExecutorError(val: boolean) {
+      this.errors.sparkRamExecutor.isError = val
+    },
+    setLabelTableNameError(val: boolean) {
+      this.errors.labelTableName.isError = val
+    },
+    setLabelColNameError(val: boolean) {
+      this.errors.labelColName.isError = val
+    },
+    setLabelTimeColNameError(val: boolean) {
+      this.errors.labelTimeColName.isError = val
+    },
+    setLabelFieldNameError(val: boolean) {
+      this.errors.labelFieldName.isError = val
+    },
+    setFeatureDatabaseError(val: boolean) {
+      this.errors.featureDatabase.isError = val
+    },
+    setFeatureIncludedError(val: boolean) {
+      this.errors.featureIncluded.isError = val
+    },
+    setFeatureExcludedError(val: boolean) {
+      this.errors.featureExcluded.isError = val
+    },
+    setKeyTableNameError(val: boolean) {
+      this.errors.keyTableName.isError = val
+    },
+    setKeyIdColError(val: boolean) {
+      this.errors.keyIdCol.isError = val
+    },
+    setKeyTimeColError(val: boolean) {
+      this.errors.keyTimeCol.isError = val
+    },
+    async generateCode() {
+      try {
+        // collect all data
+        const params = {
+          project: this.projectName,
+          label_table_full_table_name: this.viewData.labelTableName,
+          label_table_target_id_column_names: this.viewData.labelColName,
+          label_table_time_column_name: this.viewData.labelTimeColName,
+          label_table_label_column_name: this.viewData.labelFieldName,
+          label_table_sampling_rate: this.viewData.labelRate,
+          label_table_positive_sampling_rate: this.viewData.labelPositiveRate,
+          feature_table_use_databases: this.viewData.featureDatabase,
+          feature_table_include_tables: this.viewData.featureIncluded,
+          feature_table_exclude_tables: this.viewData.featureExcluded,
+          feature_table_max_num_dataframes_per_selection: this.viewData.featureMaxNum,
+          feature_table_column_filter_date_type_null_rate: this.viewData.featureDateType,
+          feature_table_column_filter_time_type_null_rate: this.viewData.featureTimeType,
+          feature_table_column_filter_numerical_type_null_rate: this.viewData.featureNumericalType,
+          feature_table_column_filter_boolean_type_null_rate: this.viewData.featureBooleanType,
+          feature_table_column_filter_categorical_type_null_rate: this.viewData.featureCateogrical,
+          feature_table_column_filter_categorical_type_distinct_count: this.viewData.featureNumDistinctCount,
+          feature_table_column_filter_categorical_type_distinct_rate: this.viewData.featureDistinct,
+          key_table_full_table_name: this.viewData.keyTableName,
+          key_table_target_id_column_names: this.viewData.keyIdCol,
+          key_table_time_column_name: this.viewData.keyTimeCol,
+          spark_env_resource_dynamical_allocation: this.viewData.sparkDynamicalAllocation,
+          spark_env_num_cpu_core_for_driver: this.viewData.sparkCpuCoreNum,
+          spark_env_num_ram_for_driver: this.viewData.sparkRamDriver,
+          spark_env_num_cpu_core_for_executor: this.viewData.sparkCpuCoreExecutor,
+          spark_env_num_ram_for_executor: this.viewData.sparkRamExecutor,
+          spark_env_num_executors: this.viewData.sparkExecutors
+        }
+
+        // api params
+        const postResult = {
+          product: {
+            name: "tumblebug",
+            version: "1"
+          },
+          action: "code generation",
+          params: params
+        }
+
+        const res = await axios.post("v1/tumblebug/code_snippet", { params: postResult })
+
+        if (res.data.result === "ok") {
+          this.sourceCode = res.data.code
+          this.sourceCodeId = res.data.snippet_id
+        } else throw new Error(res.data.reason)
+      } catch(e) {
+        console.log("error", e)
+      }
+    },
+    async getDownloadFile(id: string) {
+      try {
+        const res = await axios.get(`v1/tumblebug/code_snippet/download/${id}`)
+
+        if (res.data.result !== 'failed') {
+          this.sourceFile = res.data.FileStream
+        } else throw new Error(res.data.reason)
+      } catch(e) {
+        console.log("error", e)
+      }
+    }
+  },
+  getters: {
+    getErrorTableIndices(state) {
+      return [...new Set(state.errorTableIndices)]
+    }
+  }
+})
