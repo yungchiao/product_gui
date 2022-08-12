@@ -16,6 +16,7 @@
     <Tabs
       :tabList="tabList"
       :selectedIndex="selectedIndex"
+      :errorTabIdxs="errorTableIndices"
       @curTabIdx="updateCurTabIdx"
     >
       <template #1> <Env /> </template>
@@ -31,7 +32,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Tabs } from '../../../../common/frontend/src/components'
 import {
@@ -43,34 +44,33 @@ import {
   LabelTable,
   Code
 } from '../components/tabSlot'
-import { useTabsStore, useAuthStore } from '../store'
+import { useAuthStore, useTumblebugStore } from '../store'
 
-const tabs = useTabsStore()
+onMounted(() => {
+  window.onbeforeunload = () => ""
+})
+
 const auth = useAuthStore()
+const tumblebug = useTumblebugStore()
+
 const router = useRouter()
 const route = useRoute()
 const { name } = route.params
 
+const tabList = computed(() => tumblebug.tabList)
+const errorTableIndices = computed(() => tumblebug.getErrorTableIndices)
+
 const isLogin = computed(() => auth.isLogin)
-const selectedIndex = computed(() => tabs.curTabIdx)
-const updateCurTabIdx = (val: number) => tabs.changeCurTabIdx(val)
+const selectedIndex = computed(() => tumblebug.curTabIdx)
+const updateCurTabIdx = (val: number) => tumblebug.changeCurTabIdx(val)
 
 const logout = async () => {
   await auth.logout()
   if (!isLogin.value) {
-    tabs.changeCurTabIdx(0)
+    tumblebug.changeCurTabIdx(0)
     router.replace({ path: '/login'})
   }
 }
-
-const tabList = [
-  "Spark Configs",
-  "Label Table",
-  "Feature Table",
-  "Key Table",
-  "Export", "Excute",
-  "Code Preview"
-]
 
 </script>
 

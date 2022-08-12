@@ -1,27 +1,58 @@
 <template>
 <div class="codeWrapper">
   <div class="pageTitle">原始碼 (Python 3.6+)</div>
-  <div class="snippetFrame" v-if="code !== ''">
-    <code>
-      {{ code }}
-    </code>
+  <div class="snippetFrame" v-if="sourceCode !== ''">
+    <pre>{{ sourceCode }}</pre>
+  </div>
+  <div class="btns" v-if="sourceCode !== ''">
+    <button
+      class="btn copy mr-4"
+      :class="{ 'copySuccess': isCopySuccess }"
+      @click="copyCode"
+    >
+      <p v-if="!isCopySuccess">複製到剪貼簿</p>
+      <p v-else>複製成功</p>
+    </button>
+    <button class="btn download" @click="downloadCode">下載</button>
   </div>
 </div>
 
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue'
-import { useSourceStore } from '../../store'
+import { computed, ref } from 'vue'
+import { useTumblebugStore } from '../../store'
+import useClipboard from 'vue-clipboard3'
 
-const source = useSourceStore()
-const code = computed(() => source.sourceCode)
+const tumblebug = useTumblebugStore()
+const { toClipboard } = useClipboard()
+
+const sourceCode = computed(() => tumblebug.sourceCode)
+const sourceCodeId = computed(() => tumblebug.sourceCodeId)
+
+const downloadCode = async () => {
+  await tumblebug.getDownloadFile(sourceCodeId.value)
+}
+
+const isCopySuccess = ref<boolean>(false)
+const copyCode = async () => {
+  try {
+    await toClipboard(sourceCode.value)
+    isCopySuccess.value = true
+  } catch(e) {
+    console.error(e)
+  }
+
+  setTimeout(() => {
+    isCopySuccess.value = false
+  }, 1000)
+}
 
 </script>
 
 <style scoped>
-code {
-  word-break: break-word;
+pre {
+  @apply whitespace-pre-line;
 }
 
 .codeWrapper {
@@ -35,7 +66,31 @@ code {
 
 .snippetFrame {
   max-width: 1540px;
+  height: 55vh;
+  overflow: scroll;
   @apply w-full border-2 border-black px-4 py-4;
+}
+
+.btns {
+  @apply flex self-end mt-4;
+}
+
+.btn {
+  @apply
+    px-4 py-2 border-2 border-black
+    text-black bg-transparent
+    hover:text-white hover:bg-black
+    duration-150 rounded;
+}
+
+.btn.copy {
+  width: 132px;
+  max-width: 100%;
+}
+
+.btn.copySuccess {
+  background: #53FF53;
+  @apply pointer-events-none border-transparent;
 }
 
 </style>

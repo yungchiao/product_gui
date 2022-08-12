@@ -2,20 +2,26 @@
 <div class="keyTableWrapper">
   <div class="configBlock">
     <Textarea
-      :config="config1"
-      :isDisabled="isDisabled1"
-      @changed="getResult1"
+      :config="tableNameConfig"
+      :isDisabled="tableNameDisabled"
+      :defVal="tableName"
+      @changed="tumblebug.setKeyTableName"
+      @isError="tumblebug.setKeyTableNameError"
     />
     <Textarea
-      :config="config2"
-      :isDisabled="isDisabled2"
-      @changed="getResult2"
       class="my-6"
+      :config="idColConfig"
+      :isDisabled="idColDisabled"
+      :defVal="idCol"
+      @changed="tumblebug.setKeyIdCol"
+      @isError="tumblebug.setKeyIdColError"
     />
     <Textarea
-      :config="config3"
-      :isDisabled="isDisabled3"
-      @changed="getResult3"
+      :config="timeColConfig"
+      :isDisabled="timeColDisabled"
+      :defVal="timeCol"
+      @changed="tumblebug.setKeyTimeCol"
+      @isError="tumblebug.setKeyTimeColError"
     />
   </div>
   <div class="configDes">根據使用者提供的目標欄位(如: 客戶 Id) 聚合其他資料表，產生最後的特徵列表</div>
@@ -23,43 +29,58 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, computed } from 'vue'
 import { Textarea } from '../../../../../common/frontend/src/components'
+import { useTumblebugStore } from '../../store'
 
-const results = reactive({
-  key1: "",
-  key2: "",
-  key3: ""
-})
+const tumblebug = useTumblebugStore()
 
-const config1 = reactive({
+const tableNameConfig = reactive({
   textareaGroupTitle: "完整資料表名稱",
-  errorText: "請輸入正確格式",
+  errorText: "請輸入英文、數字、底線符號(_)、點符號(.)",
   placeholder: "例子: vp_bank.temp123",
-  validator: () => { console.log("validator") }
+  isRequired: true,
+  validator: (val: string) => {
+    const verifyPattern = /^([a-z0-9_.]+)$/gi
+    const hasError = !verifyPattern.test(val)
+
+    return hasError
+  }
 })
 
-const config2 = reactive({
+const idColConfig = reactive({
   textareaGroupTitle: "目標 ID 欄位名稱",
-  errorText: "請輸入正確格式",
+  errorText: "請輸入英文、數字、底線符號(_)",
   placeholder: "例子: customer_id",
-  validator: () => { console.log("validator") }
+  isRequired: true,
+  validator: (val: string) => {
+    const verifyPattern = /^(([a-z0-9_]+, )*)([a-z0-9_]+)$/gi
+    const hasError = !verifyPattern.test(val)
+
+    return hasError
+  }
 })
 
-const config3 = reactive({
+const timeColConfig = reactive({
   textareaGroupTitle: "特徵資料的時間區間",
-  errorText: "請輸入正確格式",
+  errorText: "請輸入英文、數字、底線符號(_)",
   placeholder: "例子: 202207(yyyymm)",
-  validator: () => { console.log("validator") }
+  isRequired: true,
+  validator: (val: string) => {
+    const verifyPattern = /^([a-z0-9_.]+)$/gi
+    const hasError = !verifyPattern.test(val)
+    
+    return hasError
+  }
 })
 
-const isDisabled1 = ref<boolean>(false)
-const isDisabled2 = ref<boolean>(false)
-const isDisabled3 = ref<boolean>(false)
+const tableName = computed(() => tumblebug.viewData.keyTableName)
+const idCol = computed(() => tumblebug.viewData.keyIdCol)
+const timeCol = computed(() => tumblebug.viewData.keyTimeCol)
 
-const getResult1 = (val: string) => { results.key1 = val }
-const getResult2 = (val: string) => { results.key2 = val }
-const getResult3 = (val: string) => { results.key3 = val }
+const tableNameDisabled = ref<boolean>(false)
+const idColDisabled = ref<boolean>(false)
+const timeColDisabled = ref<boolean>(false)
 
 </script>
 
@@ -77,4 +98,5 @@ const getResult3 = (val: string) => { results.key3 = val }
 .configDes {
   @apply w-96;
 }
+
 </style>

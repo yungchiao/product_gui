@@ -7,12 +7,26 @@ export const useAuthStore = defineStore('auth', {
   }),
   actions: {
     async login() {
-      const res = await axios.post("v1/user/anonymous_login")
-      if (res.data.result === 'ok') this.isLogin = true
+      try {
+        const res = await axios.post("v1/user/anonymous_login")
+
+        if (res.data.result === 'ok') {
+          this.isLogin = true
+        } else throw new Error(res.data.reason)
+      } catch(e) {
+        console.log("error", e)
+      }
     },
     async logout() {
-      const res = await axios.post("v1/user/logout")
-      if (res.data.result === 'ok') this.isLogin = false
+      try {
+        const res = await axios.post("v1/user/logout")
+
+        if (res.data.result === 'ok') {
+          this.isLogin = false
+        } else throw new Error(res.data.reason)
+      } catch(e) {
+        console.log("error", e)
+      }
     }
   }
 })

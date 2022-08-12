@@ -6,21 +6,27 @@
       <div class="configContents">
         <div class="configContent">
           <Textarea
-            :config="textareaConfig1"
-            :isDisabled="textareaDisabled1"
-            @changed="getTextareaResult1"
             class="mb-4"
+            :config="databaseConfig"
+            :isDisabled="databaseDisabled"
+            :defVal="database"
+            @changed="tumblebug.setFeatureDatabase"
+            @isError="tumblebug.setFeatureDatabaseError"
           />
           <Textarea
-            :config="textareaConfig2"
-            :isDisabled="textareaDisabled2"
-            @changed="getTextareaResult2"
             class="mb-4"
+            :config="includedConfig"
+            :isDisabled="includedDisabled"
+            :defVal="included"
+            @changed="tumblebug.setFeatureIncluded"
+            @isError="tumblebug.setFeatureIncludedError"
           />
           <Textarea
-            :config="textareaConfig3"
-            :isDisabled="textareaDisabled3"
-            @changed="getTextareaResult3"
+            :config="excludedConfig"
+            :isDisabled="excludedDisabled"
+            :defVal="excluded"
+            @changed="tumblebug.setFeatureExcluded"
+            @isError="tumblebug.setFeatureExcludedError"
           />
         </div>
         <div class="configContent">
@@ -29,9 +35,10 @@
               <p class="mb-1">每組最大的資料表數量</p>
             </div>
             <NumberInput
-              :config="numberConfig"
-              :isDisabled="numDisabled"
-              @changed="getNumResult"
+              :config="maxNumConfig"
+              :isDisabled="maxNumDisabled"
+              :defVal="maxNum"
+              @changed="tumblebug.setFeatureMaxNum"
             />
           </div>
         </div>
@@ -48,7 +55,8 @@
             <NumberInput
               :config="dateTypeConfig"
               :isDisabled="dateTypeDisabled"
-              @changed="getDateTypeResult"
+              :defVal="dateType"
+              @changed="tumblebug.setFeatureDateType"
             />
           </div>
           <div class="groupFrame mb-8" data-title="Time">
@@ -56,7 +64,8 @@
             <NumberInput
               :config="timeTypeConfig"
               :isDisabled="timeTypeDisabled"
-              @changed="getTimeTypeResult"
+              :defVal="timeType"
+              @changed="tumblebug.setFeatureTimeType"
             />
           </div>
           <div class="groupFrame mb-8" data-title="Numerical">
@@ -64,7 +73,8 @@
             <NumberInput
               :config="numericalTypeConfig"
               :isDisabled="numericalTypeDisabled"
-              @changed="getNumericalResult"
+              :defVal="numericalType"
+              @changed="tumblebug.setFeatureNumericalType"
             />
           </div>
         </div>
@@ -74,7 +84,8 @@
             <NumberInput
               :config="booleanTypeConfig"
               :isDisabled="booleanTypeDisabled"
-              @changed="getBooleanTypeResult"
+              :defVal="booleanType"
+              @changed="tumblebug.setFeatureBooleanType"
             />
           </div>
         </div>
@@ -84,21 +95,24 @@
             <NumberInput
               :config="categoricalTypeConfig"
               :isDisabled="categoricalTypeDisabled"
-              @changed="getCategoricalResult"
+              :defVal="cateogrical"
+              @changed="tumblebug.setFeatureCateogrical"
               class="mb-4"
             />
             <p class="text-xs py-2 text-grey-500">最高相異值數量，超過門檻者會被濾掉</p>
             <NumberInput
               :config="numDistinctTypeConfig"
               :isDisabled="numDistinctTypeDisabled"
-              @changed="getNumDistinctResult"
+              :defVal="numDistinctCount"
+              @changed="tumblebug.setFeatureNumDistinctCount"
               class="mb-4"
             />
             <p class="text-xs py-2 text-grey-500">相異值比率，超過門檻者會被濾掉</p>
             <NumberInput
               :config="distinctTypeConfig"
               :isDisabled="distinctTypeDisabled"
-              @changed="getDistinctResult"
+              :defVal="distinct"
+              @changed="tumblebug.setFeatureDistinct"
             />
           </div>
         </div>
@@ -112,65 +126,66 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, reactive } from 'vue'
-import { Textarea, TextInput, NumberInput } from '../../../../../common/frontend/src/components'
+import { ref, reactive, computed } from 'vue'
+import { Textarea, NumberInput } from '../../../../../common/frontend/src/components'
+import { useTumblebugStore } from '../../store'
 
-const searchResults = reactive({
-  key1: "",
-  key2: "",
-  key3: "",
-  key4: 0
-})
+const tumblebug = useTumblebugStore()
 
-const filterResults = reactive({
-  key1: "",
-  key2: "",
-  key3: "",
-  key4: "",
-  key5: "",
-  key6: "",
-  key7: ""
-})
-
-const textareaConfig1 = reactive({
+// database range
+const databaseConfig = reactive({
   textareaGroupTitle: "要搜尋的資料庫",
-  errorText: "請輸入正確格式",
+  errorText: "請輸入英文、數字、底線符號(_)、點符號(.)",
+  isRequired: false,
   placeholder: "例子: vp_bank, scjic, database5",
-  validator: () => { console.log("validator") }
+  validator: (val: string) => {
+    const verifyPattern1 = /^(([a-z0-9_.]+, )*)([a-z0-9_.]+)$/gi
+    const hasError = !verifyPattern1.test(val)
+
+    return hasError
+  }
 })
 
-const textareaConfig2 = reactive({
+const includedConfig = reactive({
   textareaGroupTitle: "要搜尋的資料表",
-  errorText: "請輸入正確格式",
+  errorText: "請輸入英文、數字、底線符號(_)",
+  isRequired: false,
   placeholder: "例子: my_table, her_table, his_table",
-  validator: () => { console.log("validator") }
+  validator: (val: string) => {
+    const verifyPattern = /^(([a-z0-9_]+, )*)([a-z0-9_]+)$/gi
+    const hasError = !verifyPattern.test(val)
+
+    return hasError
+  }
 })
 
-const textareaConfig3 = reactive({
+const excludedConfig = reactive({
   textareaGroupTitle: "不要搜尋的資料表",
-  errorText: "請輸入正確格式",
+  errorText: "請輸入英文、數字、底線符號(_)",
+  isRequired: false,
   placeholder: "例子: not_my_table, not_her_table, not_his_table",
-  validator: () => { console.log("validator") }
+  validator: (val: string) => {
+    const verifyPattern = /^(([a-z0-9_]+, )*)([a-z0-9_]+)$/gi
+    const hasError = !verifyPattern.test(val)
+
+    return hasError
+  }
 })
 
-const textareaDisabled1 = ref<boolean>(false)
-const textareaDisabled2 = ref<boolean>(false)
-const textareaDisabled3 = ref<boolean>(false)
+const database = computed(() => tumblebug.viewData.featureDatabase)
+const included = computed(() => tumblebug.viewData.featureIncluded)
+const excluded = computed(() => tumblebug.viewData.featureExcluded)
 
-const getTextareaResult1 = (val: string) => {}
-const getTextareaResult2 = (val: string) => {}
-const getTextareaResult3 = (val: string) => {}
+const databaseDisabled = ref<boolean>(false)
+const includedDisabled = ref<boolean>(false)
+const excludedDisabled = ref<boolean>(false)
 
-const numberConfig = reactive({
-  min: 0,
+// filter condition
+const maxNumConfig = reactive({
+  min: 1,
   max: 100,
   step: 1
 })
-
-const num = ref<number>(0)
-
-const numDisabled = ref<boolean>(false)
-const getNumResult = (val: number) => { num.value = val }
 
 const dateTypeConfig = reactive({
   min: 0.01,
@@ -203,9 +218,9 @@ const categoricalTypeConfig = reactive({
 })
 
 const numDistinctTypeConfig = reactive({
-  min: 0.01,
-  max: 1,
-  step: 0.01
+  min: 1,
+  max: 255,
+  step: 1
 })
 
 const distinctTypeConfig = reactive({
@@ -214,6 +229,16 @@ const distinctTypeConfig = reactive({
   step: 0.01
 })
 
+const maxNum = computed(() => tumblebug.viewData.featureMaxNum)
+const dateType = computed(() => tumblebug.viewData.featureDateType)
+const timeType = computed(() => tumblebug.viewData.featureTimeType)
+const numericalType = computed(() => tumblebug.viewData.featureNumericalType)
+const booleanType = computed(() => tumblebug.viewData.featureBooleanType)
+const cateogrical = computed(() => tumblebug.viewData.featureCateogrical)
+const numDistinctCount = computed(() => tumblebug.viewData.featureNumDistinctCount)
+const distinct = computed(() => tumblebug.viewData.featureDistinct)
+
+const maxNumDisabled = ref<boolean>(false)
 const dateTypeDisabled = ref<boolean>(false)
 const timeTypeDisabled = ref<boolean>(false)
 const numericalTypeDisabled = ref<boolean>(false)
@@ -221,14 +246,6 @@ const booleanTypeDisabled = ref<boolean>(false)
 const categoricalTypeDisabled = ref<boolean>(false)
 const numDistinctTypeDisabled = ref<boolean>(false)
 const distinctTypeDisabled = ref<boolean>(false)
-
-const getDateTypeResult = (val: string) => {}
-const getTimeTypeResult = (val: string) => {}
-const getNumericalResult = (val: string) => {}
-const getBooleanTypeResult = (val: string) => {}
-const getCategoricalResult = (val: string) => {}
-const getNumDistinctResult = (val: string) => {}
-const getDistinctResult = (val: string) => {}
 
 </script>
 

@@ -3,9 +3,11 @@
   <div class="configBlock">
     <div class="inputGroup">
       <Textarea
-        :config="textareaConfig1"
-        :isDisabled="textareaDisabled1"
-        @changed="getTextareaResult1"
+        :config="tableNameConfig"
+        :isDisabled="tableNameDisabled"
+        :defVal="tableName"
+        @changed="tumblebug.setLabelTableName"
+        @isError="tumblebug.setLabelTableNameError"
       >
         <template #hint>
           <ToolTips>
@@ -18,9 +20,11 @@
     </div>
     <div class="inputGroup">
       <Textarea
-        :config="textareaConfig2"
-        :isDisabled="textareaDisabled2"
-        @changed="getTextareaResult2"
+        :config="colNameConfig"
+        :isDisabled="colNameDisabled"
+        :defVal="colName"
+        @changed="tumblebug.setLabelColName"
+        @isError="tumblebug.setLabelColNameError"
       >
         <template #hint>
           <ToolTips>
@@ -33,9 +37,11 @@
     </div>
     <div class="inputGroup">
       <Textarea
-        :config="textareaConfig3"
-        :isDisabled="textareaDisabled3"
-        @changed="getTextareaResult3"
+        :config="timeColNameConfig"
+        :isDisabled="timeColNameDisabled"
+        :defVal="timeColName"
+        @changed="tumblebug.setLabelTimeColName"
+        @isError="tumblebug.setLabelTimeColNameError"
       >
         <template #hint>
           <ToolTips>
@@ -50,9 +56,11 @@
   <div class="configBlock mx-12">
     <div class="inputGroup">
       <Textarea
-        :config="textareaConfig4"
-        :isDisabled="textareaDisabled4"
-        @changed="getTextareaResult4"
+        :config="labelColNameConfig"
+        :isDisabled="labelColNameDisabled"
+        :defVal="labelColName"
+        @changed="tumblebug.setLabelFieldName"
+        @isError="tumblebug.setLabelFieldNameError"
       >
         <template #hint>
           <ToolTips>
@@ -73,9 +81,10 @@
         </ToolTips>
       </div>
       <NumberInput
-        :config="numberConfig1"
-        :isDisabled="numDisabled1"
-        @changed="getNumResult1"
+        :config="rateConfig"
+        :isDisabled="rateDisabled"
+        :defVal="rate"
+        @changed="tumblebug.setLabelRate"
       />
     </div>
     <div class="numberInputGroup">
@@ -89,9 +98,10 @@
         </ToolTips>
       </div>
       <NumberInput
-        :config="numberConfig2"
-        :isDisabled="numDisabled2"
-        @changed="getNumResult2"
+        :config="positiveRateConfig"
+        :isDisabled="positiveRateDisabled"
+        :defVal="positiveRate"
+        @changed="tumblebug.setLabelPositiveRate"
       />
     </div>
   </div>
@@ -108,80 +118,97 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, computed } from 'vue'
 import {
   Textarea,
   NumberInput,
   ToolTips
 } from '../../../../../common/frontend/src/components'
 
-// finel results
-const results = reactive({
-  key1: "",
-  key2: "",
-  key3: "",
-  key4: "",
-  key5: 0,
-  key6: 0
-})
+import { useTumblebugStore } from '../../store'
 
-// textInput config
-const textareaConfig1 = reactive({
+const tumblebug = useTumblebugStore()
+
+// name type config
+const tableNameConfig = reactive({
   textareaGroupTitle: "標籤資料表的名稱",
-  errorText: "請輸入正確格式",
+  errorText: "請輸入英文、數字、底線符號(_)、點符號(.)",
   placeholder: "例子： vp_bank.tmep_table_abc",
-  validator: () => { console.log("validator") }
+  isRequired: true,
+  validator: (val: string) => {
+    const verifyPattern = /^(([a-z0-9_.]+, )*)([a-z0-9_.]+)$/gi
+    const hasError = !verifyPattern.test(val)
+
+    return hasError
+  }
 })
 
-const textareaConfig2 = reactive({
+const colNameConfig = reactive({
   textareaGroupTitle: "目標 Id 的欄位名稱",
-  errorText: "請輸入正確格式",
+  errorText: "請輸入英文、數字、底線符號(_)",
   placeholder: "例子: customer_id",
-  validator: () => { console.log("validator") }
+  isRequired: true,
+  validator: (val: string) => {
+    const verifyPattern = /^(([a-z0-9_.]+, )*)([a-z0-9_.]+)$/gi
+    const hasError = !verifyPattern.test(val)
+
+    return hasError
+  }
 })
 
-const textareaConfig3 = reactive({
+const timeColNameConfig = reactive({
   textareaGroupTitle: "時間欄位名稱",
-  errorText: "請輸入正確格式",
+  errorText: "請輸入英文、數字、底線符號(_)",
   placeholder: "例子: yyyymm",
-  validator: () => { console.log("validator") }
+  isRequired: true,
+  validator: (val: string) => {
+    const verifyPattern = /^[a-z0-9_]+$/gi
+    const hasError = !verifyPattern.test(val)
+
+    return hasError
+  }
 })
 
-const textareaConfig4 = reactive({
+const labelColNameConfig = reactive({
   textareaGroupTitle: "標籤欄位名稱",
-  errorText: "請輸入正確格式",
+  errorText: "請輸入英文、數字、底線符號(_)",
   placeholder: "例子: y_label",
-  validator: () => { console.log("validator") }
+  isRequired: true,
+  validator: (val: string) => {
+    const verifyPattern = /^[a-z0-9_]+$/gi
+    const hasError = !verifyPattern.test(val)
+
+    return hasError
+  }
 })
 
-const textareaDisabled1 = ref<boolean>(false)
-const textareaDisabled2 = ref<boolean>(false)
-const textareaDisabled3 = ref<boolean>(false)
-const textareaDisabled4 = ref<boolean>(false)
+const tableName = computed(() => tumblebug.viewData.labelTableName)
+const colName = computed(() => tumblebug.viewData.labelColName)
+const timeColName = computed(() => tumblebug.viewData.labelTimeColName)
+const labelColName = computed(() => tumblebug.viewData.labelFieldName)
+const rate = computed(() => tumblebug.viewData.labelRate)
+const positiveRate = computed(() => tumblebug.viewData.labelPositiveRate)
 
-const getTextareaResult1 = (val: string) => { results.key1 = val }
-const getTextareaResult2 = (val: string) => { results.key2 = val }
-const getTextareaResult3 = (val: string) => { results.key3 = val }
-const getTextareaResult4 = (val: string) => { results.key4 = val }
+const tableNameDisabled = ref<boolean>(false)
+const colNameDisabled = ref<boolean>(false)
+const timeColNameDisabled = ref<boolean>(false)
+const labelColNameDisabled = ref<boolean>(false)
 
-// numberInput config
-const numberConfig1 = reactive({
+// rate type config
+const rateConfig = reactive({
   min: 0,
   max: 1,
-  step: 0.1
+  step: 0.01
 })
 
-const numberConfig2 = reactive({
+const positiveRateConfig = reactive({
   min: 0,
-  max: 1,
-  step: 0.1
+  max: 0.5,
+  step: 0.01
 })
 
-const numDisabled1 = ref<boolean>(false)
-const numDisabled2 = ref<boolean>(false)
-
-const getNumResult1 = (val: number) => { results.key5 = val }
-const getNumResult2 = (val: number) => { results.key6 = val }
+const rateDisabled = ref<boolean>(false)
+const positiveRateDisabled = ref<boolean>(false)
 
 </script>
 

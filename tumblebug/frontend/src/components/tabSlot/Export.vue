@@ -1,31 +1,89 @@
 <template>
+<AlertPopup
+  :config="alertPopupConfig"
+  :isOpen="isOpenAlertPopup"
+  @confirm="alertPopupConfirm"
+  @cancel="alertPopupCancel"
+/>
+
 <div class="exportWrapper">
   <div class="pageTitle mb-10">所有設定值</div>
   <div class="resultBlocks">
     <div class="resultBlock">
-      <div class="resultTitle">Spark Configs</div>
-      <div class="resultContent mr-8">
-        <p>spark.excutor.memory = 1g</p>
-        <p>spark.excutor.cores = 1</p>
-        <p>spark.excutor.instances = 1</p>
-        <p>spark.driver.memory = 1g</p>
-        <p>spark.driver.cores = 1</p>
-        <p>spark.driver.maxResultSize = 1g</p>
+      <div class="resultTitle mb-4">
+        <div class="statusIconBox">
+          <ExclamationIcon class="icon error" v-if="tabIsError(0) && isVerify" />
+          <CheckIcon class="icon check" v-if="!tabIsError(0) && isVerify" />
+        </div>
+        <p>Spark Configs</p>
+      </div>
+      <div class="resultContent">
+        <p>dynamicalAllocation: {{ dynamicalAllocation }}</p>
+        <p>cpuCoreNum: {{ cpuCoreNum }}</p>
+        <p :class="{ 'keyError': keyIsError('sparkRamDriver') }">ramDriver: {{ ramDriver }}</p>
+        <p>executors: {{ executors }}</p>
+        <p>cpuCoreExecutor: {{ cpuCoreExecutor }}</p>
+        <p :class="{ 'keyError': keyIsError('sparkRamExecutor') }">ramExecutor: {{ ramExecutor }}</p>
       </div>
     </div>
+
     <div class="resultBlock">
-      <div class="resultTitle">Feature Table</div>
-      <div class="resultContent w-80 mr-8 h-1/2 overflow-auto">Lorem ipsum dolor sit, amet consectetur adipisicing elit. Voluptates adipisci eaque itaque accusantium. Doloremque aspernatur voluptates voluptas, cumque, odio, quibusdam dolore molestias ut minima in asperiores provident. Harum aut, eum ipsum magnam quae deserunt voluptate esse eaque libero ut, eius consequuntur cum temporibus deleniti repudiandae veritatis minima incidunt hic, reprehenderit ad facere nihil mollitia. Excepturi perferendis commodi laudantium ullam! Quisquam saepe fugit eum neque, temporibus harum cumque dolorum quam rem enim a voluptates nobis minus provident sequi atque excepturi, tempore alias iste earum est? Temporibus molestiae eveniet labore quod quidem inventore commodi? Omnis sunt id voluptates ad. Distinctio, ducimus ad.</div>
+      <div class="resultTitle mb-4">
+        <div class="statusIconBox">
+          <ExclamationIcon class="icon error" v-if="tabIsError(1) && isVerify" />
+          <CheckIcon class="icon check" v-if="!tabIsError(1) && isVerify" />
+        </div>
+        <p>Label Table</p>
+      </div>
+      <div class="resultContent">
+        <p :class="{ 'keyError': keyIsError('labelTableName') }">labelTableName: {{ labelTableName }}</p>
+        <p :class="{ 'keyError': keyIsError('labelColName') }">labelIdColName: {{ labelIdColName }}</p>
+        <p :class="{ 'keyError': keyIsError('labelTimeColName') }">labelTimeColName: {{ labelTimeColName }}</p>
+        <p :class="{ 'keyError': keyIsError('labelFieldName') }">labelColName: {{ labelColName }}</p>
+        <p>labelRate: {{ labelRate }}</p>
+        <p>labelPositiveRate: {{ labelPositiveRate }}</p>
+      </div>
     </div>
+
     <div class="resultBlock">
-      <div class="resultTitle">Label Table</div>
-      <div class="resultContent w-80 mr-8 h-1/2 overflow-auto">Lorem, ipsum dolor sit amet consectetur adipisicing elit. Fuga accusantium soluta vero excepturi dolorem provident, quam id molestias impedit rerum? Enim voluptate saepe iure sed expedita unde, nam maxime quia, nisi eum corrupti placeat debitis aut. Blanditiis nostrum ipsa reiciendis. Sequi dolore reiciendis veritatis cum velit. At amet architecto earum corporis illo animi voluptatem. Quae repellat est expedita, fugiat iste saepe, ad eaque obcaecati nostrum aperiam non nesciunt provident officia magnam iure placeat voluptates accusantium harum optio veniam error pariatur odit? Doloribus, animi eveniet. Voluptates alias vitae nihil sunt, et voluptatem quo fuga quaerat eaque quas voluptas repellat, iure facere.</div>
+      <div class="resultTitle mb-4">
+        <div class="statusIconBox">
+          <ExclamationIcon class="icon error" v-if="tabIsError(2) && isVerify" />
+          <CheckIcon class="icon check" v-if="!tabIsError(2) && isVerify" />
+        </div>
+        <p>Feature Table</p>
+      </div>
+      <div class="resultContent">
+        <p :class="{ 'keyError': keyIsError('featureDatabase') }">database: {{ database }}</p>
+        <p :class="{ 'keyError': keyIsError('featureIncluded') }">included: {{ included }}</p>
+        <p :class="{ 'keyError': keyIsError('featureExcluded') }">excluded: {{ excluded }}</p>
+        <p>maxNum: {{ maxNum }}</p>
+        <p>dateType: {{ dateType }}</p>
+        <p>timeType: {{ timeType }}</p>
+        <p>numericalType: {{ numericalType }}</p>
+        <p>booleanType: {{ booleanType }}</p>
+        <p>cateogrical: {{ cateogrical }}</p>
+        <p>numDistinctCount: {{ numDistinctCount }}</p>
+        <p>distinct: {{ distinct }}</p>
+      </div>
     </div>
+
     <div class="resultBlock">
-      <div class="resultTitle">Key Table</div>
-      <div class="resultContent w-80 mr-8 h-1/2 overflow-auto">Lorem ipsum, dolor sit amet consectetur adipisicing elit. Asperiores et dolorem voluptatum, similique officia distinctio nostrum? Omnis necessitatibus culpa ducimus dicta quibusdam vel eius perferendis, quia sed est tempore consequatur facilis voluptatum excepturi minima quo obcaecati repellendus molestiae? Ratione minima placeat corrupti doloribus pariatur. Perferendis, incidunt id? Voluptate, quis quibusdam ipsam illum, veniam culpa nobis cupiditate porro, similique animi minima. Consequuntur veritatis cumque dolorem culpa veniam quasi sint. Laborum vel obcaecati minima, aspernatur explicabo maiores voluptates numquam sequi iure voluptas assumenda deserunt! Voluptatum vero sequi harum natus voluptates. Cumque, tenetur! Dolor iste alias tempora vero fuga. Adipisci inventore rerum odio!</div>
+      <div class="resultTitle mb-4">
+        <div class="statusIconBox">
+          <ExclamationIcon class="icon error" v-if="tabIsError(3) && isVerify" />
+          <CheckIcon class="icon check" v-if="!tabIsError(3) && isVerify" />
+        </div>
+        <p>Key Table</p>
+      </div>
+      <div class="resultContent">
+        <p :class="{ 'keyError': keyIsError('keyTableName') }">keyTableName: {{ keyTableName }}</p>
+        <p :class="{ 'keyError': keyIsError('keyIdCol') }">keyIdCol: {{ keyIdCol }}</p>
+        <p :class="{ 'keyError': keyIsError('keyTimeCol') }">keyTimeCol: {{ keyTimeCol }}</p>
+      </div>
     </div>
   </div>
+
   <div class="generateBtnGroup">
     <svg
       class="spinner"
@@ -48,20 +106,118 @@
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue'
-import { useSourceStore, useTabsStore } from '../../store'
+import { ref, computed, reactive } from 'vue'
+import { useTumblebugStore } from '../../store'
+import { ExclamationIcon, CheckIcon } from '@heroicons/vue/solid'
+import { AlertPopup } from '../../../../../common/frontend/src/components'
 
-const source = useSourceStore()
-const tabs = useTabsStore()
+// use tumblebug store
+const tumblebug = useTumblebugStore()
+
+// spark
+const dynamicalAllocation = computed(() => tumblebug.viewData.sparkDynamicalAllocation)
+const cpuCoreNum = computed(() => tumblebug.viewData.sparkCpuCoreNum)
+const ramDriver = computed(() => tumblebug.viewData.sparkRamDriver)
+const executors = computed(() => tumblebug.viewData.sparkExecutors)
+const cpuCoreExecutor = computed(() => tumblebug.viewData.sparkCpuCoreExecutor)
+const ramExecutor = computed(() => tumblebug.viewData.sparkRamExecutor)
+
+// labelTable
+const labelTableName = computed(() => tumblebug.viewData.labelTableName)
+const labelIdColName = computed(() => tumblebug.viewData.labelColName)
+const labelTimeColName = computed(() => tumblebug.viewData.labelTimeColName)
+const labelColName = computed(() => tumblebug.viewData.labelFieldName)
+const labelRate = computed(() => String(tumblebug.viewData.labelRate))
+const labelPositiveRate = computed(() => String(tumblebug.viewData.labelPositiveRate))
+
+// featureTable
+const database = computed(() => tumblebug.viewData.featureDatabase)
+const included = computed(() => tumblebug.viewData.featureIncluded)
+const excluded = computed(() => tumblebug.viewData.featureExcluded)
+const maxNum = computed(() => tumblebug.viewData.featureMaxNum)
+const dateType = computed(() => tumblebug.viewData.featureDateType)
+const timeType = computed(() => tumblebug.viewData.featureTimeType)
+const numericalType = computed(() => tumblebug.viewData.featureNumericalType)
+const booleanType = computed(() => tumblebug.viewData.featureBooleanType)
+const cateogrical = computed(() => tumblebug.viewData.featureCateogrical)
+const numDistinctCount = computed(() => tumblebug.viewData.featureNumDistinctCount)
+const distinct = computed(() => tumblebug.viewData.featureDistinct)
+
+// keyTable
+const keyTableName = computed(() => tumblebug.viewData.keyTableName)
+const keyIdCol = computed(() => tumblebug.viewData.keyIdCol)
+const keyTimeCol = computed(() => tumblebug.viewData.keyTimeCol)
+
+// handle error tab and key
+const errorKeys: Array<string> = reactive([])
+const getErrorKeys = computed(() => tumblebug.errors)
+const getErrorKeysLen = computed(() => errorKeys.length)
+const getErrorTableIndices = computed(() => tumblebug.errorTableIndices)
+
+const tabIsError = (idx: number) => getErrorTableIndices.value.includes(idx)
+const keyIsError = (target: string) => errorKeys.includes(target)
+
+const handleErrorKey = () => {
+  errorKeys.length = 0
+
+  for (const [key, value] of Object.entries(getErrorKeys.value)) {
+    if (value.isError) errorKeys.push(key)
+  }
+}
+
+const handleErrorTab = () => {
+  getErrorTableIndices.value.length = 0
+
+  if (getErrorKeysLen.value === 0) {
+    tumblebug.clearErrorTableIndices()
+    return
+  }
+
+  const sparkHasErrorPattern = /spark[a-z]+/gi
+  const labelHasErrorPattern = /label[a-z]+/gi
+  const featureHasErrorPattern = /feature[a-z]+/gi
+  const keyHasErrorPattern = /key[a-z]+/gi
+
+  errorKeys.forEach(item => {
+    if (sparkHasErrorPattern.test(item)) tumblebug.setErrorTableIndex(0)
+    if (labelHasErrorPattern.test(item)) tumblebug.setErrorTableIndex(1)
+    if (featureHasErrorPattern.test(item)) tumblebug.setErrorTableIndex(2)
+    if (keyHasErrorPattern.test(item)) tumblebug.setErrorTableIndex(3)
+  })
+}
+
+// alertPopup
+const isOpenAlertPopup = ref<boolean>(false)
+const alertPopupConfig = reactive({
+  title: "無法建立Tumblebug程式",
+  description: "欄位有誤，請檢查欄位格式是否正確"
+})
+const alertPopupConfirm = (val: string) => {
+  if (val === 'confirm') isOpenAlertPopup.value = false
+}
+const alertPopupCancel = (val: string) => {
+  if (val === 'cancel') isOpenAlertPopup.value = false
+}
+
+const isVerify = ref<boolean>(false)
 const isGenerate = ref<boolean>(false)
 
-const genertate = () => {
+const genertate = async () => {
+  isVerify.value = true
+  await handleErrorKey()
+  await handleErrorTab()
+
+  if (getErrorKeysLen.value > 0) {
+    isOpenAlertPopup.value = true
+    return
+  }
+
   isGenerate.value = true
-  source.getCode()
+  await tumblebug.generateCode()
 
   setTimeout(() => {
     isGenerate.value = false
-    tabs.changeCurTabIdx(6)
+    tumblebug.changeCurTabIdx(6)
   }, 1500)
 }
 
@@ -75,11 +231,11 @@ const genertate = () => {
 }
 
 .pageTitle, .resultTitle {
-  @apply text-2xl font-medium;
+  @apply text-2xl font-medium relative;
 }
 
 .resultBlocks {
-  @apply flex justify-between;
+  @apply flex justify-between w-9/12;
 }
 
 .generateBtnGroup {
@@ -133,6 +289,22 @@ const genertate = () => {
     stroke-dashoffset: 187;
     transform: rotate(380deg);
   }
+}
+
+.keyError {
+  @apply text-alert duration-300;
+}
+
+.icon {
+  @apply absolute top-1/2 -translate-y-1/2;
+}
+.icon.error {
+  @apply w-6 h-6 text-alert -left-8;
+}
+
+.icon.check {
+  color: #00EC00;
+  @apply w-8 h-8 -left-10;
 }
 
 </style>

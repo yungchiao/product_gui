@@ -29,10 +29,16 @@
               />
               <div class="errorTip" :class="{ 'show': isError }">
                 <div class="material"></div>
-                <p>請輸入英文、中文...</p>
+                <p>請輸入英文、中文、數字、底線符號(_)、連結符號(-)，長度限制3~100</p>
               </div>
             </div>
-            <button class="startBtn" @click="createProject">開始</button>
+            <button
+              class="startBtn"
+              :class="{ 'enabled': !isError }"
+              @click="createProject"
+            >
+              開始
+            </button>
           </div>
         </div>
         <div class="group">
@@ -42,9 +48,11 @@
       </div>
       <div class="projectDesGroup">
         <h3 class="text-2xl">Tumblebug - 自動化大規模特徵搜尋工具</h3>
-        <p class="text-grey-400 text-lg">他可以協助我們處理分析師在進行分析前，經常需要花費大量時間從資料庫中搜尋適合的資料表。而全行環境中數量龐大的資料表也讓分析師們在做特徵搜尋時只能著重在特定的資料表上，忽略了潛在有用的資料表。
- 分析專案中，資料盤點常有重工的情形，例如：多人盤點各自的資料集合，產出不同的特徵集合，需要再整合一次。
- 分析師必須人工發現變數與標籤關係，例如：correlation。</p>
+        <p class="text-grey-400 text-lg">
+          他可以協助我們處理分析師在進行分析前，經常需要花費大量時間從資料庫中搜尋適合的資料表。而全行環境中數量龐大的資料表也讓分析師們在做特徵搜尋時只能著重在特定的資料表上，忽略了潛在有用的資料表。
+          分析專案中，資料盤點常有重工的情形，例如：多人盤點各自的資料集合，產出不同的特徵集合，需要再整合一次。
+          分析師必須人工發現變數與標籤關係，例如：correlation。
+        </p>
       </div>
     </div>
   </div>
@@ -52,29 +60,37 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { useAuthStore, useTabsStore } from '../store'
+import { useAuthStore, useTumblebugStore } from '../store'
+
+const router = useRouter()
 
 const auth = useAuthStore()
-const tabs = useTabsStore()
-const router = useRouter()
+const tumblebug = useTumblebugStore()
 
 const projectName = ref<string>("")
 const isError = ref<boolean>(false)
 
-const verifyName = () => {
-  const regexp = /\d+/
-  const containNum = regexp.test(projectName.value)
+watch(projectName, (val: string) => {
+  if (val) verifyName()
+})
 
-  if (containNum || projectName.value === "") {
+const verifyName = () => {
+  const verifyPattern = /^[\u4e00-\u9fa5_\-a-z0-9]{3,100}$/gui
+  const isMatchPattern = verifyPattern.test(projectName.value)
+
+  if (!isMatchPattern || projectName.value === "") {
     isError.value = true
   } else isError.value = false
 }
 
 const createProject = () => {
   verifyName()
+
   if (isError.value) return
+
+  tumblebug.createProjectName(projectName.value)
 
   router.replace(
     {
@@ -89,7 +105,7 @@ const isLogin = computed(() => auth.isLogin)
 const logout = async () => {
   await auth.logout()
   if (!isLogin.value) {
-    tabs.changeCurTabIdx(0)
+    tumblebug.changeCurTabIdx(0)
     router.replace({ path: '/login'})
   }
 }
@@ -173,9 +189,27 @@ input.isError {
 
 .importBtn, .startBtn {
   @apply
-    border-2 border-black px-8 py-1
-    hover:bg-black hover:text-white
-    duration-300 h-10;
+    px-8 py-1 border-2 duration-300 h-10;
+}
+
+.importBtn {
+  @apply
+    border-black
+    hover:bg-black hover:text-white;
+}
+
+.startBtn {
+  @apply
+    border-2 border-disabled
+    text-disabled pointer-events-none
+    duration-150;
+}
+
+.startBtn.enabled {
+  @apply
+    border-2 border-black
+    text-black pointer-events-auto
+    hover:bg-black hover:text-white;
 }
 
 .errorTip {
