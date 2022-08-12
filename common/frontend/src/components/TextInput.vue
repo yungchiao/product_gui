@@ -23,13 +23,7 @@
 </template>
 
 <script lang="ts" setup>
-import {
-  ref,
-  toRefs,
-  computed,
-  PropType,
-  watch
-} from 'vue'
+import { ref, toRefs, computed, PropType } from 'vue'
 
 interface TextInputInfo {
   inputGroupTitle: string,
@@ -73,7 +67,7 @@ bindDefVal()
 const getTextLen = computed(() => inputResult.value.length)
 
 const verifyIsEmpty = () => {
-  return isRequired.value && (getTextLen.value === 0)
+  isRequired.value && (getTextLen.value === 0)
     ? isEmptyError.value = true
     : isEmptyError.value = false
 }
@@ -81,13 +75,13 @@ const verifyIsEmpty = () => {
 const verifyIsMatchPattern = () => {
   const result = validator(inputResult.value)
 
-  return result && getTextLen.value > 0
+  result && getTextLen.value > 0
     ? isPatternError.value = true
     : isPatternError.value = false
 }
 
 const isError = computed(() => {
-  return isEmptyError.value || isPatternError.value ? true : false
+  return isEmptyError.value || isPatternError.value
 })
 
 const textInputClassList = computed(() => {
@@ -102,7 +96,7 @@ const emitResult = () => {
   verifyIsEmpty()
   verifyIsMatchPattern()
   emits("isError", isError.value)
-  emits('changed', inputResult.value)
+  emits("changed", inputResult.value)
 }
 
 </script>
