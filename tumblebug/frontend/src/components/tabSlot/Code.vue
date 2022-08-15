@@ -2,7 +2,11 @@
 <div class="codeWrapper">
   <div class="pageTitle">原始碼 (Python 3.6+)</div>
   <div class="snippetFrame" v-if="sourceCode !== ''">
-    <pre>{{ sourceCode }}</pre>
+    <pre class="language-python line-numbers">
+        <code>
+          <div v-html="code"></div>
+        </code>
+      </pre>
   </div>
   <div class="btns" v-if="sourceCode !== ''">
     <button
@@ -16,19 +20,41 @@
     <button class="btn download" @click="downloadCode">下載</button>
   </div>
 </div>
-
 </template>
 
 <script lang="ts" setup>
-import { computed, ref } from 'vue'
+
+import Prism from 'prismjs';
+import 'prismjs/components/prism-python'
+import 'prismjs/themes/prism-solarizedlight.css'
+import { storeToRefs } from 'pinia';
+import { computed, ref, onBeforeMount } from 'vue'
 import { useTumblebugStore } from '../../store'
 import useClipboard from 'vue-clipboard3'
+
+
+onBeforeMount(() => {
+  Prism.manual = true;
+})
+
 
 const tumblebug = useTumblebugStore()
 const { toClipboard } = useClipboard()
 
 const sourceCode = computed(() => tumblebug.sourceCode)
 const sourceCodeId = computed(() => tumblebug.sourceCodeId)
+
+const code = computed(() => {
+  if (!sourceCode.value)
+    return ""
+  try {
+    const formattedCode = Prism.highlight(tumblebug.sourceCode, Prism.languages.py, 'python')
+    return formattedCode;
+  } catch (e: any) {
+    console.error("unable to resolve the incoming codes.")
+    return sourceCode.value;
+  }
+})
 
 const downloadCode = async () => {
   await tumblebug.getDownloadFile(sourceCodeId.value)
@@ -51,9 +77,6 @@ const copyCode = async () => {
 </script>
 
 <style scoped>
-pre {
-  @apply whitespace-pre-line;
-}
 
 .codeWrapper {
   width: 1540px;
