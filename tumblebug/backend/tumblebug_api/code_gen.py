@@ -55,7 +55,9 @@ def convert_to_list_of_str_repr_in_dict(data: dict, key: str) -> dict:
 
 
 class TbCodeData(UserDict):
-    pass
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self["generated_timestamp"] = datetime.now().isoformat()
 
 
 class Keys(Enum):
