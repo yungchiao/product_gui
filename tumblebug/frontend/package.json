@@ -10,8 +10,10 @@
   "dependencies": {
     "@headlessui/vue": "^1.6.4",
     "@heroicons/vue": "^1.0.6",
+    "@types/prismjs": "^1.26.0",
     "axios": "^0.27.2",
     "pinia": "^2.0.16",
+    "prismjs": "^1.28.0",
     "vue": "^3.2.25",
     "vue-clipboard3": "^2.0.0",
     "vue-router": "^4.0.13"
