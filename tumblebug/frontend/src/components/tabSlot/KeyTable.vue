@@ -86,7 +86,7 @@ const timeColDisabled = ref<boolean>(false)
 
 <style scoped>
 .keyTableWrapper {
-  min-width: 1540px;
+  /* min-width: 1540px; */
   width: 100%;
   @apply py-12 px-14 flex justify-between;
 }

@@ -251,9 +251,9 @@ const distinctTypeDisabled = ref<boolean>(false)
 
 <style scoped>
 .featureTableWrapper {
-  min-width: 1540px;
-  width: 100%;
-  @apply py-12 px-14 flex;
+  /* min-width: 1540px;
+  width: 100%; */
+  @apply py-12 px-14 flex  min-w-min;
 }
 
 .configContents {

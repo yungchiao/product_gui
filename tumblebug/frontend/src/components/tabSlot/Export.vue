@@ -225,7 +225,7 @@ const genertate = async () => {
 
 <style scoped>
 .exportWrapper {
-  min-width: 1540px;
+  /* min-width: 1540px; */
   width: 100%;
   @apply py-12 px-14 flex flex-col;
 }

@@ -79,7 +79,7 @@ const copyCode = async () => {
 <style scoped>
 
 .codeWrapper {
-  width: 1540px;
+  /* width: 1540px; */
   @apply py-12 px-14 flex flex-col;
 }
 
@@ -88,7 +88,7 @@ const copyCode = async () => {
 }
 
 .snippetFrame {
-  max-width: 1540px;
+  /* max-width: 1540px; */
   height: 55vh;
   overflow: scroll;
   @apply w-full border-2 border-black px-4 py-4;

@@ -1,5 +1,5 @@
 <template>
-<div class="labelTableWrapper">
+<div class="w-full">
   <div class="configBlock">
     <div class="inputGroup">
       <Textarea
@@ -214,7 +214,7 @@ const positiveRateDisabled = ref<boolean>(false)
 
 <style scoped>
 .labelTableWrapper {
-  min-width: 1540px;
+  /* min-width: 1540px; */
   width: 100%;
   @apply
     flex justify-start items-start

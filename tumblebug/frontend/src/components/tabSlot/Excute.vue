@@ -20,7 +20,7 @@ import { Upload } from '../../../../../common/frontend/src/components'
 
 <style scoped>
 .excuteWrapper {
-  min-width: 1540px;
+  /* min-width: 1540px; */
   width: 100%;
   @apply py-12 px-14;
 }

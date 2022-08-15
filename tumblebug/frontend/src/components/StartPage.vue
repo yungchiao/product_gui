@@ -1,5 +1,5 @@
 <template>
-<div class="startPageWrapper">
+<div class="fixed left-0 top-0 w-screen h-screen flex items-center flex-col">
   <div class="nav">
     <div class="navTitle">
       <img src="../assets/logo_32.png" alt="">
@@ -33,12 +33,10 @@
               </div>
             </div>
             <button
-              class="startBtn"
-              :class="{ 'enabled': !isError }"
+              type="button"
+              :class="{ 'enabled': !isError, 'disabled': isError }"
               @click="createProject"
-            >
-              開始
-            </button>
+            >開始</button>
           </div>
         </div>
         <div class="group">
@@ -48,8 +46,8 @@
       </div>
       <div class="projectDesGroup">
         <h3 class="text-2xl">Tumblebug - 自動化大規模特徵搜尋工具</h3>
-        <p class="text-grey-400 text-lg">
-          他可以協助我們處理分析師在進行分析前，經常需要花費大量時間從資料庫中搜尋適合的資料表。而全行環境中數量龐大的資料表也讓分析師們在做特徵搜尋時只能著重在特定的資料表上，忽略了潛在有用的資料表。
+        <p class="text-grey-400 text-sm pt-2 pl-2">
+          可以協助我們處理分析師在進行分析前，經常需要花費大量時間從資料庫中搜尋適合的資料表。而全行環境中數量龐大的資料表也讓分析師們在做特徵搜尋時只能著重在特定的資料表上，忽略了潛在有用的資料表。
           分析專案中，資料盤點常有重工的情形，例如：多人盤點各自的資料集合，產出不同的特徵集合，需要再整合一次。
           分析師必須人工發現變數與標籤關係，例如：correlation。
         </p>
@@ -70,7 +68,7 @@ const auth = useAuthStore()
 const tumblebug = useTumblebugStore()
 
 const projectName = ref<string>("")
-const isError = ref<boolean>(false)
+const isError = ref<boolean>(true)
 
 watch(projectName, (val: string) => {
   if (val) verifyName()
@@ -131,22 +129,23 @@ input.isError {
 }
 
 .flex-box {
-  height: calc(100vh - 72px);
-  @apply flex justify-center items-center my-6;
+  /* height: calc(100vh - 72px); */
+  @apply flex justify-center items-center my-6 h-full
 }
 
 .startPageInner {
-  min-width: 1540px;
-  width: 100%;
+  /* min-width: 640px; */
+  /* width: 100%; */
   @apply
-    w-3/5 flex justify-between h-full
+    min-w-min
+    px-4 py-5 sm:p-6 flex justify-between h-full
     items-center shadow-lg px-28 rounded-lg;
 }
 
 .nav {
   @apply
     flex justify-between w-full
-    items-center shadow-lg px-8 py-4 rounded;
+    items-center shadow rounded-lg overflow-hidden px-8 py-4 rounded;
 }
 
 .navTitle {
@@ -184,7 +183,7 @@ input.isError {
 }
 
 .inputGroup {
-  @apply w-full relative w-8/12;
+  @apply w-full relative pr-4
 }
 
 .importBtn, .startBtn {
@@ -198,18 +197,13 @@ input.isError {
     hover:bg-black hover:text-white;
 }
 
-.startBtn {
-  @apply
-    border-2 border-disabled
-    text-disabled pointer-events-none
-    duration-150;
+
+button.disabled{
+  @apply w-32 px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-disabled bg-white hover:bg-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:bg-white;
 }
 
-.startBtn.enabled {
-  @apply
-    border-2 border-black
-    text-black pointer-events-auto
-    hover:bg-black hover:text-white;
+button.enabled {
+  @apply w-32 px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500;
 }
 
 .errorTip {
