@@ -358,7 +358,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
         }
 
         // api params
-        const postResult = {
+        const payload = {
           product: {
             name: "tumblebug",
             version: "1"
@@ -367,7 +367,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
           params: params
         }
 
-        const res = await axios.post("v1/tumblebug/code_snippet", { params: postResult })
+        const res = await axios.post("v1/tumblebug/code_snippet", payload )
 
         if (res.data.result === "ok") {
           this.sourceCode = res.data.code
