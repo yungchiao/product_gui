@@ -34,7 +34,8 @@ import {
 interface NumberInputRangeInfo {
   min: number,
   max: number,
-  step: number
+  step: number,
+  isRequired: boolean
 }
 
 const emits = defineEmits(["changed", "isError"])
@@ -54,7 +55,7 @@ const props = defineProps({
 })
 
 const numberInput = ref<number | string>(0)
-const { min, max, step } = toRefs(props.config)
+const { min, max, step, isRequired } = toRefs(props.config)
 const { isDisabled, defVal } = toRefs(props)
 
 const bindDefVal = () => numberInput.value = defVal.value
@@ -66,7 +67,7 @@ const isEmptyError = ref<boolean>(false)
 const isRangeError = ref<boolean>(false)
 
 const verifyIsEmpty = () => {
-  numberInput.value === ""
+  isRequired.value && (numberInput.value === "")
     ? isEmptyError.value = true
     : isEmptyError.value = false
 }
