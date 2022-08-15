@@ -85,6 +85,7 @@
         :isDisabled="rateDisabled"
         :defVal="rate"
         @changed="tumblebug.setLabelRate"
+        @isError="tumblebug.setLabelRateError"
       />
     </div>
     <div class="numberInputGroup">
@@ -102,6 +103,7 @@
         :isDisabled="positiveRateDisabled"
         :defVal="positiveRate"
         @changed="tumblebug.setLabelPositiveRate"
+        @isError="tumblebug.setLabelPositiveRateError"
       />
     </div>
   </div>
@@ -198,13 +200,15 @@ const labelColNameDisabled = ref<boolean>(false)
 const rateConfig = reactive({
   min: 0,
   max: 1,
-  step: 0.01
+  step: 0.01,
+  isRequired: false
 })
 
 const positiveRateConfig = reactive({
   min: 0,
   max: 0.5,
-  step: 0.01
+  step: 0.01,
+  isRequired: false
 })
 
 const rateDisabled = ref<boolean>(false)

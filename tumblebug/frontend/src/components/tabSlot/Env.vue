@@ -40,6 +40,7 @@
               :defVal="cpuCoreNum"
               :isDisabled="cpuCoreNumDisabled"
               @changed="tumblebug.setSparkCpuCoreNum"
+              @isError="tumblebug.setSparkCpuCoreNumError"
             />
           </div>
           <div class="inputGroup">
@@ -68,6 +69,7 @@
               :defVal="executors"
               :isDisabled="executorsDisabled"
               @changed="tumblebug.setSparkExecutors"
+              @isError="tumblebug.setSparkExecutorsError"
             />
           </div>
           <div class="inputGroup">
@@ -77,6 +79,7 @@
               :defVal="cpuCoreExecutor"
               :isDisabled="cpuCoreExecutorDisabled"
               @changed="tumblebug.setSparkCpuCoreExecutor"
+              @isError="tumblebug.setSparkCpuCoreExecutorError"
             />
           </div>
           <div class="inputGroup">
@@ -125,17 +128,20 @@ const isDynamicalDisabled = ref<boolean>(false)
 const cpuCoreNumConfig = reactive({
   min: 1,
   max: 255,
-  step: 1
+  step: 1,
+  isRequired: false
 })
 const executorsConfig = reactive({
   min: 1,
   max: 255,
-  step: 1
+  step: 1,
+  isRequired: false
 })
 const cpuCoreExecutorConfig = reactive({
   min: 1,
   max: 64,
-  step: 1
+  step: 1,
+  isRequired: false
 })
 
 const cpuCoreNumDisabled = ref<boolean>(false)

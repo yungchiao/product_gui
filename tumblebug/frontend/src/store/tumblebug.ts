@@ -43,6 +43,18 @@ type Errors = {
     isError: boolean,
     errorRes: string
   },
+  sparkCpuCoreNum: {
+    isError: boolean,
+    errorRes: string
+  },
+  sparkExecutors: {
+    isError: boolean,
+    errorRes: string
+  },
+  sparkCpuCoreExecutor: {
+    isError: boolean,
+    errorRes: string
+  },
   labelTableName: {
     isError: boolean,
     errorRes: string
@@ -59,6 +71,14 @@ type Errors = {
     isError: boolean,
     errorRes: string
   },
+  labelRate: {
+    isError: boolean,
+    errorRes: string
+  },
+  labelPositiveRate: {
+    isError: boolean,
+    errorRes: string
+  },
   featureDatabase: {
     isError: boolean,
     errorRes: string
@@ -68,6 +88,38 @@ type Errors = {
     errorRes: string
   },
   featureExcluded: {
+    isError: boolean,
+    errorRes: string
+  },
+  featureMaxNum: {
+    isError: boolean,
+    errorRes: string
+  },
+  featureDateType: {
+    isError: boolean,
+    errorRes: string
+  },
+  featureTimeType: {
+    isError: boolean,
+    errorRes: string
+  },
+  featureNumericalType: {
+    isError: boolean,
+    errorRes: string
+  },
+  featureBooleanType: {
+    isError: boolean,
+    errorRes: string
+  },
+  featureCategoricalType: {
+    isError: boolean,
+    errorRes: string
+  },
+  featureNumDistinctType: {
+    isError: boolean,
+    errorRes: string
+  },
+  featureDistinctType: {
     isError: boolean,
     errorRes: string
   },
@@ -155,6 +207,18 @@ export const useTumblebugStore = defineStore('tumblebug', {
         isError: false,
         errorRes: ""
       },
+      sparkCpuCoreNum: {
+        isError: false,
+        errorRes: ""
+      },
+      sparkExecutors: {
+        isError: false,
+        errorRes: ""
+      },
+      sparkCpuCoreExecutor: {
+        isError: false,
+        errorRes: ""
+      },
       labelTableName: {
         isError: false,
         errorRes: ""
@@ -171,6 +235,14 @@ export const useTumblebugStore = defineStore('tumblebug', {
         isError: false,
         errorRes: ""
       },
+      labelRate: {
+        isError: false,
+        errorRes: ""
+      },
+      labelPositiveRate: {
+        isError: false,
+        errorRes: ""
+      },
       featureDatabase: {
         isError: false,
         errorRes: ""
@@ -180,6 +252,38 @@ export const useTumblebugStore = defineStore('tumblebug', {
         errorRes: ""
       },
       featureExcluded: {
+        isError: false,
+        errorRes: ""
+      },
+      featureMaxNum: {
+        isError: false,
+        errorRes: ""
+      },
+      featureDateType: {
+        isError: false,
+        errorRes: ""
+      },
+      featureTimeType: {
+        isError: false,
+        errorRes: ""
+      },
+      featureNumericalType: {
+        isError: false,
+        errorRes: ""
+      },
+      featureBooleanType: {
+        isError: false,
+        errorRes: ""
+      },
+      featureCategoricalType: {
+        isError: false,
+        errorRes: ""
+      },
+      featureNumDistinctType: {
+        isError: false,
+        errorRes: ""
+      },
+      featureDistinctType: {
         isError: false,
         errorRes: ""
       },
@@ -270,13 +374,13 @@ export const useTumblebugStore = defineStore('tumblebug', {
     setFeatureBooleanType(val: number) {
       this.viewData.featureBooleanType = val
     },
-    setFeatureCateogrical(val: number) {
+    setFeatureCateogricalType(val: number) {
       this.viewData.featureCateogrical = val
     },
     setFeatureNumDistinctCount(val: number) {
       this.viewData.featureNumDistinctCount = val
     },
-    setFeatureDistinct(val: number) {
+    setFeatureDistinctType(val: number) {
       this.viewData.featureDistinct = val
     },
     setKeyTableName(val: string) {
@@ -294,6 +398,15 @@ export const useTumblebugStore = defineStore('tumblebug', {
     setSparkRamExecutorError(val: boolean) {
       this.errors.sparkRamExecutor.isError = val
     },
+    setSparkCpuCoreNumError(val: boolean) {
+      this.errors.sparkCpuCoreNum.isError = val
+    },
+    setSparkExecutorsError(val: boolean) {
+      this.errors.sparkExecutors.isError = val
+    },
+    setSparkCpuCoreExecutorError(val: boolean) {
+      this.errors.sparkCpuCoreExecutor.isError = val
+    },
     setLabelTableNameError(val: boolean) {
       this.errors.labelTableName.isError = val
     },
@@ -306,6 +419,12 @@ export const useTumblebugStore = defineStore('tumblebug', {
     setLabelFieldNameError(val: boolean) {
       this.errors.labelFieldName.isError = val
     },
+    setLabelRateError(val: boolean) {
+      this.errors.labelRate.isError = val
+    },
+    setLabelPositiveRateError(val: boolean) {
+      this.errors.labelPositiveRate.isError = val
+    },
     setFeatureDatabaseError(val: boolean) {
       this.errors.featureDatabase.isError = val
     },
@@ -314,6 +433,30 @@ export const useTumblebugStore = defineStore('tumblebug', {
     },
     setFeatureExcludedError(val: boolean) {
       this.errors.featureExcluded.isError = val
+    },
+    setFeatureMaxNumError(val: boolean) {
+      this.errors.featureMaxNum.isError = val
+    },
+    setFeatureDateTypeError(val: boolean) {
+      this.errors.featureDateType.isError = val
+    },
+    setFeatureTimeTypeError(val: boolean) {
+      this.errors.featureTimeType.isError = val
+    },
+    setFeatureNumericalTypeError(val: boolean) {
+      this.errors.featureNumericalType.isError = val
+    },
+    setFeatureBooleanTypeError(val: boolean) {
+      this.errors.featureBooleanType.isError = val
+    },
+    setFeatureCategoricalTypeError(val: boolean) {
+      this.errors.featureCategoricalType.isError = val
+    },
+    setFeatureNumDistinctCountError(val: boolean) {
+      this.errors.featureNumDistinctType.isError = val
+    },
+    setFeatureDistinctTypeError(val: boolean) {
+      this.errors.featureDistinctType.isError = val
     },
     setKeyTableNameError(val: boolean) {
       this.errors.keyTableName.isError = val
