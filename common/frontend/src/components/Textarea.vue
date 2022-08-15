@@ -1,7 +1,7 @@
 <template>
 <div class="textareaWrapper">
-  <div class="titleGroup">
-    <p>{{ textareaGroupTitle }}</p>
+  <div class="flex items-center">
+    <p class="mr-4">{{ textareaGroupTitle }}</p>
     <slot name="hint"></slot>
   </div>
   <div class="textareaGroup" :class="textareaClassList">

@@ -6,7 +6,7 @@
   @cancel="alertPopupCancel"
 />
 
-<div class="exportWrapper">
+<div class="w-full py-12 flex flex-col">
   <div class="pageTitle mb-10">所有設定值</div>
   <div class="resultBlocks">
     <div class="resultBlock">
@@ -224,11 +224,6 @@ const genertate = async () => {
 </script>
 
 <style scoped>
-.exportWrapper {
-  /* min-width: 1540px; */
-  width: 100%;
-  @apply py-12 px-14 flex flex-col;
-}
 
 .pageTitle, .resultTitle {
   @apply text-2xl font-medium relative;
