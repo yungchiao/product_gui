@@ -64,25 +64,15 @@ const bindDefVal = () => {
 
 bindDefVal()
 
-const getTextLen = computed(() => inputResult.value.length)
-
 const verifyIsEmpty = () => {
-  isRequired.value && (getTextLen.value === 0)
-    ? isEmptyError.value = true
-    : isEmptyError.value = false
+  isEmptyError.value = isRequired.value && (inputResult.value.length === 0)
 }
 
 const verifyIsMatchPattern = () => {
-  const result = validator(inputResult.value)
-
-  result && getTextLen.value > 0
-    ? isPatternError.value = true
-    : isPatternError.value = false
+  isPatternError.value = validator(inputResult.value)
 }
 
-const isError = computed(() => {
-  return isEmptyError.value || isPatternError.value
-})
+const isError = computed(() => isEmptyError.value || isPatternError.value)
 
 const textInputClassList = computed(() => {
   return [

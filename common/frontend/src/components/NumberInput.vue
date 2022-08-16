@@ -67,16 +67,12 @@ const isEmptyError = ref<boolean>(false)
 const isRangeError = ref<boolean>(false)
 
 const verifyIsEmpty = () => {
-  isRequired.value && (numberInput.value === "")
-    ? isEmptyError.value = true
-    : isEmptyError.value = false
+  isEmptyError.value = isRequired.value && (numberInput.value === "")
 }
 
 const verifyInRange = () => {
   if (numberInput.value !== "") {
-    (numberInput.value > max.value) || (numberInput.value < min.value)
-      ? isRangeError.value = true
-      : isRangeError.value = false
+    isRangeError.value = (numberInput.value > max.value) || (numberInput.value < min.value)
   } else isRangeError.value = false
 }
 
