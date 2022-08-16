@@ -138,8 +138,9 @@ const tableNameConfig = reactive({
   validator: (val: string) => {
     const verifyPattern = /^(([a-z0-9_.]+, )*)([a-z0-9_.]+)$/gi
     const hasError = !verifyPattern.test(val)
+    const len = val.length
 
-    return hasError
+    return hasError && len > 0
   }
 })
 
@@ -151,8 +152,9 @@ const colNameConfig = reactive({
   validator: (val: string) => {
     const verifyPattern = /^(([a-z0-9_.]+, )*)([a-z0-9_.]+)$/gi
     const hasError = !verifyPattern.test(val)
+    const len = val.length
 
-    return hasError
+    return hasError && len > 0
   }
 })
 
@@ -164,8 +166,9 @@ const timeColNameConfig = reactive({
   validator: (val: string) => {
     const verifyPattern = /^[a-z0-9_]+$/gi
     const hasError = !verifyPattern.test(val)
+    const len = val.length
 
-    return hasError
+    return hasError && len > 0
   }
 })
 
@@ -177,8 +180,9 @@ const labelColNameConfig = reactive({
   validator: (val: string) => {
     const verifyPattern = /^[a-z0-9_]+$/gi
     const hasError = !verifyPattern.test(val)
+    const len = val.length
 
-    return hasError
+    return hasError && len > 0
   }
 })
 

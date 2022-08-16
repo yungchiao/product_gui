@@ -150,10 +150,10 @@ const ramDriverConfig = reactive({
   validator: (val: string) => {
     const verifyPattern = /^[0-9]+(GB|MB)$/gi
     const hasError = !verifyPattern.test(val)
+    const len = val.length
 
-    return hasError
-  },
-  defaultVal: ramDriver.value
+    return hasError && len > 0
+  }
 })
 
 const ramExecutorConfig = reactive({
@@ -164,10 +164,10 @@ const ramExecutorConfig = reactive({
   validator: (val: string) => {
     const verifyPattern = /^[0-9]+(GB|MB)$/gi
     const hasError = !verifyPattern.test(val)
+    const len = val.length
 
-    return hasError
-  },
-  defaultVal: ramExecutor.value
+    return hasError && len > 0
+  }
 })
 
 const ramDriverDisabled = ref<boolean>(false)
