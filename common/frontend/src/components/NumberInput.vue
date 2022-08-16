@@ -1,17 +1,22 @@
 <template>
-<div :class="numberInputClassList">
-  <input
-    type="number"
-    v-model="numberInput"
-    @change="updateNumberResult"
-    @keyup.enter="checkCurResult"
-    :min="min"
-    :max="max"
-    :step="step"
-  >
-  <div class="customNumberArrows">
-    <div :class="['plus', { 'active': isPlus }]"></div>
-    <div :class="['minus', { 'active': isMinus }]"></div>
+<div class="numberInputWrapper">
+  <div class="numberInputInner" :class="{ 'disabled': isDisabled }">
+    <input
+      type="number"
+      v-model="numberInput"
+      :min="min"
+      :max="max"
+      :step="step"
+      @input="emitResult"
+    >
+    <div class="customNumberArrows">
+      <div :class="['plus', { 'active': isPlus }]"></div>
+      <div :class="['minus', { 'active': isMinus }]"></div>
+    </div>
+  </div>
+  <div class="errorHint" v-if="isEmptyError || isRangeError">
+    <p v-if="isEmptyError">欄位不得為空</p>
+    <p v-if="isRangeError">請輸入指定區間數字({{ min }}~{{ max }})</p>
   </div>
 </div>
 
@@ -29,18 +34,19 @@ import {
 interface NumberInputRangeInfo {
   min: number,
   max: number,
-  step: number
+  step: number,
+  isRequired: boolean
 }
 
-const emits = defineEmits(["changed"])
+const emits = defineEmits(["changed", "isError"])
 const props = defineProps({
   config: {
     type: Object as PropType<NumberInputRangeInfo>,
     required: true
   },
   defVal: {
-    type: Number,
-    default: 0
+    type: [Number, String],
+    default: 0 || ""
   },
   isDisabled: {
     type: Boolean,
@@ -48,15 +54,36 @@ const props = defineProps({
   },
 })
 
-const numberInput = ref<number>(0)
-const { min, max, step } = toRefs(props.config)
+const numberInput = ref<number | string>(0)
+const { min, max, step, isRequired } = toRefs(props.config)
 const { isDisabled, defVal } = toRefs(props)
+
+const bindDefVal = () => numberInput.value = defVal.value
+bindDefVal()
+
 const isPlus = ref<boolean>(false)
 const isMinus = ref<boolean>(false)
+const isEmptyError = ref<boolean>(false)
+const isRangeError = ref<boolean>(false)
 
-numberInput.value = defVal.value
+const verifyIsEmpty = () => {
+  isEmptyError.value = isRequired.value && (numberInput.value === "")
+}
 
-watch(numberInput, (curVal: number, preVal: number) => {
+const verifyInRange = () => {
+  if (numberInput.value !== "") {
+    isRangeError.value = (numberInput.value > max.value) || (numberInput.value < min.value)
+  } else isRangeError.value = false
+}
+
+const isError = computed(() => isEmptyError.value || isRangeError.value)
+
+watch(numberInput, (curVal: number | string, preVal: number | string) => {
+  if (curVal === "" || preVal === "") {
+    curVal = Number(curVal)
+    preVal = Number(preVal)
+  }
+
   if (curVal > preVal) {
     isPlus.value = true
     isMinus.value = false
@@ -66,52 +93,25 @@ watch(numberInput, (curVal: number, preVal: number) => {
     isMinus.value = true
     isPlus.value = false
   }
+
+  if (curVal === 0 || curVal === "") {
+    isMinus.value = false
+    isPlus.value = false
+  }
 })
 
-const getSliceRange = () => {
-  const minToStringLen = String(min.value).length
-  const maxToStringLen = String(max.value).length
-  const stepToStringLen = String(step.value).length
-  const getMaxValue = Math.max(minToStringLen, maxToStringLen, stepToStringLen)
-  
-  return getMaxValue + 1
+const emitResult = () => {
+  verifyIsEmpty()
+  verifyInRange()
+  emits("changed", numberInput.value)
+  emits("isError", isError.value)
 }
-
-const updateNumberResult = () => {
-  const formatResult = Number(String(numberInput.value).slice(0, getSliceRange()))
-  numberInput.value = formatResult
-  emits('changed', formatResult)
-}
-
-const checkCurResult = () => {
-  const isInteger = Number.isInteger(step.value)
-
-  if (numberInput.value > max.value) {
-    numberInput.value = max.value
-  }
-
-  if (numberInput.value < min.value) {
-    numberInput.value = min.value
-  }
-
-  if (isInteger) {
-    numberInput.value = Math.round(numberInput.value)
-  }
-
-  emits('changed', numberInput.value)
-}
-
-const numberInputClassList = computed(() => {
-  return [
-    'numberInputWrapper',
-    { 'disabled': isDisabled.value }]
-})
 
 </script>
 
 <style scoped>
-.numberInputWrapper {
-  max-width: 60px;
+.numberInputInner {
+  max-width: 62px;
   @apply
     border border-solid border-grey-500
     w-full relative p-1 text-lg h-7
@@ -181,4 +181,7 @@ input[type=number]::-webkit-outer-spin-button {
     border-b-transparent border-l-transparent;
 }
 
+.errorHint {
+  @apply text-alert text-xs mt-0.5;
+}
 </style>

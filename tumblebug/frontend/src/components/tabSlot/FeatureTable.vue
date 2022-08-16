@@ -149,8 +149,9 @@ const databaseConfig = reactive({
   validator: (val: string) => {
     const verifyPattern1 = /^(([a-z0-9_.]+, )*)([a-z0-9_.]+)$/gi
     const hasError = !verifyPattern1.test(val)
+    const len = val.length
 
-    return hasError
+    return hasError && len > 0
   }
 })
 
@@ -162,8 +163,9 @@ const includedConfig = reactive({
   validator: (val: string) => {
     const verifyPattern = /^(([a-z0-9_]+, )*)([a-z0-9_]+)$/gi
     const hasError = !verifyPattern.test(val)
+    const len = val.length
 
-    return hasError
+    return hasError && len > 0
   }
 })
 
@@ -175,8 +177,9 @@ const excludedConfig = reactive({
   validator: (val: string) => {
     const verifyPattern = /^(([a-z0-9_]+, )*)([a-z0-9_]+)$/gi
     const hasError = !verifyPattern.test(val)
+    const len = val.length
 
-    return hasError
+    return hasError && len > 0
   }
 })
 
