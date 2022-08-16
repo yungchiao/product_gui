@@ -136,8 +136,9 @@ const isDisabled = ref<boolean>(false)
 ---
 
 `props`: name、isDisabled
-  * 初始化: name(string)
+  * 初始化: name(string)、defVal(boolean)
     * name: 為checkbox的name。
+    * defVal: 初始默認狀態。
   * 狀態: isDisabled(boolean)
     * isDisabled: 決定checkbox目前狀態。
 
@@ -151,6 +152,7 @@ const isDisabled = ref<boolean>(false)
   <Checkbox
     :name="name"
     :isDisabled="isDisabled"
+    :defVal="defState"
     @isChecked="getCheckBoxState"
   />
 
@@ -162,6 +164,7 @@ import { Checkbox } from 'common/frontend/src/components'
 
 const name = "your checkbox name"
 const isDisabled = ref<boolean>(false)
+const defState = ref<boolean>(true) 
 
 const getCheckBoxState = (val: boolean) => {
   // do something
@@ -273,11 +276,14 @@ const isVisible = ref<boolean>(false)
 
 ---
 
-`props`: config、isDisabled
-  * 初始化: config(object)，包含3個key
-    * min(number): 最小限值
-    * max(number): 最大限值
-    * step(number): 累進值
+`props`: config、isDisabled、defVal
+  * 初始化: config(object，包含4個key)、defVal
+    * config:
+      * min(number): 最小限值
+      * max(number): 最大限值
+      * step(number): 累進值
+      * isRequired(boolean): 是否必填
+    * defVal(number): 默認值
   * 狀態: isDisabled(Boolean)
     * isDisabled: 決定目前元件狀態。
 
@@ -290,6 +296,7 @@ const isVisible = ref<boolean>(false)
 <template>
   <NumberInput
     :config="config"
+    :defVal="defVal"
     :isDisabled="isDisabled"
     @changed=""
   />
@@ -303,9 +310,11 @@ import { NumberInput } from 'common/frontend/src/components'
 const config = {
   min: 0,
   max: 100,
-  step: 1
+  step: 1,
+  isRequired: false
 }
 const isDisabled = ref<boolean>(false)
+const defVal = ref<number>(100)
 
 const changed = (val: number) => {
   // do something
@@ -433,18 +442,22 @@ const direction = ref<string>("your direction type")
 
 ---
 
-`props`: isDisabled
+`props`: config、isDisabled
+  * 初始化: config(object，包含2個key)
+    * switchGroupTitle(string): 群組名稱
+    * errorText(string): 錯誤提示文字
   * 狀態: isDisabled(boolean)
     * isDisabled: 決定目前元件狀態。
 
 `emits`: changed(boolean)
 
-`運作邏輯`: 可控制元件狀態，並能在該元件狀態變化時在父元件拿到當前變化值。
+`運作邏輯`: 給予指定參數初始化，可控制元件狀態，並能在該元件狀態變化時在父元件拿到當前變化值。
 
 `example:`
 ```vue
 <template>
   <Switcher
+    :config="config"
     :isDisabled="isDisabled"
     @changed="changed"
   />
@@ -455,6 +468,10 @@ const direction = ref<string>("your direction type")
 import { ref } from 'vue'
 import { Switcher } from 'common/frontend/src/components'
 
+const config = reactive({
+  switchGroupTitle: "Switcher",
+  errorText: "error!!!"
+})
 const isDisabled = ref<boolean>(false)
 
 const changed = (val: boolean) => {
@@ -511,12 +528,15 @@ const tabList = [
 
 ---
 
-`props`: config、isDisabled
-  * 初始化: config(object)，包含4個key
-    * inputGroupTitle(string): 該群組名稱
-    * errorText(string): 錯誤顯示內容
-    * placeholder(string): 提示內容
-    * validator(function): 定義該元件驗證的方式
+`props`: config、isDisabled、defVal
+  * 初始化: config(object，包含5個key)、defVal
+    * config:
+      * inputGroupTitle(string): 該群組名稱
+      * errorText(string): 錯誤顯示內容
+      * placeholder(string): 提示內容
+      * isRequired(boolean): 是否必填
+      * validator(function): 定義該元件驗證的方式
+    * defVal(string): 默認值
   * 狀態: isDisabled(boolean)
     * isDisabled: 決定目前元件狀態。
 
@@ -529,6 +549,7 @@ const tabList = [
 <template>
   <TextInput
     :config="config"
+    :defVal="defVal"
     :isDisabled="isDisabled"
     @changed="changed"
   />
@@ -543,11 +564,13 @@ const config = {
   inputGroupTitle: "your title name",
   errorText: "your error text",
   placeholder: "your placeholder",
+  isRequired: false,
   validator: () => {
     // do something
   }
 }
 const isDisabled = ref<boolean>(false)
+const defVal = ref<string>("Hello TextInput")
 
 const changed = (val: string) => {
   // do something
@@ -584,3 +607,94 @@ import { ToolTips } from 'common/frontend/src/components'
 
 </script>
 ```
+
+#### Textarea
+
+---
+
+`props`: config、isDisabled、defVal
+  * 初始化: config(object，包含5個key)、defVal
+    * config: 
+      * textareaGroupTitle(string): 該群組名稱
+      * errorText(string): 錯誤顯示內容
+      * placeholder(string): 提示內容
+      * isRequired(boolean): 是否必填
+      * validator(function): 定義該元件驗證的方式
+    * defVal(string): 默認值
+  * 狀態: isDisabled(boolean)
+    * isDisabled: 決定目前元件狀態。
+
+`emits`: changed(string)
+
+`運作邏輯`: 給予指定參數初始化，並能在該元件狀態變化時在父元件拿到當前變化值。
+
+`example:`
+```vue
+<template>
+  <Textarea
+    :config="config"
+    :defVal="defVal"
+    :isDisabled="isDisabled"
+    @changed="changed"
+  />
+
+</template>
+
+<script lang="ts" setup>
+import { ref } from 'vue'
+import { Textarea } from 'common/frontend/src/components'
+
+const config = {
+  textareaGroupTitle: "your title name",
+  errorText: "your error text",
+  placeholder: "your placeholder",
+  isRequired: false,
+  validator: () => {
+    // do something
+  }
+}
+const isDisabled = ref<boolean>(false)
+const defVal = ref<string>("Hello Textarea")
+
+const changed = (val: string) => {
+  // do something
+}
+
+</script>
+```
+<br/>
+
+#### Verify
+
+---
+
+`運作邏輯`: 在元件身上掛上class去操作或是使用router path的方式去控制。
+
+`example:`
+```vue
+<template>
+  <Verify class="hidden" :class="{ 'verify': isVerify }"/>
+</template>
+
+<script lang="ts" setup>
+import { ref } from 'vue'
+import { Verify } from 'common/frontend/src/components'
+
+const isVerify = ref<boolean>(false)
+
+</script>
+
+<style>
+.hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.verify {
+  opacity: 1;
+  visibility: visible;
+}
+
+</style>
+```
+<br/>
