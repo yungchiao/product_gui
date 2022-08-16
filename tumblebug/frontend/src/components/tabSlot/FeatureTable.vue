@@ -39,6 +39,7 @@
               :isDisabled="maxNumDisabled"
               :defVal="maxNum"
               @changed="tumblebug.setFeatureMaxNum"
+              @isError="tumblebug.setFeatureMaxNumError"
             />
           </div>
         </div>
@@ -57,6 +58,7 @@
               :isDisabled="dateTypeDisabled"
               :defVal="dateType"
               @changed="tumblebug.setFeatureDateType"
+              @isError="tumblebug.setFeatureDateTypeError"
             />
           </div>
           <div class="groupFrame mb-8" data-title="Time">
@@ -66,6 +68,7 @@
               :isDisabled="timeTypeDisabled"
               :defVal="timeType"
               @changed="tumblebug.setFeatureTimeType"
+              @isError="tumblebug.setFeatureTimeTypeError"
             />
           </div>
           <div class="groupFrame mb-8" data-title="Numerical">
@@ -75,6 +78,7 @@
               :isDisabled="numericalTypeDisabled"
               :defVal="numericalType"
               @changed="tumblebug.setFeatureNumericalType"
+              @isError="tumblebug.setFeatureNumericalTypeError"
             />
           </div>
         </div>
@@ -86,6 +90,7 @@
               :isDisabled="booleanTypeDisabled"
               :defVal="booleanType"
               @changed="tumblebug.setFeatureBooleanType"
+              @isError="tumblebug.setFeatureBooleanTypeError"
             />
           </div>
         </div>
@@ -93,26 +98,29 @@
           <div class="groupFrame flex flex-col" data-title="Categorical">
             <p class="text-xs py-2 text-grey-500">空值比率門檻，超過設定比率的欄位會被濾掉，不納入特徵搜尋流程</p>
             <NumberInput
+              class="mb-4"
               :config="categoricalTypeConfig"
               :isDisabled="categoricalTypeDisabled"
               :defVal="cateogrical"
-              @changed="tumblebug.setFeatureCateogrical"
-              class="mb-4"
+              @changed="tumblebug.setFeatureCateogricalType"
+              @isError="tumblebug.setFeatureCategoricalTypeError"
             />
             <p class="text-xs py-2 text-grey-500">最高相異值數量，超過門檻者會被濾掉</p>
             <NumberInput
+              class="mb-4"
               :config="numDistinctTypeConfig"
               :isDisabled="numDistinctTypeDisabled"
               :defVal="numDistinctCount"
               @changed="tumblebug.setFeatureNumDistinctCount"
-              class="mb-4"
+              @isError="tumblebug.setFeatureNumDistinctCountError"
             />
             <p class="text-xs py-2 text-grey-500">相異值比率，超過門檻者會被濾掉</p>
             <NumberInput
               :config="distinctTypeConfig"
               :isDisabled="distinctTypeDisabled"
               :defVal="distinct"
-              @changed="tumblebug.setFeatureDistinct"
+              @changed="tumblebug.setFeatureDistinctType"
+              @isError="tumblebug.setFeatureDistinctTypeError"
             />
           </div>
         </div>
@@ -184,49 +192,57 @@ const excludedDisabled = ref<boolean>(false)
 const maxNumConfig = reactive({
   min: 1,
   max: 100,
-  step: 1
+  step: 1,
+  isRequired: false
 })
 
 const dateTypeConfig = reactive({
   min: 0.01,
   max: 1,
-  step: 0.01
+  step: 0.01,
+  isRequired: false
 })
 
 const timeTypeConfig = reactive({
   min: 0.01,
   max: 1,
-  step: 0.01
+  step: 0.01,
+  isRequired: false
 })
 
 const numericalTypeConfig = reactive({
   min: 0.01,
   max: 1,
-  step: 0.01
+  step: 0.01,
+  isRequired: false
 })
 
 const booleanTypeConfig = reactive({
   min: 0.01,
   max: 1,
-  step: 0.01
+  step: 0.01,
+  isRequired: false
 })
 
 const categoricalTypeConfig = reactive({
   min: 0.01,
   max: 1,
-  step: 0.01
+  step: 0.01,
+  isRequired: false
 })
 
 const numDistinctTypeConfig = reactive({
   min: 1,
   max: 255,
-  step: 1
+  step: 1,
+  isRequired: false
 })
 
 const distinctTypeConfig = reactive({
   min: 0.01,
   max: 1,
-  step: 0.01
+  step: 0.01,
+  isRequired: false
 })
 
 const maxNum = computed(() => tumblebug.viewData.featureMaxNum)
