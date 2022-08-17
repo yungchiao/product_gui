@@ -2,7 +2,7 @@
 <div class="mainPageWrapper">
   <div class="nav">
     <div class="navTitle">
-      <img src="../assets/logo_32.png" alt="">
+      <img src="../assets/logo_32.png" alt="Tumblebug Logo">
       <div class="pageTitle">Tumblebug {{ `- ${name}` }}</div>
     </div>
     <div class="navBtns">
@@ -12,7 +12,7 @@
     </div>
   </div>
 
-  <div class="tabsWrapper">
+  <div class="shadow-lg px-14 py-0 my-6 rounded-lg w-full overflow-hidden">
     <Tabs
       :tabList="tabList"
       :selectedIndex="selectedIndex"
@@ -47,7 +47,7 @@ import {
 import { useAuthStore, useTumblebugStore } from '../store'
 
 onMounted(() => {
-  window.onbeforeunload = () => ""
+  // window.onbeforeunload = () => ""
 })
 
 const auth = useAuthStore()
@@ -104,18 +104,17 @@ const logout = async () => {
 }
 
 .mainPageWrapper {
-  width: 100%;
-  margin: 0 auto;
   @apply
     min-h-full w-screen
     flex flex-col
     justify-center items-center
+    px-2 py-2
     bg-white z-50;
 }
-
+/* 
 .tabsWrapper {
   @apply shadow-lg px-14 py-0 my-6 rounded-lg;
-}
+} */
 
 .pageTitle {
   @apply text-2xl font-semibold;

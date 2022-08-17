@@ -162,7 +162,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
       "Feature Table",
       "Key Table",
       "Export",
-      "Excute",
+      "Execute",
       "Code Preview"
     ],
     errorTableIndices: [],

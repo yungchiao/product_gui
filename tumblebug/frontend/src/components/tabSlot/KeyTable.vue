@@ -1,6 +1,6 @@
 <template>
-<div class="keyTableWrapper">
-  <div class="configBlock">
+<div class="md:grid md:grid-cols-3 md:gap-6">
+  <div class="mt-8 md:mt-8 md:col-span-2">
     <Textarea
       :config="tableNameConfig"
       :isDisabled="tableNameDisabled"
@@ -24,7 +24,7 @@
       @isError="tumblebug.setKeyTimeColError"
     />
   </div>
-  <div class="configDes">根據使用者提供的目標欄位(如: 客戶 Id) 聚合其他資料表，產生最後的特徵列表</div>
+  <div class="md:col-span-1 mt-8 md:mt-8">根據使用者提供的目標欄位(如: 客戶 Id) 聚合其他資料表，產生最後的特徵列表</div>
 </div>
 </template>
 
@@ -89,8 +89,6 @@ const timeColDisabled = ref<boolean>(false)
 
 <style scoped>
 .keyTableWrapper {
-  min-width: 1540px;
-  width: 100%;
   @apply py-12 px-14 flex justify-between;
 }
 

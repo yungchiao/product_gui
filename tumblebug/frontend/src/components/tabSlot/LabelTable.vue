@@ -1,14 +1,10 @@
 <template>
-<div class="labelTableWrapper">
-  <div class="configBlock">
-    <div class="inputGroup">
-      <Textarea
-        :config="tableNameConfig"
-        :isDisabled="tableNameDisabled"
-        :defVal="tableName"
-        @changed="tumblebug.setLabelTableName"
-        @isError="tumblebug.setLabelTableNameError"
-      >
+  <div class="md:grid md:grid-cols-3 md:gap-6">
+    <div class="mt-8 md:mt-8 md:col-span-2">
+      <div class="">
+        <div class="inputGroup">
+          <Textarea :config="tableNameConfig" :isDisabled="tableNameDisabled" :defVal="tableName"
+            @changed="tumblebug.setLabelTableName" @isError="tumblebug.setLabelTableNameError">
         <template #hint>
           <ToolTips>
             <template #tooltip>
@@ -17,15 +13,10 @@
           </ToolTips>
         </template>
       </Textarea>
-    </div>
-    <div class="inputGroup">
-      <Textarea
-        :config="colNameConfig"
-        :isDisabled="colNameDisabled"
-        :defVal="colName"
-        @changed="tumblebug.setLabelColName"
-        @isError="tumblebug.setLabelColNameError"
-      >
+        </div>
+        <div class="inputGroup">
+          <Textarea :config="colNameConfig" :isDisabled="colNameDisabled" :defVal="colName"
+            @changed="tumblebug.setLabelColName" @isError="tumblebug.setLabelColNameError">
         <template #hint>
           <ToolTips>
             <template #tooltip>
@@ -34,15 +25,24 @@
           </ToolTips>
         </template>
       </Textarea>
-    </div>
-    <div class="inputGroup">
-      <Textarea
-        :config="timeColNameConfig"
-        :isDisabled="timeColNameDisabled"
-        :defVal="timeColName"
-        @changed="tumblebug.setLabelTimeColName"
-        @isError="tumblebug.setLabelTimeColNameError"
-      >
+        </div>
+        <div class="inputGroup">
+          <Textarea :config="timeColNameConfig" :isDisabled="timeColNameDisabled" :defVal="timeColName"
+            @changed="tumblebug.setLabelTimeColName" @isError="tumblebug.setLabelTimeColNameError">
+        <template #hint>
+          <ToolTips>
+            <template #tooltip>
+              資料切分區間的欄位之名稱
+            </template>
+          </ToolTips>
+        </template>
+      </Textarea>
+        </div>
+      </div>
+      <div class="mx-0">
+        <div class="inputGroup">
+          <Textarea :config="labelColNameConfig" :isDisabled="labelColNameDisabled" :defVal="labelColName"
+            @changed="tumblebug.setLabelFieldName" @isError="tumblebug.setLabelFieldNameError">
         <template #hint>
           <ToolTips>
             <template #tooltip>
@@ -51,25 +51,7 @@
           </ToolTips>
         </template>
       </Textarea>
-    </div>
-  </div>
-  <div class="configBlock mx-12">
-    <div class="inputGroup">
-      <Textarea
-        :config="labelColNameConfig"
-        :isDisabled="labelColNameDisabled"
-        :defVal="labelColName"
-        @changed="tumblebug.setLabelFieldName"
-        @isError="tumblebug.setLabelFieldNameError"
-      >
-        <template #hint>
-          <ToolTips>
-            <template #tooltip>
-              empty
-            </template>
-          </ToolTips>
-        </template>
-      </Textarea>
+      </div>
     </div>
     <div class="numberInputGroup">
       <div class="groupTitle">
@@ -221,25 +203,22 @@ const positiveRateDisabled = ref<boolean>(false)
 </script>
 
 <style scoped>
-.labelTableWrapper {
-  min-width: 1540px;
+/* .labelTableWrapper {
   width: 100%;
-  @apply
-    flex justify-start items-start
-    py-12 px-14;
-}
+  @apply flex justify-start items-start py-12 px-14;
+} */
 
 .groupTitle {
   @apply flex justify-start items-center mb-3;
 }
 
-.groupTitle > p {
+.groupTitle>p {
   @apply mr-1;
 }
 
-.configDes {
+/* .configDes {
   width: 300px;
-}
+} */
 
 .inputGroup {
   @apply mb-5;
@@ -248,5 +227,4 @@ const positiveRateDisabled = ref<boolean>(false)
 .numberInputGroup {
   @apply mb-9;
 }
-
 </style>

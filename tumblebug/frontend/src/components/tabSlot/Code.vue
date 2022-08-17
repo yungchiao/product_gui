@@ -1,5 +1,5 @@
 <template>
-<div class="codeWrapper">
+<div class="w-full py-12 flex flex-col">
   <div class="pageTitle">原始碼 (Python 3.6+)</div>
   <div class="snippetFrame" v-if="sourceCode !== ''">
     <pre class="language-python line-numbers">
@@ -78,17 +78,12 @@ const copyCode = async () => {
 
 <style scoped>
 
-.codeWrapper {
-  width: 1540px;
-  @apply py-12 px-14 flex flex-col;
-}
-
 .pageTitle {
   @apply text-2xl font-medium mb-8;
 }
 
 .snippetFrame {
-  max-width: 1540px;
+  /* max-width: 1540px; */
   height: 55vh;
   overflow: scroll;
   @apply w-full border-2 border-black px-4 py-4;

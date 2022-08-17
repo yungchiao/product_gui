@@ -161,7 +161,7 @@ const includedConfig = reactive({
   isRequired: false,
   placeholder: "例子: my_table, her_table, his_table",
   validator: (val: string) => {
-    const verifyPattern = /^(([a-z0-9_]+, )*)([a-z0-9_]+)$/gi
+    const verifyPattern = /^[a-z0-9_][a-z0-9_]*\.{1}[a-z0-9_]+$/gi
     const hasError = !verifyPattern.test(val)
     const len = val.length
 
@@ -175,7 +175,7 @@ const excludedConfig = reactive({
   isRequired: false,
   placeholder: "例子: not_my_table, not_her_table, not_his_table",
   validator: (val: string) => {
-    const verifyPattern = /^(([a-z0-9_]+, )*)([a-z0-9_]+)$/gi
+    const verifyPattern = /^[a-z0-9_][a-z0-9_]*\.{1}[a-z0-9_]+$/gi
     const hasError = !verifyPattern.test(val)
     const len = val.length
 
@@ -269,11 +269,9 @@ const distinctTypeDisabled = ref<boolean>(false)
 </script>
 
 <style scoped>
-.featureTableWrapper {
-  min-width: 1540px;
-  width: 100%;
-  @apply py-12 px-14 flex;
-}
+/* .featureTableWrapper {
+  @apply py-12 px-14 flex min-w-min;
+} */
 
 .configContents {
   @apply flex;
@@ -287,22 +285,18 @@ const distinctTypeDisabled = ref<boolean>(false)
   @apply mb-6 text-2xl font-normal;
 }
 
-.configDes {
+/* .configDes {
   @apply w-96;
-}
+} */
 
 .groupFrame {
   width: 220px;
-  @apply
-    border-2 border-black
-    pt-6 px-2 pb-2 relative;
+  @apply border-2 border-black pt-6 px-2 pb-2 relative;
 }
 
 .groupFrame:after {
   content: attr(data-title)" Type";
   left: 6px;
-  @apply
-    bg-white px-2 -top-4 absolute
-    inline-block whitespace-nowrap;
+  @apply bg-white px-2 -top-4 absolute inline-block whitespace-nowrap;
 }
 </style>
