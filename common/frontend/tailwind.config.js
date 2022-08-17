@@ -1,6 +1,9 @@
 /** @type {import('tailwindcss').Config} */
 
 // all colors => https://unpkg.com/browse/tailwindcss@3.1.3/stubs/defaultConfig.stub.js
+// we'll customize the colors in each product to express its only brand colors. 
+// this file only shows how the default tailwind config should look like.
+// but to ensure the custom color appear in the product, add them inside `extends` field.
 const colors = require('tailwindcss/colors')
 
 module.exports = {
