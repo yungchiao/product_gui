@@ -1,4 +1,6 @@
 /** @type {import('tailwindcss').Config} */
+
+// all colors => https://unpkg.com/browse/tailwindcss@3.1.3/stubs/defaultConfig.stub.js
 const colors = require('tailwindcss/colors')
 
 module.exports = {
