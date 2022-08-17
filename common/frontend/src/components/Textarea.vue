@@ -65,25 +65,15 @@ const bindDefVal = () => {
 
 bindDefVal()
 
-const getTextareaLen = computed(() => textareaResult.value.length)
-
 const verifyIsEmpty = () => {
-  return isRequired.value && (getTextareaLen.value === 0)
-    ? isEmptyError.value = true
-    : isEmptyError.value = false
+  isEmptyError.value = isRequired.value && (textareaResult.value.length === 0)
 }
 
 const verifyIsMatchPattern = () => {
-  const result = validator?.(textareaResult.value)
-
-  return result && getTextareaLen.value > 0
-    ? isPatternError.value = true
-    : isPatternError.value = false
+  isPatternError.value = validator?.(textareaResult.value)
 }
 
-const isError = computed(() => {
-  return isEmptyError.value || isPatternError.value ? true : false
-})
+const isError = computed(() => isEmptyError.value || isPatternError.value)
 
 const emitResult = () => {
   verifyIsEmpty()

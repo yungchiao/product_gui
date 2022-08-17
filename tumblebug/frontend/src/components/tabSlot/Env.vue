@@ -42,8 +42,13 @@
         <div class="mr-10">
           <div class="inputGroup">
             <p class="mb-1">Driver 的 CPU 核心數量</p>
-            <NumberInput :config="cpuCoreNumConfig" :defVal="cpuCoreNum" :isDisabled="cpuCoreNumDisabled"
-              @changed="tumblebug.setSparkCpuCoreNum" />
+            <NumberInput
+              :config="cpuCoreNumConfig"
+              :defVal="cpuCoreNum"
+              :isDisabled="cpuCoreNumDisabled"
+              @changed="tumblebug.setSparkCpuCoreNum"
+              @isError="tumblebug.setSparkCpuCoreNumError"
+            />
           </div>
           <div class="inputGroup">
             <TextInput :config="ramDriverConfig" :isDisabled="ramDriverDisabled" :defVal="ramDriver"
@@ -61,13 +66,23 @@
         <div>
           <div class="inputGroup">
             <p class="mb-1">Executor 節點總數</p>
-            <NumberInput :config="executorsConfig" :defVal="executors" :isDisabled="executorsDisabled"
-              @changed="tumblebug.setSparkExecutors" />
+            <NumberInput
+              :config="executorsConfig"
+              :defVal="executors"
+              :isDisabled="executorsDisabled"
+              @changed="tumblebug.setSparkExecutors"
+              @isError="tumblebug.setSparkExecutorsError"
+            />
           </div>
           <div class="inputGroup">
             <p class="mb-1">單一 Executor 的 CPU 核心數量</p>
-            <NumberInput :config="cpuCoreExecutorConfig" :defVal="cpuCoreExecutor" :isDisabled="cpuCoreExecutorDisabled"
-              @changed="tumblebug.setSparkCpuCoreExecutor" />
+            <NumberInput
+              :config="cpuCoreExecutorConfig"
+              :defVal="cpuCoreExecutor"
+              :isDisabled="cpuCoreExecutorDisabled"
+              @changed="tumblebug.setSparkCpuCoreExecutor"
+              @isError="tumblebug.setSparkCpuCoreExecutorError"
+            />
           </div>
           <div class="inputGroup">
             <TextInput :config="ramExecutorConfig" :isDisabled="ramExecutorDisabled" :defVal="ramExecutor"
@@ -112,17 +127,20 @@ const isDynamicalDisabled = ref<boolean>(false)
 const cpuCoreNumConfig = reactive({
   min: 1,
   max: 255,
-  step: 1
+  step: 1,
+  isRequired: false
 })
 const executorsConfig = reactive({
   min: 1,
   max: 255,
-  step: 1
+  step: 1,
+  isRequired: false
 })
 const cpuCoreExecutorConfig = reactive({
   min: 1,
   max: 64,
-  step: 1
+  step: 1,
+  isRequired: false
 })
 
 const cpuCoreNumDisabled = ref<boolean>(false)
@@ -137,10 +155,10 @@ const ramDriverConfig = reactive({
   validator: (val: string) => {
     const verifyPattern = /^[0-9]+(GB|MB)$/gi
     const hasError = !verifyPattern.test(val)
+    const len = val.length
 
-    return hasError
-  },
-  defaultVal: ramDriver.value
+    return hasError && len > 0
+  }
 })
 
 const ramExecutorConfig = reactive({
@@ -151,10 +169,10 @@ const ramExecutorConfig = reactive({
   validator: (val: string) => {
     const verifyPattern = /^[0-9]+(GB|MB)$/gi
     const hasError = !verifyPattern.test(val)
+    const len = val.length
 
-    return hasError
-  },
-  defaultVal: ramExecutor.value
+    return hasError && len > 0
+  }
 })
 
 const ramDriverDisabled = ref<boolean>(false)

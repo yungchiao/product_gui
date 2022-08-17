@@ -19,10 +19,10 @@
       </div>
       <div class="resultContent">
         <p>dynamicalAllocation: {{ dynamicalAllocation }}</p>
-        <p>cpuCoreNum: {{ cpuCoreNum }}</p>
+        <p :class="{ 'keyError': keyIsError('sparkCpuCoreNum') }">cpuCoreNum: {{ cpuCoreNum }}</p>
         <p :class="{ 'keyError': keyIsError('sparkRamDriver') }">ramDriver: {{ ramDriver }}</p>
-        <p>executors: {{ executors }}</p>
-        <p>cpuCoreExecutor: {{ cpuCoreExecutor }}</p>
+        <p :class="{ 'keyError': keyIsError('sparkExecutors') }">executors: {{ executors }}</p>
+        <p :class="{ 'keyError': keyIsError('sparkCpuCoreExecutor') }">cpuCoreExecutor: {{ cpuCoreExecutor }}</p>
         <p :class="{ 'keyError': keyIsError('sparkRamExecutor') }">ramExecutor: {{ ramExecutor }}</p>
       </div>
     </div>
@@ -40,8 +40,8 @@
         <p :class="{ 'keyError': keyIsError('labelColName') }">labelIdColName: {{ labelIdColName }}</p>
         <p :class="{ 'keyError': keyIsError('labelTimeColName') }">labelTimeColName: {{ labelTimeColName }}</p>
         <p :class="{ 'keyError': keyIsError('labelFieldName') }">labelColName: {{ labelColName }}</p>
-        <p>labelRate: {{ labelRate }}</p>
-        <p>labelPositiveRate: {{ labelPositiveRate }}</p>
+        <p :class="{ 'keyError': keyIsError('labelRate') }">labelRate: {{ labelRate }}</p>
+        <p :class="{ 'keyError': keyIsError('labelPositiveRate') }">labelPositiveRate: {{ labelPositiveRate }}</p>
       </div>
     </div>
 
@@ -57,14 +57,14 @@
         <p :class="{ 'keyError': keyIsError('featureDatabase') }">database: {{ database }}</p>
         <p :class="{ 'keyError': keyIsError('featureIncluded') }">included: {{ included }}</p>
         <p :class="{ 'keyError': keyIsError('featureExcluded') }">excluded: {{ excluded }}</p>
-        <p>maxNum: {{ maxNum }}</p>
-        <p>dateType: {{ dateType }}</p>
-        <p>timeType: {{ timeType }}</p>
-        <p>numericalType: {{ numericalType }}</p>
-        <p>booleanType: {{ booleanType }}</p>
-        <p>cateogrical: {{ cateogrical }}</p>
-        <p>numDistinctCount: {{ numDistinctCount }}</p>
-        <p>distinct: {{ distinct }}</p>
+        <p :class="{ 'keyError': keyIsError('featureMaxNum') }">maxNum: {{ maxNum }}</p>
+        <p :class="{ 'keyError': keyIsError('featureDateType') }">dateType: {{ dateType }}</p>
+        <p :class="{ 'keyError': keyIsError('featureTimeType') }">timeType: {{ timeType }}</p>
+        <p :class="{ 'keyError': keyIsError('featureNumericalType') }">numericalType: {{ numericalType }}</p>
+        <p :class="{ 'keyError': keyIsError('featureBooleanType') }">booleanType: {{ booleanType }}</p>
+        <p :class="{ 'keyError': keyIsError('featureCategoricalType') }">cateogrical: {{ cateogrical }}</p>
+        <p :class="{ 'keyError': keyIsError('featureNumDistinctType') }">numDistinctCount: {{ numDistinctCount }}</p>
+        <p :class="{ 'keyError': keyIsError('featureDistinctType') }">distinct: {{ distinct }}</p>
       </div>
     </div>
 
