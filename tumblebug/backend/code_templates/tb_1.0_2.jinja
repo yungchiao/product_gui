@@ -1,0 +1,96 @@
+# ┌───────────────────────────────────────┐
+# │                                       │
+# │     This file is auto-generated.      │
+# │         PLEASE DO NOT MODIFY.         │
+# │                                       │
+# └───────────────────────────────────────┘
+# time generated: {{ generated_timestamp }}
+# file id: {{ file_hash }}
+#
+
+
+
+# ====================== tumblebug config ======================
+
+from tumblebug.feature_selection import FeatureSelectionModel, FeatureSelectionRunner
+from tumblebug.feature_selection.config import (
+    AlgorithmConfig,
+    FeatureSelectionRunnerConfig,
+    FeatureTablesConfig,
+    LabelTableConfig,
+    ProfilingTableConfig,
+)
+from tumblebug.data_profiling.schema import ProfilingTableSchema
+
+# 1. 設定 config
+feature_selection_runner_config = FeatureSelectionRunnerConfig(
+    label_table_config=LabelTableConfig(
+        full_table_name="{{ label_table_full_table_name }}",
+        target_id_column_names={{ label_table_target_id_column_names }},
+        time_column_name="{{ label_table_time_column_name }}",
+        label_column_name="{{ label_table_label_column_name }}",
+        sampling_rate={{ label_table_sampling_rate }},
+        positive_sampling_rate={{ label_table_positive_sampling_rate }},
+    ),
+    feature_tables_config=FeatureTablesConfig(
+        use_databases={{ feature_table_use_databases }},
+        included_tables={{ feature_table_include_tables }},
+        excluded_tables={{ feature_table_exclude_tables }},
+        upperbound_of_null_percentage_on_date_type={{ feature_table_column_filter_date_type_null_rate }},
+        upperbound_of_null_percentage_on_time_type={{ feature_table_column_filter_time_type_null_rate }},
+        upperbound_of_null_percentage_on_categorical_type={{ feature_table_column_filter_categorical_type_null_rate }},
+        upperbound_of_null_percentage_on_boolean_type={{ feature_table_column_filter_boolean_type_null_rate }},
+        upperbound_of_null_percentage_on_numerical_type={{ feature_table_column_filter_numerical_type_null_rate }},
+        upperbound_of_distinct_percentage_on_categorical_type={{ feature_table_column_filter_categorical_type_distinct_rate }},
+        upperbound_of_distinct_count_on_categorical_type={{ feature_table_column_filter_categorical_type_distinct_count }},
+    ),
+    profiling_table_config=ProfilingTableConfig(
+        use_profile_table={{ profiling_use_profile_table }},
+        reference_profiling_tables={{ profiling_reference_profile_tables }},
+        profiling_table_prefix="{{ profiling_table_prefix }}",
+        collect_new_profiling_info={{ profiling_collect_new_profiles }},
+        output_profiling_db="{{ profiling_output_profile_db }}",
+        output_profiling_table_suffix="{{ profiling_output_profile_table_suffix }}",
+    ),
+    algorithm_config=AlgorithmConfig(
+        num_quantiles=4,
+        min_label_su=0.0,
+        second_filter_early_stopping=3,
+        raise_if_any_table_fail_load=True,
+        raise_if_any_table_fail_join=True,
+    ),
+)
+
+# 2. 執行特徵篩選任務
+custom_spark_conf={
+    "spark.driver.cores": "{{ spark_env_num_cpu_core_for_driver }}",
+    "spark.spark.driver.memory": "{{ spark_env_num_ram_for_driver }}",
+    "spark.executor.instances": "{{ spark_env_num_executors }}",
+    "spark.executor.memory": "{{ spark_env_num_ram_for_executor }}",
+    "spark.executor.cores": "{{spark_env_num_cpu_core_for_executor}}",
+    "spark.dynamicAllocation.enabled": {{spark_env_resource_dynamical_allocation}}
+}
+runner = FeatureSelectionRunner(feature_selection_config=feature_selection_runner_config, spark_config=custom_spark_conf)
+
+# execute
+feature_selection_model = runner.fit()
+
+# print the result (test only)
+feature_selection_model.tb_complete_result.dict()
+
+# ====================== key table config ======================
+from tumblebug.feature_selection.config import KeyTableConfig
+from tumblebug.feature_selection.constants import FCBFLevel
+
+key_table_config = KeyTableConfig(
+    full_table_name="{{ key_table_full_table_name }}", target_id_column_names={{ key_table_target_id_column_names }}, time_column_name="{{ key_table_time_column_name }}"
+)
+
+# FCBFLevel.FIRST = "first"
+df = feature_selection_model.transform(key_table_config, level=FCBFLevel.FIRST)
+
+# print the result (test only)
+df.show()
+
+
+# ================= end of geneated code =================
