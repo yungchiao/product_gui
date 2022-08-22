@@ -497,7 +497,15 @@ export const useTumblebugStore = defineStore('tumblebug', {
           spark_env_num_ram_for_driver: this.viewData.sparkRamDriver,
           spark_env_num_cpu_core_for_executor: this.viewData.sparkCpuCoreExecutor,
           spark_env_num_ram_for_executor: this.viewData.sparkRamExecutor,
-          spark_env_num_executors: this.viewData.sparkExecutors
+          spark_env_num_executors: this.viewData.sparkExecutors,
+          // TODO: 填上 user 填的值
+          profiling_use_profile_table: true, 
+          profiling_reference_profile_tables: "",
+          profiling_table_prefix: "tb_profiling",
+          profiling_collect_new_profiles: true,
+          profiling_output_profile_db: "default",
+          profiling_output_profile_table_suffix: "my_profiling_test",
+
         }
 
         // api params
@@ -522,7 +530,9 @@ export const useTumblebugStore = defineStore('tumblebug', {
     },
     async getDownloadFile(id: string) {
       try {
-        const res = await axios.get(`v1/tumblebug/code_snippet/download/${id}`)
+        const res = await axios.get(`v1/tumblebug/code_snippet/download/${id}`, {
+          responseType: "blob"
+        })
 
         if (res.data.result !== 'failed') {
           this.sourceFile = res.data.FileStream

@@ -1,0 +1,112 @@
+# ┌───────────────────────────────────────┐
+# │                                       │
+# │     This file is auto-generated.      │
+# │         Please do not modify.         │
+# │                                       │
+# └───────────────────────────────────────┘
+# time generated: 2022-08-17T08:02:59.299944
+#
+
+import pyspark.sql.types as T
+import pydeequ
+from pyspark.sql import SparkSession
+
+def get_spark():
+    spark = (
+        SparkSession.builder.appName("foobar")
+        .master("local[2]")
+        .enableHiveSupport()
+        .config("hive.exec.dynamic.partition.mode", "nonstrict")
+        .config("spark.sql.sources.partitionOverwriteMode", "dynamic")
+        .config("spark.sql.parquet.compression.codec", "uncompressed")
+        .config("spark.executor.memory", "1g")
+        .config("spark.jars.packages", pydeequ.deequ_maven_coord)
+        .config("spark.jars.excludes", pydeequ.f2j_maven_coord)
+        .config("spark.driver.cores", "2")
+        .config("spark.spark.driver.memory", "16GB")
+        .config("spark.executor.memory", "2GB")
+        .config("spark.executor.cores", "1")
+        .config("spark.dynamicAllocation.enabled", True)
+        .getOrCreate()
+    )
+
+    return spark
+
+spark = get_spark()
+
+# ====================== tumblebug config ======================
+
+from tumblebug.feature_selection import FeatureSelectionModel, FeatureSelectionRunner
+from tumblebug.feature_selection.config import (
+    AlgorithmConfig,
+    FeatureSelectionRunnerConfig,
+    FeatureTablesConfig,
+    LabelTableConfig,
+    ProfilingTableConfig,
+)
+from tumblebug.data_profiling.schema import ProfilingTableSchema
+
+# 1. 設定 config
+feature_selection_runner_config = FeatureSelectionRunnerConfig(
+    label_table_config=LabelTableConfig(
+        full_table_name="default.label_table1",
+        target_id_column_names=['customer_id'],
+        time_column_name="yyyymm",
+        label_column_name="label",
+        sampling_rate=0.8,
+        positive_sampling_rate=0.5,
+    ),
+    feature_tables_config=FeatureTablesConfig(
+        use_databases=['default'],
+        included_tables=['default.labelyyy'],
+        excluded_tables=['default.labelxxx'],
+        upperbound_of_null_percentage_on_date_type=0.94,  # type: ignore
+        upperbound_of_null_percentage_on_time_type=0.92,  # type: ignore
+        upperbound_of_null_percentage_on_categorical_type=0.96,
+        upperbound_of_null_percentage_on_boolean_type=0.94,
+        upperbound_of_null_percentage_on_numerical_type=0.87,
+        upperbound_of_distinct_percentage_on_categorical_type=0.94,
+        upperbound_of_distinct_count_on_categorical_type=97,
+    ),
+    profiling_table_config=ProfilingTableConfig(
+        use_profile_table=True,
+        reference_profiling_tables=[],
+        profiling_table_prefix="tb_profiling",
+        collect_new_profiling_info=True,
+        output_profiling_db="default",
+        output_profiling_table_suffix="my_profiling_test",
+    ),
+    algorithm_config=AlgorithmConfig(
+        num_quantiles=4,
+        min_label_su=0.0,
+        second_filter_early_stopping=3,
+        raise_if_any_table_fail_load=True,
+        raise_if_any_table_fail_join=True,
+    ),
+)
+
+# 2. 執行特徵篩選任務
+runner = FeatureSelectionRunner(feature_selection_config=feature_selection_runner_config)
+
+# execute
+feature_selection_model = runner.fit()
+
+# print the result (test only)
+feature_selection_model.tb_complete_result.dict()
+
+# ====================== key table config ======================
+from tumblebug.feature_selection.config import KeyTableConfig
+from tumblebug.feature_selection.constants import FCBFLevel
+
+key_table_config = KeyTableConfig(
+    full_table_name="default.key_table", target_id_column_names=['customer_id'], time_column_name="yyyymm"
+)
+
+# FCBFLevel.FIRST = "first"
+df = feature_selection_model.transform(key_table_config, level=FCBFLevel.FIRST)
+
+# print the result (test only)
+df.show()
+
+
+# ================= end of geneated code =================

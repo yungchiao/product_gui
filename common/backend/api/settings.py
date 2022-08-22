@@ -10,7 +10,8 @@ DEFAULT_API_PORT = os.getenv("DEFAULT_API_PORT", 4400)
 DEPLOYMENT_MODE = os.getenv("DEPLOYMENT_MODE", "standalone")
 DEPLOYMENT_TARGET = os.getenv("DEPLOYMENT_TARGET", "development")
 ENALBE_ANONYMOUS_USER = os.getenv("ENALBE_ANONYMOUS_USER", "true").lower() == "true"
-APP_SECRET_KEY = os.getenv("APP_SECRET_KEY")
+# should pass a valid secrets for every product :)
+APP_SECRET_KEY = os.getenv("APP_SECRET_KEY", "cfbf477e269b7837c04dd2137202a9b30e38f9edbe7af7b0d78db3cae13d538f")
 ENABLE_CORS = os.getenv("ENALBE_CORS", "true").lower() == "true"
 
 # Kubeflow integration usage

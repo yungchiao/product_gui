@@ -4,10 +4,11 @@ const colors = require('tailwindcss/colors')
 module.exports = {
     content: [
         "./index.html",
-        "./src/**/*.{vue,js,ts,jsx,tsx}"
+        "./src/**/*.{vue,js,ts,jsx,tsx}",
+        "../../common/frontend/src/**/*.{vue,js,ts,jsx,tsx}"
     ],
     theme: {
-
+        
         // workaround: 放在 extend.colors 確保 vite 會把 color selector 輸出
         extend: {
             colors: {
@@ -31,6 +32,9 @@ module.exports = {
                 lime: colors.lime,
                 cyan: colors.cyan,
                 sky: colors.sky,
+
+                // product specific color
+                product: colors.green,
 
                 "primary": "#56ADFF",
                 "primary-h": "#346899",

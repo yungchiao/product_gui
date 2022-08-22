@@ -30,6 +30,7 @@ module.exports = {
       },
       extend: {
         colors:{
+            product: colors.blue,
             "primary": "#56ADFF",
             "primary-h": "#346899",
             "secondary": "#B8DAFA",
