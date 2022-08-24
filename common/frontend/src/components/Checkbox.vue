@@ -53,7 +53,9 @@ const props = defineProps({
 
 const { name, isDisabled, defVal } = toRefs(props)
 const isChecked = ref<boolean>(false)
-isChecked.value = defVal.value
+
+const bindDefVal = () => isChecked.value = defVal.value
+bindDefVal()
 
 const emitCheckboxResult = () => emits("changed", isChecked.value)
 const dynamicCheckboxClassList = computed(() => {

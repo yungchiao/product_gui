@@ -28,7 +28,7 @@
 </template>
 
 <script lang="ts" setup>
-import { toRefs, computed } from 'vue'
+import { toRefs, computed, watch } from 'vue'
 import { ExclamationIcon } from '@heroicons/vue/solid'
 
 import {
@@ -64,7 +64,7 @@ const checkIsError = (idx: number) => {
 const getSelected = computed(() => {
   const result =
     (selectedIndex.value > tabList.value.length - 1) ||
-    (selectedIndex.value < 1) ?
+    (selectedIndex.value < 0) ?
       undefined : selectedIndex.value
 
   return result 

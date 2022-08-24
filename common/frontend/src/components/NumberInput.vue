@@ -1,12 +1,14 @@
 <template>
 <div class="numberInputWrapper">
-  <div class="numberInputInner" :class="{ 'disabled': isDisabled }">
+  <div class="numberInputInner" :class="numberInputClassList">
     <input
       type="number"
       v-model="numberInput"
       :min="min"
       :max="max"
       :step="step"
+      @focus="isFocus = true"
+      @blur="isFocus = false"
       @input="emitResult"
     >
     <div class="customNumberArrows">
@@ -14,7 +16,7 @@
       <div :class="['minus', { 'active': isMinus }]"></div>
     </div>
   </div>
-  <div class="errorHint" v-if="isEmptyError || isRangeError">
+  <div class="errorHint" v-if="isError">
     <p v-if="isEmptyError">欄位不得為空</p>
     <p v-if="isRangeError">請輸入指定區間數字({{ min }}~{{ max }})</p>
   </div>
@@ -65,6 +67,7 @@ const isPlus = ref<boolean>(false)
 const isMinus = ref<boolean>(false)
 const isEmptyError = ref<boolean>(false)
 const isRangeError = ref<boolean>(false)
+const isFocus = ref<boolean>(false)
 
 const verifyIsEmpty = () => {
   isEmptyError.value = isRequired.value && (numberInput.value === "")
@@ -77,6 +80,14 @@ const verifyInRange = () => {
 }
 
 const isError = computed(() => isEmptyError.value || isRangeError.value)
+
+const numberInputClassList = computed(() => {
+  return [
+    { 'focus': isFocus.value && !isError.value },
+    { 'error': isError.value },
+    { 'disabled': isDisabled.value }
+  ]
+})
 
 watch(numberInput, (curVal: number | string, preVal: number | string) => {
   if (curVal === "" || preVal === "") {
@@ -110,13 +121,15 @@ const emitResult = () => {
 </script>
 
 <style scoped>
-.numberInputInner {
-  max-width: 62px;
+input {
   @apply
-    border border-solid border-grey-500
-    w-full relative p-1 text-lg h-7
-    box-border rounded flex justify-center
-    items-center text-black mb-1;
+    w-full h-full border-0 bg-transparent
+    outline-0 relative z-20;
+}
+
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+  @apply opacity-0;
 }
 
 .numberInputWrapper.disabled {
@@ -136,15 +149,21 @@ const emitResult = () => {
     border-b-transparent border-l-transparent;
 }
 
-input {
+.numberInputInner {
+  max-width: 62px;
   @apply
-    w-full h-full border-0 bg-transparent
-    outline-0 relative z-20;
+    border border-solid border-grey-500
+    w-full relative p-1 text-lg h-7
+    box-border rounded flex justify-center
+    items-center text-black;
 }
 
-input[type=number]::-webkit-inner-spin-button,
-input[type=number]::-webkit-outer-spin-button {
-  @apply opacity-0;
+.numberInputInner.error {
+  @apply border-alert;
+}
+
+.numberInputInner.focus {
+  @apply border-primary;
 }
 
 .customNumberArrows {

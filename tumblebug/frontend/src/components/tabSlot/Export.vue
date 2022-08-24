@@ -6,84 +6,138 @@
   @cancel="alertPopupCancel"
 />
 
-<div class="w-full py-12 flex flex-col">
-  <div class="pageTitle mb-10">所有設定值</div>
-  <div class="resultBlocks">
-    <div class="resultBlock">
-      <div class="resultTitle mb-4">
-        <div class="statusIconBox">
-          <ExclamationIcon class="icon error" v-if="tabIsError(0) && isVerify" />
-          <CheckIcon class="icon check" v-if="!tabIsError(0) && isVerify" />
-        </div>
-        <p>Spark Configs</p>
-      </div>
-      <div class="resultContent">
-        <p>dynamicalAllocation: {{ dynamicalAllocation }}</p>
-        <p :class="{ 'keyError': keyIsError('sparkCpuCoreNum') }">cpuCoreNum: {{ cpuCoreNum }}</p>
-        <p :class="{ 'keyError': keyIsError('sparkRamDriver') }">ramDriver: {{ ramDriver }}</p>
-        <p :class="{ 'keyError': keyIsError('sparkExecutors') }">executors: {{ executors }}</p>
-        <p :class="{ 'keyError': keyIsError('sparkCpuCoreExecutor') }">cpuCoreExecutor: {{ cpuCoreExecutor }}</p>
-        <p :class="{ 'keyError': keyIsError('sparkRamExecutor') }">ramExecutor: {{ ramExecutor }}</p>
-      </div>
-    </div>
+<div class="flex flex-col">
+  <div>
+    <p class="font-medium leading-6 text-gray-900 text-lg mb-0.5">根據您的設定輸出 Tumblebug 原始碼</p>
+    <p class="font-normal text-gray-500	text-sm">這裡可以檢視您的所有設定</p>
+  </div>
 
-    <div class="resultBlock">
-      <div class="resultTitle mb-4">
-        <div class="statusIconBox">
-          <ExclamationIcon class="icon error" v-if="tabIsError(1) && isVerify" />
-          <CheckIcon class="icon check" v-if="!tabIsError(1) && isVerify" />
-        </div>
-        <p>Label Table</p>
-      </div>
-      <div class="resultContent">
-        <p :class="{ 'keyError': keyIsError('labelTableName') }">labelTableName: {{ labelTableName }}</p>
-        <p :class="{ 'keyError': keyIsError('labelColName') }">labelIdColName: {{ labelIdColName }}</p>
-        <p :class="{ 'keyError': keyIsError('labelTimeColName') }">labelTimeColName: {{ labelTimeColName }}</p>
-        <p :class="{ 'keyError': keyIsError('labelFieldName') }">labelColName: {{ labelColName }}</p>
-        <p :class="{ 'keyError': keyIsError('labelRate') }">labelRate: {{ labelRate }}</p>
-        <p :class="{ 'keyError': keyIsError('labelPositiveRate') }">labelPositiveRate: {{ labelPositiveRate }}</p>
-      </div>
-    </div>
+  <div class="border-2 border-green-500 rounded-full inline-block self-end mb-8 px-0.5 py-0.5">
+    <button class="text-base leading-6 font-medium text-white bg-green-800 w-52 rounded-3xl py-3" @click="genertate">產生原始碼</button>
+  </div>
 
-    <div class="resultBlock">
-      <div class="resultTitle mb-4">
-        <div class="statusIconBox">
-          <ExclamationIcon class="icon error" v-if="tabIsError(2) && isVerify" />
-          <CheckIcon class="icon check" v-if="!tabIsError(2) && isVerify" />
-        </div>
-        <p>Feature Table</p>
-      </div>
-      <div class="resultContent">
-        <p :class="{ 'keyError': keyIsError('featureDatabase') }">database: {{ database }}</p>
-        <p :class="{ 'keyError': keyIsError('featureIncluded') }">included: {{ included }}</p>
-        <p :class="{ 'keyError': keyIsError('featureExcluded') }">excluded: {{ excluded }}</p>
-        <p :class="{ 'keyError': keyIsError('featureMaxNum') }">maxNum: {{ maxNum }}</p>
-        <p :class="{ 'keyError': keyIsError('featureDateType') }">dateType: {{ dateType }}</p>
-        <p :class="{ 'keyError': keyIsError('featureTimeType') }">timeType: {{ timeType }}</p>
-        <p :class="{ 'keyError': keyIsError('featureNumericalType') }">numericalType: {{ numericalType }}</p>
-        <p :class="{ 'keyError': keyIsError('featureBooleanType') }">booleanType: {{ booleanType }}</p>
-        <p :class="{ 'keyError': keyIsError('featureCategoricalType') }">cateogrical: {{ cateogrical }}</p>
-        <p :class="{ 'keyError': keyIsError('featureNumDistinctType') }">numDistinctCount: {{ numDistinctCount }}</p>
-        <p :class="{ 'keyError': keyIsError('featureDistinctType') }">distinct: {{ distinct }}</p>
-      </div>
+  <!-- spark -->
+  <div class="rounded-lg shadow mb-14">
+    <div class="font-medium leading-6 text-gray-900 text-lg py-5 px-6 border-b-2 border-b-gray-200">1.運行環境設定</div>
+    <div class="py-5 px-6 flex items-center bg-grey-200">
+      <p class="w-3/6 text-gray-500 text-sm font-medium">動態配置資源</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal">{{ dynamicalAllocation }}</p>
     </div>
-
-    <div class="resultBlock">
-      <div class="resultTitle mb-4">
-        <div class="statusIconBox">
-          <ExclamationIcon class="icon error" v-if="tabIsError(3) && isVerify" />
-          <CheckIcon class="icon check" v-if="!tabIsError(3) && isVerify" />
-        </div>
-        <p>Key Table</p>
-      </div>
-      <div class="resultContent">
-        <p :class="{ 'keyError': keyIsError('keyTableName') }">keyTableName: {{ keyTableName }}</p>
-        <p :class="{ 'keyError': keyIsError('keyIdCol') }">keyIdCol: {{ keyIdCol }}</p>
-        <p :class="{ 'keyError': keyIsError('keyTimeCol') }">keyTimeCol: {{ keyTimeCol }}</p>
-      </div>
+    <div class="py-5 px-6 flex items-center duration-300">
+      <!-- FIX ME: 所有keyError的alert顏色切換都沒有被覆蓋 -->
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('sparkCpuCoreNum') }">主節點 CPU 核心數量</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('sparkCpuCoreNum') }">{{ cpuCoreNum }}</p>
+    </div>
+    <div class="py-5 px-6 flex items-center bg-grey-200">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('sparkRamDriver') }">主節點 RAM 數量</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('sparkRamDriver') }">{{ ramDriver }}</p>
+    </div>
+    <div class="py-5 px-6 flex items-center duration-300">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('sparkExecutors') }">分賽節點數量</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('sparkExecutors') }">{{ executors }}</p>
+    </div>
+    <div class="py-5 px-6 flex items-center bg-grey-200">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('sparkCpuCoreExecutor') }">分散節點 CPU 核心數量</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('sparkCpuCoreExecutor') }">{{ cpuCoreExecutor }}</p>
+    </div>
+    <div class="py-5 px-6 flex items-center duration-300">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('sparkRamExecutor') }">分散節點 RAM 數量</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('sparkRamExecutor') }">{{ ramExecutor }}</p>
     </div>
   </div>
 
+  <!-- labelTable && keyTable -->
+  <div class="rounded-lg shadow mb-14">
+    <div class="font-medium leading-6 text-gray-900 text-lg py-5 px-6 border-b-2 border-b-gray-200">2.資料標籤</div>
+    <div class="py-5 px-6 flex items-center bg-grey-200">
+      <!-- FIX ME: 所有keyError的alert顏色切換都沒有被覆蓋 -->
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('labelTableName') }">標籤資料表的名稱</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('labelTableName') }">{{ labelTableName }}</p>
+    </div>
+    <div class="py-5 px-6 flex items-center duration-300">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('labelColName') }">目標 ID 欄位名稱</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('labelColName') }">{{ labelIdColName }}</p>
+    </div>
+    <div class="py-5 px-6 flex items-center bg-grey-200">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('labelTimeColName') }">資料時間區間欄位的名稱</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('labelTimeColName') }">{{ labelTimeColName }}</p>
+    </div>
+    <div class="py-5 px-6 flex items-center duration-300">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('labelFieldName') }">標籤欄位的名稱</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('labelFieldName') }">{{ labelColName }}</p>
+    </div>
+    <div class="py-5 px-6 flex items-center bg-grey-200">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('labelRate') }">特徵資料篩選抽樣比率</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('labelRate') }">{{ labelRate }}</p>
+    </div>
+    <div class="py-5 px-6 flex items-center duration-300">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('labelPositiveRate') }">正樣本抽樣比率</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('labelPositiveRate') }">{{ labelPositiveRate }}</p>
+    </div>
+    <div class="py-5 px-6 flex items-center bg-grey-200">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('keyTableName') }">keyTable完整資料表名稱</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('keyTableName') }">{{ keyTableName }}</p>
+    </div>
+    <div class="py-5 px-6 flex items-center duration-300">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('keyIdCol') }">keyTable目標 ID 欄位名稱</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('keyIdCol') }">{{ keyIdCol }}</p>
+    </div>
+    <div class="py-5 px-6 flex items-center bg-grey-200">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('keyTimeCol') }">keyTable資料時間區間欄位的名稱</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('keyTimeCol') }">{{ keyTimeCol }}</p>
+    </div>
+  </div>
+
+  <!-- featureTable -->
+  <div class="range rounded-lg shadow">
+    <div class="font-medium leading-6 text-gray-900 text-lg py-5 px-6 border-b-2 border-b-gray-200">3.特徵搜尋範圍</div>
+    <div class="py-5 px-6 flex items-center bg-grey-200">
+      <!-- FIX ME: 所有keyError的alert顏色切換都沒有被覆蓋 -->
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('featureDatabase') }">要搜尋的資料庫</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('featureDatabase') }">{{ database }}</p>
+    </div>
+    <div class="py-5 px-6 flex items-center duration-300">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('featureIncluded') }">要搜尋的資料表</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('featureIncluded') }">{{ included }}</p>
+    </div>
+    <div class="py-5 px-6 flex items-center bg-grey-200">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('featureExcluded') }">不要搜尋的資料表</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('featureExcluded') }">{{ excluded }}</p>
+    </div>
+    <div class="py-5 px-6 flex items-center duration-300">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('featureMaxNum') }">分散運行時，每組最大資料表數</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('featureMaxNum') }">{{ maxNum }}</p>
+    </div>
+    <div class="py-5 px-6 flex items-center bg-grey-200">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('featureDateType') }">日期資料 空值比率</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('featureDateType') }">{{ dateType }}</p>
+    </div>
+    <div class="py-5 px-6 flex items-center duration-300">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('featureTimeType') }">時間資料 空值比率</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('featureTimeType') }">{{ timeType }}</p>
+    </div>
+    <div class="py-5 px-6 flex items-center bg-grey-200">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('featureNumericalType') }">數值資料 空值比率</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('featureNumericalType') }">{{ numericalType }}</p>
+    </div>
+    <div class="py-5 px-6 flex items-center duration-300">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('featureBooleanType') }">布林資料 空值比率</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('featureBooleanType') }">{{ booleanType }}</p>
+    </div>
+    <div class="py-5 px-6 flex items-center bg-grey-200">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('featureCategoricalType') }">類別資料 空值比率</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('featureCategoricalType') }">{{ cateogrical }}</p>
+    </div>
+    <div class="py-5 px-6 flex items-center duration-300">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('featureNumDistinctType') }">類別資料 最大相異值數量</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('featureNumDistinctType') }">{{ numDistinctCount }}</p>
+    </div>
+    <div class="py-5 px-6 flex items-center bg-grey-200">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('featureDistinctType') }">類別資料 最大相異值比率</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('featureDistinctType') }">{{ distinct }}</p>
+    </div>
+  </div>
+  <!-- <div class="pageTitle mb-10">所有設定值</div>
   <div class="generateBtnGroup">
     <svg
       class="spinner"
@@ -101,14 +155,13 @@
         cx="33" cy="33" r="30"></circle>
     </svg>
     <button class="gererateBtn" @click="genertate">Generate Code</button>
-  </div>
+  </div> -->
 </div>
 </template>
 
 <script lang="ts" setup>
 import { ref, computed, reactive } from 'vue'
 import { useTumblebugStore } from '../../store'
-import { ExclamationIcon, CheckIcon } from '@heroicons/vue/solid'
 import { AlertPopup } from '../../../../../common/frontend/src/components'
 
 // use tumblebug store
@@ -150,41 +203,7 @@ const keyTimeCol = computed(() => tumblebug.viewData.keyTimeCol)
 
 // handle error tab and key
 const errorKeys: Array<string> = reactive([])
-const getErrorKeys = computed(() => tumblebug.errors)
-const getErrorKeysLen = computed(() => errorKeys.length)
-const getErrorTableIndices = computed(() => tumblebug.errorTableIndices)
-
-const tabIsError = (idx: number) => getErrorTableIndices.value.includes(idx)
 const keyIsError = (target: string) => errorKeys.includes(target)
-
-const handleErrorKey = () => {
-  errorKeys.length = 0
-
-  for (const [key, value] of Object.entries(getErrorKeys.value)) {
-    if (value.isError) errorKeys.push(key)
-  }
-}
-
-const handleErrorTab = () => {
-  getErrorTableIndices.value.length = 0
-
-  if (getErrorKeysLen.value === 0) {
-    tumblebug.clearErrorTableIndices()
-    return
-  }
-
-  const sparkHasErrorPattern = /spark[a-z]+/gi
-  const labelHasErrorPattern = /label[a-z]+/gi
-  const featureHasErrorPattern = /feature[a-z]+/gi
-  const keyHasErrorPattern = /key[a-z]+/gi
-
-  errorKeys.forEach(item => {
-    if (sparkHasErrorPattern.test(item)) tumblebug.setErrorTableIndex(0)
-    if (labelHasErrorPattern.test(item)) tumblebug.setErrorTableIndex(1)
-    if (featureHasErrorPattern.test(item)) tumblebug.setErrorTableIndex(2)
-    if (keyHasErrorPattern.test(item)) tumblebug.setErrorTableIndex(3)
-  })
-}
 
 // alertPopup
 const isOpenAlertPopup = ref<boolean>(false)
@@ -204,14 +223,6 @@ const isGenerate = ref<boolean>(false)
 
 const genertate = async () => {
   isVerify.value = true
-  await handleErrorKey()
-  await handleErrorTab()
-
-  if (getErrorKeysLen.value > 0) {
-    isOpenAlertPopup.value = true
-    return
-  }
-
   isGenerate.value = true
   await tumblebug.generateCode()
 
@@ -224,29 +235,6 @@ const genertate = async () => {
 </script>
 
 <style scoped>
-
-.pageTitle, .resultTitle {
-  @apply text-2xl font-medium relative;
-}
-
-.resultBlocks {
-  @apply flex justify-between w-9/12;
-}
-
-.generateBtnGroup {
-  @apply
-    flex justify-center items-center
-    self-end;
-}
-
-.gererateBtn {
-  @apply
-    px-20 py-3 bg-white text-black
-    border-2 border-black inline-block
-    hover:bg-black hover:text-white
-    duration-150;
-}
-
 .spinner {
   animation: rotator 1.4s linear infinite;
   @apply mr-4 opacity-0 invisible duration-300;
@@ -284,22 +272,6 @@ const genertate = async () => {
     stroke-dashoffset: 187;
     transform: rotate(380deg);
   }
-}
-
-.keyError {
-  @apply text-alert duration-300;
-}
-
-.icon {
-  @apply absolute top-1/2 -translate-y-1/2;
-}
-.icon.error {
-  @apply w-6 h-6 text-alert -left-8;
-}
-
-.icon.check {
-  color: #00EC00;
-  @apply w-8 h-8 -left-10;
 }
 
 </style>

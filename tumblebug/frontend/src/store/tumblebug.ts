@@ -1,5 +1,11 @@
 import { defineStore } from 'pinia'
 import axios from '../api/axiosConfig'
+import {ViewNames, viewStacks} from '../router'
+import { useRouter, Router } from 'vue-router'
+import getValidator from '../../../../common/frontend/src/validator'
+import { type ErrorDetail } from '../../../../common/frontend/src/validator';
+import { StatusOnlineIcon } from '@heroicons/vue/solid'
+import { ErrorCodes } from 'vue'
 
 type ViewData = {
   // spark
@@ -34,137 +40,65 @@ type ViewData = {
   keyTimeCol: string
 }
 
+
 type Errors = {
-  sparkRamDriver: {
-    isError: boolean,
-    errorRes: string
-  },
-  sparkRamExecutor: {
-    isError: boolean,
-    errorRes: string
-  },
-  sparkCpuCoreNum: {
-    isError: boolean,
-    errorRes: string
-  },
-  sparkExecutors: {
-    isError: boolean,
-    errorRes: string
-  },
-  sparkCpuCoreExecutor: {
-    isError: boolean,
-    errorRes: string
-  },
-  labelTableName: {
-    isError: boolean,
-    errorRes: string
-  },
-  labelColName: {
-    isError: boolean,
-    errorRes: string
-  },
-  labelTimeColName: {
-    isError: boolean,
-    errorRes: string
-  },
-  labelFieldName: {
-    isError: boolean,
-    errorRes: string
-  },
-  labelRate: {
-    isError: boolean,
-    errorRes: string
-  },
-  labelPositiveRate: {
-    isError: boolean,
-    errorRes: string
-  },
-  featureDatabase: {
-    isError: boolean,
-    errorRes: string
-  },
-  featureIncluded: {
-    isError: boolean,
-    errorRes: string
-  },
-  featureExcluded: {
-    isError: boolean,
-    errorRes: string
-  },
-  featureMaxNum: {
-    isError: boolean,
-    errorRes: string
-  },
-  featureDateType: {
-    isError: boolean,
-    errorRes: string
-  },
-  featureTimeType: {
-    isError: boolean,
-    errorRes: string
-  },
-  featureNumericalType: {
-    isError: boolean,
-    errorRes: string
-  },
-  featureBooleanType: {
-    isError: boolean,
-    errorRes: string
-  },
-  featureCategoricalType: {
-    isError: boolean,
-    errorRes: string
-  },
-  featureNumDistinctType: {
-    isError: boolean,
-    errorRes: string
-  },
-  featureDistinctType: {
-    isError: boolean,
-    errorRes: string
-  },
-  keyTableName: {
-    isError: boolean,
-    errorRes: string
-  },
-  keyIdCol: {
-    isError: boolean,
-    errorRes: string
-  },
-  keyTimeCol: {
-    isError: boolean,
-    errorRes: string
-  },
+  sparkRamDriver: ErrorDetail,
+  sparkRamExecutor: ErrorDetail,
+  sparkCpuCoreNum: ErrorDetail,
+  sparkExecutors: ErrorDetail,
+  sparkCpuCoreExecutor: ErrorDetail,
+  labelTableName: ErrorDetail,
+  labelColName: ErrorDetail,
+  labelTimeColName: ErrorDetail,
+  labelFieldName: ErrorDetail,
+  labelRate: ErrorDetail,
+  labelPositiveRate: ErrorDetail,
+  featureDatabase: ErrorDetail,
+  featureIncluded: ErrorDetail,
+  featureExcluded: ErrorDetail,
+  featureMaxNum: ErrorDetail,
+  featureDateType: ErrorDetail,
+  featureTimeType: ErrorDetail,
+  featureNumericalType: ErrorDetail,
+  featureBooleanType: ErrorDetail,
+  featureCategoricalType: ErrorDetail,
+  featureNumDistinctType: ErrorDetail,
+  featureDistinctType: ErrorDetail,
+  keyTableName: ErrorDetail,
+  keyIdCol: ErrorDetail,
+  keyTimeCol: ErrorDetail,
+  projectName: ErrorDetail
 }
+
 
 type Tumblebug = {
   projectName: string
   curTabIdx: number,
+  curUserStep: number,
+  isNextStep: boolean,
   sourceCode: string,
   sourceCodeId: string,
   sourceFile: null,
   errorTableIndices: Array<number>,
-  tabList: Array<string>,
+  tabList: Array<{displayName:string, path:string, name:string }>,
+  router: Router,
   viewData: ViewData,
-  errors: Errors
+  errors: Errors,
+  isBackwardEnabled: boolean,
+  isForwardEnabled: boolean
 }
 
 export const useTumblebugStore = defineStore('tumblebug', {
   state: (): Tumblebug => ({
     projectName: "",
     curTabIdx: 0,
+    curUserStep: 1,
+    isNextStep: false,
     sourceCode: "",
     sourceCodeId: "",
     sourceFile: null,
-    tabList: [
-      "Spark Configs",
-      "Label Table",
-      "Feature Table",
-      "Key Table",
-      "Export",
-      "Execute",
-      "Code Preview"
-    ],
+    tabList: [...viewStacks],
+    router: useRouter(),
     errorTableIndices: [],
     viewData: {
       // spark
@@ -299,14 +233,35 @@ export const useTumblebugStore = defineStore('tumblebug', {
         isError: false,
         errorRes: ""
       },
-    }
+      projectName: {
+        isError: false,
+        errorRes: ""
+      }
+    },
+
+    isBackwardEnabled: true,
+    isForwardEnabled: true
   }),
+
   actions: {
-    createProjectName(name: string) {
-      this.projectName = name
+    /**
+     * project name 變動. 要檢驗
+     */
+    setProjectName(name: string) {
+      
+      this.projectName = name;
+      this.errors.projectName.isError = this.validateViewDataByName("project").length > 0;
+      this.errors.projectName.errorRes = this.validateViewDataByName("project").map( (v, i, _) => v.errorRes ).join(",");
+      console.debug(`project name changed. error? ${this.errors.projectName.isError}`)
     },
     changeCurTabIdx(idx: number) {
       this.curTabIdx = idx
+    },
+    changeCurUserStep(step: number) {
+      this.curUserStep = step
+    },
+    changeIsNextStep(state: boolean) {
+      this.isNextStep = state
     },
     clearErrorTableIndices() {
       this.errorTableIndices = []
@@ -315,22 +270,22 @@ export const useTumblebugStore = defineStore('tumblebug', {
       this.errorTableIndices.push(idx)
     },
     setSparkDynamicalAllocation(val: boolean) {
-      this.viewData.sparkDynamicalAllocation = val
+      this.viewData.sparkDynamicalAllocation = val;
     },
     setSparkCpuCoreNum(val: number) {
-      this.viewData.sparkCpuCoreNum = val
+      this.viewData.sparkCpuCoreNum = val;
     },
     setSparkExecutors(val: number) {
-      this.viewData.sparkExecutors = val
+      this.viewData.sparkExecutors = val;
     },
     setSparkCpuCoreExecutor(val: number) {
-      this.viewData.sparkCpuCoreExecutor = val
+      this.viewData.sparkCpuCoreExecutor = val;
     },
     setSparkRamDriver(val: string) {
-      this.viewData.sparkRamDriver = val
+      this.viewData.sparkRamDriver = val;
     },
     setSparkRamExecutor(val: string) {
-      this.viewData.sparkRamExecutor = val
+      this.viewData.sparkRamExecutor = val;
     },
     setLabelTableName(val: string) {
       this.viewData.labelTableName = val
@@ -467,6 +422,153 @@ export const useTumblebugStore = defineStore('tumblebug', {
     setKeyTimeColError(val: boolean) {
       this.errors.keyTimeCol.isError = val
     },
+    setProjectNameErrors(val: boolean){
+      this.errors.projectName.isError = val;
+    },
+
+    /**
+     * 根據要去的元件名稱，切換主畫面的顯示
+     * @param displayName the name of view module defined in router
+     * 
+     */
+    changeMainViewBy(displayName:string) {
+      let target = this.tabList.findIndex( o => o.displayName == displayName );
+      if (target < 0 ){
+        console.log("system can not find the view");
+        return;
+      }
+
+      this.curTabIdx = target;
+
+      this.router.push({
+        path: `/main/${this.tabList[target].path}`
+      });
+
+    },
+
+    /**
+     * 如果條件允許;
+     * 要整個 main view 往前一個 view
+     */
+    changeViewForward():void{
+      if(this.canForward){
+        this.changeMainViewBy(this.tabList[this.curTabIdx+1].displayName);
+      }
+    },
+
+    /**
+     * 如果條件允許; 要整個 main view 往後一個 view
+     * 
+     */
+    changeViewBackword():void{
+      if(this.canBackward){
+        this.changeMainViewBy(this.tabList[this.curTabIdx-1].displayName);
+      }
+
+    },
+
+    getViewErrorsByName(viewName:ViewNames): Array<ErrorDetail>{
+      let _errors: Array<ErrorDetail> = [];
+
+      switch(viewName){
+        case "project":
+          _errors = [ this.errors.projectName ]; 
+          break;
+
+        case "sparkConfig":
+          _errors = [
+            this.errors.sparkCpuCoreExecutor,
+            this.errors.sparkCpuCoreNum,
+            this.errors.sparkRamDriver,
+            this.errors.sparkExecutors,
+            this.errors.sparkRamExecutor
+          ];
+          break;
+
+        case "dataLabel":
+          _errors = [
+            this.errors.labelColName,
+            this.errors.labelFieldName,
+            this.errors.labelPositiveRate,
+            this.errors.labelRate,
+            this.errors.labelTableName,
+            this.errors.labelTimeColName,
+            this.errors.keyIdCol,
+            this.errors.keyTableName,
+            this.errors.keyTimeCol,
+          ]
+          break;
+
+        case "dataFeatures":
+          _errors = [
+            this.errors.featureBooleanType,
+            this.errors.featureCategoricalType,
+            this.errors.featureDatabase,
+            this.errors.featureDateType,
+            this.errors.featureDistinctType,
+            this.errors.featureExcluded,
+            this.errors.featureIncluded,
+            this.errors.featureMaxNum,
+            this.errors.featureNumDistinctType,
+            this.errors.featureNumericalType,
+
+          ]
+          break;
+
+        case "export":
+          // nothing here.
+          break;
+
+      }
+      return _errors;
+    },
+
+    /**
+     * 針對特定 view 驗證上面的 user 輸入資料; 回傳輸入錯誤的結果; 
+     * 並更新 state.errors 的集合, 個 view 應該呼叫這個方法就可以了
+     * 如果回傳 [] 或 null 代表 OK
+     */
+    validateViewDataByName(viewName:ViewNames):Array<ErrorDetail>{
+
+      let _errors: Array<ErrorDetail> = [];
+      switch(viewName){
+        case "project":
+
+          _errors = [ ...getValidator("ProjectName").validate(this.projectName) ]; 
+          break;
+
+
+        case "sparkConfig":
+          _errors = [
+            ...getValidator("SparkRamExecutor").validate(this.viewData.sparkRamExecutor),
+            ...getValidator("SparkRamDriver").validate(this.viewData.sparkRamDriver),
+          ];
+          break;
+
+        case "dataLabel":
+          // TODO
+          _errors: [
+            
+
+          ]
+          break;
+
+        case "dataFeatures":
+          // TODO
+          _errors: [
+
+          ]
+          break;
+
+        case "export":
+          return [];
+
+      }
+
+      
+      return _errors;
+    },
+
     async generateCode() {
       try {
         // collect all data
@@ -541,10 +643,35 @@ export const useTumblebugStore = defineStore('tumblebug', {
         console.log("error", e)
       }
     }
+
   },
   getters: {
     getErrorTableIndices(state) {
       return [...new Set(state.errorTableIndices)]
+    },
+
+    currentViewName(state):ViewNames{
+      return state.tabList[state.curTabIdx].name as ViewNames;
+    },
+
+    currentViewDisplayName(state):string{
+      return state.tabList[state.curTabIdx].displayName;
+    },
+
+
+    /**
+     * 是否可以往後一個 view
+     */
+    canBackward(state):boolean{
+      return state.isBackwardEnabled && state.curTabIdx > 0;
+    },
+
+    /**
+     * 是否可以往前一個 view
+     * @param state main view state object
+     */
+    canForward(state):boolean{
+      return state.isForwardEnabled && state.curTabIdx < state.tabList.length - 1;
     }
   }
 })

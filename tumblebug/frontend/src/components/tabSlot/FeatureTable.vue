@@ -1,191 +1,314 @@
 <template>
-<div class="featureTableWrapper">
-  <div class="configBlocks mr-6">
-    <div class="configBlock mb-10">
-      <div class="configTitle">設定您要搜尋的資料庫與資料表範圍</div>
-      <div class="configContents">
-        <div class="configContent">
-          <Textarea
-            class="mb-4"
-            :config="databaseConfig"
-            :isDisabled="databaseDisabled"
-            :defVal="database"
-            @changed="tumblebug.setFeatureDatabase"
-            @isError="tumblebug.setFeatureDatabaseError"
-          />
-          <Textarea
-            class="mb-4"
-            :config="includedConfig"
-            :isDisabled="includedDisabled"
-            :defVal="included"
-            @changed="tumblebug.setFeatureIncluded"
-            @isError="tumblebug.setFeatureIncludedError"
-          />
-          <Textarea
-            :config="excludedConfig"
-            :isDisabled="excludedDisabled"
-            :defVal="excluded"
-            @changed="tumblebug.setFeatureExcluded"
-            @isError="tumblebug.setFeatureExcludedError"
-          />
-        </div>
-        <div class="configContent">
-          <div class="numberInputGroup mx-10">
-            <div class="groupTitle">
-              <p class="mb-1">每組最大的資料表數量</p>
-            </div>
-            <NumberInput
-              :config="maxNumConfig"
-              :isDisabled="maxNumDisabled"
-              :defVal="maxNum"
-              @changed="tumblebug.setFeatureMaxNum"
-              @isError="tumblebug.setFeatureMaxNumError"
-            />
-          </div>
-        </div>
-      </div>
+<div class="flex flex-col">
+  <div class="mb-8">
+    <p class="font-medium leading-6 text-gray-900 text-lg mb-1">特徵搜尋範圍</p>
+    <p class="font-normal text-gray-500	text-sm">Tumblebug 會搜尋環境中各種資料庫和資料表，您可以限制特定範圍來有效率地搜尋</p>
+  </div>
+  
+  <!-- 彙整 -->
+  <div class="mb-6">
+    <div>
+      <p class="font-medium leading-6 text-gray-900 text-lg mb-1">彙整(profiling)</p>
+      <p class="font-normal text-gray-500	text-sm">先期分析彙整資料表的體質，有助於加快未來的搜尋速度</p>
     </div>
-    <div class="configBlock">
-      <div class="configTitle">特徵欄位篩選條件</div>
-      
-      
-      <div class="configContents">
-        <div class="configContent">
-          <div class="groupFrame mb-8" data-title="Data">
-            <p class="text-xs py-2 text-grey-500">空值比率門檻，超過設定比率的欄位會被濾掉，不納入特徵搜尋流程</p>
-            <NumberInput
-              :config="dateTypeConfig"
-              :isDisabled="dateTypeDisabled"
-              :defVal="dateType"
-              @changed="tumblebug.setFeatureDateType"
-              @isError="tumblebug.setFeatureDateTypeError"
-            />
-          </div>
-          <div class="groupFrame mb-8" data-title="Time">
-            <p class="text-xs py-2 text-grey-500">空值比率門檻，超過設定比率的欄位會被濾掉，不納入特徵搜尋流程</p>
-            <NumberInput
-              :config="timeTypeConfig"
-              :isDisabled="timeTypeDisabled"
-              :defVal="timeType"
-              @changed="tumblebug.setFeatureTimeType"
-              @isError="tumblebug.setFeatureTimeTypeError"
-            />
-          </div>
-          <div class="groupFrame mb-8" data-title="Numerical">
-            <p class="text-xs py-2 text-grey-500">空值比率門檻，超過設定比率的欄位會被濾掉，不納入特徵搜尋流程</p>
-            <NumberInput
-              :config="numericalTypeConfig"
-              :isDisabled="numericalTypeDisabled"
-              :defVal="numericalType"
-              @changed="tumblebug.setFeatureNumericalType"
-              @isError="tumblebug.setFeatureNumericalTypeError"
-            />
-          </div>
-        </div>
-        <div class="configContent">
-          <div class="groupFrame mx-4" data-title="Boolean">
-            <p class="text-xs py-2 text-grey-500">空值比率門檻，超過設定比率的欄位會被濾掉，不納入特徵搜尋流程</p>
-            <NumberInput
-              :config="booleanTypeConfig"
-              :isDisabled="booleanTypeDisabled"
-              :defVal="booleanType"
-              @changed="tumblebug.setFeatureBooleanType"
-              @isError="tumblebug.setFeatureBooleanTypeError"
-            />
-          </div>
-        </div>
-        <div class="configContent">
-          <div class="groupFrame flex flex-col" data-title="Categorical">
-            <p class="text-xs py-2 text-grey-500">空值比率門檻，超過設定比率的欄位會被濾掉，不納入特徵搜尋流程</p>
-            <NumberInput
-              class="mb-4"
-              :config="categoricalTypeConfig"
-              :isDisabled="categoricalTypeDisabled"
-              :defVal="cateogrical"
-              @changed="tumblebug.setFeatureCateogricalType"
-              @isError="tumblebug.setFeatureCategoricalTypeError"
-            />
-            <p class="text-xs py-2 text-grey-500">最高相異值數量，超過門檻者會被濾掉</p>
-            <NumberInput
-              class="mb-4"
-              :config="numDistinctTypeConfig"
-              :isDisabled="numDistinctTypeDisabled"
-              :defVal="numDistinctCount"
-              @changed="tumblebug.setFeatureNumDistinctCount"
-              @isError="tumblebug.setFeatureNumDistinctCountError"
-            />
-            <p class="text-xs py-2 text-grey-500">相異值比率，超過門檻者會被濾掉</p>
-            <NumberInput
-              :config="distinctTypeConfig"
-              :isDisabled="distinctTypeDisabled"
-              :defVal="distinct"
-              @changed="tumblebug.setFeatureDistinctType"
-              @isError="tumblebug.setFeatureDistinctTypeError"
-            />
-          </div>
-        </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-start w-full">
+      <div class="w-1/2">
+        <p class="font-medium text-gray-700	text-sm">是否採用彙整資料表</p>
+        <p class="font-normal text-gray-500	text-sm">use_profile_table</p>
       </div>
+      <Switcher :config="userTableConfig" />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-start w-full">
+      <div class="w-1/2">
+        <p class="font-medium text-gray-700	text-sm">輸出資料庫名稱</p>
+        <p class="font-normal text-gray-500	text-sm">寫出彙整資訊 (output_profiling_db)</p>
+      </div>
+      <Textarea :config="outputDBConfig" />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-start w-full">
+      <div class="w-1/2">
+        <p class="font-medium text-gray-700	text-sm">資料表前綴</p>
+        <p class="font-normal text-gray-500	text-sm">profiling_table_prefix</p>
+      </div>
+      <Textarea :config="tablePrefixConfig" />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-start w-full">
+      <div class="w-1/2">
+        <p class="font-medium text-gray-700	text-sm">輸出資料表後綴</p>
+        <p class="font-normal text-gray-500	text-sm">output_profiling_table_suffix</p>
+      </div>
+      <Textarea :config="tableSuffixConfig" />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-start w-full">
+      <div class="w-1/2">
+        <p class="font-medium text-gray-700	text-sm">每次隨時收集新的彙整資料</p>
+        <p class="font-normal text-gray-500	text-sm">collect_new_profiling_info</p>
+      </div>
+      <Switcher :config="collectInfoConfig" />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-start w-full">
+      <div class="w-1/2">
+        <p class="font-medium text-gray-700	text-sm">可參照的彙整表</p>
+        <p class="font-normal text-gray-500	text-sm">reference_profiling_tables</p>
+      </div>
+      <Textarea :config="referenceTablesConfig" />
     </div>
   </div>
-  <div class="configDes">
-    Lorem ipsum dolor sit amet consectetur adipisicing elit. Repudiandae, accusantium temporibus molestiae optio excepturi qui harum iusto amet. Illum earum perspiciatis quia maiores possimus non minus delectus harum exercitationem repudiandae vitae ab maxime temporibus cupiditate, numquam eaque adipisci in distinctio vel commodi quasi accusantium minima? Voluptate asperiores consectetur iste autem modi ducimus eum est velit voluptates quas? Sequi deleniti eius doloremque qui inventore laborum labore et. Sit quaerat placeat odit, at cupiditate, sunt minima perspiciatis pariatur dolore architecto commodi, similique natus porro. Natus repellat doloribus nihil itaque totam dolor aspernatur, consectetur possimus odit id hic fugiat porro velit molestiae qui?
+
+  <!-- 資料庫範圍 -->
+  <div class="mb-6">
+    <div>
+      <p class="font-medium leading-6 text-gray-900 text-lg mb-1">資料庫範圍</p>
+      <p class="font-normal text-gray-500	text-sm">選定有趣的或是排除不適合的資料</p>
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-start w-full">
+      <div class="w-1/2">
+        <p class="font-medium text-gray-700	text-sm">要搜尋的資料庫</p>
+        <p class="font-normal text-gray-500	text-sm">Tumblebug 會搜尋每個資料庫裡面所有資料表</p>
+      </div>
+      <Textarea
+        class="mb-4"
+        :config="databaseConfig"
+        :isDisabled="databaseDisabled"
+        :defVal="database"
+        @changed="tumblebug.setFeatureDatabase"
+        @isError="tumblebug.setFeatureDatabaseError"
+      />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-start w-full">
+      <div class="w-1/2">
+        <p class="font-medium text-gray-700	text-sm">要搜尋的資料表</p>
+        <p class="font-normal text-gray-500	text-sm">必定要搜尋的資料表，須包含資料庫名稱才能區隔</p>
+      </div>
+      <Textarea
+        class="mb-4"
+        :config="includedConfig"
+        :isDisabled="includedDisabled"
+        :defVal="included"
+        :compareVal="excluded"
+        @changed="tumblebug.setFeatureIncluded"
+        @isError="tumblebug.setFeatureIncludedError"
+      />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-start w-full">
+      <div class="w-1/2">
+        <p class="font-medium text-gray-700	text-sm">不要搜尋的資料表</p>
+        <p class="font-normal text-gray-500	text-sm">必定不能碰的資料表，通常跟專案很有關係</p>
+      </div>
+      <Textarea
+        :config="excludedConfig"
+        :isDisabled="excludedDisabled"
+        :defVal="excluded"
+        :compareVal="included"
+        @changed="tumblebug.setFeatureExcluded"
+        @isError="tumblebug.setFeatureExcludedError"
+      />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-center w-full">
+      <div class="w-1/2">
+        <p class="font-medium text-gray-700	text-sm">分散運行時，每組最大資料表數</p>
+        <p class="font-normal text-gray-500	text-sm">Tumblebug 會分頭表搜尋，每個小 Tumblebug 會處理特定數量的資料表</p>
+      </div>
+      <NumberInput
+        :config="maxNumConfig"
+        :isDisabled="maxNumDisabled"
+        :defVal="maxNum"
+        @changed="tumblebug.setFeatureMaxNum"
+        @isError="tumblebug.setFeatureMaxNumError"
+      />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+  </div>
+
+  <!-- 特徵資料篩選條件 -->
+  <div>
+    <div>
+      <p class="font-medium text-lg">特徵資料篩選條件</p>
+      <p class="font-normal	text-sm">有許多資料特徵的良率不高，我們可以根據一些條件先排除掉</p>
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-center w-full">
+      <div class="w-1/2">
+        <p class="font-medium text-gray-700	text-sm">日期資料 空值比率</p>
+        <p class="font-normal text-gray-500	text-sm">若超過設定比率空值，該欄位會被 Tumblebug 濾掉</p>
+      </div>
+      <NumberInput
+        :config="dateTypeConfig"
+        :isDisabled="dateTypeDisabled"
+        :defVal="dateType"
+        @changed="tumblebug.setFeatureDateType"
+        @isError="tumblebug.setFeatureDateTypeError"
+      />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-center w-full">
+      <div class="w-1/2">
+        <p class="font-medium text-gray-700	text-sm">時間資料 空值比率</p>
+        <p class="font-normal text-gray-500	text-sm">若超過設定比率空值，該欄位會被 Tumblebug 濾掉</p>
+      </div>
+      <NumberInput
+        :config="timeTypeConfig"
+        :isDisabled="timeTypeDisabled"
+        :defVal="timeType"
+        @changed="tumblebug.setFeatureTimeType"
+        @isError="tumblebug.setFeatureTimeTypeError"
+      />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-center w-full">
+      <div class="w-1/2">
+        <p class="font-medium text-gray-700	text-sm">數值資料 空值比率</p>
+        <p class="font-normal text-gray-500	text-sm">若超過設定比率空值，該欄位會被 Tumblebug 濾掉</p>
+      </div>
+      <NumberInput
+        :config="numericalTypeConfig"
+        :isDisabled="numericalTypeDisabled"
+        :defVal="numericalType"
+        @changed="tumblebug.setFeatureNumericalType"
+        @isError="tumblebug.setFeatureNumericalTypeError"
+      />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-center w-full">
+      <div class="w-1/2">
+        <p class="font-medium text-gray-700	text-sm">布林資料 空值比率</p>
+        <p class="font-normal text-gray-500	text-sm">若超過設定比率空值，該欄位會被 Tumblebug 濾掉</p>
+      </div>
+      <NumberInput
+        :config="booleanTypeConfig"
+        :isDisabled="booleanTypeDisabled"
+        :defVal="booleanType"
+        @changed="tumblebug.setFeatureBooleanType"
+        @isError="tumblebug.setFeatureBooleanTypeError"
+      />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-center w-full">
+      <div class="w-1/2">
+        <p class="font-medium text-gray-700	text-sm">類別資料 空值比率</p>
+        <p class="font-normal text-gray-500	text-sm">若超過設定比率空值，該欄位會被 Tumblebug 濾掉</p>
+      </div>
+      <NumberInput
+        class="mb-4"
+        :config="categoricalTypeConfig"
+        :isDisabled="categoricalTypeDisabled"
+        :defVal="cateogrical"
+        @changed="tumblebug.setFeatureCateogricalType"
+        @isError="tumblebug.setFeatureCategoricalTypeError"
+      />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-center w-full">
+      <div class="w-1/2">
+        <p class="font-medium text-gray-700	text-sm">類別資料 最大相異值數量</p>
+        <p class="font-normal text-gray-500	text-sm">太多相異值會被濾掉</p>
+      </div>
+      <NumberInput
+        class="mb-4"
+        :config="numDistinctTypeConfig"
+        :isDisabled="numDistinctTypeDisabled"
+        :defVal="numDistinctCount"
+        @changed="tumblebug.setFeatureNumDistinctCount"
+        @isError="tumblebug.setFeatureNumDistinctCountError"
+      />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-center w-full">
+      <div class="w-1/2">
+        <p class="font-medium text-gray-700	text-sm">類別資料 最大相異值比率</p>
+        <p class="font-normal text-gray-500	text-sm">相異值比率太高會被濾掉</p>
+      </div>
+      <NumberInput
+        :config="distinctTypeConfig"
+        :isDisabled="distinctTypeDisabled"
+        :defVal="distinct"
+        @changed="tumblebug.setFeatureDistinctType"
+        @isError="tumblebug.setFeatureDistinctTypeError"
+      />
+    </div>
+    <div class="h-0.5 w-full mt-5 bg-grey-200"></div>
   </div>
 </div>
+
 </template>
 
 <script lang="ts" setup>
-import { ref, reactive, computed } from 'vue'
-import { Textarea, NumberInput } from '../../../../../common/frontend/src/components'
+import { ref, computed, reactive } from 'vue'
+import { Textarea, NumberInput, Switcher } from '../../../../../common/frontend/src/components'
 import { useTumblebugStore } from '../../store'
+import getValidator from '../../../../../common/frontend/src/validator'
 
 const tumblebug = useTumblebugStore()
+const database = computed(() => tumblebug.viewData.featureDatabase)
+const included = computed(() => tumblebug.viewData.featureIncluded)
+const excluded = computed(() => tumblebug.viewData.featureExcluded)
 
 // database range
 const databaseConfig = reactive({
-  textareaGroupTitle: "要搜尋的資料庫",
-  errorText: "請輸入英文、數字、底線符號(_)、點符號(.)",
+  errorText: { typeError: "請輸入英文、數字、底線符號(_)、點符號(.)、#、$" },
   isRequired: false,
   placeholder: "例子: vp_bank, scjic, database5",
   validator: (val: string) => {
-    const verifyPattern1 = /^(([a-z0-9_.]+, )*)([a-z0-9_.]+)$/gi
-    const hasError = !verifyPattern1.test(val)
-    const len = val.length
-
-    return hasError && len > 0
+    return getValidator("FeatureDatabase").validate(val);
   }
 })
 
 const includedConfig = reactive({
-  textareaGroupTitle: "要搜尋的資料表",
-  errorText: "請輸入英文、數字、底線符號(_)",
+  errorText: {
+    typeError: "請輸入英文、數字、底線符號(_)、點符號(.)",
+    sameError: "有與不要搜尋資料表相同內容"
+  },
   isRequired: false,
   placeholder: "例子: my_table, her_table, his_table",
   validator: (val: string) => {
-    const verifyPattern = /^[a-z0-9_][a-z0-9_]*\.{1}[a-z0-9_]+$/gi
-    const hasError = !verifyPattern.test(val)
-    const len = val.length
-
-    return hasError && len > 0
+    return getValidator("FeatureIncluded").validate(val)
+  },
+  validator2: (val: string, compareVal: string) => {
+    return getValidator("CompareDataIsSame").validate({val, compareVal})
   }
 })
 
 const excludedConfig = reactive({
-  textareaGroupTitle: "不要搜尋的資料表",
-  errorText: "請輸入英文、數字、底線符號(_)",
+  errorText: {
+    typeError: "請輸入英文、數字、底線符號(_)、點符號(.)",
+    sameError: "有與要搜尋資料表相同內容"
+  },
   isRequired: false,
   placeholder: "例子: not_my_table, not_her_table, not_his_table",
   validator: (val: string) => {
-    const verifyPattern = /^[a-z0-9_][a-z0-9_]*\.{1}[a-z0-9_]+$/gi
-    const hasError = !verifyPattern.test(val)
-    const len = val.length
-
-    return hasError && len > 0
+    return getValidator("FeatureExcluded").validate(val)
+  },
+  validator2: (val: string, compareVal: string) => {
+    return getValidator("CompareDataIsSame").validate({val, compareVal})
   }
 })
-
-const database = computed(() => tumblebug.viewData.featureDatabase)
-const included = computed(() => tumblebug.viewData.featureIncluded)
-const excluded = computed(() => tumblebug.viewData.featureExcluded)
 
 const databaseDisabled = ref<boolean>(false)
 const includedDisabled = ref<boolean>(false)
@@ -266,37 +389,55 @@ const categoricalTypeDisabled = ref<boolean>(false)
 const numDistinctTypeDisabled = ref<boolean>(false)
 const distinctTypeDisabled = ref<boolean>(false)
 
+
+const userTableConfig = reactive({
+  errorText: ""
+})
+
+const outputDBConfig = reactive({
+  errorText: { typeError: "" },
+  isRequired: false,
+  placeholder: "",
+  validator: () => {}
+})
+
+const tablePrefixConfig = reactive({
+  errorText: { typeError: "" },
+  isRequired: false,
+  placeholder: "",
+  validator: () => {}
+})
+
+const tableSuffixConfig = reactive({
+  errorText: { typeError: "" },
+  isRequired: false,
+  placeholder: "",
+  validator: () => {}
+})
+
+const collectInfoConfig = reactive({
+  errorText: ""
+})
+
+const referenceTablesConfig = reactive({
+  errorText: { typeError: "" },
+  isRequired: false,
+  placeholder: "",
+  validator: () => {}
+})
+
+const userTableDisabled = ref<boolean>(false)
+const outputDBDisabled = ref<boolean>(false)
+const tabelPrefixDisabled = ref<boolean>(false)
+const tableSuffixDisabled = ref<boolean>(false)
+const collectInfoDisabled = ref<boolean>(false)
+const referenceTablesDisabled = ref<boolean>(false)
+
 </script>
 
 <style scoped>
-/* .featureTableWrapper {
-  @apply py-12 px-14 flex min-w-min;
-} */
-
-.configContents {
-  @apply flex;
-}
-
-.configContent {
+.featureTableWrapper {
   @apply flex flex-col;
 }
 
-.configTitle {
-  @apply mb-6 text-2xl font-normal;
-}
-
-/* .configDes {
-  @apply w-96;
-} */
-
-.groupFrame {
-  width: 220px;
-  @apply border-2 border-black pt-6 px-2 pb-2 relative;
-}
-
-.groupFrame:after {
-  content: attr(data-title)" Type";
-  left: 6px;
-  @apply bg-white px-2 -top-4 absolute inline-block whitespace-nowrap;
-}
 </style>

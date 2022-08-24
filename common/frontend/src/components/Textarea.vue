@@ -1,9 +1,5 @@
 <template>
 <div class="textareaWrapper">
-  <div class="flex items-center">
-    <p class="mr-4">{{ textareaGroupTitle }}</p>
-    <slot name="hint"></slot>
-  </div>
   <div class="textareaGroup" :class="textareaClassList">
     <textarea
       v-model="textareaResult"
@@ -15,23 +11,29 @@
       :placeholder="placeholder"
     ></textarea>
   </div>
-  <div class="errorHint" v-if="isEmptyError || isPatternError">
+  <div class="errorHint" v-if="isError">
     <p v-if="isEmptyError">必填欄位</p>
-    <p v-if="isPatternError">{{ errorText }}</p>
+    <p v-if="isTypeError">{{ typeError }}</p>
+    <p v-if="isSameError">{{ sameError }}</p>
   </div>
 </div>
 
 </template>
 
 <script lang="ts" setup>
-import { toRefs, ref, PropType, computed } from 'vue'
+import { toRefs, ref, PropType, computed, watch } from 'vue'
 
 interface TextareaInfo {
-  textareaGroupTitle: string,
-  errorText: string,
+  errorText: ErrorText,
   placeholder: string,
   isRequired: boolean,
   validator?: Function
+  validator2?: Function
+}
+
+interface ErrorText {
+  typeError: string,
+  sameError?: string
 }
 
 const props = defineProps({
@@ -46,46 +48,58 @@ const props = defineProps({
   isDisabled: {
     type: Boolean,
     default: false
+  },
+  compareVal: {
+    type: String,
+    default: ""
   }
 })
 const emits = defineEmits(["changed", "isError"])
 
-const { textareaGroupTitle, placeholder, errorText, isRequired } = toRefs(props.config)
-const { isDisabled, defVal } = toRefs(props)
-const { validator } = props.config
+const { placeholder, errorText, isRequired } = toRefs(props.config)
+const { isDisabled, defVal, compareVal } = toRefs(props)
+const { validator, validator2 } = props.config
+const { typeError, sameError } = errorText.value
 
 const textareaResult = ref<string>("")
-const isFocus = ref<boolean>(false)
-const isPatternError = ref<boolean>(false)
-const isEmptyError = ref<boolean>(false)
-
-const bindDefVal = () => {
-  textareaResult.value = defVal.value
-}
-
+const bindDefVal = () => textareaResult.value = defVal.value
 bindDefVal()
+
+const isFocus = ref<boolean>(false)
+const isTypeError = ref<boolean>(false)
+const isEmptyError = ref<boolean>(false)
+const isSameError = ref<boolean>(false)
 
 const verifyIsEmpty = () => {
   isEmptyError.value = isRequired.value && (textareaResult.value.length === 0)
 }
 
 const verifyIsMatchPattern = () => {
-  isPatternError.value = validator?.(textareaResult.value)
+  isTypeError.value = validator?.(textareaResult.value)
 }
 
-const isError = computed(() => isEmptyError.value || isPatternError.value)
+const verifyIsSameVal = () => {
+  isSameError.value = validator2?.(textareaResult.value, compareVal.value)
+}
+
+const isError = computed(() => isEmptyError.value || isTypeError.value || isSameError.value)
 
 const emitResult = () => {
   verifyIsEmpty()
   verifyIsMatchPattern()
+  verifyIsSameVal()
   emits('isError', isError.value)
   emits('changed', textareaResult.value)
 }
 
+watch(compareVal, (val) => {
+  if (val) verifyIsSameVal()
+})
+
 const textareaClassList = computed(() => {
   return [
-    { 'focus': isFocus.value },
-    { 'error': isEmptyError.value ||isPatternError.value },
+    { 'focus': isFocus.value && !isError.value },
+    { 'error': isError.value },
     { 'disabled': isDisabled.value }
   ]
 })
@@ -94,14 +108,9 @@ const textareaClassList = computed(() => {
 
 <style scoped>
 textarea {
-  box-sizing: border-box;
   @apply
     resize-none outline-none
-    bg-transparent;
-}
-
-textarea.focus {
-  @apply border-primary;
+    bg-transparent box-border;
 }
 
 .textareaGroup {
@@ -119,6 +128,10 @@ textarea.focus {
 
 .textareaGroup.error {
   @apply border-alert;
+}
+
+.textareaGroup.focus {
+  @apply border-primary;
 }
 
 .titleGroup {
