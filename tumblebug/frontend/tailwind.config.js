@@ -33,7 +33,7 @@ module.exports = {
                 cyan: colors.cyan,
                 sky: colors.sky,
 
-                // product specific color
+                // product specific color -- for Tumblebug, we choose green.
                 product: colors.green,
 
                 "primary": "#56ADFF",
@@ -48,7 +48,6 @@ module.exports = {
                 "grey-500": "#383838",
                 "red-500": "#EF4444",
                 "enabled": "#DFDEE0",
-                "robert-500": "#78350F",
 
             }
 

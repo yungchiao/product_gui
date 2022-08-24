@@ -12,12 +12,20 @@
     </div>
   </div>
 
+  <ProgressTab
+    :progressTabList="progressTabList"
+    :selectedIndex="getCurTabIdx"
+    :progressStep="getCurUserStep"
+    @changStep="verifyCurStepTab"
+    @changeTab="verifyIsChangeCurTab"
+  />
+
   <div class="shadow-lg px-14 py-0 my-6 rounded-lg w-full overflow-hidden">
     <Tabs
       :tabList="tabList"
-      :selectedIndex="selectedIndex"
+      :selectedIndex="getCurTabIdx"
       :errorTabIdxs="errorTableIndices"
-      @curTabIdx="updateCurTabIdx"
+      @curTabIdx="tumblebug.changeCurTabIdx"
     >
       <template #1> <Env /> </template>
       <template #2> <LabelTable /> </template>
@@ -29,12 +37,13 @@
     </Tabs>
   </div>
 </div>
+
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, reactive } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Tabs } from '../../../../common/frontend/src/components'
+import { Tabs, ProgressTab } from '../../../../common/frontend/src/components'
 import {
   Env,
   Excute,
@@ -61,14 +70,70 @@ const tabList = computed(() => tumblebug.tabList)
 const errorTableIndices = computed(() => tumblebug.getErrorTableIndices)
 
 const isLogin = computed(() => auth.isLogin)
-const selectedIndex = computed(() => tumblebug.curTabIdx)
-const updateCurTabIdx = (val: number) => tumblebug.changeCurTabIdx(val)
 
 const logout = async () => {
   await auth.logout()
   if (!isLogin.value) {
     tumblebug.changeCurTabIdx(0)
     router.replace({ path: '/login'})
+  }
+}
+
+const progressTabList = reactive(["專案設定", "運行環境", "資料標籤", "特徵搜尋範圍", "輸出程式碼"])
+
+const errorKeys: Array<string> = reactive([])
+const getErrorKeys = computed(() => tumblebug.errors)
+const getCurTabIdx = computed(() => tumblebug.curTabIdx)
+const getCurUserStep = computed(() => tumblebug.curUserStep)
+const getIsNextStep = computed(() => tumblebug.isNextStep)
+
+const handleErrorKey = () => {
+  errorKeys.length = 0
+
+  for (const [key, value] of Object.entries(getErrorKeys.value)) {
+    if (value.isError) errorKeys.push(key)
+  }
+}
+
+const verifyIsChangeCurTab = (val: number) => {
+  if (!getIsNextStep.value) return
+  tumblebug.changeCurTabIdx(val)
+}
+
+const handleIsNextStep = (isNext: boolean, step: number) => {
+  if (isNext) {
+  tumblebug.changeIsNextStep(true)
+  tumblebug.changeCurUserStep(step + 1)
+} else tumblebug.changeIsNextStep(false)
+}
+
+const verifyCurStepTab = (step: number) => {
+  handleErrorKey()
+
+  if (errorKeys.length === 0) {
+    tumblebug.changeIsNextStep(true)
+    tumblebug.changeCurUserStep(step + 1)
+  } else {
+    if (step === 1) {
+      const sparkHanErrorPattern = /spark[a-z]+/gi
+      const isNextStep = errorKeys.every(item => !sparkHanErrorPattern.test(item))
+      handleIsNextStep(isNextStep, step)
+    }
+
+    if (step === 2) {
+      const labelHasErrorPattern = /label[a-z]+/gi
+      const keyHasErrorPattern = /key[a-z]+/gi
+      const isNextStep = errorKeys.every(
+        item => !labelHasErrorPattern.test(item) && !keyHasErrorPattern.test(item)
+      )
+      handleIsNextStep(isNextStep, step)
+    }
+
+    if (step === 3) {
+      const featureHasErrorPattern = /feature[a-z]+/gi
+      const isNextStep = errorKeys.every(item => !featureHasErrorPattern.test(item))
+      handleIsNextStep(isNextStep, step)
+    }
   }
 }
 

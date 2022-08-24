@@ -1,9 +1,5 @@
 <template>
 <div class="textInputWarpper">
-  <div class="titleGroup">
-    <p>{{ inputGroupTitle }}</p>
-    <slot name="hint"></slot>
-  </div>
   <div class="inputGroup" :class="textInputClassList">
     <span>{{ inputResult }}</span>
     <input
@@ -15,7 +11,7 @@
       :placeholder="placeholder"
     >
   </div>
-  <div class="errorHint" v-if="isEmptyError || isPatternError">
+  <div class="errorHint" v-if="isError">
     <p v-if="isEmptyError">必填欄位</p>
     <p v-if="isPatternError">{{ errorText }}</p>
   </div>
@@ -26,7 +22,6 @@
 import { ref, toRefs, computed, PropType } from 'vue'
 
 interface TextInputInfo {
-  inputGroupTitle: string,
   errorText: string,
   placeholder: string,
   isRequired: boolean,
@@ -49,7 +44,7 @@ const props = defineProps({
   }
 })
 
-const { inputGroupTitle, errorText, placeholder, isRequired } = toRefs(props.config)
+const { errorText, placeholder, isRequired } = toRefs(props.config)
 const { validator } = props.config
 const { isDisabled, defVal } = toRefs(props)
 const isFocus = ref<boolean>(false)
@@ -76,8 +71,8 @@ const isError = computed(() => isEmptyError.value || isPatternError.value)
 
 const textInputClassList = computed(() => {
   return [
-    { 'focus': isFocus.value },
-    { 'error':  isEmptyError.value || isPatternError.value },
+    { 'focus': isFocus.value && !isError.value },
+    { 'error':  isError.value },
     { 'disabled': isDisabled.value }
   ]
 })

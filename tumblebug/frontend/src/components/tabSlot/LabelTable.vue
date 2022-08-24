@@ -1,101 +1,162 @@
 <template>
-  <div class="md:grid md:grid-cols-3 md:gap-6">
-    <div class="mt-8 md:mt-8 md:col-span-2">
-      <div class="">
-        <div class="inputGroup">
-          <Textarea :config="tableNameConfig" :isDisabled="tableNameDisabled" :defVal="tableName"
-            @changed="tumblebug.setLabelTableName" @isError="tumblebug.setLabelTableNameError">
-        <template #hint>
-          <ToolTips>
-            <template #tooltip>
-              完整的資料表名稱，當系統存在多個資料庫時，名稱必須包含資料庫名
-            </template>
-          </ToolTips>
-        </template>
-      </Textarea>
-        </div>
-        <div class="inputGroup">
-          <Textarea :config="colNameConfig" :isDisabled="colNameDisabled" :defVal="colName"
-            @changed="tumblebug.setLabelColName" @isError="tumblebug.setLabelColNameError">
-        <template #hint>
-          <ToolTips>
-            <template #tooltip>
-              Id 欄位用於 join 其他資料表
-            </template>
-          </ToolTips>
-        </template>
-      </Textarea>
-        </div>
-        <div class="inputGroup">
-          <Textarea :config="timeColNameConfig" :isDisabled="timeColNameDisabled" :defVal="timeColName"
-            @changed="tumblebug.setLabelTimeColName" @isError="tumblebug.setLabelTimeColNameError">
-        <template #hint>
-          <ToolTips>
-            <template #tooltip>
-              資料切分區間的欄位之名稱
-            </template>
-          </ToolTips>
-        </template>
-      </Textarea>
-        </div>
-      </div>
-      <div class="mx-0">
-        <div class="inputGroup">
-          <Textarea :config="labelColNameConfig" :isDisabled="labelColNameDisabled" :defVal="labelColName"
-            @changed="tumblebug.setLabelFieldName" @isError="tumblebug.setLabelFieldNameError">
-        <template #hint>
-          <ToolTips>
-            <template #tooltip>
-              empty
-            </template>
-          </ToolTips>
-        </template>
-      </Textarea>
-      </div>
+<div class="flex flex-col">
+  <div class="mb-16">
+    <p class="font-medium leading-6 text-gray-900 text-lg mb-1">資料標籤設定與您的聚合資料表</p>
+    <p class="font-normal text-gray-500	text-sm">根據專案的需求，您需要準備一個具有標籤的資料表，Tumblebug 會根據您的標籤<br />搜尋茫茫資料海和聚合最後的客戶資料</p>
+  </div>
+
+  <!-- 資料標籤設定 -->
+  <div class="mb-24">
+    <div>
+      <p class="font-medium leading-6 text-gray-900 text-lg mb-1">資料標籤設定</p>
+      <p class="font-normal text-gray-500	text-sm">根據您要解決的「二分類」問題，設定資料表的位置給 Tumblebug 吧！</p>
     </div>
-    <div class="numberInputGroup">
-      <div class="groupTitle">
-        <h3>針對特徵篩選資料表的抽樣比率</h3>
-        <ToolTips>
-          <template #tooltip>
-            <p>應設定為 0 至 1 的浮點數值，設定為 1 則不抽樣。 </p>
-          </template>
-        </ToolTips>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-start w-full">
+      <div class="w-1/2">
+        <p class="font-medium text-gray-700	text-sm">標籤資料表的名稱</p>
+        <p class="font-normal text-gray-500	text-sm">環境中資料表的全名，需要包含資料庫的名字</p>
+      </div>
+      <Textarea
+        :config="featureTableNameConfig"
+        :isDisabled="featureTableNameDisabled"
+        :defVal="featureTableName"
+        @changed="tumblebug.setLabelTableName"
+        @isError="tumblebug.setLabelTableNameError"
+      />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-start w-full">
+      <div class="w-1/2">
+        <p class="font-medium text-gray-700	text-sm mb-0.5">標籤欄位的名稱</p>
+        <p class="font-normal text-gray-500	text-sm">資料表中，定義標籤的欄位名稱，資料應該是 1 或 0</p>
+      </div>
+      <Textarea
+        :config="featureLabelColNameConfig"
+        :isDisabled="featureLabelColNameDisabled"
+        :defVal="featureLabelColName"
+        @changed="tumblebug.setLabelFieldName"
+        @isError="tumblebug.setLabelFieldNameError"
+      />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-start w-full">
+      <div class="w-1/2">
+        <p class="font-medium text-gray-700	text-sm mb-0.5">目標 ID 欄位名稱</p>
+        <p class="font-normal text-gray-500	text-sm">用於聚合各種特中資料比的主要鍵之名稱，例如 customer_id 常用於銀行客戶的專案</p>
+      </div>
+      <Textarea
+        :config="featureColNameConfig"
+        :isDisabled="featureColNameDisabled"
+        :defVal="featureColName"
+        @changed="tumblebug.setLabelColName"
+        @isError="tumblebug.setLabelColNameError"
+      />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-start w-full">
+      <div class="w-1/2">
+        <p class="font-medium text-gray-700	text-sm mb-0.5">資料時間區間欄位的名稱</p>
+        <p class="font-normal text-gray-500	text-sm">通常資料會依據時間區隔，以減少資料太大</p>
+      </div>
+      <Textarea
+        :config="featureTimeColNameConfig"
+        :isDisabled="featureTimeColNameDisabled"
+        :defVal="featureTimeColName"
+        @changed="tumblebug.setLabelTimeColName"
+        @isError="tumblebug.setLabelTimeColNameError"
+      />
+    </div>
+
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-start w-full">
+      <div class="w-1/2">
+        <p class="font-medium text-gray-700	text-sm mb-0.5">特徵資料篩選抽樣比率</p>
+        <p class="font-normal text-gray-500	text-sm">資料太多，可以用抽樣提升速度</p>
       </div>
       <NumberInput
-        :config="rateConfig"
-        :isDisabled="rateDisabled"
-        :defVal="rate"
+        :config="featureRateConfig"
+        :isDisabled="featureRateDisabled"
+        :defVal="featureRate"
         @changed="tumblebug.setLabelRate"
         @isError="tumblebug.setLabelRateError"
       />
     </div>
-    <div class="numberInputGroup">
-      <div class="groupTitle">
-        <p>正樣本進行抽樣比率</p>
-        <ToolTips>
-          <template #tooltip>
-            <p class="break-normal">應設定為 0 至 0.5 的 float 值，設定為 None 則不抽樣。 
-              <p>分類問題中，通常正樣本比率會低於負樣本，即所謂資料不平衡(Imbalanced Data)問題。當正樣本比率過低，可能造成搜尋出的特徵較不具代表性，使用可以視情況調整</p></p>
-          </template>
-        </ToolTips>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-start w-full">
+      <div class="w-1/2">
+        <p class="font-medium text-gray-700	text-sm mb-0.5">正樣本抽樣比率</p>
+        <p class="font-normal text-gray-500	text-sm">標籤資料中正樣本的比率</p>
       </div>
       <NumberInput
-        :config="positiveRateConfig"
-        :isDisabled="positiveRateDisabled"
-        :defVal="positiveRate"
+        :config="featurePositiveRateConfig"
+        :isDisabled="featurePositiveRateDisabled"
+        :defVal="featurePositiveRate"
         @changed="tumblebug.setLabelPositiveRate"
         @isError="tumblebug.setLabelPositiveRateError"
       />
     </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
   </div>
-  <div class="configDes">
-    
-      <h2 class="text-xl">Label Table 的意義</h2>
-      <p class="text-s text-grey-500">從 Hive 讀取前處理資訊 (Profiling Table)，並依此篩選資料表與欄位。亦可能需要進行前處理補算任務 </p>
-      <p class="text-s text-grey-500">從 Hive 讀取特徵蒐集所需資料表 (FeatureTable) 與使用者提供之資料表 (Label Table)，並進行分組、抽樣</p>
-    
-    
+
+  <!-- 特徵資料聚合設定 -->
+  <div>
+    <div>
+      <p class="font-medium leading-6 text-gray-900  text-lg mb-1">特徵資料聚合設定</p>
+      <p class="font-normal text-gray-500	text-sm">資料主鍵用於關聯所有重要的特徵資料集</p>
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-start w-full">
+      <div class="w-1/2">
+        <p class="font-medium text-gray-700	text-sm mb-0.5">完整資料表名稱</p>
+        <p class="font-normal text-gray-500	text-sm">主要關聯用資料表全名</p>
+      </div>
+      <Textarea
+        :config="keyTableNameConfig"
+        :isDisabled="keyTableNameDisabled"
+        :defVal="keyTableName"
+        @changed="tumblebug.setKeyTableName"
+        @isError="tumblebug.setKeyTableNameError"
+      />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-start w-full">
+      <div class="w-1/2">
+        <p class="font-medium text-gray-700	text-sm mb-0.5">目標 ID 欄位名稱</p>
+        <p class="font-normal text-gray-500	text-sm">用於聚合各種特中資料比的主要鍵之名稱，例如 customer_id 常用於銀行客戶的專案</p>
+      </div>
+      <Textarea
+        :config="keyIdColConfig"
+        :isDisabled="keyIdColDisabled"
+        :defVal="keyIdCol"
+        @changed="tumblebug.setKeyIdCol"
+        @isError="tumblebug.setKeyIdColError"
+      />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-start w-full">
+      <div class="w-1/2">
+        <p class="font-medium text-gray-700	text-sm mb-0.5">資料時間區間欄位的名稱</p>
+        <p class="font-normal text-gray-500	text-sm">通常資料會依據時間區隔，以減少資料太大</p>
+      </div>
+      <Textarea
+        :config="keyTimeColConfig"
+        :isDisabled="keyTimeColDisabled"
+        :defVal="keyTimeCol"
+        @changed="tumblebug.setKeyTimeCol"
+        @isError="tumblebug.setKeyTimeColError"
+      />
+    </div>
+    <div class="h-0.5 w-full mt-5 bg-grey-200"></div>
   </div>
 </div>
 
@@ -105,126 +166,114 @@
 import { ref, reactive, computed } from 'vue'
 import {
   Textarea,
-  NumberInput,
-  ToolTips
+  NumberInput
 } from '../../../../../common/frontend/src/components'
 
 import { useTumblebugStore } from '../../store'
+import getValidator from '../../../../../common/frontend/src/validator'
 
 const tumblebug = useTumblebugStore()
 
-// name type config
-const tableNameConfig = reactive({
-  textareaGroupTitle: "標籤資料表的名稱",
-  errorText: "請輸入英文、數字、底線符號(_)、點符號(.)",
-  placeholder: "例子： vp_bank.tmep_table_abc",
+// keyTable
+const keyTableNameConfig = reactive({
+  errorText: { typeError: "請輸入英文、數字、底線符號(_)、點符號(.)" },
+  placeholder: "例子: vp_bank.temp123",
   isRequired: true,
   validator: (val: string) => {
-    const verifyPattern = /^(([a-z0-9_.]+, )*)([a-z0-9_.]+)$/gi
-    const hasError = !verifyPattern.test(val)
-    const len = val.length
-
-    return hasError && len > 0
+    return getValidator("KeyTableName").validate(val).length > 0;
   }
 })
 
-const colNameConfig = reactive({
-  textareaGroupTitle: "目標 Id 的欄位名稱",
-  errorText: "請輸入英文、數字、底線符號(_)",
+const keyIdColConfig = reactive({
+  errorText: { typeError: "請輸入英文、數字、底線符號(_)" },
   placeholder: "例子: customer_id",
   isRequired: true,
   validator: (val: string) => {
-    const verifyPattern = /^(([a-z0-9_.]+, )*)([a-z0-9_.]+)$/gi
-    const hasError = !verifyPattern.test(val)
-    const len = val.length
-
-    return hasError && len > 0
+    return getValidator("KeyIdCol").validate(val).length > 0;
   }
 })
 
-const timeColNameConfig = reactive({
-  textareaGroupTitle: "時間欄位名稱",
-  errorText: "請輸入英文、數字、底線符號(_)",
+const keyTimeColConfig = reactive({
+  errorText: { typeError: "請輸入英文、數字、底線符號(_)" },
+  placeholder: "例子: 202207(yyyymm)",
+  isRequired: true,
+  validator: (val: string) => {
+    return getValidator("KeyTimeCol").validate(val).length > 0;
+  }
+})
+
+const keyTableName = computed(() => tumblebug.viewData.keyTableName)
+const keyIdCol = computed(() => tumblebug.viewData.keyIdCol)
+const keyTimeCol = computed(() => tumblebug.viewData.keyTimeCol)
+
+const keyTableNameDisabled = ref<boolean>(false)
+const keyIdColDisabled = ref<boolean>(false)
+const keyTimeColDisabled = ref<boolean>(false)
+
+// featureTable
+const featureTableNameConfig = reactive({
+  errorText: { typeError: "請輸入英文、數字、底線符號(_)、點符號(.)" },
+  placeholder: "例子： vp_bank.tmep_table_abc",
+  isRequired: true,
+  validator: (val: string) => {
+    return getValidator("LabelTableName").validate(val).length > 0;
+  }
+})
+
+const featureColNameConfig = reactive({
+  errorText: { typeError: "請輸入英文、數字、底線符號(_)" },
+  placeholder: "例子: customer_id",
+  isRequired: true,
+  validator: (val: string) => {
+    return getValidator("LabelColName").validate(val).length > 0;
+  }
+})
+
+const featureTimeColNameConfig = reactive({
+  errorText: { typeError: "請輸入英文、數字、底線符號(_)" },
   placeholder: "例子: yyyymm",
   isRequired: true,
   validator: (val: string) => {
-    const verifyPattern = /^[a-z0-9_]+$/gi
-    const hasError = !verifyPattern.test(val)
-    const len = val.length
-
-    return hasError && len > 0
+    return getValidator("LabelTimeColName").validate(val).length > 0;
   }
 })
 
-const labelColNameConfig = reactive({
-  textareaGroupTitle: "標籤欄位名稱",
-  errorText: "請輸入英文、數字、底線符號(_)",
+const featureLabelColNameConfig = reactive({
+  errorText: { typeError: "請輸入英文、數字、底線符號(_)" },
   placeholder: "例子: y_label",
   isRequired: true,
   validator: (val: string) => {
-    const verifyPattern = /^[a-z0-9_]+$/gi
-    const hasError = !verifyPattern.test(val)
-    const len = val.length
-
-    return hasError && len > 0
+    return getValidator("LabelFieldName").validate(val).length > 0;
   }
 })
 
-const tableName = computed(() => tumblebug.viewData.labelTableName)
-const colName = computed(() => tumblebug.viewData.labelColName)
-const timeColName = computed(() => tumblebug.viewData.labelTimeColName)
-const labelColName = computed(() => tumblebug.viewData.labelFieldName)
-const rate = computed(() => tumblebug.viewData.labelRate)
-const positiveRate = computed(() => tumblebug.viewData.labelPositiveRate)
+const featureTableName = computed(() => tumblebug.viewData.labelTableName)
+const featureColName = computed(() => tumblebug.viewData.labelColName)
+const featureTimeColName = computed(() => tumblebug.viewData.labelTimeColName)
+const featureLabelColName = computed(() => tumblebug.viewData.labelFieldName)
+const featureRate = computed(() => tumblebug.viewData.labelRate)
+const featurePositiveRate = computed(() => tumblebug.viewData.labelPositiveRate)
 
-const tableNameDisabled = ref<boolean>(false)
-const colNameDisabled = ref<boolean>(false)
-const timeColNameDisabled = ref<boolean>(false)
-const labelColNameDisabled = ref<boolean>(false)
+const featureTableNameDisabled = ref<boolean>(false)
+const featureColNameDisabled = ref<boolean>(false)
+const featureTimeColNameDisabled = ref<boolean>(false)
+const featureLabelColNameDisabled = ref<boolean>(false)
 
-// rate type config
-const rateConfig = reactive({
+const featureRateConfig = reactive({
   min: 0,
   max: 1,
   step: 0.01,
   isRequired: false
 })
 
-const positiveRateConfig = reactive({
+const featurePositiveRateConfig = reactive({
   min: 0,
   max: 0.5,
   step: 0.01,
   isRequired: false
 })
 
-const rateDisabled = ref<boolean>(false)
-const positiveRateDisabled = ref<boolean>(false)
+const featureRateDisabled = ref<boolean>(false)
+const featurePositiveRateDisabled = ref<boolean>(false)
 
 </script>
-
-<style scoped>
-/* .labelTableWrapper {
-  width: 100%;
-  @apply flex justify-start items-start py-12 px-14;
-} */
-
-.groupTitle {
-  @apply flex justify-start items-center mb-3;
-}
-
-.groupTitle>p {
-  @apply mr-1;
-}
-
-/* .configDes {
-  width: 300px;
-} */
-
-.inputGroup {
-  @apply mb-5;
-}
-
-.numberInputGroup {
-  @apply mb-9;
-}
-</style>

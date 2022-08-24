@@ -1,26 +1,22 @@
 <template>
-<div class="switcherWrapper" :class="{ 'error': isError }">
-  <div class="titleGroup">
-    <p>{{ switchGroupTitle }}</p>
-    <slot name="hint"></slot>
+<div class="switcherWrapper">
+  <div class="switcherInner" :class="{ 'error': isError }">
+    <div class="switcher" @click="errorEvent">
+      <Switch
+        v-model="enabled"
+        class="switchBoxClassList"
+        :class="dynamicSwitchBoxClassList"
+      >
+        <span
+          aria-hidden="true"
+          class="switchDotClassList"
+          :class="dynamicSwitchDotClassList"
+        />
+      </Switch>
+    </div>
   </div>
-
-  <div class="switchInner" @click="errorEvent">
-    <Switch
-      v-model="enabled"
-      class="switchBoxClassList"
-      :class="dynamicSwitchBoxClassList"
-    >
-      <span
-        aria-hidden="true"
-        class="switchDotClassList"
-        :class="dynamicSwitchDotClassList"
-      />
-    </Switch>
-  </div>
+  <div class="errorHint" v-if="isError">{{ errorText }}</div>
 </div>
-
-<div class="errorHint" v-if="isError">{{ errorText }}</div>
 
 </template>
 
@@ -36,7 +32,6 @@ import {
 import { Switch } from '@headlessui/vue'
 
 interface SwitchInfo {
-  switchGroupTitle: string,
   errorText: string
 }
 
@@ -49,13 +44,20 @@ const props = defineProps({
   isDisabled: {
     type: Boolean,
     defalut: false
+  },
+  defVal: {
+    type: Boolean,
+    default: false
   }
 })
 
-const { switchGroupTitle, errorText } = toRefs(props.config)
-const { isDisabled } = toRefs(props)
+const { errorText } = toRefs(props.config)
+const { isDisabled, defVal } = toRefs(props)
 const enabled = ref<boolean>(false)
 const isError = ref<boolean>(false)
+
+const bindDefVal = () => enabled.value = defVal.value
+bindDefVal()
 
 const errorEvent = () => {
   isDisabled.value ?
@@ -84,12 +86,16 @@ const dynamicSwitchDotClassList = computed(() => {
 <style>
 .switcherWrapper {
   @apply
-    px-3 py-1 border-transparent
-    border-2 box-border;
+    border-transparent
+    border-2 box-border inline-block;
 }
 
-.switcherWrapper.error {
-  @apply border-alert border-2;
+.switcherInner {
+  @apply px-3 py-1 border-2 border-transparent;
+}
+
+.switcherInner.error {
+  @apply border-2 border-alert inline-block;
 }
 
 .isSwitchEnabled {

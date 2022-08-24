@@ -80,7 +80,7 @@ const loginState = computed(() => isLogin)
 const gusetLogin = async () => {
   await login()
   if (loginState) {
-    router.push({ path: '/startPage' })
+    router.push({ path: '/main/project' })
   } else return
 }
 
