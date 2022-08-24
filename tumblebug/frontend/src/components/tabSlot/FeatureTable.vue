@@ -127,7 +127,7 @@
     <div class="flex items-center w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm">分散運行時，每組最大資料表數</p>
-        <p class="font-normal text-gray-500	text-sm">Tumblebug 會分頭表搜尋，每個小 Tumblebug 會處理特定數量的資料表</p>
+        <p class="font-normal text-gray-500	text-sm">Tumblebug 會分頭表搜尋，每個小 Tumblebug 會<br />處理特定數量的資料表</p>
       </div>
       <NumberInput
         :config="maxNumConfig"
