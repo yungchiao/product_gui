@@ -91,7 +91,7 @@
   </div>
 
   <!-- featureTable -->
-  <div class="range rounded-lg shadow">
+  <div class="range rounded-lg shadow mb-14">
     <div class="font-medium leading-6 text-gray-900 text-lg py-5 px-6 border-b-2 border-b-gray-200">3.特徵搜尋範圍</div>
     <div class="py-5 px-6 flex items-center bg-grey-200">
       <!-- FIX ME: 所有keyError的alert顏色切換都沒有被覆蓋 -->
@@ -137,6 +137,35 @@
     <div class="py-5 px-6 flex items-center bg-grey-200">
       <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('featureDistinctType') }">類別資料 最大相異值比率</p>
       <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('featureDistinctType') }">{{ distinct }}</p>
+    </div>
+  </div>
+
+  <!-- profiling -->
+  <div class="range rounded-lg shadow">
+    <div class="font-medium leading-6 text-gray-900 text-lg py-5 px-6 border-b-2 border-b-gray-200">4.資料彙整</div>
+    <div class="py-5 px-6 flex items-center duration-300 bg-grey-200">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('profilingIsEnabled') }">使否採用彙整資料表</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('profilingIsEnabled') }">{{ profilingIsEnabled }}</p>
+    </div>
+    <div class="py-5 px-6 flex items-center duration-300">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('profilingOutputDbName') }">輸出資料庫名稱</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('profilingOutputDbName') }">{{ profilingOutputDbName }}</p>
+    </div>
+    <div class="py-5 px-6 flex items-center duration-300 bg-grey-200">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('profilingTablePrefix') }">資料表前綴</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('profilingTablePrefix') }">{{ profilingTablePrefix }}</p>
+    </div>
+    <div class="py-5 px-6 flex items-center duration-300">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('profilingOutputTableSuffix') }">輸出資料表後綴</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('profilingOutputTableSuffix') }">{{ profilingOutputTableSuffix }}</p>
+    </div>
+    <div class="py-5 px-6 flex items-center duration-300 bg-grey-200">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('profilingIsCollectinNewProfiles') }">每次隨時收集新的彙整資料</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('profilingIsCollectinNewProfiles') }">{{ profilingIsCollectinNewProfiles }}</p>
+    </div>
+    <div class="py-5 px-6 flex items-center duration-300">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('profilingRefTables') }">可參照的彙整表</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('profilingRefTables') }">{{ profilingRefTables }}</p>
     </div>
   </div>
 </div>
@@ -185,6 +214,14 @@ const distinct = computed(() => tumblebug.viewData.featureDistinctRate)
 const keyTableName = computed(() => tumblebug.viewData.keyTableName)
 const keyIdCol = computed(() => tumblebug.viewData.keyIdCol)
 const keyTimeCol = computed(() => tumblebug.viewData.keyTimeCol)
+
+// profiling
+const profilingIsEnabled = computed(() => tumblebug.viewData.profilingIsEnabled)
+const profilingOutputDbName = computed(() => tumblebug.viewData.profilingOutputDbName)
+const profilingTablePrefix = computed(() => tumblebug.viewData.profilingTablePrefix)
+const profilingOutputTableSuffix = computed(() => tumblebug.viewData.profilingOutputTableSuffix)
+const profilingIsCollectinNewProfiles = computed(() => tumblebug.viewData.profilingIsCollectinNewProfiles)
+const profilingRefTables = computed(() => tumblebug.viewData.profilingRefTables)
 
 // handle error tab and key
 const errorKeys: Array<string> = reactive([])
