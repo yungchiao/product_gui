@@ -86,13 +86,17 @@ type Errors = {
 
 
 type Tumblebug = {
-  projectName: string
+  generateCodeFailRes: {
+    title: string,
+    content: string
+  },
+  isGenerateCodeSuccess: boolean,
+  projectName: string,
   curTabIdx: number,
   curUserStep: number,
   isNextStep: boolean,
   sourceCode: string,
   sourceCodeId: string,
-  sourceFile: null,
   errorTableIndices: Array<number>,
   tabList: Array<{displayName:string, path:string, name:string }>,
   router: Router,
@@ -104,13 +108,17 @@ type Tumblebug = {
 
 export const useTumblebugStore = defineStore('tumblebug', {
   state: (): Tumblebug => ({
+    generateCodeFailRes: {
+      title: "",
+      content: ""
+    },
+    isGenerateCodeSuccess: false,
     projectName: "",
     curTabIdx: 0,
     curUserStep: 1,
     isNextStep: false,
     sourceCode: "",
     sourceCodeId: "",
-    sourceFile: null,
     tabList: [...viewStacks],
     router: useRouter(),
     errorTableIndices: [],
@@ -786,8 +794,12 @@ export const useTumblebugStore = defineStore('tumblebug', {
         if (res.data.result === "ok") {
           this.sourceCode = res.data.code
           this.sourceCodeId = res.data.snippet_id
+          this.isGenerateCodeSuccess = true
         } else throw new Error(res.data.reason)
       } catch(e) {
+        this.generateCodeFailRes.title = "設定錯誤"
+        this.generateCodeFailRes.content = "我們檢查到有些欄位似乎不合理，請檢查看看"
+        this.isGenerateCodeSuccess = false
         console.log("error", e)
       }
     },
@@ -798,7 +810,14 @@ export const useTumblebugStore = defineStore('tumblebug', {
         })
 
         if (res.data.result !== 'failed') {
-          this.sourceFile = res.data.FileStream
+          let url = window.URL.createObjectURL(new Blob([res.data]))
+          let link = document.createElement('a')
+          link.style.display = 'none'
+          link.href = url
+          link.setAttribute('download', `sourceCode_${this.sourceCodeId}.py`)
+          
+          document.body.appendChild(link)
+          link.click()
         } else throw new Error(res.data.reason)
       } catch(e) {
         console.log("error", e)
