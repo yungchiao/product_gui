@@ -858,7 +858,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
      * @param files 
      * 
      */
-    async uploadUserFile(files: Array<any> ){
+    async uploadUserFile(files: any ){
       try {
         console.log(`try to upload ${files}`)
         const res = await axios.post(`v1/tumblebug/code_snippet/upload`, files, {
