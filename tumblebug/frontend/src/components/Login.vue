@@ -20,7 +20,7 @@ onMounted( async () => {
             tumblebug.changeMainViewBy(viewStacks[0].displayName);
         }, 1000)
 
-    }catch( e:Error){
+    }catch( e ){
         // TODO: display errors
         throw e;
     }

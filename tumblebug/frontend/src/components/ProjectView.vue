@@ -25,7 +25,7 @@
           <div @dragenter.prevent="onDragEnter" @dragover.prevent="onDragOver" @dragleave.prevent="onDragLeave"
             @drop.prevent="onDrop"
             class="max-w-lg flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md"
-            v-bind:class="{ 'bg-product-300' : isDragging }">
+            v-bind:class="{ 'bg-product-300': isDragging }">
             <div class="space-y-1 text-center">
               <PhotographIcon class="mx-auto h-12 w-12 text-gray-400"></PhotographIcon>
 
@@ -34,13 +34,9 @@
                   class="relative cursor-pointer bg-white rounded-md font-medium text-product-600 hover:text-product-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-product-500">
                   <!-- <span>上傳檔案</span>
                   <input id="file-upload" name="file-upload" type="file" class="sr-only" /> -->
-                  <SingleFileUpload 
-                  ref="uploaderInstance" 
-                  form-label="選擇之前的檔案" 
-                  extensions="py"
-                  :onInputFile="onFileInput" 
-                  :onInputFilter="onFileFilter"
-                  :onTriggerUpload="onTriggerUpload"></SingleFileUpload>
+                  <SingleFileUpload ref="uploaderInstance" form-label="選擇之前的檔案" extensions="py"
+                    :onInputFile="onFileInput" :onInputFilter="onFileFilter" :onTriggerUpload="onTriggerUpload">
+                  </SingleFileUpload>
 
 
                 </label>
@@ -68,7 +64,6 @@ import LoadingIndicator from '../../../../common/frontend/src/components/Loading
 
 const tumblebug = useTumblebugStore()
 
-const files = ref([]);
 const uploaderInstance = ref(null);
 
 const isDragging = ref<boolean>(false);
@@ -78,13 +73,10 @@ const onNameChange = (e: any): void => {
   tumblebug.setProjectName(e.target.value);
 }
 
-const onTriggerUpload = (files:any, instance:any):void =>{
-
-  // console.log(files)
-  // console.log(instance);
+const onTriggerUpload = (files: any, instance: any): void => {
 }
 
-const onFileInput = (newFile: any, oldFile: any) => {
+const onFileInput = async (newFile: any, oldFile: any) => {
   if (newFile && !oldFile) {
     // add
     console.log('add', newFile);
@@ -98,12 +90,12 @@ const onFileInput = (newFile: any, oldFile: any) => {
     console.log('remove', oldFile)
   }
 
-  if(newFile){
+  if (newFile) {
     isUploading.value = true;
-    tumblebug.uploadUserFile( [newFile] );
+    await tumblebug.uploadUserFile([newFile]);
     isUploading.value = false;
     isUploading.value = false;
-    
+
   }
 
 
@@ -112,10 +104,6 @@ const onFileInput = (newFile: any, oldFile: any) => {
 const onFileFilter = () => {
 
 }
-
-onMounted(() => {
-  tumblebug.setProjectName(tumblebug.projectName);
-});
 
 
 const onDragEnter = (e: Event) => {
@@ -134,15 +122,24 @@ const onDragLeave = (e: Event) => {
 
 }
 
-const onDrop = (e: Event) => {
-  // console.debug("drop @" + uploaderInstance.value );
-  // console.debug("drop @" + files.value );
+const onDrop = async (e: Event) => {
   isDragging.value = false;
-  isUploading.value = true;
-  
-  tumblebug.uploadUserFile( files.value );
+  const files = (e as DragEvent).dataTransfer?.files;
+
+  if (files && files.length > 0) {
+    // we only upload ONE file.
+    const file = files.item(0);
+    let fd = new FormData();
+    fd.append("file", file as Blob);
+    isUploading.value = true;
+    await tumblebug.uploadUserFile(fd);
+
+    if (files.length > 1) {
+      console.warn("We only accpet only file. Only the first file will upload.");
+    }
+  }
+
   isUploading.value = false;
-  
 
 }
 
