@@ -1,13 +1,13 @@
 <template>
   <div class="left-0 top-0 w-full flex items-start flex-col">
 
-    <div class="w-80">
+    <div class="w-2/3">
       <div class="mb-6">
-        <p class="font-medium text-lg mb-1">建立 新的Tumblebug 專案</p>
-        <p class="font-normal	text-sm text-gray-500">專案設定會帶入到最後的程式碼輸出之中</p>
+        <p class="font-medium text-xl mb-1">建立 新的Tumblebug 專案</p>
+        <p class="font-normal	text-sm text-gray-500">歡迎使用 Tumblebug UI! 透過 UI 可以輕鬆直覺地產生程式碼，供您下載/貼上，省下您撰寫程式碼的時間</p>
       </div>
       <div class="w-full relative pr-4 mb-4">
-        <p class="font-normal text-gray-700 text-sm pb-1">專案名稱</p>
+        <p class="font-normal text-gray-700 text-sm pb-1">您的專案名稱</p>
 
         <input type="text" v-model="tumblebug.projectName" @input="onNameChange"
           class="max-w-lg pl-2 h-10 outline-none border border-gray-400 text-left w-full focus:ring-product-500 focus:border-product-500 sm:max-w-xs sm:text-sm border-gray-300 rounded-md"

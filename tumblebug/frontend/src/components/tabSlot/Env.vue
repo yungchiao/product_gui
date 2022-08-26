@@ -1,12 +1,12 @@
 <template>
   <div class="flex flex-col">
     <div class="mb-6">
-      <p class="font-medium leading-6 text-gray-900 text-lg mb-1">運行環境</p>
+      <p class="font-medium leading-6 text-gray-900 text-xl mb-1">運行環境</p>
       <p class="font-normal text-gray-500	text-sm">Tumblebug 可以帶入 Spark 的相關設定，您可以選擇動態配置讓系統自動決定，或手動設定需要的運算資源</p>
     </div>
     <div class="mb-16">
       <p class="font-medium leading-6 text-gray-700 text-lg mb-1">動態配置運算資源</p>
-      <p class="font-normal text-gray-500 text-sm mb-1">您必須確認環境有支援 Spark & Yarn 否則不會有效果的</p>
+      <p class="font-normal text-gray-500 text-sm mb-1">您必須確認環境有支援 Spark 否則不會有效果的</p>
       <Switcher
         :config="dynamicalAllocationConfig"
         :defVal="tumblebug.viewData.sparkDynamicalAllocation"
