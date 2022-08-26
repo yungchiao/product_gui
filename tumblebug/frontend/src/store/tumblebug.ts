@@ -372,8 +372,12 @@ export const useTumblebugStore = defineStore('tumblebug', {
       const errors = getValidator("LabelColName").validate(val).concat(
         getValidator("RequiredField").validate(val)
       );
+
       this.errors.labelTargetColName.isError = errors.length > 0;
       this.errors.labelTargetColName.errorRes = errors.map((e) => e.errorRes).join(",")
+
+      // 兩個欄位是同步的
+      this.setKeyIdCol(val);
     },
     setLabelTimeColName(val: string) {
       this.viewData.labelTimeColName = val;
@@ -381,7 +385,10 @@ export const useTumblebugStore = defineStore('tumblebug', {
         getValidator("RequiredField").validate(val)
       );
       this.errors.labelTimeColName.isError = errors.length > 0;
-      this.errors.labelTimeColName.errorRes = errors.map((e) => e.errorRes).join(",")
+      this.errors.labelTimeColName.errorRes = errors.map((e) => e.errorRes).join(",");
+
+      // 兩個欄位是同步的
+      this.setKeyTimeCol(val);
     },
     setLabelFieldName(val: string) {
       this.viewData.labelFieldName = val;
@@ -431,6 +438,9 @@ export const useTumblebugStore = defineStore('tumblebug', {
     },
     setFeatureMaxNum(val: number) {
       this.viewData.featureMaxNum = val;
+      const errors = getValidator("CommonNumber").validate(val);
+      this.errors.featureMaxNum.isError = errors.length > 0;
+      this.errors.featureMaxNum.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureDateType(val: number) {
       this.viewData.featureDateType = val;
@@ -451,7 +461,8 @@ export const useTumblebugStore = defineStore('tumblebug', {
       this.viewData.featureNumDistinctCount = val
     },
     setFeatureDistinctRate(val: number) {
-      this.viewData.featureDistinctRate = val
+      this.viewData.featureDistinctRate = val;
+
     },
     setKeyTableName(val: string) {
       this.viewData.keyTableName = val;
@@ -561,6 +572,8 @@ export const useTumblebugStore = defineStore('tumblebug', {
 
     setProfilingIsEnabled(val: boolean){
       this.viewData.profilingIsEnabled = val;
+      this.errors.profilingIsEnabled.isError = false; // always valid
+      this.errors.profilingIsEnabled.errorRes = "";
     },
     setProfilingRefTables(val:string){
       this.viewData.profilingRefTables = val;
@@ -577,6 +590,8 @@ export const useTumblebugStore = defineStore('tumblebug', {
     },
     setProfilingIsCollectinNewProfiles(val:boolean){
       this.viewData.profilingIsCollectinNewProfiles = val;
+      this.errors.profilingIsCollectinNewProfiles.isError = false; // always valid.
+      this.errors.profilingIsCollectinNewProfiles.errorRes = "";
     },
     setProfilingOutputTableSuffix(val:string){
       this.viewData.profilingOutputTableSuffix = val;
@@ -586,7 +601,9 @@ export const useTumblebugStore = defineStore('tumblebug', {
     },
     setProfilingOutputDbName(val:string){
       this.viewData.profilingOutputDbName = val;
-      const errors = getValidator("DatabaseName").validate(val);
+      const errors = getValidator("DatabaseName").validate(val).concat(
+        getValidator("RequiredField").validate(val)
+      );
       this.errors.profilingOutputDbName.isError = errors.length > 0;
       this.errors.profilingOutputDbName.errorRes = errors.map((e) => e.errorRes).join(',');
       
@@ -598,13 +615,14 @@ export const useTumblebugStore = defineStore('tumblebug', {
     /**
      * 根據要去的元件名稱，切換主畫面的顯示
      * @param displayName the name of view module defined in router
+     * @return true = 可切; false = 不能切
      * 
      */
-    changeMainViewBy(displayName:string) {
+    changeMainViewBy(displayName:string): boolean {
       let target = this.tabList.findIndex( o => o.displayName == displayName );
       if (target < 0 ){
         console.log("system can not find the view");
-        return;
+        return false;
       }
 
       this.curTabIdx = target;
@@ -613,6 +631,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
         path: `/main/${this.tabList[target].path}`
       });
 
+      return true;
     },
 
     /**
@@ -662,6 +681,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
             this.errors.labelRate,
             this.errors.labelTableName,
             this.errors.labelTimeColName,
+            this.errors.labelTargetColName,
             this.errors.keyIdCol,
             this.errors.keyTableName,
             this.errors.keyTimeCol,
@@ -670,6 +690,13 @@ export const useTumblebugStore = defineStore('tumblebug', {
 
         case "dataFeatures":
           _errors = [
+            this.errors.profilingIsEnabled,
+            this.errors.profilingOutputDbName,
+            this.errors.profilingTablePrefix,
+            this.errors.profilingOutputTableSuffix,
+            this.errors.profilingIsCollectinNewProfiles,
+            this.errors.profilingRefTables,
+            
             this.errors.featureBooleanType,
             this.errors.featureCategoricalType,
             this.errors.featureDatabase,
@@ -891,35 +918,51 @@ export const useTumblebugStore = defineStore('tumblebug', {
       this.setFeatureNumericalType(kv["feature_table_column_filter_numerical_type_null_rate"]);
       this.setFeatureTimeType(kv["feature_table_column_filter_time_type_null_rate"]);
 
+    },
 
-      //     feature_table_use_databases: this.viewData.featureDatabase,
-      //     feature_table_include_tables: this.viewData.featureIncluded,
-      //     feature_table_exclude_tables: this.viewData.featureExcluded,
-      //     feature_table_max_num_dataframes_per_selection: this.viewData.featureMaxNum,
-      //     feature_table_column_filter_date_type_null_rate: this.viewData.featureDateType,
-      //     feature_table_column_filter_time_type_null_rate: this.viewData.featureTimeType,
-      //     feature_table_column_filter_numerical_type_null_rate: this.viewData.featureNumericalType,
-      //     feature_table_column_filter_boolean_type_null_rate: this.viewData.featureBooleanType,
-      //     feature_table_column_filter_categorical_type_null_rate: this.viewData.featureCateogrical,
-      //     feature_table_column_filter_categorical_type_distinct_count: this.viewData.featureNumDistinctCount,
-      //     feature_table_column_filter_categorical_type_distinct_rate: this.viewData.featureDistinct,
-      //     key_table_full_table_name: this.viewData.keyTableName,
-      //     key_table_target_id_column_names: this.viewData.keyIdCol,
-      //     key_table_time_column_name: this.viewData.keyTimeCol,
-      //     spark_env_resource_dynamical_allocation: this.viewData.sparkDynamicalAllocation,
-      //     spark_env_num_cpu_core_for_driver: this.viewData.sparkCpuCoreNum,
-      //     spark_env_num_ram_for_driver: this.viewData.sparkRamDriver,
-      //     spark_env_num_cpu_core_for_executor: this.viewData.sparkCpuCoreExecutor,
-      //     spark_env_num_ram_for_executor: this.viewData.sparkRamExecutor,
-      //     spark_env_num_executors: this.viewData.sparkExecutors,
-      //     // TODO: 填上 user 填的值
-      //     profiling_use_profile_table: true, 
-      //     profiling_reference_profile_tables: "",
-      //     profiling_table_prefix: "tb_profiling",
-      //     profiling_collect_new_profiles: true,
-      //     profiling_output_profile_db: "default",
-      //     profiling_output_profile_table_suffix: "my_profiling_test",
+    /**
+     * validates all current view data by its validators.
+     */
+    validateAllViewData():void{
 
+      this.setFeatureBooleanType(this.viewData.featureBooleanType);
+      this.setFeatureCateogricalType(this.viewData.featureCateogrical);
+      this.setFeatureDatabase(this.viewData.featureDatabase);
+      this.setFeatureDateType(this.viewData.featureDateType);
+      this.setFeatureDistinctRate(this.viewData.featureDistinctRate);
+      this.setFeatureExcluded(this.viewData.featureExcluded);
+      this.setFeatureIncluded(this.viewData.featureIncluded);
+      this.setFeatureMaxNum(this.viewData.featureMaxNum);
+      this.setFeatureNumDistinctCount(this.viewData.featureNumDistinctCount);
+      this.setFeatureNumericalType(this.viewData.featureNumericalType);
+      this.setFeatureTimeType(this.viewData.featureTimeType);
+
+      this.setKeyIdCol(this.viewData.keyIdCol);
+      this.setKeyTableName(this.viewData.keyTableName);
+      this.setKeyTimeCol(this.viewData.keyTimeCol);
+
+      this.setLabelFieldName(this.viewData.labelFieldName);
+      this.setLabelPositiveRate(this.viewData.labelPositiveRate);
+      this.setLabelRate(this.viewData.labelRate);
+      this.setLabelTableName(this.viewData.labelTableName);
+      this.setLabelTargetColumnName(this.viewData.labelTargetColumnName);
+      this.setLabelTimeColName(this.viewData.labelTimeColName);
+
+      this.setProfilingIsEnabled(this.viewData.profilingIsEnabled);
+      this.setProfilingIsCollectinNewProfiles(this.viewData.profilingIsCollectinNewProfiles);
+      this.setProfilingOutputDbName(this.viewData.profilingOutputDbName);
+      this.setProfilingOutputTableSuffix(this.viewData.profilingOutputTableSuffix);
+      this.setProfilingRefTables(this.viewData.profilingRefTables);
+      this.setProfilingTablePrefix(this.viewData.profilingTablePrefix);
+
+      this.setProjectName(this.projectName);
+
+      this.setSparkCpuCoreExecutor(this.viewData.sparkCpuCoreExecutor);
+      this.setSparkCpuCoreNum(this.viewData.sparkCpuCoreNum);
+      this.setSparkDynamicalAllocation(this.viewData.sparkDynamicalAllocation);
+      this.setSparkExecutors(this.viewData.sparkExecutors);
+      this.setSparkRamDriver(this.viewData.sparkRamDriver);
+      this.setSparkRamExecutor(this.viewData.sparkRamExecutor);
 
     }
 

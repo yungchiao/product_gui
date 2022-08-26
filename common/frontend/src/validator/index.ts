@@ -47,7 +47,7 @@ class SparkRamExecutor implements Validator {
     const len = val.length
 
     if (hasError && len > 0) {
-      return [{ isError: true, errorRes: "記憶體數量不正確, 請輸入 2GB, 0.5GB, 128MB"}];
+      return [{ isError: true, errorRes: "記憶體數量不正確, 請輸入 2GB, 0.5GB, 128MB" }];
     }
     return PASS;
   }
@@ -230,11 +230,15 @@ class ProjectNameValidator implements Validator {
 
 class CommonNumberValidator implements Validator {
   public validate(val: any): Array<ErrorDetail> {
-    
-    if( isNaN(Number(val) ) || val >= Number.MAX_SAFE_INTEGER || val <= Number.MIN_SAFE_INTEGER  || val == Number.NEGATIVE_INFINITY || Number.POSITIVE_INFINITY ){
+
+    if (isNaN(Number(val)) || 
+        val >= Number.MAX_SAFE_INTEGER || 
+        val <= Number.MIN_SAFE_INTEGER || 
+        val == Number.NEGATIVE_INFINITY || 
+        val == Number.POSITIVE_INFINITY) {
       return [{ isError: true, errorRes: "不合法的數字" }]
     }
-    
+
     return PASS;
   }
 }
@@ -245,6 +249,7 @@ const getValidator = (name: string): Validator => {
     case "RequiredField":
       return new RequiredFieldValiator();
     case "CpuCoreNumber":
+    case "CommonNumber":
       return new CommonNumberValidator();
     case "SparkRamDriver":
       return new SparkRamDriver()
@@ -275,9 +280,9 @@ const getValidator = (name: string): Validator => {
       return new CompareDataIsSame();
     case "ProjectName":
       return new ProjectNameValidator();
-    
-    }
-    throw new Error(`validator not found for ${name}`);
+
+  }
+  throw new Error(`validator not found for ${name}`);
 }
 
 export default getValidator;

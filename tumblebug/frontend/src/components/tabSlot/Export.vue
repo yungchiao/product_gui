@@ -14,8 +14,8 @@
     <p class="font-normal text-gray-500	text-sm">這裡可以檢視您的所有設定</p>
   </div>
 
-  <div class="border-2 border-green-500 rounded-full inline-block self-end mb-8 px-0.5 py-0.5">
-    <button class="text-base leading-6 font-medium text-white bg-green-800 w-52 rounded-3xl py-3" @click="genertate">產生原始碼</button>
+  <div class="border-2 border-product-500 rounded-full inline-block self-end mb-8 px-0.5 py-0.5">
+    <button class="text-base leading-6 font-medium text-white bg-product-800 w-52 rounded-3xl py-3" @click="genertate">產生原始碼</button>
   </div>
 
   <!-- spark -->

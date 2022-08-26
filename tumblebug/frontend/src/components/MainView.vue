@@ -1,6 +1,6 @@
 <template>
   <div class="min-h-full">
-    <Popover as="header" class="pb-24 bg-green-700" v-slot="{ open }">
+    <Popover as="header" class="pb-24 bg-product-700" v-slot="{ open }">
       <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:max-w-7xl lg:px-8">
         <div class="relative py-5 flex items-center justify-center lg:justify-between">
           <!-- TB Logo -->
@@ -132,7 +132,7 @@
                 <div class="p-6 relative">
                   <ForwardBackwardButtonGroup :is-backward-enabled="tumblebug.canBackward"
                     :is-forward-enabled="tumblebug.canForward" @backward-triggered="onTriggerViewBackward"
-                    @foward-triggered="onTriggerViewForward" class="top-0 right-0" />
+                    @foward-triggered="onTriggerViewForward" class="absolute top-2 right-2" />
                   <router-view name="mainView"></router-view>
                 </div>
               </div>
@@ -185,6 +185,7 @@ import { ForwardBackwardButtonGroup, ProgressTab } from '../../../../common/fron
 
 onMounted(() => {
   // window.onbeforeunload = () => ""
+  tumblebug.validateAllViewData();
 })
 
 /**
@@ -237,12 +238,18 @@ const logout = async () => {
 const onTriggerViewForward = () => {
 
   // 直接檢查所有 所有存在 store 的 view error 紀錄. 
-  // 如果當前的 view 有 error, 就不要往前
+  // 如果當前的 view 有 error, 就不要往前, 畫面上應該要對應的錯誤提示給 user 知道原因
+  // 不能讓 user 沒有線索
   let errors = tumblebug.getViewErrorsByName(tumblebug.currentViewName);
-  let hasError = errors.every( (ed, index, array) => ed.isError );
+  let pass = errors.every( (ed, index, array) => !ed.isError );
   console.debug(`view=${tumblebug.currentViewName} is validating.`);
-  if(hasError){
+  if(!pass){
     console.debug(`view=${tumblebug.currentViewName} has errors. skipped.`);
+    errors.forEach( (d, i , list) => {
+      if(d.isError){
+        console.debug(`found error at index of ${i}`);
+      }
+    })
     tumblebug.changeIsNextStep(false)
     return;
   }
