@@ -53,7 +53,7 @@ const { progressTabList, selectedIndex, progressStep } = toRefs(props)
 const getStepConverisonIndex = computed(() => progressStep.value - 1)
 const getCurProgressPos = (idx: number) => {
   if (idx === getStepConverisonIndex.value) return "bg-white text-black border-gray-200"
-  if (idx < getStepConverisonIndex.value) return "bg-green-800 border-0"
+  if (idx < getStepConverisonIndex.value) return "bg-product-800 border-0"
   return
 }
 
