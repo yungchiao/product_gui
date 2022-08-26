@@ -1,19 +1,31 @@
 <template>
-<div class="textInputWarpper">
-  <div class="inputGroup" :class="textInputClassList">
-    <span>{{ inputResult }}</span>
+<div class="textInputWrapper relative text-lg inline-flex flex-col">
+  <!-- FIX ME: isFocus狀態之下primary color變化沒有覆蓋 -->
+  <div
+    class="
+      relative inline-block py-2 px-3
+      text-ellipsis overflow-hidden box-border
+      rounded border border-solid border-black"
+    :class="textInputClassList"
+  >
+    <span class="opacity-0 inline-block whitespace-pre box-border	select-none align-top">{{ defVal }}</span>
     <input
+      class="
+        border-0 px-3 py-2 bg-transparent outline-none
+        absolute text-ellipsis left-0 top-0
+        w-full h-full box-border text-base text-gray-500"
       type="text"
-      v-model="inputResult"
+      :value="defVal"
       @blur="isFocus = false"
       @focus="isFocus = true"
       @input="emitResult"
       :placeholder="placeholder"
     >
   </div>
-  <div class="errorHint" v-if="isError">
-    <p v-if="isEmptyError">必填欄位</p>
-    <p v-if="isPatternError">{{ errorText }}</p>
+  <div class="text-alert text-xs mt-0.5" v-if="isError">
+    <p>{{ errorMessage }}</p>
+    <!-- <p v-if="isEmptyError">必填欄位</p>
+    <p v-if="isPatternError">{{ errorText }}</p> -->
   </div>
 </div>
 </template>
@@ -22,19 +34,27 @@
 import { ref, toRefs, computed, PropType } from 'vue'
 
 interface TextInputInfo {
-  errorText: string,
+  errorText: string, // TODO: to be removed.
   placeholder: string,
   isRequired: boolean,
-  validator: Function
+  validator?: Function // TODO: to be removed
 }
 
-const emits = defineEmits(["changed", "isError"])
+const emits = defineEmits(["valueCommit", "changed", "isError"])
 const props = defineProps({
   config: {
     type: Object as PropType<TextInputInfo>,
     required: true
   },
   defVal: {
+    type: String,
+    default: ""
+  },
+  isError: {
+    type: Boolean,
+    default: false,
+  },
+  errorMessage: {
     type: String,
     default: ""
   },
@@ -46,109 +66,56 @@ const props = defineProps({
 
 const { errorText, placeholder, isRequired } = toRefs(props.config)
 const { validator } = props.config
-const { isDisabled, defVal } = toRefs(props)
+const { isError, errorMessage, isDisabled, defVal } = toRefs(props)
 const isFocus = ref<boolean>(false)
-const isPatternError = ref<boolean>(false)
-const isEmptyError = ref<boolean>(false)
+// const isPatternError = ref<boolean>(false)
+// const isEmptyError = ref<boolean>(false)
 
-const inputResult = ref<string>("")
+// const inputResult = defVal || ref<string>("");
 
-const bindDefVal = () => {
-  inputResult.value = defVal.value
-}
+// const bindDefVal = () => {
+//   inputResult.value = defVal.value
+// }
 
-bindDefVal()
+// bindDefVal()
 
-const verifyIsEmpty = () => {
-  isEmptyError.value = isRequired.value && (inputResult.value.length === 0)
-}
+// const verifyIsEmpty = () => {
+//   isEmptyError.value = isRequired.value && (inputResult.value.length === 0)
+// }
 
-const verifyIsMatchPattern = () => {
-  isPatternError.value = validator(inputResult.value)
-}
+// const verifyIsMatchPattern = () => {
+//   isPatternError.value = validator(inputResult.value)
+// }
 
-const isError = computed(() => isEmptyError.value || isPatternError.value)
+// const isError = computed(() => isEmptyError.value || isPatternError.value)
 
 const textInputClassList = computed(() => {
   return [
-    { 'focus': isFocus.value && !isError.value },
-    { 'error':  isError.value },
-    { 'disabled': isDisabled.value }
+    { 'border-primary': isFocus.value && !isError.value },
+    { 'border-alert':  isError.value },
+    { 'bg-enabled pointer-events-none border-grey-400': isDisabled.value }
   ]
 })
 
-const emitResult = () => {
-  verifyIsEmpty()
-  verifyIsMatchPattern()
-  emits("isError", isError.value)
-  emits("changed", inputResult.value)
+const emitResult = (event:Event) => {
+  const v =  (event.target as HTMLInputElement).value;
+  emits("valueCommit", v);
+  if( v === defVal.value ){
+    return;
+  }
+
+  // verifyIsEmpty()
+  // verifyIsMatchPattern()
+  // emits("isError", isError.value)
+  emits("changed", v);
 }
 
 </script>
 
 <style scoped>
-p {
-  @apply mb-1;
-}
-
-span {
-  font-family: inherit;
-  min-width: 2px;
-  line-height: inherit;
-  @apply
-    opacity-0 inline-block whitespace-pre
-    box-border	select-none align-top;
-}
-
-input {
-  font-family: inherit;
-  padding: inherit;
-  line-height: inherit;
-  color: #656565;
-  @apply
-    border-0 bg-transparent outline-none
-    absolute text-ellipsis left-0 top-0
-    w-full h-full box-border text-base;
-}
-
-.textInputWarpper {
-  @apply relative text-lg inline-flex flex-col;
-}
-
-.titleGroup {
-  @apply flex items-center;
-}
-
-.titleGroup > p {
-  @apply my-0 mr-1 ml-0;
-}
-
-.inputGroup {
-  min-width: 96px;
-  max-width: 200px;
-  max-height: 40px;
-  @apply
-    relative inline-block py-2 px-3
-    text-ellipsis overflow-hidden box-border
-    rounded border border-solid border-black;
-}
-
-.inputGroup.focus {
-  @apply border-primary;
-}
-
-.inputGroup.error {
-  @apply border-alert;
-}
-
-.inputGroup.disabled {
-  @apply
-    bg-enabled pointer-events-none
-    border-grey-400;
-}
-
-.errorHint {
-  @apply text-alert text-xs mt-0.5;
+.textInputWrapper {
+  min-width: 33.3333%;
+  max-width: 50%;
 }
 
 </style>

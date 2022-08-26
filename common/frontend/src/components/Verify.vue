@@ -1,80 +1,35 @@
 <template>
-<div class="verifyWrapper">
-  <div class="verifyInner">
+<div class="
+  fixed top-0 left-0 w-full h-full
+  flex justify-center items-center
+  text-2xl z-50 bg-white"
+>
+  <div class="flex justify-center items-center flex-col">
     <svg
-      class="spinner"
-      width="40px"
-      height="40px"
-      viewBox="0 0 66 66"
+      version="1.1"
       xmlns="http://www.w3.org/2000/svg"
+      xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+      width="60px" height="60px"
+      viewBox="0 0 50 50"
+      style="enable-background:new 0 0 50 50;"
+      xml:space="preserve"
     >
-      <circle
-        class="path"
-        fill="none"
-        stroke-width="6"
-        stroke-linecap="round"
-        cx="33" cy="33" r="30"></circle>
+      <path
+        class="fill-primary"
+        d="M43.935,25.145c0-10.318-8.364-18.683-18.683-18.683c-10.318,0-18.683,8.365-18.683,18.683h4.068c0-8.071,6.543-14.615,14.615-14.615c8.072,0,14.615,6.543,14.615,14.615H43.935z"
+      >
+        <animateTransform attributeType="xml"
+          attributeName="transform"
+          type="rotate"
+          from="0 25 25"
+          to="360 25 25"
+          dur="0.6s"
+          repeatCount="indefinite"
+        />
+      </path>
     </svg>
-  <p>系統驗證中...</p>
+    <p class="mt-4 mb-8 mx-auto text-3xl">系統驗證中...</p>
   </div>
 </div>
+
 </template>
-
-<script lang="ts" setup>
-
-</script>
-
-<style scoped>
-p {
-  @apply mt-4 mb-8 mx-auto text-3xl;
-}
-
-.verifyWrapper {
-  @apply
-    fixed top-0 left-0 w-full h-full
-    flex justify-center items-center
-    text-2xl z-50 bg-white;
-}
-
-.verifyInner {
-  width: 600px;
-  @apply
-    flex justify-center
-    items-center flex-col;
-}
-
-.spinner {
-  animation: rotator 1.4s linear infinite;
-}
-
-@keyframes rotator {
-	0% {
-		transform: rotate(0deg);
-	}
-	100% {
-		transform: rotate(270deg);
-	}
-}
-
-.path {
-  @apply stroke-primary origin-center;
-  stroke-dasharray: 187;
-  stroke-dashoffset: 0;
-  animation: dash 1.4s ease-in-out infinite;
-}
-
-@keyframes dash {
-  0% {
-    stroke-dashoffset: 187;
-  }
-  50% {
-    stroke-dashoffset: 46.75;
-    transform: rotate(135deg);
-  }
-  100% {
-    stroke-dashoffset: 187;
-    transform: rotate(380deg);
-  }
-}
-
-</style>

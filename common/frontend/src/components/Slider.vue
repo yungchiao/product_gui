@@ -11,6 +11,11 @@
   }"
 >
   <input
+    class="
+      appearance-none bg-transparent absolute
+      top-0 bottom-0 left-0 right-0 m-auto
+      outline-none overflow-hidden w-full h-7
+      cursor-pointer rounded-none"
     type="range"
     v-model="sliderVal"
     :min="min"
@@ -88,20 +93,11 @@ watch(sliderVal, (val: number) => {
   @apply border-2 border-solid border-enabled;
 }
 
-input[type="range"] {
-  @apply
-    appearance-none bg-transparent absolute
-    top-0 bottom-0 left-0 right-0 m-auto
-    outline-none overflow-hidden w-full h-7
-    cursor-pointer rounded-none;
-}
-
 input[type="range"]::-webkit-slider-thumb {
-  border-radius: 50%;
   @apply
     relative appearance-none w-4 h-4
     bg-white cursor-pointer border-2
-    border-solid border-primary;
+    border-solid border-primary rounded-full;
 }
 
 </style>

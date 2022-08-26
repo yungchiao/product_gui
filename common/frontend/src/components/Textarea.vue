@@ -1,8 +1,16 @@
 <template>
 <div class="textareaWrapper">
-  <div class="textareaGroup" :class="textareaClassList">
+  <!-- FIX ME: isFocus狀態之下primary color變化沒有覆蓋 -->
+  <div
+    class="
+      border border-black rounded
+      px-2 py-1 duration-150
+      inline-block"
+    :class="textareaClassList"
+  >
     <textarea
-      v-model="textareaResult"
+      class="resize-none outline-none bg-transparent box-border"
+      :value="defVal"
       cols="40"
       rows="3"
       @blur="isFocus = false"
@@ -11,10 +19,9 @@
       :placeholder="placeholder"
     ></textarea>
   </div>
-  <div class="errorHint" v-if="isError">
-    <p v-if="isEmptyError">必填欄位</p>
-    <p v-if="isTypeError">{{ typeError }}</p>
-    <p v-if="isSameError">{{ sameError }}</p>
+
+  <div class="text-alert text-xs mt-0.5" v-if="isError">
+    <p>{{ errorMessage }}</p>
   </div>
 </div>
 
@@ -27,8 +34,8 @@ interface TextareaInfo {
   errorText: ErrorText,
   placeholder: string,
   isRequired: boolean,
-  validator?: Function
-  validator2?: Function
+  validator?: Function // to be removed.
+  validator2?: Function // to be removed
 }
 
 interface ErrorText {
@@ -36,12 +43,21 @@ interface ErrorText {
   sameError?: string
 }
 
+
 const props = defineProps({
   config: {
     type: Object as PropType<TextareaInfo>,
     required: true
   },
   defVal: {
+    type: String,
+    default: ""
+  },
+  isError: {
+    type: Boolean,
+    default: false,
+  },
+  errorMessage: {
     type: String,
     default: ""
   },
@@ -54,96 +70,66 @@ const props = defineProps({
     default: ""
   }
 })
-const emits = defineEmits(["changed", "isError"])
+const emits = defineEmits(["valueCommit", "changed", "isError"])
 
 const { placeholder, errorText, isRequired } = toRefs(props.config)
-const { isDisabled, defVal, compareVal } = toRefs(props)
-const { validator, validator2 } = props.config
-const { typeError, sameError } = errorText.value
+const { isError, errorMessage, isDisabled, defVal, compareVal } = toRefs(props);
+if(!defVal){
+  throw new Error(`TextArea ${this} has no defVal assigned.`)
+}
+// const { validator, validator2 } = props.config
+// const { typeError, sameError } = errorText.value
 
-const textareaResult = ref<string>("")
-const bindDefVal = () => textareaResult.value = defVal.value
-bindDefVal()
+// const textareaResult = defVal || ref<string>("");
 
-const isFocus = ref<boolean>(false)
-const isTypeError = ref<boolean>(false)
-const isEmptyError = ref<boolean>(false)
-const isSameError = ref<boolean>(false)
+const isFocus = ref<boolean>(false)  // Why? inline-styles 應該可以解決. 不太需要這個 flag
+const isTypeError = ref<boolean>(false) // to be removed. see props.errors
+const isEmptyError = ref<boolean>(false) // to be removed
+const isSameError = ref<boolean>(false) // to be removed.
 
-const verifyIsEmpty = () => {
-  isEmptyError.value = isRequired.value && (textareaResult.value.length === 0)
+// const verifyIsEmpty = () => {
+//   isEmptyError.value = isRequired.value && (textareaResult.value.length === 0)
+// }
+
+// const verifyIsMatchPattern = () => {
+//   isTypeError.value = validator?.(textareaResult.value)
+// }
+
+// const verifyIsSameVal = () => {
+//   isSameError.value = validator2?.(textareaResult.value, compareVal.value)
+// }
+
+// const isError = computed(() => isEmptyError.value || isTypeError.value || isSameError.value)
+// const isError = computed(() => isError );
+
+const emitResult = (event:Event) => {
+  const text = (event.target as HTMLInputElement).value;
+  emits("valueCommit", text);
+  if(text === defVal.value){
+    return;
+  }
+  //console.debug(`current=${defVal.value}  change to => ${text}`)
+  
+  // NOTE: 驗證的執行由外部 store 或 元件去驅動. 元件只要 bind & 顯示驗證(ErrorDetail)的結果就好
+  
+  // verifyIsEmpty()
+  // verifyIsMatchPattern()
+  // verifyIsSameVal()
+  // emits('isError', isError.value) ==> move to store or external controls
+  
+  emits('changed', text)
 }
 
-const verifyIsMatchPattern = () => {
-  isTypeError.value = validator?.(textareaResult.value)
-}
-
-const verifyIsSameVal = () => {
-  isSameError.value = validator2?.(textareaResult.value, compareVal.value)
-}
-
-const isError = computed(() => isEmptyError.value || isTypeError.value || isSameError.value)
-
-const emitResult = () => {
-  verifyIsEmpty()
-  verifyIsMatchPattern()
-  verifyIsSameVal()
-  emits('isError', isError.value)
-  emits('changed', textareaResult.value)
-}
-
-watch(compareVal, (val) => {
-  if (val) verifyIsSameVal()
-})
+// watch(compareVal, (val) => {
+//   if (val) verifyIsSameVal()
+// })
 
 const textareaClassList = computed(() => {
   return [
-    { 'focus': isFocus.value && !isError.value },
-    { 'error': isError.value },
-    { 'disabled': isDisabled.value }
+    { 'border-primary': isFocus.value && !isError.value },
+    { 'border-alert': isError.value },
+    { 'bg-enabled pointer-events-none border-grey-400': isDisabled.value }
   ]
 })
 
 </script>
-
-<style scoped>
-textarea {
-  @apply
-    resize-none outline-none
-    bg-transparent box-border;
-}
-
-.textareaGroup {
-  @apply
-    border border-black rounded
-    px-2 py-1 duration-150
-    inline-block;
-}
-
-.textareaGroup.disabled {
-  @apply
-    bg-enabled pointer-events-none
-    border-grey-400;
-}
-
-.textareaGroup.error {
-  @apply border-alert;
-}
-
-.textareaGroup.focus {
-  @apply border-primary;
-}
-
-.titleGroup {
-  @apply flex items-center;
-}
-
-.titleGroup > p {
-  @apply mr-1;
-}
-
-.errorHint {
-  @apply text-alert text-xs mt-0.5;
-}
-
-</style>

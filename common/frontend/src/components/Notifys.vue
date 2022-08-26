@@ -1,9 +1,13 @@
 <template>
-<div class="notifyWrapper">
-  <div class="notifyInner">
+<div class="
+  fixed top-0 left-0 w-full h-full
+  flex justify-center items-center
+  text-2xl z-50 bg-white"
+>
+  <div class="flex justify-center items-center flex-col">
     <template v-if="state === 'fail' || state === 'stop'">
       <svg
-        class="exclamation"
+        class="w-20 h-20"
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 20 20"
         fill="currentColor"
@@ -15,14 +19,16 @@
         />
       </svg>
       <template v-if="state === 'fail'">
-        <p>系統驗證失敗，請再試一次</p>
-        <div class="systemText">
+        <p class="mt-4 mb-8 mx-auto text-3xl">系統驗證失敗，請再試一次</p>
+        <div class="border-4 border-black p-10 w-full relative text-xl">
+          <p class="absolute -top-4 left-1/2 bg-white px-1 -translate-x-1/2">系統訊息</p>
           Lorem ipsum dolor sit amet consectetur adipisicing elit. Ipsa, alias!
         </div>
       </template>
       <template v-if="state === 'stop'">
-        <p>您的工作階段已終止，請稍候再試</p>
-        <div class="systemText">
+        <p class="mt-4 mb-8 mx-auto text-3xl">您的工作階段已終止，請稍候再試</p>
+        <div class="border-4 border-black p-10 w-full relative text-xl">
+          <p class="absolute -top-4 left-1/2 bg-white px-1 -translate-x-1/2">系統訊息</p>
           Lorem ipsum dolor sit amet consectetur adipisicing elit. Laudantium, commodi?
         </div>
       </template>
@@ -43,41 +49,3 @@ const { route } = props.params
 const state = route.params.state
 
 </script>
-
-<style scoped>
-p {
-  @apply mt-4 mb-8 mx-auto text-3xl;
-}
-
-.notifyWrapper {
-  @apply
-    fixed top-0 left-0 w-full h-full
-    flex justify-center items-center
-    text-2xl z-50 bg-white;
-}
-
-.notifyInner {
-  width: 600px;
-  @apply
-    flex justify-center
-    items-center flex-col;
-}
-
-.exclamation {
-  @apply w-20 h-20
-}
-
-.systemText {
-  @apply
-    border-4 border-black
-    p-10 w-full relative text-xl;
-}
-
-.systemText:after {
-  content: "系統訊息";
-  @apply
-    absolute -top-4 left-1/2
-    bg-white px-1 -translate-x-1/2;
-}
-
-</style>

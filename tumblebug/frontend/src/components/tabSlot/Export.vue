@@ -177,7 +177,7 @@ const ramExecutor = computed(() => tumblebug.viewData.sparkRamExecutor)
 
 // labelTable
 const labelTableName = computed(() => tumblebug.viewData.labelTableName)
-const labelIdColName = computed(() => tumblebug.viewData.labelColName)
+const labelIdColName = computed(() => tumblebug.viewData.labelTargetColumnName)
 const labelTimeColName = computed(() => tumblebug.viewData.labelTimeColName)
 const labelColName = computed(() => tumblebug.viewData.labelFieldName)
 const labelRate = computed(() => String(tumblebug.viewData.labelRate))
@@ -194,7 +194,7 @@ const numericalType = computed(() => tumblebug.viewData.featureNumericalType)
 const booleanType = computed(() => tumblebug.viewData.featureBooleanType)
 const cateogrical = computed(() => tumblebug.viewData.featureCateogrical)
 const numDistinctCount = computed(() => tumblebug.viewData.featureNumDistinctCount)
-const distinct = computed(() => tumblebug.viewData.featureDistinct)
+const distinct = computed(() => tumblebug.viewData.featureDistinctRate)
 
 // keyTable
 const keyTableName = computed(() => tumblebug.viewData.keyTableName)
@@ -225,11 +225,7 @@ const genertate = async () => {
   isVerify.value = true
   isGenerate.value = true
   await tumblebug.generateCode()
-
-  setTimeout(() => {
-    isGenerate.value = false
-    tumblebug.changeCurTabIdx(6)
-  }, 1500)
+  
 }
 
 </script>
