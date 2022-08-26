@@ -3,8 +3,8 @@
 <div class="numberInputWrapper" :class="numberInputWrapperClassList">
   <div
     class="
-      border border-solid border-grey-500
-      w-16 relative p-1 text-lg h-7
+      border border-solid border-gray-300
+      w-16 relative p-1 text-lg h-7 shadow-sm
       box-border rounded flex justify-between
       items-center text-black"
     :class="numberInputInnerClassList"
@@ -12,7 +12,7 @@
     <input
       class="
         h-full border-0 bg-transparent
-        outline-0 relative z-20"
+        outline-0 relative z-20 text-gray-500"
       type="number"
       :value="defVal"
       :min="min"
@@ -28,14 +28,14 @@
           w-0 h-0 border-solid	my-0.5 mx-0 border-t-0
           border-r-4 border-b-8 border-l-4
           border-t-transparent border-r-transparent
-          border-b-grey-500 border-l-transparent"
+          border-b-gray-500 border-l-transparent"
         :class="numberInputPlusClassList"></div>
       <!-- FIX ME: 動態切換Minus箭頭顏色沒有生效 -->
       <div
         class="
           w-0 h-0 border-solid	my-0.5 mx-0 border-t-8
           border-r-4 border-b-0 border-l-4
-          border-t-grey-500 border-r-transparent
+          border-t-gray-500 border-r-transparent
           border-b-transparent border-l-transparent"
         :class="numberInputMinusClassList"></div>
     </div>

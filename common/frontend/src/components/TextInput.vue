@@ -3,9 +3,9 @@
   <!-- FIX ME: isFocus狀態之下primary color變化沒有覆蓋 -->
   <div
     class="
-      relative inline-block py-2 px-3
+      relative inline-block py-2 px-3 shadow-sm
       text-ellipsis overflow-hidden box-border
-      rounded border border-solid border-black"
+      rounded border border-solid border-gray-300"
     :class="textInputClassList"
   >
     <span class="opacity-0 inline-block whitespace-pre box-border	select-none align-top">{{ defVal }}</span>
