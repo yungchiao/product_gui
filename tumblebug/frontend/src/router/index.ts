@@ -11,6 +11,10 @@ import ProjectView from '../components/ProjectView.vue';
 import AppView from '../App.vue';
 import { useAuthStore } from '../store'
 import LoginView from '../components/Login.vue';
+import EnvViewRemarksVue from '../components/tabSlot/EnvViewRemarks.vue';
+import LabelTableRemarksVue from '../components/tabSlot/LabelTableRemarks.vue';
+import FeatureTableRemarksVue from '../components/tabSlot/FeatureTableRemarks.vue';
+import ExportRemarksVue from '../components/tabSlot/ExportRemarks.vue';
 
 /**
  * 定義這個 application 的表單的名字(系統內部用)
@@ -42,7 +46,8 @@ export const viewStacks: Array<CustomRouterRecord> = [
     name: "sparkConfig",
     path: "sparkConfig",
     components: {
-      mainView: Env
+      mainView: Env,
+      remarksView: EnvViewRemarksVue
     }
   },
   {
@@ -50,7 +55,8 @@ export const viewStacks: Array<CustomRouterRecord> = [
     name: "dataLabel",
     path: "dataLabel",
     components: {
-      mainView: LabelTable
+      mainView: LabelTable,
+      remarksView: LabelTableRemarksVue
     }
   },
   {
@@ -58,7 +64,8 @@ export const viewStacks: Array<CustomRouterRecord> = [
     name: "dataFeatures",
     path: "dataFeatures",
     components: {
-      mainView: FeatureTable
+      mainView: FeatureTable,
+      remarksView: FeatureTableRemarksVue
     }
   },
   {
@@ -66,7 +73,8 @@ export const viewStacks: Array<CustomRouterRecord> = [
     name: "export",
     path: "export",
     components: {
-      mainView: Export
+      mainView: Export,
+      remarksView: ExportRemarksVue
     }
   },
 
@@ -82,17 +90,7 @@ const routes: Array<RouteRecordRaw> = [
         path: "/login",
         name: "login",
         component: LoginView,
-        // props: () => {
-        //   const { login, isLogin } = useAuthStore()
-        //   const router = useRouter()
-        //   const params = {
-        //     login,
-        //     isLogin,
-        //     router
-        //   }
-
-        //   return { params }
-        // }
+        
       },
       {
         path: "/main",

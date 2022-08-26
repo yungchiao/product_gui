@@ -1,7 +1,7 @@
 <template>
 <div class="flex flex-col">
   <div class="mb-16">
-    <p class="font-medium leading-6 text-gray-900 text-lg mb-1">資料標籤設定與您的聚合資料表</p>
+    <p class="font-medium leading-6 text-gray-900 text-xl mb-1">資料標籤設定與您的聚合資料表</p>
     <p class="font-normal text-gray-500	text-sm">根據專案的需求，您需要準備一個具有標籤的資料表，Tumblebug 會根據您的標籤<br />搜尋茫茫資料海和聚合最後的客戶資料</p>
   </div>
 
@@ -32,7 +32,7 @@
     <div class="flex items-start w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm mb-0.5">標籤欄位的名稱</p>
-        <p class="font-normal text-gray-500	text-sm">資料表中，定義標籤的欄位名稱，資料應該是 1 或 0</p>
+        <p class="font-normal text-gray-500	text-sm">目標資料集的標籤欄位，例如：”label”。欄位應只有 0 或 1 數值</p>
       </div>
       <Textarea
         :config="featureLabelColNameConfig"
@@ -48,7 +48,8 @@
     <div class="flex items-start w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm mb-0.5">目標 ID 欄位名稱</p>
-        <p class="font-normal text-gray-500	text-sm">用於聚合各種特中資料比的主要鍵之名稱，例如 customer_id 常用於銀行客戶的專案</p>
+        <p class="font-normal text-gray-500	text-sm">蒐集資料需要的 id 欄位名稱，將以此欄位 join 資料，可為一個或多個， 例如：[“id_1”, “id_2”]。注意 Tumblebug 只會蒐集具有使用者設定 之 id 欄位的資料表
+          用於聚合各種特中資料比的主要鍵之名稱，例如 customer_id 常用於銀行客戶的專案</p>
       </div>
       <Textarea
         :config="featureColNameConfig"
@@ -64,7 +65,7 @@
     <div class="flex items-start w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm mb-0.5">資料時間區間欄位的名稱</p>
-        <p class="font-normal text-gray-500	text-sm">通常資料會依據時間區隔，以減少資料太大</p>
+        <p class="font-normal text-gray-500	text-sm">目標資料集標註時間區間 (partition) 的欄位名稱。例如：”yyyymm”</p>
       </div>
       <Textarea
         :config="featureTimeColNameConfig"
@@ -81,7 +82,8 @@
     <div class="flex items-start w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm mb-0.5">特徵資料篩選抽樣比率</p>
-        <p class="font-normal text-gray-500	text-sm">資料太多，可以用抽樣提升速度</p>
+        <p class="font-normal text-gray-500	text-sm">針對特徵篩選資料表的抽樣比率，範圍介於 (0, 1]，設定為 1 則不抽樣。 當資料量較大時，
+          通常會使用抽樣，使 Tumblebug 大幅加速</p>
       </div>
       <NumberInput
         :config="featureRateConfig"
@@ -96,7 +98,8 @@
     <div class="flex items-start w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm mb-0.5">正樣本抽樣比率</p>
-        <p class="font-normal text-gray-500	text-sm">標籤資料中正樣本的比率</p>
+        <p class="font-normal text-gray-500	text-sm">遇到資料不平衡 (Imbalanced Data) 問題時，可以針對特徵篩選資料表的
+          正樣本進行抽樣(或重複抽樣)，使正樣本比率達到目標設定。應設定為 0 至 0.5，設定為 0 則不抽樣。</p>
       </div>
       <NumberInput
         :config="featurePositiveRateConfig"
@@ -120,7 +123,7 @@
     <div class="flex items-start w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm mb-0.5">完整資料表名稱</p>
-        <p class="font-normal text-gray-500	text-sm">主要關聯用資料表全名</p>
+        <p class="font-normal text-gray-500	text-sm">進行特徵產表的目標資料表，須包含 DB 名稱。例如： ‘db1.my_table’。跟 Label Table 的設定相同</p>
       </div>
       <Textarea
         :config="keyTableNameConfig"
@@ -136,7 +139,7 @@
     <div class="flex items-start w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm mb-0.5">目標 ID 欄位名稱</p>
-        <p class="font-normal text-gray-500	text-sm">用於聚合各種特中資料比的主要鍵之名稱，例如 customer_id 常用於銀行客戶的專案</p>
+        <p class="font-normal text-gray-500	text-sm">蒐集資料需要的 id 欄位名稱，將以此欄位 join 資料，可為一個或多個， 例如：[“id_1”, “id_2”]。跟 Label Table 的設定相同</p>
       </div>
       <Textarea
         :config="keyIdColConfig"
@@ -152,7 +155,7 @@
     <div class="flex items-start w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm mb-0.5">資料時間區間欄位的名稱</p>
-        <p class="font-normal text-gray-500	text-sm">通常資料會依據時間區隔，以減少資料太大</p>
+        <p class="font-normal text-gray-500	text-sm">目標資料集標註時間區間 (partition) 的欄位名稱。例如：”yyyymm”。跟 Label Table 的設定相同</p>
       </div>
       <Textarea
         :config="keyTimeColConfig"

@@ -1,22 +1,22 @@
 <template>
 <div class="flex flex-col">
   <div class="mb-8">
-    <p class="font-medium leading-6 text-gray-900 text-lg mb-1">特徵搜尋範圍</p>
+    <p class="font-medium leading-6 text-gray-900 text-xl mb-1">特徵搜尋範圍</p>
     <p class="font-normal text-gray-500	text-sm">Tumblebug 會搜尋環境中各種資料庫和資料表，您可以限制特定範圍來有效率地搜尋</p>
   </div>
   
   <!-- 彙整 -->
   <div class="mb-6">
     <div>
-      <p class="font-medium leading-6 text-gray-900 text-lg mb-1">彙整(profiling)</p>
-      <p class="font-normal text-gray-500	text-sm">先期分析彙整資料表的體質，有助於加快未來的搜尋速度</p>
+      <p class="font-medium leading-6 text-gray-900 text-lg mb-1">統計指標資料表(profiling)</p>
+      <p class="font-normal text-gray-500	text-sm">先期分析彙整資料表的統計量，有助於加快 Tumblebug 搜尋速度</p>
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
     <div class="flex items-start w-full">
       <div class="w-1/2">
-        <p class="font-medium text-gray-700	text-sm">是否採用彙整資料表</p>
-        <p class="font-normal text-gray-500	text-sm">use_profile_table</p>
+        <p class="font-medium text-gray-700	text-sm">是否採用統計指標資料表</p>
+        <p class="font-normal text-gray-500	text-sm">是否使用已存在的 Profiling table 作為參照，若設定為 True 則使用 他人/自己 過去所計算的 profiling table 資訊，加快 Tumblebug 運 算速度</p>
       </div>
       <Switcher 
       :config="useProfilingTableConfig"
@@ -29,7 +29,7 @@
     <div class="flex items-start w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm">輸出資料庫名稱</p>
-        <p class="font-normal text-gray-500	text-sm">寫出彙整資訊 (output_profiling_db)</p>
+        <p class="font-normal text-gray-500	text-sm">彙整與統計指標輸出的目標資料庫</p>
       </div>
       <Textarea 
       :config="outputDBConfig" 
@@ -44,7 +44,7 @@
     <div class="flex items-start w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm">資料表前綴</p>
-        <p class="font-normal text-gray-500	text-sm">profiling_table_prefix</p>
+        <p class="font-normal text-gray-500	text-sm">設定 profiling table 前贅字，會影響 profiling table 搜尋結果， 不建議一般使用者改動</p>
       </div>
       <Textarea 
       :config="tablePrefixConfig"
@@ -59,7 +59,7 @@
     <div class="flex items-start w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm">輸出資料表後綴</p>
-        <p class="font-normal text-gray-500	text-sm">output_profiling_table_suffix</p>
+        <p class="font-normal text-gray-500	text-sm">統計指標資料表名稱的後綴</p>
       </div>
       <Textarea 
       :config="tableSuffixConfig"
@@ -73,8 +73,8 @@
 
     <div class="flex items-start w-full">
       <div class="w-1/2">
-        <p class="font-medium text-gray-700	text-sm">每次隨時收集新的彙整資料</p>
-        <p class="font-normal text-gray-500	text-sm">collect_new_profiling_info</p>
+        <p class="font-medium text-gray-700	text-sm">每次隨時收集新的統計指標資料</p>
+        <p class="font-normal text-gray-500	text-sm">除了現有的統計指標資訊，是否還計算新的資訊, 如果要, 會花費多一點時間, 但會獲得更多資訊</p>
       </div>
       <Switcher 
       :config="collectInfoConfig"
@@ -85,8 +85,8 @@
 
     <div class="flex items-start w-full">
       <div class="w-1/2">
-        <p class="font-medium text-gray-700	text-sm">可參照的彙整表</p>
-        <p class="font-normal text-gray-500	text-sm">reference_profiling_tables</p>
+        <p class="font-medium text-gray-700	text-sm">可參照的統計指標表</p>
+        <p class="font-normal text-gray-500	text-sm">欲使用的參照表，如為 None 則使用所有具有特定前贅字的 profiling table。例如：‘btmp_cmd.tb_profiling_user1’, ‘btmp_cmd.tb_profiling_user2’，則使用這兩張 profiling 表格</p>
       </div>
       <Textarea 
       :config="referenceTablesConfig"
@@ -101,15 +101,15 @@
   <!-- 資料庫範圍 -->
   <div class="mb-6">
     <div>
-      <p class="font-medium leading-6 text-gray-900 text-lg mb-1">資料庫範圍</p>
-      <p class="font-normal text-gray-500	text-sm">選定有趣的或是排除不適合的資料</p>
+      <p class="font-medium leading-6 text-gray-900 text-lg mb-1">資料庫搜尋範圍</p>
+      <p class="font-normal text-gray-500	text-sm">您可以選定有趣的; 或是排除不適合的資料</p>
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
     <div class="flex items-start w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm">要搜尋的資料庫</p>
-        <p class="font-normal text-gray-500	text-sm">Tumblebug 會搜尋每個資料庫裡面所有資料表</p>
+        <p class="font-normal text-gray-500	text-sm">欲搜尋之資料庫 (DB) 列表，Tumblebug 只針對填入的資料庫進行搜尋</p>
       </div>
       <Textarea
         class="mb-4"
@@ -126,7 +126,7 @@
     <div class="flex items-start w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm">要搜尋的資料表</p>
-        <p class="font-normal text-gray-500	text-sm">必定要搜尋的資料表，須包含資料庫名稱才能區隔</p>
+        <p class="font-normal text-gray-500	text-sm">欲搜尋之資料表列表，應包含 db_name, table_name。若有設定，則只搜 尋指定資料表。反之，不寫的話，則使用所有可用之資料表</p>
       </div>
       <Textarea
         class="mb-4"
@@ -144,7 +144,7 @@
     <div class="flex items-start w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm">不要搜尋的資料表</p>
-        <p class="font-normal text-gray-500	text-sm">必定不能碰的資料表，通常跟專案很有關係</p>
+        <p class="font-normal text-gray-500	text-sm">欲排除之資料表列表，應包含 db_name, table_name。若有設定，則不搜 尋指定資料表，節省計算時間</p>
       </div>
       <Textarea
         :config="excludedConfig"
@@ -161,7 +161,7 @@
     <div class="flex items-center w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm">分散運行時，每組最大資料表數</p>
-        <p class="font-normal text-gray-500	text-sm">Tumblebug 會分頭表搜尋，每個小 Tumblebug 會<br />處理特定數量的資料表</p>
+        <p class="font-normal text-gray-500	text-sm pr-2">特徵篩選時每組最大的資料表數量，預設值為 20，最低為 1. Tumblebug 進行特徵篩 選時會透過分組執行的方式進行加速，但每組資料表過多可能導致記憶體不足 (OOM)，若頻繁發生 OOM 問題，可以試著降低該數值，但可能因此增加運算 時間</p>
       </div>
       <NumberInput
         :config="maxNumConfig"
