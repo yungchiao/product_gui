@@ -10,16 +10,30 @@ export interface Validator {
   validate(val: any): Array<ErrorDetail>; // TODO: can be generator function
 }
 
-const PASS:Array<ErrorDetail> = [];
+const PASS: Array<ErrorDetail> = [];
+
+/**
+ * 一般用途的「必填欄位」validator.
+ */
+class RequiredFieldValiator implements Validator {
+  public validate(val: any): Array<ErrorDetail> {
+    if (val == null || String(val).trim().length == 0) {
+      return [{ isError: true, errorRes: "必填欄位" }]
+    }
+
+    return PASS;
+
+  }
+}
 
 class SparkRamDriver implements Validator {
-  public validate(val: string):Array<ErrorDetail> {
+  public validate(val: string): Array<ErrorDetail> {
     const verifyPattern = /^[0-9]+(GB|MB)$/gi
     const hasError = !verifyPattern.test(val)
     const len = val.length
 
-    if(hasError && len > 0){
-      return [{isError: true, errorRes: "invalid value for RAM"}];
+    if (hasError && len > 0) {
+      return [{ isError: true, errorRes: "記憶體數量不正確, 請輸入 2GB, 0.5GB, 128MB" }];
     }
     return PASS;
   }
@@ -27,13 +41,13 @@ class SparkRamDriver implements Validator {
 
 
 class SparkRamExecutor implements Validator {
-  public validate(val: any):Array<ErrorDetail> {
+  public validate(val: any): Array<ErrorDetail> {
     const verifyPattern = /^[0-9]+(GB|MB)$/gi
     const hasError = !verifyPattern.test(val)
     const len = val.length
 
-    if( hasError && len > 0 ){
-      return [{isError: true, errorRes: "invalid value for RAM"}];
+    if (hasError && len > 0) {
+      return [{ isError: true, errorRes: "記憶體數量不正確, 請輸入 2GB, 0.5GB, 128MB"}];
     }
     return PASS;
   }
@@ -43,12 +57,14 @@ class LabelTableName implements Validator {
   public validate(val: any): Array<ErrorDetail> {
     const verifyPattern = /^(([a-z0-9_.]+, )*)([a-z0-9_.]+)$/gi
     const hasError = !verifyPattern.test(val)
-    const len = val.length
+    const len = val.length;
+    let errors: Array<ErrorDetail> = [];
 
-    if( hasError && len > 0 ){
-      return [{isError: true, errorRes: "invalid table name"}];
+    if (hasError && len > 0) {
+      errors = [{ isError: true, errorRes: "請輸入英文、數字、底線符號(_)、點符號(.)" }];
     }
-    return PASS;
+    errors = new RequiredFieldValiator().validate(val).concat(errors);
+    return errors;
   }
 }
 
@@ -58,8 +74,8 @@ class LabelColName implements Validator {
     const hasError = !verifyPattern.test(val)
     const len = val.length
 
-    if( hasError && len > 0 ){
-      return [{isError:true, errorRes: "invalid column name"}];
+    if (hasError && len > 0) {
+      return [{ isError: true, errorRes: "欄位名稱不合理, 請輸入英文、數字、底線符號(_)" }];
     }
     return PASS;
   }
@@ -71,8 +87,8 @@ class LabelTimeColName implements Validator {
     const hasError = !verifyPattern.test(val)
     const len = val.length
 
-    if(hasError && len > 0){
-      return [{isError: true, errorRes: "invalid time column name"}];
+    if (hasError && len > 0) {
+      return [{ isError: true, errorRes: "欄位名稱不合理, 請輸入英文、數字、底線符號(_)" }];
     }
     return PASS;
   }
@@ -85,21 +101,21 @@ class LabelFieldName implements Validator {
     const hasError = !verifyPattern.test(val)
     const len = val.length
 
-    if( hasError && len > 0 ){
-      return [{isError: true, errorRes: "invalid label column name"}]
+    if (hasError && len > 0) {
+      return [{ isError: true, errorRes: "欄位名稱不合理" }]
     }
     return PASS;
   }
 }
 
-class FeatureDatabase implements Validator {
+class DatabaseName implements Validator {
   public validate(val: any): Array<ErrorDetail> {
     const verifyPattern1 = /^(([a-z0-9_.#$]+, )*)([a-z0-9_.#$]+)$/gi
     const hasError = !verifyPattern1.test(val)
     const len = val.length
 
-    if( hasError && len > 0 ){
-      return [{isError: true, errorRes: "invalid database name"}];
+    if (hasError && len > 0) {
+      return [{ isError: true, errorRes: "資料庫名稱不合理" }];
     }
     return PASS;
   }
@@ -111,21 +127,21 @@ class FeatureIncluded implements Validator {
     const hasError = !verifyPattern.test(val)
     const len = val.length
 
-    if( hasError && len > 0 ){
-      return [{isError: true, errorRes: "invalid columns to included"}]
+    if (hasError && len > 0) {
+      return [{ isError: true, errorRes: "欄位不合理" }]
     }
     return PASS;
   }
 }
 
-class FeatureExcluded implements Validator {
+class TableList implements Validator {
   public validate(val: any): Array<ErrorDetail> {
     const verifyPattern = /^(([a-z0-9_.]+, )*)([a-z0-9_.]+)$/gi
     const hasError = !verifyPattern.test(val)
     const len = val.length
 
-    if(hasError && len > 0){
-      return [{isError: true, errorRes: "invalid excluded columns"}];
+    if (hasError && len > 0) {
+      return [{ isError: true, errorRes: "欄位不合理" }];
     }
     return PASS;
   }
@@ -137,8 +153,8 @@ class KeyTableName implements Validator {
     const hasError = !verifyPattern.test(val)
     const len = val.length
 
-    if( hasError && len > 0 ){
-      return [{isError: true, errorRes: "invalid table name"}];
+    if (hasError && len > 0) {
+      return [{ isError: true, errorRes: "資料表名稱不合理" }];
     }
     return PASS;
   }
@@ -150,8 +166,8 @@ class KeyIdCol implements Validator {
     const hasError = !verifyPattern.test(val)
     const len = val.length
 
-    if(hasError && len > 0){
-      return [{isError:true, errorRes: "invalid id column name"}];
+    if (hasError && len > 0) {
+      return [{ isError: true, errorRes: "ID 欄位不合理" }];
     }
     return PASS;
   }
@@ -163,8 +179,8 @@ class KeyTimeCol implements Validator {
     const hasError = !verifyPattern.test(val)
     const len = val.length
 
-    if(hasError && len > 0){
-      return [{isError: true, errorRes: "invalid time column"}]
+    if (hasError && len > 0) {
+      return [{ isError: true, errorRes: "時間欄位不合理" }]
     }
     return PASS;
   }
@@ -172,15 +188,15 @@ class KeyTimeCol implements Validator {
 
 class CompareDataIsSame implements Validator {
   // public validate(val: string, compareVal: string) {
-  public validate(o:any): Array<ErrorDetail> {
-    const { val, compareVal} = o;
+  public validate(o: any): Array<ErrorDetail> {
+    const { val, compareVal } = o;
     const strToStrAry = (val: string) => val.split(", ")
     const targetStrAry = strToStrAry(val)
     const compareStrAry = strToStrAry(compareVal)
     const hasSameVal = targetStrAry.some(item => compareStrAry.includes(item))
 
-    if( hasSameVal && val !== "" && compareVal !== "" ){
-      return [{isError: true, errorRes: "should not have same items "}];
+    if (hasSameVal && val !== "" && compareVal !== "") {
+      return [{ isError: true, errorRes: "不應該有重複的值" }];
     }
     return PASS;
   }
@@ -190,19 +206,19 @@ class ProjectNameValidator implements Validator {
 
   public validate(val: any): Array<ErrorDetail> {
     if (val == null || val.toString().trim() == "") {
-      return [{ isError: true, errorRes: "Null or empty project name " }];
+      return [{ isError: true, errorRes: "專案名稱不能沒有" }];
     }
 
     const verifyPattern = /^[\u4e00-\u9fa5_\-a-z0-9]{3,100}$/gui
     const isValid = verifyPattern.test(val);
-    const results:Array<ErrorDetail> = [];
-    if(!isValid){
-      results.push({isError: true, errorRes: "invalid project name"});
+    const results: Array<ErrorDetail> = [];
+    if (!isValid) {
+      results.push({ isError: true, errorRes: "名稱不可用" });
     }
 
     // DEMO: 條件 2
-    if(val.length < 3 ){
-      results.push({isError: true, errorRes: "name too short"});
+    if (val.length < 3) {
+      results.push({ isError: true, errorRes: "名字太短" });
     }
 
     // ... 可以多加很多驗證條件, 把結果用 array 傳回
@@ -210,14 +226,26 @@ class ProjectNameValidator implements Validator {
     return results;
   }
 
+}
 
-
+class CommonNumberValidator implements Validator {
+  public validate(val: any): Array<ErrorDetail> {
+    
+    if( isNaN(Number(val) ) || val >= Number.MAX_SAFE_INTEGER || val <= Number.MIN_SAFE_INTEGER  || val == Number.NEGATIVE_INFINITY || Number.POSITIVE_INFINITY ){
+      return [{ isError: true, errorRes: "不合法的數字" }]
+    }
+    
+    return PASS;
+  }
 }
 
 
-
-const getValidator = (name: string): Validator => {  
+const getValidator = (name: string): Validator => {
   switch (name) {
+    case "RequiredField":
+      return new RequiredFieldValiator();
+    case "CpuCoreNumber":
+      return new CommonNumberValidator();
     case "SparkRamDriver":
       return new SparkRamDriver()
     case "SparkRamExecutor":
@@ -231,11 +259,12 @@ const getValidator = (name: string): Validator => {
     case "LabelFieldName":
       return new LabelFieldName()
     case "FeatureDatabase":
-      return new FeatureDatabase()
+    case "DatabaseName":
+      return new DatabaseName()
     case "FeatureIncluded":
-      return new FeatureIncluded()
     case "FeatureExcluded":
-      return new FeatureExcluded()
+    case "ReferenceTables":
+      return new TableList()
     case "KeyTableName":
       return new KeyTableName()
     case "KeyIdCol":
@@ -246,9 +275,9 @@ const getValidator = (name: string): Validator => {
       return new CompareDataIsSame();
     case "ProjectName":
       return new ProjectNameValidator();
-    default:
-      throw new Error("validator not found");
-  }
+    
+    }
+    throw new Error(`validator not found for ${name}`);
 }
 
 export default getValidator;

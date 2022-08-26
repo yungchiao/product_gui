@@ -18,7 +18,11 @@
         <p class="font-medium text-gray-700	text-sm">是否採用彙整資料表</p>
         <p class="font-normal text-gray-500	text-sm">use_profile_table</p>
       </div>
-      <Switcher :config="userTableConfig" />
+      <Switcher 
+      :config="useProfilingTableConfig"
+      :defVal="tumblebug.viewData.profilingIsEnabled"
+      @changed="tumblebug.setProfilingIsEnabled"
+       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
@@ -27,7 +31,13 @@
         <p class="font-medium text-gray-700	text-sm">輸出資料庫名稱</p>
         <p class="font-normal text-gray-500	text-sm">寫出彙整資訊 (output_profiling_db)</p>
       </div>
-      <Textarea :config="outputDBConfig" />
+      <Textarea 
+      :config="outputDBConfig" 
+      :defVal="tumblebug.viewData.profilingOutputDbName"
+      @changed="tumblebug.setProfilingOutputDbName"
+      :isError="tumblebug.errors.profilingOutputDbName.isError"
+      :errorMessage="tumblebug.errors.profilingOutputDbName.errorRes"
+      />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
@@ -36,7 +46,13 @@
         <p class="font-medium text-gray-700	text-sm">資料表前綴</p>
         <p class="font-normal text-gray-500	text-sm">profiling_table_prefix</p>
       </div>
-      <Textarea :config="tablePrefixConfig" />
+      <Textarea 
+      :config="tablePrefixConfig"
+      :defVal="tumblebug.viewData.profilingTablePrefix" 
+      @changed="tumblebug.setProfilingTablePrefix"
+      :isError="tumblebug.errors.profilingTablePrefix.isError"
+      :errorMessage="tumblebug.errors.profilingTablePrefix.errorRes"
+      />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
@@ -45,7 +61,13 @@
         <p class="font-medium text-gray-700	text-sm">輸出資料表後綴</p>
         <p class="font-normal text-gray-500	text-sm">output_profiling_table_suffix</p>
       </div>
-      <Textarea :config="tableSuffixConfig" />
+      <Textarea 
+      :config="tableSuffixConfig"
+      :defVal="tumblebug.viewData.profilingOutputTableSuffix"
+      @changed="tumblebug.setProfilingOutputTableSuffix"
+      :isError="tumblebug.errors.profilingOutputTableSuffix.isError"
+      :errorMessage="tumblebug.errors.profilingOutputTableSuffix.errorRes"
+      />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
@@ -54,7 +76,10 @@
         <p class="font-medium text-gray-700	text-sm">每次隨時收集新的彙整資料</p>
         <p class="font-normal text-gray-500	text-sm">collect_new_profiling_info</p>
       </div>
-      <Switcher :config="collectInfoConfig" />
+      <Switcher 
+      :config="collectInfoConfig"
+      :defVal="tumblebug.viewData.profilingIsCollectinNewProfiles"
+      @changed="tumblebug.setProfilingIsCollectinNewProfiles" />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
@@ -63,7 +88,13 @@
         <p class="font-medium text-gray-700	text-sm">可參照的彙整表</p>
         <p class="font-normal text-gray-500	text-sm">reference_profiling_tables</p>
       </div>
-      <Textarea :config="referenceTablesConfig" />
+      <Textarea 
+      :config="referenceTablesConfig"
+      :defVal="tumblebug.viewData.profilingRefTables"
+      @changed="tumblebug.setProfilingRefTables"
+      :isError="tumblebug.errors.profilingRefTables.isError"
+      :errorMessage="tumblebug.errors.profilingRefTables.errorRes"
+       />
     </div>
   </div>
 
@@ -84,9 +115,10 @@
         class="mb-4"
         :config="databaseConfig"
         :isDisabled="databaseDisabled"
-        :defVal="database"
+        :defVal="tumblebug.viewData.featureDatabase"
         @changed="tumblebug.setFeatureDatabase"
-        @isError="tumblebug.setFeatureDatabaseError"
+        :isError="tumblebug.errors.featureDatabase.isError"
+        :errorMessage="tumblebug.errors.featureDatabase.errorRes"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -100,10 +132,11 @@
         class="mb-4"
         :config="includedConfig"
         :isDisabled="includedDisabled"
-        :defVal="included"
+        :defVal="tumblebug.viewData.featureIncluded"
         :compareVal="excluded"
         @changed="tumblebug.setFeatureIncluded"
-        @isError="tumblebug.setFeatureIncludedError"
+        :isError="tumblebug.errors.featureIncluded.isError"
+        :errorMessage="tumblebug.errors.featureIncluded.errorRes"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -116,10 +149,11 @@
       <Textarea
         :config="excludedConfig"
         :isDisabled="excludedDisabled"
-        :defVal="excluded"
+        :defVal="tumblebug.viewData.featureExcluded"
         :compareVal="included"
         @changed="tumblebug.setFeatureExcluded"
-        @isError="tumblebug.setFeatureExcludedError"
+        :isError="tumblebug.errors.featureExcluded.isError"
+        :errorMessage="tumblebug.errors.featureExcluded.errorRes"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -132,7 +166,7 @@
       <NumberInput
         :config="maxNumConfig"
         :isDisabled="maxNumDisabled"
-        :defVal="maxNum"
+        :defVal="tumblebug.viewData.featureMaxNum"
         @changed="tumblebug.setFeatureMaxNum"
         @isError="tumblebug.setFeatureMaxNumError"
       />
@@ -156,7 +190,7 @@
       <NumberInput
         :config="dateTypeConfig"
         :isDisabled="dateTypeDisabled"
-        :defVal="dateType"
+        :defVal="tumblebug.viewData.featureDateType"
         @changed="tumblebug.setFeatureDateType"
         @isError="tumblebug.setFeatureDateTypeError"
       />
@@ -171,7 +205,7 @@
       <NumberInput
         :config="timeTypeConfig"
         :isDisabled="timeTypeDisabled"
-        :defVal="timeType"
+        :defVal="tumblebug.viewData.featureTimeType"
         @changed="tumblebug.setFeatureTimeType"
         @isError="tumblebug.setFeatureTimeTypeError"
       />
@@ -186,7 +220,7 @@
       <NumberInput
         :config="numericalTypeConfig"
         :isDisabled="numericalTypeDisabled"
-        :defVal="numericalType"
+        :defVal="tumblebug.viewData.featureNumericalType"
         @changed="tumblebug.setFeatureNumericalType"
         @isError="tumblebug.setFeatureNumericalTypeError"
       />
@@ -201,7 +235,7 @@
       <NumberInput
         :config="booleanTypeConfig"
         :isDisabled="booleanTypeDisabled"
-        :defVal="booleanType"
+        :defVal="tumblebug.viewData.featureBooleanType"
         @changed="tumblebug.setFeatureBooleanType"
         @isError="tumblebug.setFeatureBooleanTypeError"
       />
@@ -217,7 +251,7 @@
         class="mb-4"
         :config="categoricalTypeConfig"
         :isDisabled="categoricalTypeDisabled"
-        :defVal="cateogrical"
+        :defVal="tumblebug.viewData.featureCateogrical"
         @changed="tumblebug.setFeatureCateogricalType"
         @isError="tumblebug.setFeatureCategoricalTypeError"
       />
@@ -233,7 +267,7 @@
         class="mb-4"
         :config="numDistinctTypeConfig"
         :isDisabled="numDistinctTypeDisabled"
-        :defVal="numDistinctCount"
+        :defVal="tumblebug.viewData.featureNumDistinctCount"
         @changed="tumblebug.setFeatureNumDistinctCount"
         @isError="tumblebug.setFeatureNumDistinctCountError"
       />
@@ -248,8 +282,8 @@
       <NumberInput
         :config="distinctTypeConfig"
         :isDisabled="distinctTypeDisabled"
-        :defVal="distinct"
-        @changed="tumblebug.setFeatureDistinctType"
+        :defVal="tumblebug.viewData.featureDistinctRate"
+        @changed="tumblebug.setFeatureDistinctRate"
         @isError="tumblebug.setFeatureDistinctTypeError"
       />
     </div>
@@ -287,12 +321,12 @@ const includedConfig = reactive({
   },
   isRequired: false,
   placeholder: "例子: my_table, her_table, his_table",
-  validator: (val: string) => {
-    return getValidator("FeatureIncluded").validate(val)
-  },
-  validator2: (val: string, compareVal: string) => {
-    return getValidator("CompareDataIsSame").validate({val, compareVal})
-  }
+  // validator: (val: string) => {
+  //   return getValidator("FeatureIncluded").validate(val)
+  // },
+  // validator2: (val: string, compareVal: string) => {
+  //   return getValidator("CompareDataIsSame").validate({val, compareVal})
+  // }
 })
 
 const excludedConfig = reactive({
@@ -302,12 +336,12 @@ const excludedConfig = reactive({
   },
   isRequired: false,
   placeholder: "例子: not_my_table, not_her_table, not_his_table",
-  validator: (val: string) => {
-    return getValidator("FeatureExcluded").validate(val)
-  },
-  validator2: (val: string, compareVal: string) => {
-    return getValidator("CompareDataIsSame").validate({val, compareVal})
-  }
+  // validator: (val: string) => {
+  //   return getValidator("FeatureExcluded").validate(val)
+  // },
+  // validator2: (val: string, compareVal: string) => {
+  //   return getValidator("CompareDataIsSame").validate({val, compareVal})
+  // }
 })
 
 const databaseDisabled = ref<boolean>(false)
@@ -378,7 +412,7 @@ const numericalType = computed(() => tumblebug.viewData.featureNumericalType)
 const booleanType = computed(() => tumblebug.viewData.featureBooleanType)
 const cateogrical = computed(() => tumblebug.viewData.featureCateogrical)
 const numDistinctCount = computed(() => tumblebug.viewData.featureNumDistinctCount)
-const distinct = computed(() => tumblebug.viewData.featureDistinct)
+const distinct = computed(() => tumblebug.viewData.featureDistinctRate)
 
 const maxNumDisabled = ref<boolean>(false)
 const dateTypeDisabled = ref<boolean>(false)
@@ -390,29 +424,29 @@ const numDistinctTypeDisabled = ref<boolean>(false)
 const distinctTypeDisabled = ref<boolean>(false)
 
 
-const userTableConfig = reactive({
+const useProfilingTableConfig = reactive({
   errorText: ""
 })
 
 const outputDBConfig = reactive({
   errorText: { typeError: "" },
   isRequired: false,
-  placeholder: "",
-  validator: () => {}
+  placeholder: "要寫出彙整結果的目標資料庫",
+  // validator: () => {}
 })
 
 const tablePrefixConfig = reactive({
   errorText: { typeError: "" },
   isRequired: false,
-  placeholder: "",
-  validator: () => {}
+  placeholder: "資料表前綴, 比如: abc_pro_",
+  // validator: () => {}
 })
 
 const tableSuffixConfig = reactive({
   errorText: { typeError: "" },
   isRequired: false,
-  placeholder: "",
-  validator: () => {}
+  placeholder: "資料表後綴字，用於區分，比如： my_test",
+  // validator: () => {}
 })
 
 const collectInfoConfig = reactive({
@@ -422,8 +456,7 @@ const collectInfoConfig = reactive({
 const referenceTablesConfig = reactive({
   errorText: { typeError: "" },
   isRequired: false,
-  placeholder: "",
-  validator: () => {}
+  placeholder: "參照已經做好彙整的資料表"
 })
 
 const userTableDisabled = ref<boolean>(false)

@@ -1,8 +1,11 @@
 <template>
-<div class="progressBarWarpper">
-  <div class="curProgress" :style="{ 'width': `${getProgressBarLimit}%` }">
+<div class="relative w-40 h-5 bg-enabled rounded overflow-hidden">
+  <div class="absolute bg-secondary h-full rounded" :style="{ 'width': `${getProgressBarLimit}%` }">
     <div
-      class="progressNumber"
+      class="
+        absolute text-xs text-black
+        top-1/2 right-1.5 z-10
+        -translate-y-2/4 duration-500"
       :style="{ 'right': `${getNumberDistance}px` }"
       v-if="isShowNumber">{{ getProgressBarLimit }}%</div>
   </div>
@@ -42,26 +45,3 @@ const getNumberDistance = computed(() => {
 })
 
 </script>
-
-<style scoped>
-.progressBarWarpper {
-  @apply
-    relative w-40 h-5 bg-enabled
-    rounded overflow-hidden;
-}
-
-.curProgress, .progressNumber {
-  @apply absolute;
-}
-
-.progressNumber {
-  @apply
-    text-xs text-black top-1/2
-    right-1.5 z-10 -translate-y-2/4
-    duration-500;
-}
-
-.curProgress {
-  @apply bg-secondary h-full rounded;
-}
-</style>

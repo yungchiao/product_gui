@@ -224,14 +224,16 @@ def upload_code_snippet():
     """User uploads a file and system returns the parameter name and value in it.
     If there are any errors, they will be recored and return.
     """
+    file = None
 
-    if "file" not in request.files:
+    if "file" in request.files:
+        file = request.files['file']
+        if file.filename == "":
+            return {"result": "error", "reason": "no file selected"}
+    
+    if file is None:
         return {"result": "error", "reason": "no file uploaded"}
 
-    file = request.files['file']
-    if file.filename == "":
-        return {"result": "error", "reason": "no file selected"}
-    
     fn = secure_filename(file.filename)
     if fn == "":
         return {"result": "error", "reason": "file name is not valid"}

@@ -1,53 +1,151 @@
 <template>
-<div class="left-0 top-0 w-full flex items-start flex-col">
+  <div class="left-0 top-0 w-full flex items-start flex-col">
 
-  <div class="w-80">
-    <div class="mb-6">
-      <p class="font-medium text-lg mb-1">建立 新的Tumblebug 專案</p>
-      <p class="font-normal	text-sm">專案設定會帶入到最後的程式碼輸出之中</p>
-    </div>
-    <div class="w-full relative pr-4 mb-3">
-      <p class="font-medium text-sm">專案名稱</p>
-      <input
-        type="text"
-        v-model="tumblebug.projectName"
-        @input="onNameChange"
-        class="h-10 outline-none border-2 border-black text-center w-full"
-        :class="{ 'border-alert': tumblebug.errors.projectName.isError }"
-        placeholder="專案名稱"
-      />
-      <div class="text-alert text-xs mt-0.5" v-if="tumblebug.errors.projectName.isError">
-        <p class="w-full">此欄位必填。請輸入英文、中文、數字、底線符號(_)、連結符號(-)，長度限制3~100</p>
+    <div class="w-80">
+      <div class="mb-6">
+        <p class="font-medium text-lg mb-1">建立 新的Tumblebug 專案</p>
+        <p class="font-normal	text-sm text-gray-500">專案設定會帶入到最後的程式碼輸出之中</p>
       </div>
-     
-    </div>
-    <div class="upload">
-      <p class="font-medium text-sm">上傳之前建立的 Python 原始碼</p>
-      <Upload />
+      <div class="w-full relative pr-4 mb-4">
+        <p class="font-normal text-gray-700 text-sm pb-1">專案名稱</p>
+
+        <input type="text" v-model="tumblebug.projectName" @input="onNameChange"
+          class="max-w-lg pl-2 h-10 outline-none border border-gray-400 text-left w-full focus:ring-product-500 focus:border-product-500 sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+          :class="{ 'border-red-500': tumblebug.errors.projectName.isError }" placeholder="專案名稱" />
+        <div class="text-alert text-xs mt-0.5" v-if="tumblebug.errors.projectName.isError">
+          <p class="w-full">此欄位必填。請輸入英文、中文、數字、底線符號(_)、連結符號(-)，長度限制3~100</p>
+        </div>
+
+      </div>
+      <div class="">
+        <p class="font-normal text-gray-700 text-sm pb-1">上傳之前建立的 Python 原始碼</p>
+
+
+        <div class="mt-1">
+          <div @dragenter.prevent="onDragEnter" @dragover.prevent="onDragOver" @dragleave.prevent="onDragLeave"
+            @drop.prevent="onDrop"
+            class="max-w-lg flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md"
+            v-bind:class="{ 'bg-product-300' : isDragging }">
+            <div class="space-y-1 text-center">
+              <PhotographIcon class="mx-auto h-12 w-12 text-gray-400"></PhotographIcon>
+
+              <div class="flex text-sm text-gray-600">
+                <label for="file-upload"
+                  class="relative cursor-pointer bg-white rounded-md font-medium text-product-600 hover:text-product-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-product-500">
+                  <!-- <span>上傳檔案</span>
+                  <input id="file-upload" name="file-upload" type="file" class="sr-only" /> -->
+                  <SingleFileUpload 
+                  ref="uploaderInstance" 
+                  form-label="選擇之前的檔案" 
+                  extensions="py"
+                  :onInputFile="onFileInput" 
+                  :onInputFilter="onFileFilter"
+                  :onTriggerUpload="onTriggerUpload"></SingleFileUpload>
+
+
+                </label>
+                <p class="pl-2">或拖放檔案到這裡 </p>
+              </div>
+              <p class="text-xs text-gray-500">Python 檔案，最多 10 MB 大</p>
+            </div>
+          </div>
+          <LoadingIndicator :is-visible="isUploading"></LoadingIndicator>
+        </div>
+      </div>
     </div>
   </div>
-</div>
 
 </template>
 
 <script lang="ts" setup>
 import { onMounted } from 'vue';
-import { Upload } from '../../../../common/frontend/src/components';
+
 import { useTumblebugStore } from '../store';
+import { PhotographIcon } from '@heroicons/vue/outline'
+import { SingleFileUpload } from '../../../../common/frontend/src/components'
+import { computed, ref } from '@vue/reactivity';
+import LoadingIndicator from '../../../../common/frontend/src/components/LoadingIndicator.vue';
 
 const tumblebug = useTumblebugStore()
 
-const onNameChange = (e:any):void => {
+const files = ref([]);
+const uploaderInstance = ref(null);
+
+const isDragging = ref<boolean>(false);
+const isUploading = ref<boolean>(false);
+
+const onNameChange = (e: any): void => {
   tumblebug.setProjectName(e.target.value);
 }
 
-onMounted(() =>{
+const onTriggerUpload = (files:any, instance:any):void =>{
+
+  // console.log(files)
+  // console.log(instance);
+}
+
+const onFileInput = (newFile: any, oldFile: any) => {
+  if (newFile && !oldFile) {
+    // add
+    console.log('add', newFile);
+  }
+  if (newFile && oldFile) {
+    // update
+    console.log('update', newFile)
+  }
+  if (!newFile && oldFile) {
+    // remove
+    console.log('remove', oldFile)
+  }
+
+  if(newFile){
+    isUploading.value = true;
+    tumblebug.uploadUserFile( [newFile] );
+    isUploading.value = false;
+    isUploading.value = false;
+    
+  }
+
+
+}
+
+const onFileFilter = () => {
+
+}
+
+onMounted(() => {
   tumblebug.setProjectName(tumblebug.projectName);
-})
+});
+
+
+const onDragEnter = (e: Event) => {
+  isDragging.value = true;
+}
+
+const onDragOver = (e: Event) => {
+  console.debug('drag over ... ')
+  isDragging.value = true;
+
+}
+
+const onDragLeave = (e: Event) => {
+  isDragging.value = false;
+  console.debug('drag leave ... ')
+
+}
+
+const onDrop = (e: Event) => {
+  console.debug("drop @" + uploaderInstance.value );
+  isDragging.value = false;
+  isUploading.value = true;
+  tumblebug.uploadUserFile( files.value );
+  isUploading.value = false;
+  
+
+}
 
 
 </script>
 
 <style scoped>
-
 </style>

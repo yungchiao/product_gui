@@ -21,9 +21,10 @@
       <Textarea
         :config="featureTableNameConfig"
         :isDisabled="featureTableNameDisabled"
-        :defVal="featureTableName"
+        :defVal="tumblebug.viewData.labelTableName"
         @changed="tumblebug.setLabelTableName"
-        @isError="tumblebug.setLabelTableNameError"
+        :errorMessage="tumblebug.errors.labelTableName.errorRes"
+        :isError="tumblebug.errors.labelTableName.isError"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -36,9 +37,10 @@
       <Textarea
         :config="featureLabelColNameConfig"
         :isDisabled="featureLabelColNameDisabled"
-        :defVal="featureLabelColName"
+        :defVal="tumblebug.viewData.labelFieldName"
         @changed="tumblebug.setLabelFieldName"
-        @isError="tumblebug.setLabelFieldNameError"
+        :isError="tumblebug.errors.labelFieldName.isError"
+        :errorMessage="tumblebug.errors.labelFieldName.errorRes"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -51,9 +53,10 @@
       <Textarea
         :config="featureColNameConfig"
         :isDisabled="featureColNameDisabled"
-        :defVal="featureColName"
-        @changed="tumblebug.setLabelColName"
-        @isError="tumblebug.setLabelColNameError"
+        :defVal="tumblebug.viewData.labelTargetColumnName"
+        @changed="tumblebug.setLabelTargetColumnName"
+        :isError="tumblebug.errors.labelTargetColName.isError"
+        :errorMessage="tumblebug.errors.labelTargetColName.errorRes"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -66,9 +69,10 @@
       <Textarea
         :config="featureTimeColNameConfig"
         :isDisabled="featureTimeColNameDisabled"
-        :defVal="featureTimeColName"
+        :defVal="tumblebug.viewData.labelTimeColName"
         @changed="tumblebug.setLabelTimeColName"
-        @isError="tumblebug.setLabelTimeColNameError"
+        :isError="tumblebug.errors.labelTimeColName.isError"
+        :errorMessage="tumblebug.errors.labelTimeColName.errorRes"
       />
     </div>
 
@@ -82,7 +86,7 @@
       <NumberInput
         :config="featureRateConfig"
         :isDisabled="featureRateDisabled"
-        :defVal="featureRate"
+        :defVal="tumblebug.viewData.labelRate"
         @changed="tumblebug.setLabelRate"
         @isError="tumblebug.setLabelRateError"
       />
@@ -97,7 +101,7 @@
       <NumberInput
         :config="featurePositiveRateConfig"
         :isDisabled="featurePositiveRateDisabled"
-        :defVal="featurePositiveRate"
+        :defVal="tumblebug.viewData.labelPositiveRate"
         @changed="tumblebug.setLabelPositiveRate"
         @isError="tumblebug.setLabelPositiveRateError"
       />
@@ -121,9 +125,10 @@
       <Textarea
         :config="keyTableNameConfig"
         :isDisabled="keyTableNameDisabled"
-        :defVal="keyTableName"
+        :defVal="tumblebug.viewData.keyTableName"
         @changed="tumblebug.setKeyTableName"
-        @isError="tumblebug.setKeyTableNameError"
+        :isError="tumblebug.errors.keyTableName.isError"
+        :errorMessage="tumblebug.errors.keyTableName.errorRes"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -136,9 +141,10 @@
       <Textarea
         :config="keyIdColConfig"
         :isDisabled="keyIdColDisabled"
-        :defVal="keyIdCol"
+        :defVal="tumblebug.viewData.labelTargetColumnName"
         @changed="tumblebug.setKeyIdCol"
-        @isError="tumblebug.setKeyIdColError"
+        :isError="tumblebug.errors.keyIdCol.isError"
+        :errorMessage="tumblebug.errors.keyIdCol.errorRes"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -151,9 +157,10 @@
       <Textarea
         :config="keyTimeColConfig"
         :isDisabled="keyTimeColDisabled"
-        :defVal="keyTimeCol"
+        :defVal="tumblebug.viewData.labelTimeColName"
         @changed="tumblebug.setKeyTimeCol"
-        @isError="tumblebug.setKeyTimeColError"
+        :isError="tumblebug.errors.keyTimeCol.isError"
+        :errorMessage="tumblebug.errors.keyTimeCol.errorRes"
       />
     </div>
     <div class="h-0.5 w-full mt-5 bg-grey-200"></div>
@@ -179,80 +186,80 @@ const keyTableNameConfig = reactive({
   errorText: { typeError: "請輸入英文、數字、底線符號(_)、點符號(.)" },
   placeholder: "例子: vp_bank.temp123",
   isRequired: true,
-  validator: (val: string) => {
-    return getValidator("KeyTableName").validate(val).length > 0;
-  }
+  // validator: (val: string) => {
+  //   return getValidator("KeyTableName").validate(val).length > 0;
+  // }
 })
 
 const keyIdColConfig = reactive({
   errorText: { typeError: "請輸入英文、數字、底線符號(_)" },
   placeholder: "例子: customer_id",
   isRequired: true,
-  validator: (val: string) => {
-    return getValidator("KeyIdCol").validate(val).length > 0;
-  }
+  // validator: (val: string) => {
+  //   return getValidator("KeyIdCol").validate(val).length > 0;
+  // }
 })
 
 const keyTimeColConfig = reactive({
   errorText: { typeError: "請輸入英文、數字、底線符號(_)" },
   placeholder: "例子: 202207(yyyymm)",
   isRequired: true,
-  validator: (val: string) => {
-    return getValidator("KeyTimeCol").validate(val).length > 0;
-  }
+  // validator: (val: string) => {
+  //   return getValidator("KeyTimeCol").validate(val).length > 0;
+  // }
 })
 
-const keyTableName = computed(() => tumblebug.viewData.keyTableName)
-const keyIdCol = computed(() => tumblebug.viewData.keyIdCol)
-const keyTimeCol = computed(() => tumblebug.viewData.keyTimeCol)
+// const keyTableName = computed(() => tumblebug.viewData.keyTableName)
+// const keyIdCol = computed(() => tumblebug.viewData.keyIdCol)
+// const keyTimeCol = computed(() => tumblebug.viewData.keyTimeCol)
 
 const keyTableNameDisabled = ref<boolean>(false)
-const keyIdColDisabled = ref<boolean>(false)
-const keyTimeColDisabled = ref<boolean>(false)
+const keyIdColDisabled = ref<boolean>(true); // key table 會綁定 label table. 
+const keyTimeColDisabled = ref<boolean>(true); // key table 會綁定 label table. 
 
 // featureTable
 const featureTableNameConfig = reactive({
   errorText: { typeError: "請輸入英文、數字、底線符號(_)、點符號(.)" },
   placeholder: "例子： vp_bank.tmep_table_abc",
   isRequired: true,
-  validator: (val: string) => {
-    return getValidator("LabelTableName").validate(val).length > 0;
-  }
+  // validator: (val: string) => {
+  //   return getValidator("LabelTableName").validate(val).length > 0;
+  // }
 })
 
 const featureColNameConfig = reactive({
   errorText: { typeError: "請輸入英文、數字、底線符號(_)" },
   placeholder: "例子: customer_id",
   isRequired: true,
-  validator: (val: string) => {
-    return getValidator("LabelColName").validate(val).length > 0;
-  }
+  // validator: (val: string) => {
+  //   return getValidator("LabelColName").validate(val).length > 0;
+  // }
 })
 
 const featureTimeColNameConfig = reactive({
   errorText: { typeError: "請輸入英文、數字、底線符號(_)" },
   placeholder: "例子: yyyymm",
   isRequired: true,
-  validator: (val: string) => {
-    return getValidator("LabelTimeColName").validate(val).length > 0;
-  }
+  // validator: (val: string) => {
+  //   return getValidator("LabelTimeColName").validate(val).length > 0;
+  // }
 })
 
 const featureLabelColNameConfig = reactive({
   errorText: { typeError: "請輸入英文、數字、底線符號(_)" },
   placeholder: "例子: y_label",
   isRequired: true,
-  validator: (val: string) => {
-    return getValidator("LabelFieldName").validate(val).length > 0;
-  }
+  // validator: (val: string) => {
+  //   return getValidator("LabelFieldName").validate(val).length > 0;
+  // }
 })
 
-const featureTableName = computed(() => tumblebug.viewData.labelTableName)
-const featureColName = computed(() => tumblebug.viewData.labelColName)
-const featureTimeColName = computed(() => tumblebug.viewData.labelTimeColName)
-const featureLabelColName = computed(() => tumblebug.viewData.labelFieldName)
-const featureRate = computed(() => tumblebug.viewData.labelRate)
-const featurePositiveRate = computed(() => tumblebug.viewData.labelPositiveRate)
+// const featureTableName = computed(() => tumblebug.viewData.labelTableName)
+// const featureColName = computed(() => tumblebug.viewData.labelTargetColumnName)
+// const featureTimeColName = computed(() => tumblebug.viewData.labelTimeColName)
+// const featureLabelColName = computed(() => tumblebug.viewData.labelFieldName)
+// const featureRate = computed(() => tumblebug.viewData.labelRate)
+// const featurePositiveRate = computed(() => tumblebug.viewData.labelPositiveRate)
 
 const featureTableNameDisabled = ref<boolean>(false)
 const featureColNameDisabled = ref<boolean>(false)
