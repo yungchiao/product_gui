@@ -135,9 +135,11 @@ const onDragLeave = (e: Event) => {
 }
 
 const onDrop = (e: Event) => {
-  console.debug("drop @" + uploaderInstance.value );
+  // console.debug("drop @" + uploaderInstance.value );
+  // console.debug("drop @" + files.value );
   isDragging.value = false;
   isUploading.value = true;
+  
   tumblebug.uploadUserFile( files.value );
   isUploading.value = false;
   

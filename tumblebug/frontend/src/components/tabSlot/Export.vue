@@ -6,14 +6,16 @@
   @cancel="alertPopupCancel"
 />
 
+<Code :isOpen="isOpenCodeResult" @isOpen="closeDailog" />
+
 <div class="flex flex-col">
   <div>
     <p class="font-medium leading-6 text-gray-900 text-lg mb-0.5">根據您的設定輸出 Tumblebug 原始碼</p>
     <p class="font-normal text-gray-500	text-sm">這裡可以檢視您的所有設定</p>
   </div>
 
-  <div class="border-2 border-green-500 rounded-full inline-block self-end mb-8 px-0.5 py-0.5">
-    <button class="text-base leading-6 font-medium text-white bg-green-800 w-52 rounded-3xl py-3" @click="genertate">產生原始碼</button>
+  <div class="border-2 border-product-500 rounded-full inline-block self-end mb-8 px-0.5 py-0.5">
+    <button class="text-base leading-6 font-medium text-white bg-product-800 w-52 rounded-3xl py-3" @click="genertate">產生原始碼</button>
   </div>
 
   <!-- spark -->
@@ -137,32 +139,15 @@
       <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('featureDistinctType') }">{{ distinct }}</p>
     </div>
   </div>
-  <!-- <div class="pageTitle mb-10">所有設定值</div>
-  <div class="generateBtnGroup">
-    <svg
-      class="spinner"
-      :class="{ 'isGenerate': isGenerate }"
-      width="40px"
-      height="40px"
-      viewBox="0 0 66 66"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <circle
-        class="path"
-        fill="none"
-        stroke-width="6"
-        stroke-linecap="round"
-        cx="33" cy="33" r="30"></circle>
-    </svg>
-    <button class="gererateBtn" @click="genertate">Generate Code</button>
-  </div> -->
 </div>
+
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, reactive } from 'vue'
+import { ref, computed, reactive, toRefs, watch } from 'vue'
 import { useTumblebugStore } from '../../store'
 import { AlertPopup } from '../../../../../common/frontend/src/components'
+import { Code } from '../tabSlot'
 
 // use tumblebug store
 const tumblebug = useTumblebugStore()
@@ -205,12 +190,20 @@ const keyTimeCol = computed(() => tumblebug.viewData.keyTimeCol)
 const errorKeys: Array<string> = reactive([])
 const keyIsError = (target: string) => errorKeys.includes(target)
 
+// codePopup
+const isOpenCodeResult = ref<boolean>(false)
+const closeDailog = (val: boolean) => isOpenCodeResult.value = val
+
 // alertPopup
+const getGenerateFailRes = computed(() => tumblebug.generateCodeFailRes)
+const { title, content } = toRefs(getGenerateFailRes.value)
+
 const isOpenAlertPopup = ref<boolean>(false)
-const alertPopupConfig = reactive({
-  title: "無法建立Tumblebug程式",
-  description: "欄位有誤，請檢查欄位格式是否正確"
+let alertPopupConfig = reactive({
+  title: "",
+  description: ""
 })
+
 const alertPopupConfirm = (val: string) => {
   if (val === 'confirm') isOpenAlertPopup.value = false
 }
@@ -218,56 +211,21 @@ const alertPopupCancel = (val: string) => {
   if (val === 'cancel') isOpenAlertPopup.value = false
 }
 
-const isVerify = ref<boolean>(false)
-const isGenerate = ref<boolean>(false)
+watch(getGenerateFailRes, (val) => {
+  if (val) {
+    alertPopupConfig.title = title.value
+    alertPopupConfig.description = content.value
+  }
+}, { deep: true })
+
+// generate
+const isGerenateCodeSucess = computed(() => tumblebug.isGenerateCodeSuccess)
 
 const genertate = async () => {
-  isVerify.value = true
-  isGenerate.value = true
   await tumblebug.generateCode()
-  
+  isGerenateCodeSucess.value
+    ? isOpenCodeResult.value = true
+    : isOpenAlertPopup.value = true
 }
 
 </script>
-
-<style scoped>
-.spinner {
-  animation: rotator 1.4s linear infinite;
-  @apply mr-4 opacity-0 invisible duration-300;
-}
-
-.spinner.isGenerate {
-  @apply opacity-100 visible;
-}
-
-@keyframes rotator {
-	0% {
-		transform: rotate(0deg);
-	}
-	100% {
-		transform: rotate(270deg);
-	}
-}
-
-.path {
-  @apply stroke-primary origin-center	;
-  stroke-dasharray: 187;
-  stroke-dashoffset: 0;
-  animation: dash 1.4s ease-in-out infinite;
-}
-
-@keyframes dash {
-  0% {
-    stroke-dashoffset: 187;
-  }
-  50% {
-    stroke-dashoffset: 46.75;
-    transform: rotate(135deg);
-  }
-  100% {
-    stroke-dashoffset: 187;
-    transform: rotate(380deg);
-  }
-}
-
-</style>

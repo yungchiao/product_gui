@@ -24,15 +24,25 @@
           leave-from="opacity-100"
           leave-to="opacity-0"
         >
-          <DialogPanel
-            class="w-80 max-w-md p-8 pb-4 rounded-lg border bg-white">
-            <DialogTitle class="text-lg pb-4 font-medium">{{ title }}</DialogTitle>
-            <DialogDescription class="text-sm my-6">
-              {{ description }}
-            </DialogDescription>
-
-            <button class="hover:text-primary w-1/2 text-sm py-3 duration-300" @click="cancel">取消</button>
-            <button class="hover:text-primary w-1/2 text-sm py-3 duration-300" @click="confirm">確定</button>
+          <DialogPanel class="relative flex flex-col rounded-lg bg-white shadow-lg p-6">
+            <XIcon
+              class="absolute right-5 cursor-pointer top-5 w-6 h-6 text-gray-400"
+              @click="cancel"
+            />
+            <div class="flex mb-16 mr-32">
+              <div class="mr-4 w-10 h-10 bg-red-100 rounded-full flex justify-center items-center">
+                <ExclamationIcon class="text-alert w-5 h-5" />
+              </div>
+              <div>
+                <DialogTitle class="mb-2 text-gray-900 text-lg leading-6 font-medium flex items-center">
+                  <p>{{ title }}</p>
+                </DialogTitle>
+                <DialogDescription class="text-gray-500 text-sm font-normal">
+                  {{ description }}
+                </DialogDescription>
+              </div>
+            </div>
+            <button class="self-end inline-block px-12 py-2 text-sm font-medium rounded-md bg-alert text-white" @click="confirm">OK</button>
           </DialogPanel>
         </TransitionChild>
       </div>
@@ -52,6 +62,7 @@ import {
   TransitionRoot,
   TransitionChild
 } from '@headlessui/vue'
+import { ExclamationIcon, XIcon } from '@heroicons/vue/solid'
 
 interface AlertPopupInfo {
   title: string,
