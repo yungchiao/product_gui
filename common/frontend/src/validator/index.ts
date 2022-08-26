@@ -28,7 +28,7 @@ class RequiredFieldValiator implements Validator {
 
 class SparkRamDriver implements Validator {
   public validate(val: string): Array<ErrorDetail> {
-    const verifyPattern = /^[0-9]+(GB|MB)$/gi
+    const verifyPattern = /^(([0-9]+)|([0-9]+.[0-9]{1,2}))(GB|MB)$/gi
     const hasError = !verifyPattern.test(val)
     const len = val.length
 
@@ -42,7 +42,7 @@ class SparkRamDriver implements Validator {
 
 class SparkRamExecutor implements Validator {
   public validate(val: any): Array<ErrorDetail> {
-    const verifyPattern = /^[0-9]+(GB|MB)$/gi
+    const verifyPattern = /^(([0-9]+)|([0-9]+.[0-9]{1,2}))(GB|MB)$/gi
     const hasError = !verifyPattern.test(val)
     const len = val.length
 
@@ -70,7 +70,7 @@ class LabelTableName implements Validator {
 
 class LabelColName implements Validator {
   public validate(val: any): Array<ErrorDetail> {
-    const verifyPattern = /^(([a-z0-9_.]+, )*)([a-z0-9_.]+)$/gi
+    const verifyPattern = /^[a-z0-9_]+$/gi
     const hasError = !verifyPattern.test(val)
     const len = val.length
 
@@ -110,7 +110,7 @@ class LabelFieldName implements Validator {
 
 class DatabaseName implements Validator {
   public validate(val: any): Array<ErrorDetail> {
-    const verifyPattern1 = /^(([a-z0-9_.#$]+, )*)([a-z0-9_.#$]+)$/gi
+    const verifyPattern1 = /^(([a-z0-9_#$]+, )*)([a-z0-9_#$]+)$/gi
     const hasError = !verifyPattern1.test(val)
     const len = val.length
 
@@ -149,7 +149,7 @@ class TableList implements Validator {
 
 class KeyTableName implements Validator {
   public validate(val: any): Array<ErrorDetail> {
-    const verifyPattern = /^([a-z0-9_.]+)$/gi
+    const verifyPattern = /^(([a-z0-9_.]+, )*)([a-z0-9_.]+)$/gi
     const hasError = !verifyPattern.test(val)
     const len = val.length
 
