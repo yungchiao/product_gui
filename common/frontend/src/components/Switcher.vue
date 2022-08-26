@@ -1,10 +1,10 @@
 <template>
 <div class="border-transparent border-2 box-border inline-block">
-  <div
-    class="px-3 py-1 border-2 border-transparent"
-    :class="{ 'border-2 border-alert inline-block': isError }"
-  >
-    <div class="switcher" @click="errorEvent">
+  <!-- Switcher alert frame style -->
+  <!-- class="px-3 border-2 border-transparent"
+  :class="{ 'border-2 border-alert inline-block': isError }" -->
+  <div class="py-1">
+    <div @click="errorEvent">
       <Switch
         v-model="enabled"
         class="

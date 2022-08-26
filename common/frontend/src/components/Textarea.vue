@@ -3,13 +3,13 @@
   <!-- FIX ME: isFocus狀態之下primary color變化沒有覆蓋 -->
   <div
     class="
-      border border-black rounded
+      border border-gray-300 rounded
       px-2 py-1 duration-150
-      inline-block"
+      inline-block shadow-sm"
     :class="textareaClassList"
   >
     <textarea
-      class="resize-none outline-none bg-transparent box-border"
+      class="resize-none text-gray-500 outline-none bg-transparent box-border"
       :value="defVal"
       cols="40"
       rows="3"
