@@ -24,7 +24,7 @@
           leave-from="opacity-100"
           leave-to="opacity-0"
         >
-          <DialogPanel class="overflow-y-auto h-3/4 w-1/2 relative flex flex-col rounded-lg bg-white shadow-lg p-6">
+          <DialogPanel class="dailogPanel overflow-y-auto h-3/4 w-1/2 relative flex flex-col rounded-lg bg-white shadow-lg p-6">
             <DialogTitle class="flex flex-col items-center">
               <div class="mb-5 flex justify-center items-center w-12 h-12 bg-product-100 rounded-full">
                 <CheckIcon class="w-6 h-5 text-product-600" />
@@ -136,3 +136,9 @@ const copyCode = async () => {
 }
 
 </script>
+
+<style scoped>
+.dailogPanel {
+  max-height: 642px;
+}
+</style>
