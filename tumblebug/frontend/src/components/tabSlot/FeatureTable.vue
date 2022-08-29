@@ -168,7 +168,8 @@
         :isDisabled="maxNumDisabled"
         :defVal="tumblebug.viewData.featureMaxNum"
         @changed="tumblebug.setFeatureMaxNum"
-        @isError="tumblebug.setFeatureMaxNumError"
+        :isError="tumblebug.errors.featureMaxNum.isError"
+        :errorMessage="tumblebug.errors.featureMaxNum.errorRes"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -192,7 +193,8 @@
         :isDisabled="dateTypeDisabled"
         :defVal="tumblebug.viewData.featureDateType"
         @changed="tumblebug.setFeatureDateType"
-        @isError="tumblebug.setFeatureDateTypeError"
+        :isError="tumblebug.errors.featureDateType.isError"
+        :errorMessage="tumblebug.errors.featureDateType.errorRes"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -207,7 +209,8 @@
         :isDisabled="timeTypeDisabled"
         :defVal="tumblebug.viewData.featureTimeType"
         @changed="tumblebug.setFeatureTimeType"
-        @isError="tumblebug.setFeatureTimeTypeError"
+        :isError="tumblebug.errors.featureTimeType.isError"
+        :errorMessage="tumblebug.errors.featureTimeType.errorRes"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -222,7 +225,8 @@
         :isDisabled="numericalTypeDisabled"
         :defVal="tumblebug.viewData.featureNumericalType"
         @changed="tumblebug.setFeatureNumericalType"
-        @isError="tumblebug.setFeatureNumericalTypeError"
+        :isError="tumblebug.errors.featureNumericalType.isError"
+        :errorMessage="tumblebug.errors.featureNumericalType.errorRes"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -237,7 +241,8 @@
         :isDisabled="booleanTypeDisabled"
         :defVal="tumblebug.viewData.featureBooleanType"
         @changed="tumblebug.setFeatureBooleanType"
-        @isError="tumblebug.setFeatureBooleanTypeError"
+        :isError="tumblebug.errors.featureBooleanType.isError"
+        :errorMessage="tumblebug.errors.featureBooleanType.errorRes"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -253,7 +258,8 @@
         :isDisabled="categoricalTypeDisabled"
         :defVal="tumblebug.viewData.featureCateogrical"
         @changed="tumblebug.setFeatureCateogricalType"
-        @isError="tumblebug.setFeatureCategoricalTypeError"
+        :isError="tumblebug.errors.featureCategoricalType.isError"
+        :errorMessage="tumblebug.errors.featureCategoricalType.errorRes"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -269,7 +275,8 @@
         :isDisabled="numDistinctTypeDisabled"
         :defVal="tumblebug.viewData.featureNumDistinctCount"
         @changed="tumblebug.setFeatureNumDistinctCount"
-        @isError="tumblebug.setFeatureNumDistinctCountError"
+        :isError="tumblebug.errors.featureCategoricalDistinctCount.isError"
+        :errorMessage="tumblebug.errors.featureCategoricalDistinctCount.errorRes"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -284,7 +291,8 @@
         :isDisabled="distinctTypeDisabled"
         :defVal="tumblebug.viewData.featureDistinctRate"
         @changed="tumblebug.setFeatureDistinctRate"
-        @isError="tumblebug.setFeatureDistinctTypeError"
+        :isError="tumblebug.errors.featureCategoricalDistinctRate.isError"
+        :errorMessage="tumblebug.errors.featureCategoricalDistinctRate.errorRes"
       />
     </div>
     <div class="h-0.5 w-full mt-5 bg-grey-200"></div>
@@ -352,7 +360,7 @@ const excludedDisabled = ref<boolean>(false)
 // filter condition
 const maxNumConfig = reactive({
   min: 1,
-  max: 100,
+  max: 20,
   step: 1,
   isRequired: false
 })
@@ -406,15 +414,6 @@ const distinctTypeConfig = reactive({
   isRequired: false
 })
 
-const maxNum = computed(() => tumblebug.viewData.featureMaxNum)
-const dateType = computed(() => tumblebug.viewData.featureDateType)
-const timeType = computed(() => tumblebug.viewData.featureTimeType)
-const numericalType = computed(() => tumblebug.viewData.featureNumericalType)
-const booleanType = computed(() => tumblebug.viewData.featureBooleanType)
-const cateogrical = computed(() => tumblebug.viewData.featureCateogrical)
-const numDistinctCount = computed(() => tumblebug.viewData.featureNumDistinctCount)
-const distinct = computed(() => tumblebug.viewData.featureDistinctRate)
-
 const maxNumDisabled = ref<boolean>(false)
 const dateTypeDisabled = ref<boolean>(false)
 const timeTypeDisabled = ref<boolean>(false)
@@ -460,12 +459,6 @@ const referenceTablesConfig = reactive({
   placeholder: "參照已經做好彙整的資料表"
 })
 
-const userTableDisabled = ref<boolean>(false)
-const outputDBDisabled = ref<boolean>(false)
-const tabelPrefixDisabled = ref<boolean>(false)
-const tableSuffixDisabled = ref<boolean>(false)
-const collectInfoDisabled = ref<boolean>(false)
-const referenceTablesDisabled = ref<boolean>(false)
 
 </script>
 

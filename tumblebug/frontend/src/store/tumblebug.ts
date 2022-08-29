@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import axios from '../api/axiosConfig'
 import {ViewNames, viewStacks} from '../router'
 import { useRouter, Router } from 'vue-router'
-import getValidator from '../../../../common/frontend/src/validator'
+import getValidator, {type NumberRange} from '../../../../common/frontend/src/validator'
 import { type ErrorDetail } from '../../../../common/frontend/src/validator';
 
 type ViewData = {
@@ -70,8 +70,8 @@ type Errors = {
   featureNumericalType: ErrorDetail,
   featureBooleanType: ErrorDetail,
   featureCategoricalType: ErrorDetail,
-  featureNumDistinctType: ErrorDetail,
-  featureDistinctType: ErrorDetail,
+  featureCategoricalDistinctCount: ErrorDetail,
+  featureCategoricalDistinctRate: ErrorDetail,
   profilingIsEnabled: ErrorDetail,
   profilingRefTables: ErrorDetail,
   profilingTablePrefix: ErrorDetail,
@@ -246,11 +246,11 @@ export const useTumblebugStore = defineStore('tumblebug', {
         isError: false,
         errorRes: ""
       },
-      featureNumDistinctType: {
+      featureCategoricalDistinctCount: {
         isError: false,
         errorRes: ""
       },
-      featureDistinctType: {
+      featureCategoricalDistinctRate: {
         isError: false,
         errorRes: ""
       },
@@ -331,20 +331,22 @@ export const useTumblebugStore = defineStore('tumblebug', {
     },
     setSparkCpuCoreNum(val: number) {
       this.viewData.sparkCpuCoreNum = val;
-      const errors = getValidator("CpuCoreNumber").validate(val);
+      const r: NumberRange = {min: 1, max: 255};
+      const errors = getValidator("CpuCoreNumber", r).validate(val);
       this.errors.sparkCpuCoreNum.isError = errors.length > 0;
       this.errors.sparkCpuCoreNum.errorRes = errors.map( (v, i, _) => v.errorRes ).join(",");
     },
     setSparkExecutors(val: number) {
       this.viewData.sparkExecutors = val;
-      const errors = getValidator("CpuCoreNumber").validate(val); //FIXME 還沒有 core number 的 validation
+      const r: NumberRange = {min: 1, max: 255};
+      const errors = getValidator("NumExecutors", r).validate(val);
       this.errors.sparkExecutors.isError = errors.length > 0;
       this.errors.sparkExecutors.errorRes = errors.map( (v, i, _) => v.errorRes ).join(",");
     },
     setSparkCpuCoreExecutor(val: number) {
-      // console.debug(`set setSparkCpuCoreExecutor() to ${val}`);
       this.viewData.sparkCpuCoreExecutor = val;
-      const errors = getValidator("CpuCoreNumber").validate(val);
+      const r: NumberRange = {min: 1, max: 255};
+      const errors = getValidator("CpuCoreNumber", r).validate(val);
       this.errors.sparkCpuCoreExecutor.isError = errors.length > 0;
       this.errors.sparkCpuCoreExecutor.errorRes = errors.map( (v, i, _) => v.errorRes ).join(",");
     },
@@ -404,11 +406,15 @@ export const useTumblebugStore = defineStore('tumblebug', {
     },
     setLabelRate(val: number) {
       this.viewData.labelRate = val;
-      // TODO: number input
+      const errors = getValidator("NumberRange", {min:0.01, max:1}).validate(val);
+      this.errors.labelRate.isError = errors.length > 0;
+      this.errors.labelRate.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setLabelPositiveRate(val: number) {
       this.viewData.labelPositiveRate = val
-      // TODO: number input
+      const errors = getValidator("NumberRange", {min:0.01, max:1}).validate(val);
+      this.errors.labelPositiveRate.isError = errors.length > 0;
+      this.errors.labelPositiveRate.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureDatabase(val: string) {
       this.viewData.featureDatabase = val;
@@ -441,32 +447,54 @@ export const useTumblebugStore = defineStore('tumblebug', {
         this.errors.featureIncluded.errorRes = this.errors.featureExcluded.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureMaxNum(val: number) {
+
+      // TODO: rename  setMaxNumDatatables
       this.viewData.featureMaxNum = val;
-      const errors = getValidator("CommonNumber").validate(val);
+      const errors = getValidator("NumberRange", {min:1, max:20}).validate(val);
       this.errors.featureMaxNum.isError = errors.length > 0;
       this.errors.featureMaxNum.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureDateType(val: number) {
       this.viewData.featureDateType = val;
+      const errors = getValidator("NumberRange", {min:0.01, max:1}).validate(val);
+      this.errors.featureDateType.isError = errors.length > 0;
+      this.errors.featureDateType.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureTimeType(val: number) {
       this.viewData.featureTimeType = val;
+      const errors = getValidator("NumberRange", {min:0.01, max:1}).validate(val);
+      this.errors.featureTimeType.isError = errors.length > 0;
+      this.errors.featureTimeType.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureNumericalType(val: number) {
       this.viewData.featureNumericalType = val;
+      const errors = getValidator("NumberRange", {min:0.01, max:1}).validate(val);
+      this.errors.featureNumericalType.isError = errors.length > 0;
+      this.errors.featureNumericalType.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureBooleanType(val: number) {
       this.viewData.featureBooleanType = val;
+      const errors = getValidator("NumberRange", {min:0.01, max:1}).validate(val);
+      this.errors.featureBooleanType.isError = errors.length > 0;
+      this.errors.featureBooleanType.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureCateogricalType(val: number) {
       this.viewData.featureCateogrical = val;
+      const errors = getValidator("NumberRange", {min:0.01, max:1}).validate(val);
+      this.errors.featureCategoricalType.isError = errors.length > 0;
+      this.errors.featureCategoricalType.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureNumDistinctCount(val: number) {
-      this.viewData.featureNumDistinctCount = val
+      this.viewData.featureNumDistinctCount = val;
+      const errors = getValidator("NumberRange", {min:1, max:255}).validate(val);
+      this.errors.featureCategoricalDistinctCount.isError = errors.length > 0;
+      this.errors.featureCategoricalDistinctCount.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureDistinctRate(val: number) {
       this.viewData.featureDistinctRate = val;
-
+      const errors = getValidator("NumberRange", {min:0.01, max:1}).validate(val);
+      this.errors.featureCategoricalDistinctRate.isError = errors.length > 0;
+      this.errors.featureCategoricalDistinctRate.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setKeyTableName(val: string) {
       this.viewData.keyTableName = val;
@@ -555,10 +583,10 @@ export const useTumblebugStore = defineStore('tumblebug', {
       this.errors.featureCategoricalType.isError = val
     },
     setFeatureNumDistinctCountError(val: boolean) {
-      this.errors.featureNumDistinctType.isError = val
+      this.errors.featureCategoricalDistinctCount.isError = val
     },
     setFeatureDistinctTypeError(val: boolean) {
-      this.errors.featureDistinctType.isError = val
+      this.errors.featureCategoricalDistinctRate.isError = val
     },
     setKeyTableNameError(val: boolean) {
       this.errors.keyTableName.isError = val
@@ -705,11 +733,11 @@ export const useTumblebugStore = defineStore('tumblebug', {
             this.errors.featureCategoricalType,
             this.errors.featureDatabase,
             this.errors.featureDateType,
-            this.errors.featureDistinctType,
+            this.errors.featureCategoricalDistinctRate,
             this.errors.featureExcluded,
             this.errors.featureIncluded,
             this.errors.featureMaxNum,
-            this.errors.featureNumDistinctType,
+            this.errors.featureCategoricalDistinctCount,
             this.errors.featureNumericalType,
 
           ]

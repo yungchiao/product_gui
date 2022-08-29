@@ -90,7 +90,8 @@
         :isDisabled="featureRateDisabled"
         :defVal="tumblebug.viewData.labelRate"
         @changed="tumblebug.setLabelRate"
-        @isError="tumblebug.setLabelRateError"
+        :isError="tumblebug.errors.labelRate.isError"
+        :errorMessage="tumblebug.errors.labelRate.errorRes"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -106,7 +107,8 @@
         :isDisabled="featurePositiveRateDisabled"
         :defVal="tumblebug.viewData.labelPositiveRate"
         @changed="tumblebug.setLabelPositiveRate"
-        @isError="tumblebug.setLabelPositiveRateError"
+        :isError="tumblebug.errors.labelPositiveRate.isError"
+        :errorMessage="tumblebug.errors.labelPositiveRate.errorRes"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -180,7 +182,7 @@ import {
 } from '../../../../../common/frontend/src/components'
 
 import { useTumblebugStore } from '../../store'
-import { SunIcon, BookmarkAltIcon } from '@heroicons/vue/outline'
+import { BookmarkAltIcon } from '@heroicons/vue/outline'
 
 
 const tumblebug = useTumblebugStore()
@@ -190,27 +192,18 @@ const keyTableNameConfig = reactive({
   errorText: { typeError: "請輸入英文、數字、底線符號(_)、點符號(.)" },
   placeholder: "例子: vp_bank.temp123",
   isRequired: true,
-  // validator: (val: string) => {
-  //   return getValidator("KeyTableName").validate(val).length > 0;
-  // }
 })
 
 const keyIdColConfig = reactive({
   errorText: { typeError: "請輸入英文、數字、底線符號(_)" },
   placeholder: "例子: customer_id",
   isRequired: true,
-  // validator: (val: string) => {
-  //   return getValidator("KeyIdCol").validate(val).length > 0;
-  // }
 })
 
 const keyTimeColConfig = reactive({
   errorText: { typeError: "請輸入英文、數字、底線符號(_)" },
   placeholder: "例子: 202207(yyyymm)",
   isRequired: true,
-  // validator: (val: string) => {
-  //   return getValidator("KeyTimeCol").validate(val).length > 0;
-  // }
 })
 
 
@@ -225,44 +218,25 @@ const featureTableNameConfig = reactive({
   errorText: { typeError: "請輸入英文、數字、底線符號(_)、點符號(.)" },
   placeholder: "例子： vp_bank.tmep_table_abc",
   isRequired: true,
-  // validator: (val: string) => {
-  //   return getValidator("LabelTableName").validate(val).length > 0;
-  // }
 })
 
 const featureColNameConfig = reactive({
   errorText: { typeError: "請輸入英文、數字、底線符號(_)" },
   placeholder: "例子: customer_id",
   isRequired: true,
-  // validator: (val: string) => {
-  //   return getValidator("LabelColName").validate(val).length > 0;
-  // }
 })
 
 const featureTimeColNameConfig = reactive({
   errorText: { typeError: "請輸入英文、數字、底線符號(_)" },
   placeholder: "例子: yyyymm",
   isRequired: true,
-  // validator: (val: string) => {
-  //   return getValidator("LabelTimeColName").validate(val).length > 0;
-  // }
 })
 
 const featureLabelColNameConfig = reactive({
   errorText: { typeError: "請輸入英文、數字、底線符號(_)" },
   placeholder: "例子: y_label",
   isRequired: true,
-  // validator: (val: string) => {
-  //   return getValidator("LabelFieldName").validate(val).length > 0;
-  // }
 })
-
-// const featureTableName = computed(() => tumblebug.viewData.labelTableName)
-// const featureColName = computed(() => tumblebug.viewData.labelTargetColumnName)
-// const featureTimeColName = computed(() => tumblebug.viewData.labelTimeColName)
-// const featureLabelColName = computed(() => tumblebug.viewData.labelFieldName)
-// const featureRate = computed(() => tumblebug.viewData.labelRate)
-// const featurePositiveRate = computed(() => tumblebug.viewData.labelPositiveRate)
 
 const featureTableNameDisabled = ref<boolean>(false)
 const featureColNameDisabled = ref<boolean>(false)

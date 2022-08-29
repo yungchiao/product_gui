@@ -41,8 +41,7 @@
     </div>
   </div>
   <div class="text-alert text-xs mt-0.5" v-if="isError">
-    <p v-if="isEmptyError">欄位不得為空</p>
-    <p v-if="isRangeError">請輸入指定區間數字({{ min }}~{{ max }})</p>
+    <p>{{ errorMessage }}</p>
   </div>
 </div>
 
@@ -64,7 +63,7 @@ interface NumberInputRangeInfo {
   isRequired: boolean
 }
 
-const emits = defineEmits(["changed", "isError"])
+const emits = defineEmits(["changed"])
 const props = defineProps({
   config: {
     type: Object as PropType<NumberInputRangeInfo>,
@@ -78,29 +77,23 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
+  isError: {
+    type: Boolean,
+    default: false
+  },
+  errorMessage:{
+    type: String,
+    default: ""
+  }
 })
 
 const { min, max, step, isRequired } = toRefs(props.config)
-const { isDisabled, defVal } = toRefs(props)
+const { isDisabled, defVal, isError, errorMessage } = toRefs(props)
 const numberInput = defVal || ref<number | string>(0)
 
 const isPlus = ref<boolean>(false)
 const isMinus = ref<boolean>(false)
-const isEmptyError = ref<boolean>(false)
-const isRangeError = ref<boolean>(false)
 const isFocus = ref<boolean>(false)
-
-const verifyIsEmpty = () => {
-  isEmptyError.value = isRequired.value && (defVal.value === "")
-}
-
-const verifyInRange = () => {
-  if (defVal.value !== "") {
-    isRangeError.value = (defVal.value > max.value) || (defVal.value < min.value)
-  } else isRangeError.value = false
-}
-
-const isError = computed(() => isEmptyError.value || isRangeError.value)
 
 const numberInputInnerClassList = computed(() => {
   return [
@@ -151,12 +144,8 @@ watch(numberInput, (curVal: number | string, preVal: number | string) => {
 })
 
 const emitResult = (e:Event) => {
-  verifyIsEmpty()
-  verifyInRange()
-
   const v = (e.target as HTMLInputElement).value;
   emits("changed", v)
-  emits("isError", isError.value)
 }
 
 </script>
