@@ -43,8 +43,8 @@
 
     <div class="flex items-center w-full">
       <div class="w-1/2">
-        <p class="font-medium text-gray-700	text-sm"><BookmarkAltIcon class="w-4 h-4 inline text-product-500"/> 資料表前綴</p>
-        <p class="font-normal text-gray-500	text-sm">設定 profiling table 前贅字，會影響 profiling table 搜尋結果， 不建議一般使用者改動</p>
+        <p class="font-medium text-gray-700	text-sm">資料表前綴</p>
+        <p class="font-normal text-gray-500	text-sm">設定 profiling table 前贅字，會影響 profiling table 搜尋結果<br/>請注意：不建議一般使用者改動</p>
       </div>
       <Textarea 
         :config="tablePrefixConfig"
@@ -58,7 +58,7 @@
 
     <div class="flex items-center w-full">
       <div class="w-1/2">
-        <p class="font-medium text-gray-700	text-sm"><BookmarkAltIcon class="w-4 h-4 inline text-product-500"/> 輸出資料表後綴</p>
+        <p class="font-medium text-gray-700	text-sm">輸出資料表後綴</p>
         <p class="font-normal text-gray-500	text-sm">統計指標資料表名稱的後綴</p>
       </div>
       <Textarea 
@@ -74,7 +74,7 @@
     <div class="flex items-center w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm">每次隨時收集新的統計指標資料</p>
-        <p class="font-normal text-gray-500	text-sm">除了現有的統計指標資訊，是否還計算新的資訊, 如果要, 會花費多一點時間, 但會獲得更多資訊</p>
+        <p class="font-normal text-gray-500	text-sm">除了現有的統計指標資訊，是否還計算新的資訊，如果要，會花費多一點時間，但會獲得更多資訊</p>
       </div>
       <Switcher 
         :config="collectInfoConfig"
@@ -180,6 +180,23 @@
     <div>
       <p class="font-medium text-lg">特徵資料篩選條件</p>
       <p class="font-normal	text-sm">有許多資料特徵的良率不高，我們可以根據一些條件先排除掉</p>
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-center w-full">
+      <div class="w-1/2 mr-6">
+        <p class="font-medium text-gray-700	text-sm">Tumblebug 特徵重要度門檻</p>
+        <p class="font-normal text-gray-500	text-sm">特徵篩選時，第一階段篩選會針對特徵與 y (label) 計算指標，並只保留指標 大於此參數的欄位。
+          提高此值可以加速演算法進行，但亦會減少回傳的特徵數量， 某些較難預測的標籤，甚至可能回傳 0 個特徵。此時便可以考慮降低此參數的數 值。</p>
+      </div>
+      <NumberInput
+        :config="algoConfig"
+        :isDisabled="false"
+        :defVal="tumblebug.viewData.algorithmMinSu"
+        @changed="tumblebug.setAlgorithmMinSu"
+        :isError="tumblebug.errors.algorithmMinSu.isError"
+        :errorMessage="tumblebug.errors.algorithmMinSu.errorRes"
+      />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
@@ -365,6 +382,13 @@ const maxNumConfig = reactive({
   isRequired: false
 })
 
+const algoConfig = reactive({
+  min: 0.01,
+  max: 1,
+  step: 0.01,
+  isRequired: true
+})
+
 const dateTypeConfig = reactive({
   min: 0.01,
   max: 1,
@@ -445,7 +469,7 @@ const tablePrefixConfig = reactive({
 const tableSuffixConfig = reactive({
   errorText: { typeError: "" },
   isRequired: false,
-  placeholder: "資料表後綴字，用於區分，比如： my_test",
+  placeholder: "資料表後綴字，用於區分，比如： 00801995_cn_test",
   // validator: () => {}
 })
 

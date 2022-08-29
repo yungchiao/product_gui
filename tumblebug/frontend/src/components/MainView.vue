@@ -4,10 +4,11 @@
       <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:max-w-7xl lg:px-8">
         <div class="relative py-5 flex items-center justify-center lg:justify-between">
           <!-- TB Logo -->
-          <div class="absolute left-0 flex-shrink-0 lg:static">
+          <div class="absolute left-0 flex-shrink-0 lg:static flex flex-row place-items-center">
             <a href="#">
-              <img class="h-8 w-auto" src="../assets/logo_32.png" alt="Logo" />
+              <img class="h-8 w-8" src="../assets/logo_32.png" alt="Logo" />
             </a>
+            <p class="text-product-200 pl-4 text-2xl drop-shadow">Tumblebug GUI</p>
           </div>
 
           <!-- Tailwind csss 範例的 header menu -->
@@ -158,6 +159,7 @@
       </div>
     </footer>
   </div>
+  <!-- <Notification :isShow="false" :message="foo" :onClickClosed="onClickClosed"></Notification> -->
 </template>
 
 <script lang="ts" setup>
@@ -181,7 +183,7 @@ import {
 import { MenuIcon, XIcon } from '@heroicons/vue/outline'
 import { UserCircleIcon } from '@heroicons/vue/solid'
 import { ForwardBackwardButtonGroup, ProgressTab } from '../../../../common/frontend/src/components'
-
+import Notification from './Notification.vue'
 
 onMounted(() => {
   // window.onbeforeunload = () => ""
@@ -195,6 +197,12 @@ const user = {
   name: 'Anonymous',
   email: '',
   imageUrl: ''
+}
+
+const foo = ref<string>("message");
+
+const onClickClosed = (e:any):void =>{
+  
 }
 
 /**
@@ -260,6 +268,8 @@ const onTriggerViewForward = () => {
 
 const onTriggerViewBackward = () => {
   tumblebug.changeViewBackword();
+  tumblebug.changeCurUserStep(tumblebug.curUserStep - 1)
+
 }
 
 
@@ -274,8 +284,8 @@ const handleErrorKey = () => {
 }
 
 const verifyIsChangeCurTab = (val: number) => {
-  if (!getIsNextStep.value) return
-  tumblebug.changeCurTabIdx(val)
+  // if (!getIsNextStep.value) return
+  // tumblebug.changeCurTabIdx(val)
 }
 
 const handleIsNextStep = (isNext: boolean, step: number) => {
