@@ -1,5 +1,5 @@
 import ast
-from ast import Call, FunctionDef, NodeVisitor
+from ast import Call, FunctionDef, NodeVisitor, Assign, Dict as astDict
 from typing import Any, Dict, List
 
 
@@ -16,6 +16,8 @@ class Visitor(NodeVisitor):
         self.functions:List[FunctionDef] = []
         self.calls:List[Call] = []
         self.result = {}
+        self.assigns = []
+        self.dicts:List[astDict] = []
 
     def visit_FunctionDef(self, node: FunctionDef) -> Any:
         self.functions.append(node)
@@ -23,6 +25,14 @@ class Visitor(NodeVisitor):
 
     def visit_Call(self, node: Call) -> Any:
         self.calls.append(node)
+        return super().generic_visit(node)
+
+    def visit_Assign(self, node: Assign) -> Any:
+        self.assigns.append(node)
+        return super().generic_visit(node)
+
+    def visit_Dict(self, node: Dict) -> Any:
+        self.dicts.append(node)
         return super().generic_visit(node)
 
 
@@ -78,9 +88,17 @@ def parse_generated_code(src:str) -> Dict:
 
     for fc in v.calls:
         walk_call_object_and_save(fc, all_args)
+
+    for dct in v.dicts:
+        print(dct.keys)
+        print(dct.values)
+        for k, v in zip(dct.keys, dct.values):
+            if k.s not in all_args:
+                all_args[k.s] = []
+            
+            all_args[k.s].append((k, v, k)) # FIXME append key-value into arsg..but lookup() needs to change as well.
     
     return all_args
-
 
 
 def lookup(key_name:str, arg_map: Dict):
@@ -92,10 +110,16 @@ def lookup(key_name:str, arg_map: Dict):
         raise Exception("key can not be None")
 
     for k, list_args in arg_map.items():
+        if k == key_name:
+            for item in list_args:
+                k, v, _ = item
+                yield try_get_value(v)
+
+    for k, list_args in arg_map.items():
         for item in list_args:
             name, args, keywords = item
             # print(f"{name} | {args} | {keywords} \n")
-            if len(args) > 0:
+            if hasattr(args, '__len__') and len(args) > 0:
                 # find in args
                 for aa in args:
                     if aa.__class__.__name__ == "Str" and aa.s == key_name:
@@ -116,7 +140,7 @@ def lookup(key_name:str, arg_map: Dict):
                        
 
                         
-            if len(keywords) > 0:
+            if hasattr(keywords, '__len__') and  len(keywords) > 0:
                 # find in keyword args
                 for k in keywords:
                     if( k.arg == key_name ):

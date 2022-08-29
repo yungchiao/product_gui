@@ -365,7 +365,11 @@ export const useTumblebugStore = defineStore('tumblebug', {
       this.viewData.labelTableName = val;
       const errors = getValidator("LabelTableName").validate(val);
       this.errors.labelTableName.isError = errors.length > 0;
-      this.errors.labelTableName.errorRes = errors.map((e) => e.errorRes).join(",")
+      this.errors.labelTableName.errorRes = errors.map((e) => e.errorRes).join(",");
+
+      // 兩個欄位是同步的
+      this.setKeyTableName(val);
+
     },
     setLabelTargetColumnName(val: string) {
       this.viewData.labelTargetColumnName = val;
@@ -905,6 +909,17 @@ export const useTumblebugStore = defineStore('tumblebug', {
       this.setLabelFieldName(kv["label_table_label_column_name"]);
       this.setLabelPositiveRate(kv["label_table_positive_sampling_rate"]);
       this.setLabelRate(kv["label_table_sampling_rate"]);
+
+      this.setKeyTableName(kv["key_table_full_table_name"]);
+      this.setKeyIdCol(kv["key_table_target_id_column_names"]);
+      this.setKeyTimeCol(kv["key_table_time_column_name"]);
+
+      this.setProfilingOutputDbName(kv["profiling_output_profile_db"]);
+      this.setProfilingOutputTableSuffix(kv["profiling_output_profile_table_suffix"]);
+      this.setProfilingTablePrefix(kv["profiling_table_prefix"]);
+      this.setProfilingRefTables(kv["profiling_reference_profile_tables"]);
+      this.setProfilingIsCollectinNewProfiles(kv["profiling_collect_new_profiles"]);
+      this.setProfilingIsEnabled(kv["profiling_use_profile_table"]);
 
       this.setFeatureBooleanType(kv["feature_table_column_filter_boolean_type_null_rate"]);
       this.setFeatureCateogricalType(kv["feature_table_column_filter_categorical_type_null_rate"]);

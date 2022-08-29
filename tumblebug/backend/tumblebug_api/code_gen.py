@@ -342,11 +342,11 @@ def build_parameter_value_map(parsed_map:Dict) -> Dict:
         vm["exceptions"].append( f"{Keys.FEATURE_TABLE_EXCLUDE_TABLES.value} ")
     
     # FIXME: where is this?
-    # try:
-    #     g = lookup("feature_table_max_num_dataframes_per_selection", parsed_map)
-    #     map[Keys.FEATURE_TABLE_MAX_NUM_DATAFRAMES_PER_SELECTION.value] = next(g)
-    # except StopIteration:
-    #     vm["exceptions"].append( f"{Keys.FEATURE_TABLE_MAX_NUM_DATAFRAMES_PER_SELECTION.value} ")
+    try:
+        g = lookup("max_num_df_per_selection", parsed_map)
+        map[Keys.FEATURE_TABLE_MAX_NUM_DATAFRAMES_PER_SELECTION.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.FEATURE_TABLE_MAX_NUM_DATAFRAMES_PER_SELECTION.value} ")
     
     try:
         g = lookup("upperbound_of_null_percentage_on_date_type", parsed_map)

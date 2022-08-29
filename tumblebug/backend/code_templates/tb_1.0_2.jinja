@@ -1,6 +1,6 @@
 # ┌───────────────────────────────────────┐
 # │                                       │
-# │     This file is auto-generated.      │
+# │     THIS FILE IS AUTO-GENERATED.      │
 # │         PLEASE DO NOT MODIFY.         │
 # │                                       │
 # └───────────────────────────────────────┘
@@ -43,6 +43,7 @@ feature_selection_runner_config = FeatureSelectionRunnerConfig(
         upperbound_of_null_percentage_on_numerical_type={{ feature_table_column_filter_numerical_type_null_rate }},
         upperbound_of_distinct_percentage_on_categorical_type={{ feature_table_column_filter_categorical_type_distinct_rate }},
         upperbound_of_distinct_count_on_categorical_type={{ feature_table_column_filter_categorical_type_distinct_count }},
+        max_num_df_per_selection={{ feature_table_max_num_dataframes_per_selection }},
     ),
     profiling_table_config=ProfilingTableConfig(
         use_profile_table={{ profiling_use_profile_table }},
