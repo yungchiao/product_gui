@@ -13,8 +13,8 @@
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-    <div class="flex items-start w-full">
-      <div class="w-1/2 mr-6">
+    <div class="flex items-center w-full">
+      <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm">是否採用統計指標資料表</p>
         <p class="font-normal text-gray-500	text-sm">是否使用已存在的 Profiling table 作為參照，若設定為 True 則使用 他人/自己 過去所計算的 profiling table 資訊，加快 Tumblebug 運 算速度</p>
       </div>
@@ -26,8 +26,8 @@
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-    <div class="flex items-start w-full">
-      <div class="w-1/2 mr-6">
+    <div class="flex items-center w-full">
+      <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm"><BookmarkAltIcon class="w-4 h-4 inline text-product-500"/> 輸出資料庫名稱</p>
         <p class="font-normal text-gray-500	text-sm">彙整與統計指標輸出的目標資料庫</p>
       </div>
@@ -41,8 +41,8 @@
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-    <div class="flex items-start w-full">
-      <div class="w-1/2 mr-6">
+    <div class="flex items-center w-full">
+      <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm"><BookmarkAltIcon class="w-4 h-4 inline text-product-500"/> 資料表前綴</p>
         <p class="font-normal text-gray-500	text-sm">設定 profiling table 前贅字，會影響 profiling table 搜尋結果， 不建議一般使用者改動</p>
       </div>
@@ -56,8 +56,8 @@
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-    <div class="flex items-start w-full">
-      <div class="w-1/2 mr-6">
+    <div class="flex items-center w-full">
+      <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm"><BookmarkAltIcon class="w-4 h-4 inline text-product-500"/> 輸出資料表後綴</p>
         <p class="font-normal text-gray-500	text-sm">統計指標資料表名稱的後綴</p>
       </div>
@@ -71,8 +71,8 @@
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-    <div class="flex items-start w-full">
-      <div class="w-1/2 mr-6">
+    <div class="flex items-center w-full">
+      <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm">每次隨時收集新的統計指標資料</p>
         <p class="font-normal text-gray-500	text-sm">除了現有的統計指標資訊，是否還計算新的資訊, 如果要, 會花費多一點時間, 但會獲得更多資訊</p>
       </div>
@@ -83,8 +83,8 @@
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-    <div class="flex items-start w-full">
-      <div class="w-1/2 mr-6">
+    <div class="flex items-center w-full">
+      <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm">可參照的統計指標表</p>
         <p class="font-normal text-gray-500	text-sm">欲使用的參照表，如為 None 則使用所有具有特定前贅字的 profiling table。例如：‘btmp_cmd.tb_profiling_user1’, ‘btmp_cmd.tb_profiling_user2’，則使用這兩張 profiling 表格</p>
       </div>
@@ -106,8 +106,8 @@
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-    <div class="flex items-start w-full">
-      <div class="w-1/2 mr-6">
+    <div class="flex items-center w-full">
+      <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm"><BookmarkAltIcon class="w-4 h-4 inline text-product-500"/> 要搜尋的資料庫</p>
         <p class="font-normal text-gray-500	text-sm">欲搜尋之資料庫 (DB) 列表，Tumblebug 只針對填入的資料庫進行搜尋</p>
       </div>
@@ -123,8 +123,8 @@
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-    <div class="flex items-start w-full">
-      <div class="w-1/2 mr-6">
+    <div class="flex items-center w-full">
+      <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm">要搜尋的資料表</p>
         <p class="font-normal text-gray-500	text-sm">欲搜尋之資料表列表，應包含 db_name, table_name。若有設定，則只搜 尋指定資料表。反之，不寫的話，則使用所有可用之資料表</p>
       </div>
@@ -141,8 +141,8 @@
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-    <div class="flex items-start w-full">
-      <div class="w-1/2 mr-6">
+    <div class="flex items-center w-full">
+      <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm">不要搜尋的資料表</p>
         <p class="font-normal text-gray-500	text-sm">欲排除之資料表列表，應包含 db_name, table_name。若有設定，則不搜 尋指定資料表，節省計算時間</p>
       </div>
