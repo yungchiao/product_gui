@@ -40,6 +40,7 @@
     <div class="componentName">Switch Component</div>
     <div class="componentInnerBox">
       <Switcher
+        :config="switchConfig"
         :isDisabled="isSwitchDisabled"
         @changed="getSwitchResult"
       />
@@ -59,7 +60,8 @@
     <AlertPopup
       :config="dailogConfig"
       :isOpen="isOpen"
-      @close="closeDailog"
+      @confirm="closeDailog"
+      @cancel="closeDailog"
     />
     <div class="componentInnerBox">
       <button
@@ -310,12 +312,12 @@
       </div>
   </div>
 
-  <div class="componentContainer notifys">
+  <!-- <div class="componentContainer notifys">
     <div class="componentName">Notifys Component</div>
     <Notifys
       class="full-hidden"
       :class="{ 'full-open': notifyOpen }"
-      :state="curNotifyType"
+      :params=""
     />
     <div class="componentInnerBox row">
       <button
@@ -336,13 +338,26 @@
         open
       </button>
     </div>
-  </div>
+  </div> -->
 
   <div class="componentContainer upload">
     <div class="componentName">Upload Component</div>
     <div class="componentInnerBox">
       <Upload />
     </div>
+  </div>
+</div>
+
+<div class="componentContainer verify">
+  <div class="componentName">Verify Component</div>
+  <div class="componentInnerBox">
+    <Verify class="full-hidden" :class="{ 'full-open': isVerify }" />
+    <button
+      class="testButton z-50 relative"
+      @click="isVerify = !isVerify"
+    >
+      verify
+    </button>
   </div>
 </div>
 </template>
@@ -359,6 +374,7 @@ import {
   LoadingIndicator,
   Login,
   Notifys,
+  Verify,
   NumberInput,
   ProgressBar,
   Slider,
@@ -397,6 +413,10 @@ const buttonConfig4 = reactive({
 // Switcher
 const switchResult = ref<boolean>(false)
 const isSwitchDisabled = ref<boolean>(false)
+const switchConfig = reactive({
+  switchGroupTitle: "Switcher",
+  errorText: "error!!!"
+})
 const getSwitchResult = (val: boolean) => switchResult.value = val
 
 // AlertPopup
@@ -405,7 +425,9 @@ const dailogConfig = reactive({
   title: "警示標題",
   description: "訊息內容訊息內容訊息內容訊息內容訊息內容訊息內容訊息內容訊息內容訊息內容訊息內容訊息內容訊息內容訊息內容訊息內容訊息內容"
 })
-const closeDailog = (val: boolean) => isOpen.value = val
+const closeDailog = (val: string) => {
+  if (val) isOpen.value = false
+}
 
 // Dropdown
 const dropdownList = reactive([
@@ -447,6 +469,7 @@ const textInputConfig = reactive({
   inputGroupTitle: "Text Input",
   errorText: "請輸入正確格式",
   placeholder: "請輸入指定格式",
+  isRequired: false,
   validator: () => { console.log("validator") }
 })
 const textInputIsDisabled = ref<boolean>(false)
@@ -457,7 +480,8 @@ const getTextInputResult = (val: string) => textInputResult.value = val
 const numberInputConfig = reactive({
   min: 0,
   max: 1,
-  step: 0.01
+  step: 0.01,
+  isRequired: false
 })
 const numberInputResult = ref<number>(0)
 const isNumberInputDisabled = ref<boolean>(false)
@@ -483,6 +507,7 @@ const textareaConfig = reactive({
   textareaGroupTitle: "Textarea",
   errorText: "error",
   placeholder: "請輸入內容",
+  isRequired: false,
   validator: () => {}
 })
 const isTextareaDisabled = ref<boolean>(false)
@@ -494,9 +519,12 @@ const loginOpen = ref<boolean>(false)
 const loginParams = reactive({})
 
 // Notifys
-const notifyType = ["verify", "fail", "stop"]
+const notifyType = ["fail", "stop"]
 const curNotifyType = ref<string>("")
 const notifyOpen = ref<boolean>(false)
+
+// Verify
+const isVerify = ref<boolean>(false)
 
 </script>
 
@@ -542,6 +570,10 @@ const notifyOpen = ref<boolean>(false)
 }
 
 .full-open {
+  @apply opacity-100 visible;
+}
+
+.isVerify {
   @apply opacity-100 visible;
 }
 

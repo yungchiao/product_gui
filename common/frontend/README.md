@@ -322,7 +322,8 @@ import { NumberInput } from 'common/frontend/src/components'
 const config = {
   min: 0,
   max: 100,
-  step: 1
+  step: 1,
+  isRequired: false
 }
 
 const isDisabled = ref<boolean>(false)
