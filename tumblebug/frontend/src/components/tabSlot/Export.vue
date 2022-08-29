@@ -131,12 +131,12 @@
       <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.featureCategoricalType.isError }">{{ cateogrical }}</p>
     </div>
     <div class="py-5 px-6 flex items-center duration-300">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.featureNumDistinctType.isError }">類別資料 最大相異值數量</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.featureNumDistinctType.isError }">{{ numDistinctCount }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.featureCategoricalDistinctCount.isError }">類別資料 最大相異值數量</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.featureCategoricalDistinctCount.isError }">{{ numDistinctCount }}</p>
     </div>
     <div class="py-5 px-6 flex items-center bg-grey-200">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.featureDistinctType.isError }">類別資料 最大相異值比率</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.featureDistinctType.isError }">{{ distinct }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.featureCategoricalDistinctRate.isError }">類別資料 最大相異值比率</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.featureCategoricalDistinctRate.isError }">{{ distinct }}</p>
     </div>
   </div>
 
