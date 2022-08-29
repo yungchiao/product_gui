@@ -31,7 +31,8 @@
           :defVal="tumblebug.viewData.sparkCpuCoreNum"
           :isDisabled="cpuCoreNumDisabled"
           @changed="tumblebug.setSparkCpuCoreNum"
-          @isError="tumblebug.setSparkCpuCoreNumError"
+          :isError="tumblebug.errors.sparkCpuCoreNum.isError"
+          :errorMessage="tumblebug.errors.sparkCpuCoreNum.errorRes"
         />
       </div>
       <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -70,7 +71,8 @@
           :defVal="tumblebug.viewData.sparkExecutors"
           :isDisabled="executorsDisabled"
           @changed="tumblebug.setSparkExecutors"
-          @isError="tumblebug.setSparkExecutorsError"
+          :isError="tumblebug.errors.sparkExecutors.isError"
+          :errorMessage="tumblebug.errors.sparkExecutors.errorRes"
         />
       </div>
       <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -85,7 +87,8 @@
           :defVal="tumblebug.viewData.sparkCpuCoreExecutor"
           :isDisabled="cpuCoreExecutorDisabled"
           @changed="tumblebug.setSparkCpuCoreExecutor"
-          @isError="tumblebug.setSparkCpuCoreExecutorError"
+          :isError="tumblebug.errors.sparkCpuCoreExecutor.isError"
+          :errorMessage="tumblebug.errors.sparkCpuCoreExecutor.errorRes"
         />
       </div>
       <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -114,16 +117,8 @@
 import { ref, reactive, computed } from 'vue'
 import { TextInput, NumberInput, Switcher } from '../../../../../common/frontend/src/components'
 import { useTumblebugStore } from '../../store'
-import getValidator from '../../../../../common/frontend/src/validator'
 
 const tumblebug = useTumblebugStore()
-
-// const dynamicalAllocation = computed(() => tumblebug.viewData.sparkDynamicalAllocation)
-// const cpuCoreNum = computed(() => tumblebug.viewData.sparkCpuCoreNum)
-// const ramDriver = computed(() => tumblebug.viewData.sparkRamDriver)
-// const executors = computed(() => tumblebug.viewData.sparkExecutors)
-// const cpuCoreExecutor = computed(() => tumblebug.viewData.sparkCpuCoreExecutor)
-// const ramExecutor = computed(() => tumblebug.viewData.sparkRamExecutor)
 
 const dynamicalAllocationConfig = reactive({
   errorText: "Switcher error"
@@ -157,18 +152,12 @@ const ramDriverConfig = reactive({
   errorText: "例如2GB, 0.5GB",
   placeholder: "2GB, 0.5GB",
   isRequired: false,
-  // validator: (val: string) => {
-  //   return getValidator("SparkRamDriver").validate(val)
-  // }
 })
 
 const ramExecutorConfig = reactive({
   errorText: "例如2GB, 0.5GB",
   placeholder: "2GB, 0.5GB",
   isRequired: false,
-  validator: (val: string) => {
-    return getValidator("SparkRamExecutor").validate(val)
-  }
 })
 
 const ramDriverDisabled = ref<boolean>(false)
