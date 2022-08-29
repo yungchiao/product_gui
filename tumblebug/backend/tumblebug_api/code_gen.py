@@ -86,6 +86,7 @@ class Keys(Enum):
     FEATURE_TABLE_COLUMN_FILTER_CATEGORICAL_TYPE_NULL_RATE = "feature_table_column_filter_categorical_type_null_rate"
     FEATURE_TABLE_COLUMN_FILTER_CATEGORICAL_TYPE_DISTINCT_COUNT = "feature_table_column_filter_categorical_type_distinct_count"
     FEATURE_TABLE_COLUMN_FILTER_CATEGORICAL_TYPE_DISTINCT_RATE = "feature_table_column_filter_categorical_type_distinct_rate"
+    ALGORITHM_MIN_SU = "algorithm_min_su"
     KEY_TABLE_FULL_TABLE_NAME = "key_table_full_table_name"
     KEY_TABLE_TARGET_ID_COLUMN_NAMES = "key_table_target_id_column_names"
     KEY_TABLE_TIME_COLUMN_NAME = "key_table_time_column_name"
@@ -390,6 +391,12 @@ def build_parameter_value_map(parsed_map:Dict) -> Dict:
     except StopIteration:
         vm["exceptions"].append( f"{Keys.FEATURE_TABLE_COLUMN_FILTER_CATEGORICAL_TYPE_DISTINCT_COUNT.value} ")
     
+    # ================ ALGORITHM CONFIG ================
+    try:
+        g = lookup("min_label_su", parsed_map)
+        map[Keys.ALGORITHM_MIN_SU.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.ALGORITHM_MIN_SU.value} ")
     
 
     # ================ KEY TABLE CONFIG ================

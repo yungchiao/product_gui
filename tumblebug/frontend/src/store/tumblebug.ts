@@ -32,6 +32,8 @@ type ViewData = {
   featureCateogrical: number,
   featureNumDistinctCount: number,
   featureDistinctRate: number,
+  // alogrithm
+  algorithmMinSu: number,
 
   // profilng
   profilingIsEnabled: boolean,
@@ -72,6 +74,7 @@ type Errors = {
   featureCategoricalType: ErrorDetail,
   featureCategoricalDistinctCount: ErrorDetail,
   featureCategoricalDistinctRate: ErrorDetail,
+  algorithmMinSu:ErrorDetail,
   profilingIsEnabled: ErrorDetail,
   profilingRefTables: ErrorDetail,
   profilingTablePrefix: ErrorDetail,
@@ -149,6 +152,8 @@ export const useTumblebugStore = defineStore('tumblebug', {
       featureCateogrical: 0.95,
       featureNumDistinctCount: 100,
       featureDistinctRate: 0.97,
+      // algorithm
+      algorithmMinSu: 0.1,
       // profiling
       profilingIsEnabled: true,
       profilingRefTables: "",
@@ -251,6 +256,10 @@ export const useTumblebugStore = defineStore('tumblebug', {
         errorRes: ""
       },
       featureCategoricalDistinctRate: {
+        isError: false,
+        errorRes: ""
+      },
+      algorithmMinSu: {
         isError: false,
         errorRes: ""
       },
@@ -496,6 +505,14 @@ export const useTumblebugStore = defineStore('tumblebug', {
       this.errors.featureCategoricalDistinctRate.isError = errors.length > 0;
       this.errors.featureCategoricalDistinctRate.errorRes = errors.map((e) => e.errorRes).join(",");
     },
+
+    setAlgorithmMinSu(val: number){
+      this.viewData.algorithmMinSu = val;
+      const errors = getValidator("NumberRange", {min:0.01, max:1}).validate(val);
+      this.errors.algorithmMinSu.isError = errors.length > 0;
+      this.errors.algorithmMinSu.errorRes = errors.map((e) => e.errorRes).join(",");
+    },
+
     setKeyTableName(val: string) {
       this.viewData.keyTableName = val;
       const errors = getValidator("KeyTableName").validate(val).concat(
@@ -616,7 +633,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
     },
     setProfilingTablePrefix(val:string){
       this.viewData.profilingTablePrefix = val;
-      const errors = getValidator("RequiredField").validate(val);
+      const errors = getValidator("LabelFieldName").validate(val);
       this.errors.profilingTablePrefix.isError = errors.length > 0;
       this.errors.profilingTablePrefix.errorRes = errors.map((e) => e.errorRes).join(',');
     },
@@ -627,7 +644,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
     },
     setProfilingOutputTableSuffix(val:string){
       this.viewData.profilingOutputTableSuffix = val;
-      const errors = getValidator("RequiredField").validate(val);
+      const errors = getValidator("LabelFieldName").validate(val);
       this.errors.profilingOutputTableSuffix.isError = errors.length > 0;
       this.errors.profilingOutputTableSuffix.errorRes = errors.map((e) => e.errorRes).join(',');
     },
@@ -819,6 +836,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
           feature_table_column_filter_categorical_type_null_rate: this.viewData.featureCateogrical,
           feature_table_column_filter_categorical_type_distinct_count: this.viewData.featureNumDistinctCount,
           feature_table_column_filter_categorical_type_distinct_rate: this.viewData.featureDistinctRate,
+          algorithm_min_su: this.viewData.algorithmMinSu,
           key_table_full_table_name: this.viewData.keyTableName,
           key_table_target_id_column_names: this.viewData.keyIdCol,
           key_table_time_column_name: this.viewData.keyTimeCol,
@@ -828,13 +846,12 @@ export const useTumblebugStore = defineStore('tumblebug', {
           spark_env_num_cpu_core_for_executor: this.viewData.sparkCpuCoreExecutor,
           spark_env_num_ram_for_executor: this.viewData.sparkRamExecutor,
           spark_env_num_executors: this.viewData.sparkExecutors,
-          // TODO: 填上 user 填的值
-          profiling_use_profile_table: true, 
+          profiling_use_profile_table: this.viewData.profilingIsEnabled, 
           profiling_reference_profile_tables: "",
-          profiling_table_prefix: "tb_profiling",
-          profiling_collect_new_profiles: true,
-          profiling_output_profile_db: "default",
-          profiling_output_profile_table_suffix: "my_profiling_test",
+          profiling_table_prefix: this.viewData.profilingTablePrefix,
+          profiling_collect_new_profiles: this.viewData.profilingIsCollectinNewProfiles,
+          profiling_output_profile_db: this.viewData.profilingOutputDbName,
+          profiling_output_profile_table_suffix: this.viewData.profilingOutputTableSuffix,
 
         }
 
@@ -890,7 +907,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
      * @param files 
      * 
      */
-    async uploadUserFile(files: any ){
+    async uploadUserFile(files: any ):Promise<boolean>{
       try {
         console.log(`try to upload ${files}`)
         const res = await axios.post(`v1/tumblebug/code_snippet/upload`, files, {
@@ -902,10 +919,11 @@ export const useTumblebugStore = defineStore('tumblebug', {
           console.log('OK. upload completed');
           const params = res.data.params;
           this.setAllViewData(params);
+          return true;
           
         } else {
           console.log("upload failed...", res.data.reason);
-
+          return false;
         }
         
       } catch(e) {
@@ -960,6 +978,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
       this.setFeatureNumDistinctCount(kv["feature_table_column_filter_categorical_type_distinct_count"]);
       this.setFeatureNumericalType(kv["feature_table_column_filter_numerical_type_null_rate"]);
       this.setFeatureTimeType(kv["feature_table_column_filter_time_type_null_rate"]);
+      this.setAlgorithmMinSu(kv["algorithm_min_su"]);
 
     },
 
@@ -979,6 +998,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
       this.setFeatureNumDistinctCount(this.viewData.featureNumDistinctCount);
       this.setFeatureNumericalType(this.viewData.featureNumericalType);
       this.setFeatureTimeType(this.viewData.featureTimeType);
+      this.setAlgorithmMinSu(this.viewData.algorithmMinSu);
 
       this.setKeyIdCol(this.viewData.keyIdCol);
       this.setKeyTableName(this.viewData.keyTableName);

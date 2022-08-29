@@ -48,7 +48,7 @@
     <div class="flex items-center w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm mb-0.5"><BookmarkAltIcon class="w-4 h-4 inline text-product-500"/> 目標 ID 欄位名稱</p>
-        <p class="font-normal text-gray-500	text-sm">蒐集資料需要的 id 欄位名稱，將以此欄位 join 資料，可為一個或多個， 例如：[“id_1”, “id_2”]。注意 Tumblebug 只會蒐集具有使用者設定 之 id 欄位的資料表
+        <p class="font-normal text-gray-500	text-sm">蒐集資料需要的 id 欄位名稱，將以此欄位 join 資料，可為一個或多個， 例如：“id_1”, “id_2”。注意 Tumblebug 只會蒐集具有使用者設定 之 id 欄位的資料表
           用於聚合各種特中資料比的主要鍵之名稱，例如 customer_id 常用於銀行客戶的專案</p>
       </div>
       <Textarea
@@ -118,7 +118,8 @@
   <div>
     <div>
       <p class="font-medium leading-6 text-gray-900  text-lg mb-1">特徵資料聚合設定</p>
-      <p class="font-normal text-gray-500	text-sm">資料主鍵用於關聯所有重要的特徵資料集</p>
+      <p class="font-normal text-gray-500	text-sm">完成特徵篩選的步驟之後，需要設定 Key Table Config，讓 Tumblebug 能根據設定產出最終的搜尋特徵表。</p>
+      <p class="font-normal text-gray-500	text-sm">請注意: 不同於資料標籤設定, key table 可以不用包含 標籤欄位</p>
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
@@ -141,7 +142,7 @@
     <div class="flex items-center w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm mb-0.5"><BookmarkAltIcon class="w-4 h-4 inline text-product-500"/> 目標 ID 欄位名稱</p>
-        <p class="font-normal text-gray-500	text-sm">蒐集資料需要的 id 欄位名稱，將以此欄位 join 資料，可為一個或多個， 例如：[“id_1”, “id_2”]。跟 Label Table 的設定相同</p>
+        <p class="font-normal text-gray-500	text-sm">蒐集資料需要的 id 欄位名稱，將以此欄位 join 資料，可為一個或多個， 例如：“id_1”, “id_2”。跟 Label Table 的設定相同</p>
       </div>
       <Textarea
         :config="keyIdColConfig"
@@ -209,14 +210,14 @@ const keyTimeColConfig = reactive({
 
 // FIXME: 統一變數的意義為 isEnabled , true == 可用; false  == 不可用
 // 現在這裡是 disabled == true == 不可用. 跟其他地方不統一
-const keyTableNameDisabled = ref<boolean>(true) // key table 會綁定 label table.
-const keyIdColDisabled = ref<boolean>(true); // key table 會綁定 label table. 
-const keyTimeColDisabled = ref<boolean>(true); // key table 會綁定 label table. 
+const keyTableNameDisabled = ref<boolean>(false) // key table 會綁定 label table.
+const keyIdColDisabled = ref<boolean>(false); // key table 會綁定 label table. 
+const keyTimeColDisabled = ref<boolean>(false); // key table 會綁定 label table. 
 
 // featureTable
 const featureTableNameConfig = reactive({
   errorText: { typeError: "請輸入英文、數字、底線符號(_)、點符號(.)" },
-  placeholder: "例子： vp_bank.tmep_table_abc",
+  placeholder: "例子： vp_bank.temp_table_abc",
   isRequired: true,
 })
 

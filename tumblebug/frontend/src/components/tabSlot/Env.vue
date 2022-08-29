@@ -2,11 +2,11 @@
   <div class="flex flex-col">
     <div class="mb-6">
       <p class="font-medium leading-6 text-gray-900 text-xl mb-1">運行環境</p>
-      <p class="font-normal text-gray-500	text-sm">Tumblebug 可以帶入 Spark 的相關設定，您可以選擇動態配置讓系統自動決定，或手動設定需要的運算資源</p>
+      <p class="font-normal text-gray-500	text-sm">Tumblebug 可以帶入 Spark 的相關設定，您可以選擇動態配置讓系統自動決定，或手動設定需要的運算資源<br/>請注意：您必須確認環境有支援 Spark 否則 Tumlebug 無法運行 </p>
     </div>
     <div class="mb-16">
       <p class="font-medium leading-6 text-gray-700 text-lg mb-1">動態配置運算資源</p>
-      <p class="font-normal text-gray-500 text-sm mb-1">您必須確認環境有支援 Spark 否則不會有效果的</p>
+      <p class="font-normal text-gray-500 text-sm mb-1">為了確保 Spark 環境資源的良好分配，建議開啟動態資源分配</p>
       <Switcher
         :config="dynamicalAllocationConfig"
         :defVal="tumblebug.viewData.sparkDynamicalAllocation"
@@ -40,7 +40,7 @@
       <div class="flex items-center w-full">
         <div class="w-1/2 mr-6">
           <p class="font-medium text-gray-700	text-sm mb-0.5">記憶體大小</p>
-          <p class="font-normal text-gray-500	text-sm">記憶體(RAM) 決定了快速運算的幅度</p>
+          <p class="font-normal text-gray-500	text-sm">記憶體 (RAM) 決定了快速運算的幅度</p>
         </div>
         <TextInput
           :config="ramDriverConfig"
@@ -80,7 +80,7 @@
       <div class="flex items-center w-full">
         <div class="w-1/2 mr-6">
           <p class="font-medium text-gray-700	text-sm mb-0.5">單一節點 CPU 核心數量</p>
-          <p class="font-normal text-gray-500	text-sm">記憶體(RAM) 決定了快速運算的幅度</p>
+          <p class="font-normal text-gray-500	text-sm">CPU 決定了快速運算的幅度</p>
         </div>
         <NumberInput
           :config="cpuCoreExecutorConfig"
@@ -96,7 +96,7 @@
       <div class="flex items-center w-full">
         <div class="w-1/2 mr-6">
           <p class="font-medium text-gray-700	text-sm mb-0.5">單一節點 記憶體 數量</p>
-          <p class="font-normal text-gray-500	text-sm">記憶體(RAM) 決定了能承受的資料量</p>
+          <p class="font-normal text-gray-500	text-sm">記憶體 (RAM) 決定了能承受的資料量</p>
         </div>
         <TextInput
           :config="ramExecutorConfig"
@@ -107,7 +107,7 @@
           @changed="tumblebug.setSparkRamExecutor"
         />
       </div>
-      <div class="h-0.5 w-full mt-5 bg-grey-200"></div>
+      <div class="h-0.5 w-full mt-5 pt-8 text-sm text-red-700">請注意：實際上可獲得的資源取決於您的叢集環境</div>
     </div>
   </div>
 

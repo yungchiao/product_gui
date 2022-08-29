@@ -54,8 +54,8 @@ feature_selection_runner_config = FeatureSelectionRunnerConfig(
         output_profiling_table_suffix="{{ profiling_output_profile_table_suffix }}",
     ),
     algorithm_config=AlgorithmConfig(
-        num_quantiles=4,
-        min_label_su=0.0,
+        num_quantiles=30,
+        min_label_su={{ algorithm_min_su }},
         second_filter_early_stopping=3,
         raise_if_any_table_fail_load=True,
         raise_if_any_table_fail_join=True,
