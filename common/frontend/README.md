@@ -39,17 +39,24 @@
 [Switcher](#switcher) |
 [Tabs](#tabs) |
 [TextInput](#textinput) |
-[ToolTips](#tooltips)
+[ToolTips](#tooltips)  |
+[Textarea](#Textarea)  |
+[Verify](#Verify)  |
+[Upload](#Upload)  |
+[SingleFileUpload](#SingleFileUpload)  |
+[ForwardBackwardButtonGroup](#ForwardBackwardButtonGroup)
+
 
 #### AlertPopup
 
 ---
 
 `props`: config、isOpen
-  * 初始化: config(object)，包含2個key
-    * title(string): 標題
-    * description(string): 內容
-  * 狀態: isOpen(boolean)
+  * 初始化:
+    * config(object):
+      * title(string): 標題。
+      * description(string): 內容。
+  * 狀態:
     * isOpen: 用來控制該元件目前的狀態。
 
 `emits`: confirm(string)、cancel(string)
@@ -95,13 +102,14 @@ const cancel = (val: string) => {
 ---
 
 `props`: config、isDisabled
-  * 初始化: config(object)，包含3個key
-    * buttonType(string): primary、secondary、alert、ghost
-    * buttonText(string): 按鈕文字
-    * isNormalSize(boolean): 預設為正常尺寸
-  * 狀態: isDisabled(boolean)
+  * 初始化:
+    * config(object):
+      * buttonType(string): primary、secondary、alert、ghost(目前種類)。
+      * buttonText(string): 按鈕文字。
+      * isNormalSize(boolean): 預設為正常尺寸。
+  * 狀態:
     * isDisabled: 決定button目前的狀態。
-  * 新增按鈕種類: 可在tailwindCSSCommonConfig中新增自訂色碼，並且在該元件中用@apply封裝該種類的樣式。
+  * 新增按鈕種類: 可在tailwind.config中新增自訂色碼、或使用tailwind預設色碼，並在元件內部動態class中新增種類。
 `NamedSlot`: #icon，可決定是否為有icon的按鈕。
 
 `運作邏輯`: 給予指定參數初始化，並能用狀態值控制元件是否可用。
@@ -135,13 +143,14 @@ const isDisabled = ref<boolean>(false)
 
 ---
 
-`props`: name、isDisabled
-  * 初始化: name(string)
-    * name: 為checkbox的name。
-  * 狀態: isDisabled(boolean)
+`props`: name、defVal、isDisabled
+  * 初始化:
+    * name(string): 為checkbox的name。
+    * defVal(boolean): 初始默認狀態。
+  * 狀態:
     * isDisabled: 決定checkbox目前狀態。
 
-`emits`: isChecked(boolean)
+`emits`: isChecked(boolean)。
 
 `運作邏輯`: 給予指定參數初始化，並能用狀態值控制元件是否可用，且能在該元件狀態變化時在父元件拿到當前變化值。
 
@@ -151,6 +160,7 @@ const isDisabled = ref<boolean>(false)
   <Checkbox
     :name="name"
     :isDisabled="isDisabled"
+    :defVal="defState"
     @isChecked="getCheckBoxState"
   />
 
@@ -162,6 +172,7 @@ import { Checkbox } from 'common/frontend/src/components'
 
 const name = "your checkbox name"
 const isDisabled = ref<boolean>(false)
+const defState = ref<boolean>(true) 
 
 const getCheckBoxState = (val: boolean) => {
   // do something
@@ -177,10 +188,11 @@ const getCheckBoxState = (val: boolean) => {
 ---
 
 `props`: list
-  * 初始化: list(array)，為dropdown的選項內容，每個選項為一個包含3個key的物件，分別為id、name、unavailable
-    * id(number): 選項id
-    * name(string): 選項名稱
-    * unavailable(boolean): 是否可用
+  * 初始化:
+    * list(array[{}]):
+      * id(number): 選項id。
+      * name(string): 選項名稱。
+      * unavailable(boolean): 是否可用。
 
 `emits`: changed(string)
 
@@ -222,8 +234,8 @@ const changed = (val: string) => {
 ---
 
 `props`: iconName
-  * 初始化: iconName(string)
-    * iconName: 決定icon的類型(總共提供5種分別為notStart、inProgress、done、download、upload)。
+  * 初始化:
+    * iconName(string): 決定icon的類型(總共提供5種分別為notStart、inProgress、done、download、upload)。
   * 新增icon種類: 在assets/img下新增該icon，並在index.ts中import該icon並export出去，接著在Icon元件中import該icon。
 
 `運作邏輯`: 給予指定參數初始化。
@@ -248,8 +260,8 @@ const iconName = "your icon type"
 ---
 
 `props`: isVisible
-  * 狀態: isVisible(boolean)
-    * isVisible: 決定目前元件狀態。
+  * 狀態:
+    * isVisible(boolean): 決定目前元件狀態。
 
 `運作邏輯`: 給予狀態值決定該元件狀態。
 
@@ -273,13 +285,17 @@ const isVisible = ref<boolean>(false)
 
 ---
 
-`props`: config、isDisabled
-  * 初始化: config(object)，包含3個key
-    * min(number): 最小限值
-    * max(number): 最大限值
-    * step(number): 累進值
-  * 狀態: isDisabled(Boolean)
-    * isDisabled: 決定目前元件狀態。
+`props`: config、isDisabled、defVal、isError、errorMessage
+  * 初始化:
+    * config(object):
+      * min(number): 最小限值。
+      * max(number): 最大限值。
+      * step(number): 累進值。
+    * defVal(number): 默認值。
+  * 狀態:
+    * isDisabled(boolean): 決定目前元件狀態。
+    * isError(boolean): 元件驗證結果。
+    * errorMessage(string): 元件驗證錯誤內容。
 
 `emits`: changed(number)
 
@@ -290,8 +306,11 @@ const isVisible = ref<boolean>(false)
 <template>
   <NumberInput
     :config="config"
+    :defVal="defVal"
     :isDisabled="isDisabled"
-    @changed=""
+    :isError="isError"
+    :errorMessage="errorMessage"
+    @changed="changed"
   />
 
 </template>
@@ -305,7 +324,11 @@ const config = {
   max: 100,
   step: 1
 }
+
 const isDisabled = ref<boolean>(false)
+const defVal = ref<number>(100)
+const isError = ref<boolean>(false)
+const errorMessage = ref<string>("")
 
 const changed = (val: number) => {
   // do something
@@ -320,10 +343,10 @@ const changed = (val: number) => {
 ---
 
 `props`: progressNumber、isShowNumber
-  * 初始化: progressNumber(number)
-    * progressNumber: 當前進度數字。
-  * 狀態: isShowNumber(boolean)
-    * isShowNumber: 是否顯示進度數字。
+  * 初始化:
+    * progressNumber(number): 當前進度數字。
+  * 狀態:
+    * isShowNumber(boolean): 是否顯示進度數字。
 
 `運作邏輯`: 給予指定參數初始化，並能用狀態值決定是否顯示當前進度數字。
 
@@ -353,12 +376,13 @@ const isShowNumber = ref<boolean>(false)
 ---
 
 `props`: config、isEnabled
-  * 初始化: config(object)，包含3個key
-    * min(number): 最小限值
-    * max(number): 最大限值
-    * step(number): 累進值
-  * 狀態: isEnabled(boolean)
-    * isEnabled: 決定目前元件狀態。
+  * 初始化:
+    * config(object):
+      * min(number): 最小限值。
+      * max(number): 最大限值。
+      * step(number): 累進值。
+  * 狀態:
+    * isEnabled(boolean): 決定目前元件狀態。
 
 `emits`: changed(number)
 
@@ -399,10 +423,10 @@ const changed = (val: number) => {
 ---
 
 `props`: numSteps、curStep、direction
-  * 初始化: numSteps、curStep、direction
-    * numSteps(number): 總共步驟
-    * curStep(number): 當前步驟
-    * direction(string): 元件內容的排列方向(有horizontal、vertical兩種類別)，預設為vertical
+  * 初始化:
+    * numSteps(number): 總共步驟。
+    * curStep(number): 當前步驟。
+    * direction(string): 元件內容的排列方向(有horizontal、vertical兩種類別)，預設為vertical。
 
 `運作邏輯`: 給予指定參數初始化物件並顯示當前步驟狀態。
 
@@ -433,19 +457,26 @@ const direction = ref<string>("your direction type")
 
 ---
 
-`props`: isDisabled
+`props`: config、isDisabled、defVal
+  * 初始化:
+    * config(object):
+      * errorText(string): 錯誤提示文字。
+    * defVal(boolean): 默認值。
   * 狀態: isDisabled(boolean)
     * isDisabled: 決定目前元件狀態。
+  
 
 `emits`: changed(boolean)
 
-`運作邏輯`: 可控制元件狀態，並能在該元件狀態變化時在父元件拿到當前變化值。
+`運作邏輯`: 給予指定參數初始化，可控制元件狀態，並能在該元件狀態變化時在父元件拿到當前變化值。
 
 `example:`
 ```vue
 <template>
   <Switcher
+    :config="config"
     :isDisabled="isDisabled"
+    :defVal="defVal"
     @changed="changed"
   />
 
@@ -455,7 +486,11 @@ const direction = ref<string>("your direction type")
 import { ref } from 'vue'
 import { Switcher } from 'common/frontend/src/components'
 
+const config = reactive({
+  errorText: "error!!!"
+})
 const isDisabled = ref<boolean>(false)
+const defVal = ref<boolean>(false)
 
 const changed = (val: boolean) => {
   // do something
@@ -470,8 +505,8 @@ const changed = (val: boolean) => {
 ---
 
 `props`: tabList
-  * 初始化: tabList(array)
-    * tabList: 包含所有tab的名稱
+  * 初始化:
+    * tabList(array): 包含所有tab的名稱。
 
 `NamedSlot`: #{n}，依據tabList長度決定有幾個插槽，根據數字對應。
 
@@ -511,14 +546,15 @@ const tabList = [
 
 ---
 
-`props`: config、isDisabled
-  * 初始化: config(object)，包含4個key
-    * inputGroupTitle(string): 該群組名稱
-    * errorText(string): 錯誤顯示內容
-    * placeholder(string): 提示內容
-    * validator(function): 定義該元件驗證的方式
-  * 狀態: isDisabled(boolean)
-    * isDisabled: 決定目前元件狀態。
+`props`: config、isDisabled、defVal、isError、errorMessage
+  * 初始化:
+    * config(object):
+      * placeholder(string): 提示內容。
+    * defVal(string): 默認值。
+  * 狀態:
+    * isDisabled(boolean): 決定目前元件狀態。
+    * isError(boolean): 元件驗證結果。
+    * errorMessage(string): 錯誤顯示內容。
 
 `emits`: changed(string)
 
@@ -529,7 +565,10 @@ const tabList = [
 <template>
   <TextInput
     :config="config"
+    :defVal="defVal"
     :isDisabled="isDisabled"
+    :isError="isError"
+    :errorMessage="errorMessage"
     @changed="changed"
   />
 
@@ -540,14 +579,12 @@ import { ref } from 'vue'
 import { TextInput } from 'common/frontend/src/components'
 
 const config = {
-  inputGroupTitle: "your title name",
-  errorText: "your error text",
   placeholder: "your placeholder",
-  validator: () => {
-    // do something
-  }
 }
 const isDisabled = ref<boolean>(false)
+const defVal = ref<string>("Hello TextInput")
+const isError = ref<boolean>(false)
+const errorMessage = ref<string>("")
 
 const changed = (val: string) => {
   // do something
@@ -584,3 +621,239 @@ import { ToolTips } from 'common/frontend/src/components'
 
 </script>
 ```
+<br/>
+
+#### Textarea
+
+---
+
+`props`: config、isDisabled、defVal、isError、errorMessage
+  * 初始化:
+    * config(object): 
+      * placeholder(string): 提示內容。
+    * defVal(string): 默認值。
+  * 狀態:
+    * isDisabled(boolean): 決定目前元件狀態。
+    * isError(boolean): 元件驗證結果。
+    * errorMessage(string): 錯誤顯示內容。
+
+`emits`: changed(string)
+
+`運作邏輯`: 給予指定參數初始化，並能在該元件狀態變化時在父元件拿到當前變化值。
+
+`example:`
+```vue
+<template>
+  <Textarea
+    :config="config"
+    :defVal="defVal"
+    :isDisabled="isDisabled"
+    :isError="isError"
+    :errorMessage="errorMessage"
+    @changed="changed"
+  />
+
+</template>
+
+<script lang="ts" setup>
+import { ref } from 'vue'
+import { Textarea } from 'common/frontend/src/components'
+
+const config = {
+  placeholder: "your placeholder",
+}
+const isDisabled = ref<boolean>(false)
+const defVal = ref<string>("Hello Textarea")
+const isError = ref<boolean>(false)
+const errorMessage = ref<string>("")
+
+const changed = (val: string) => {
+  // do something
+}
+
+</script>
+```
+<br/>
+
+#### Verify
+
+---
+
+`運作邏輯`: 在元件身上掛上class去操作或是使用router path的方式去控制。
+
+`example:`
+```vue
+<template>
+  <Verify class="hidden" :class="{ 'verify': isVerify }"/>
+</template>
+
+<script lang="ts" setup>
+import { ref } from 'vue'
+import { Verify } from 'common/frontend/src/components'
+
+const isVerify = ref<boolean>(false)
+
+</script>
+
+<style>
+.hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.verify {
+  opacity: 1;
+  visibility: visible;
+}
+
+</style>
+```
+<br/>
+
+#### Upload
+
+---
+
+`props`: postAction、putAction、multiple、maximum、accept、extensions
+  * 初始化:
+    * postAction(string): 上傳的url。
+    * putAction(string): 上傳的url(put優先)。
+    * multiple(boolean): 是否允許多個文件上傳。
+    * maximum(number): 最大文件數。
+    * accept(string): 接受的內容。
+    * extensions(string || regExp || array): 上傳檔案的後綴。
+  * 更多細節配置請參閱文件: [vue-upload-component](https://lian-yue.github.io/vue-upload-component/#/zh-cn/documents)
+
+`emits`: changed(string)
+
+`運作邏輯`: 依據需求設定該元件接受的上傳配置。
+
+`example:`
+```vue
+<template>
+  <Upload
+    :postAction="postAction"
+    :putAction="putAction"
+    :multiple="multiple"
+    :maximum="maximum"
+    :accept="accept"
+    :extensions="stringTypeExtensions"
+  />
+
+</template>
+
+<script lang="ts" setup>
+import { ref, reactive } from 'vue'
+import { Upload } from 'common/frontend/src/components'
+
+const postAction = ref<string>("upload/post.php")
+const putAction = ref<string>("upload/put.php")
+const accept = ref<string>("image/png,image/gif,image/jpeg,image/webp")
+const multiple = ref<boolean>(false)
+const maximum = ref<number>(10)
+
+const stringTypeExtensions = ref<string>("jpg,gif,png,webp")
+const regExpTypeExtensions = ref<regExp>("/\.(gif|jpe?g|png|webp)$/i")
+const arrayTypeExtensions = reactive<array>(["jpg", "gif", "png", "webp"])
+
+</script>
+```
+<br/>
+
+#### SingleFileUpload
+
+---
+
+`props`: name、formLabel、postAction、acceptFileFormat、extensions、classes、outputFile、onInputFilter、onTriggerUpload
+  * 初始化:
+    * name(string)?: input name屬性。
+    * formLabel(string)?: 上傳的url。
+    * postAction(string)?: 上傳的url(put優先)。
+    * acceptFileFormat(string)?: 接受的內容。
+    * extensions(string)?: 上傳檔案的後綴。
+    * classes(Array(string) | undefined)?: icon的class。
+    * onInputFile((...args: any[]) => any): 詳閱下方文件連結。
+    * onInputFilter((...args: any[]) => any): 詳閱下方文件連結。
+    * onTriggerUpload((files: any, instance: any) => any)?: 自訂的上傳方式(最高優先度)。
+  * 更多細節配置請參閱文件: [vue-upload-component](https://lian-yue.github.io/vue-upload-component/#/zh-cn/documents)
+
+`運作邏輯`: 依據需求設定該元件接受的上傳配置。
+
+`example:`
+```vue
+<template>
+  <SingleFileUpload
+    :formLabel="formLabel"
+    :extensions="extensions"
+    :onInputFile="onInputFile"
+    :onInputFilter="onInputFilter"
+    :onTriggerUpload="onTriggerUpload"
+  />
+
+</template>
+
+<script lang="ts" setup>
+import { ref } from 'vue'
+import { SingleFileUpload } from 'common/frontend/src/components'
+
+const formLabel = ref<string>("選擇之前的檔案")
+const extensions = ref<string>("py")
+const onInputFile = () => {
+  // do something
+}
+const onInputFilter = () => {
+  // do something
+}
+const onTriggerUpload = () => {
+  // do something
+}
+
+
+</script>
+```
+<br/>
+
+
+#### ForwardBackwardButtonGroup
+
+---
+
+`props`: isBackwardEnabled、isForwardEnabled
+  * isBackwardEnabled(boolean): 是否能退後。
+  * isForwardEnabled(boolean): 是否能前進。
+
+`emits`: backwardTriggered、fowardTriggered
+  * backwardTriggered(string): 觸發事件類型(backward)。
+  * fowardTriggered(string): 觸發事件類型(forward)。
+
+`運作邏輯`: 將觸發的事件emits出去交由外面邏輯控制該元件是否能切換頁面。
+
+`example:`
+```vue
+<template>
+  <ForwardBackwardButtonGroup
+    :isBackwardEnabled="isBackwardEnabled"
+    :isForwardEnabled="isForwardEnabled"
+    @backwardTriggered="backwardTriggered"
+    @fowardTriggered="fowardTriggered"
+  />
+
+</template>
+
+<script lang="ts" setup>
+import { ref } from 'vue'
+import { ForwardBackwardButtonGroup } from 'common/frontend/src/components'
+
+const isBackwardEnabled = ref<boolean>(false)
+const isForwardEnabled = ref<boolean>(true)
+const backwardTriggered = () => {
+  // do something
+}
+const fowardTriggered = () => {
+  // do something
+}
+
+
+</script>
+```
+<br/>
