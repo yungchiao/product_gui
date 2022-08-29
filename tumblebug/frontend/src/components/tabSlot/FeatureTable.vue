@@ -19,10 +19,10 @@
         <p class="font-normal text-gray-500	text-sm">是否使用已存在的 Profiling table 作為參照，若設定為 True 則使用 他人/自己 過去所計算的 profiling table 資訊，加快 Tumblebug 運 算速度</p>
       </div>
       <Switcher 
-      :config="useProfilingTableConfig"
-      :defVal="tumblebug.viewData.profilingIsEnabled"
-      @changed="tumblebug.setProfilingIsEnabled"
-       />
+        :config="useProfilingTableConfig"
+        :defVal="tumblebug.viewData.profilingIsEnabled"
+        @changed="tumblebug.setProfilingIsEnabled"
+      />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
@@ -32,11 +32,11 @@
         <p class="font-normal text-gray-500	text-sm">彙整與統計指標輸出的目標資料庫</p>
       </div>
       <Textarea 
-      :config="outputDBConfig" 
-      :defVal="tumblebug.viewData.profilingOutputDbName"
-      @changed="tumblebug.setProfilingOutputDbName"
-      :isError="tumblebug.errors.profilingOutputDbName.isError"
-      :errorMessage="tumblebug.errors.profilingOutputDbName.errorRes"
+        :config="outputDBConfig" 
+        :defVal="tumblebug.viewData.profilingOutputDbName"
+        @changed="tumblebug.setProfilingOutputDbName"
+        :isError="tumblebug.errors.profilingOutputDbName.isError"
+        :errorMessage="tumblebug.errors.profilingOutputDbName.errorRes"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -47,11 +47,11 @@
         <p class="font-normal text-gray-500	text-sm">設定 profiling table 前贅字，會影響 profiling table 搜尋結果， 不建議一般使用者改動</p>
       </div>
       <Textarea 
-      :config="tablePrefixConfig"
-      :defVal="tumblebug.viewData.profilingTablePrefix" 
-      @changed="tumblebug.setProfilingTablePrefix"
-      :isError="tumblebug.errors.profilingTablePrefix.isError"
-      :errorMessage="tumblebug.errors.profilingTablePrefix.errorRes"
+        :config="tablePrefixConfig"
+        :defVal="tumblebug.viewData.profilingTablePrefix" 
+        @changed="tumblebug.setProfilingTablePrefix"
+        :isError="tumblebug.errors.profilingTablePrefix.isError"
+        :errorMessage="tumblebug.errors.profilingTablePrefix.errorRes"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -62,11 +62,11 @@
         <p class="font-normal text-gray-500	text-sm">統計指標資料表名稱的後綴</p>
       </div>
       <Textarea 
-      :config="tableSuffixConfig"
-      :defVal="tumblebug.viewData.profilingOutputTableSuffix"
-      @changed="tumblebug.setProfilingOutputTableSuffix"
-      :isError="tumblebug.errors.profilingOutputTableSuffix.isError"
-      :errorMessage="tumblebug.errors.profilingOutputTableSuffix.errorRes"
+        :config="tableSuffixConfig"
+        :defVal="tumblebug.viewData.profilingOutputTableSuffix"
+        @changed="tumblebug.setProfilingOutputTableSuffix"
+        :isError="tumblebug.errors.profilingOutputTableSuffix.isError"
+        :errorMessage="tumblebug.errors.profilingOutputTableSuffix.errorRes"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -77,9 +77,9 @@
         <p class="font-normal text-gray-500	text-sm">除了現有的統計指標資訊，是否還計算新的資訊, 如果要, 會花費多一點時間, 但會獲得更多資訊</p>
       </div>
       <Switcher 
-      :config="collectInfoConfig"
-      :defVal="tumblebug.viewData.profilingIsCollectinNewProfiles"
-      @changed="tumblebug.setProfilingIsCollectinNewProfiles" />
+        :config="collectInfoConfig"
+        :defVal="tumblebug.viewData.profilingIsCollectinNewProfiles"
+        @changed="tumblebug.setProfilingIsCollectinNewProfiles" />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
@@ -89,12 +89,12 @@
         <p class="font-normal text-gray-500	text-sm">欲使用的參照表，如為 None 則使用所有具有特定前贅字的 profiling table。例如：‘btmp_cmd.tb_profiling_user1’, ‘btmp_cmd.tb_profiling_user2’，則使用這兩張 profiling 表格</p>
       </div>
       <Textarea 
-      :config="referenceTablesConfig"
-      :defVal="tumblebug.viewData.profilingRefTables"
-      @changed="tumblebug.setProfilingRefTables"
-      :isError="tumblebug.errors.profilingRefTables.isError"
-      :errorMessage="tumblebug.errors.profilingRefTables.errorRes"
-       />
+        :config="referenceTablesConfig"
+        :defVal="tumblebug.viewData.profilingRefTables"
+        @changed="tumblebug.setProfilingRefTables"
+        :isError="tumblebug.errors.profilingRefTables.isError"
+        :errorMessage="tumblebug.errors.profilingRefTables.errorRes"
+      />
     </div>
   </div>
 
@@ -159,7 +159,7 @@
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
     <div class="flex items-center w-full">
-      <div class="w-1/2">
+      <div class="w-1/2 mr-6">
         <p class="font-medium text-gray-700	text-sm">分散運行時，每組最大資料表數</p>
         <p class="font-normal text-gray-500	text-sm pr-2">特徵篩選時每組最大的資料表數量，預設值為 20，最低為 1. Tumblebug 進行特徵篩 選時會透過分組執行的方式進行加速，但每組資料表過多可能導致記憶體不足 (OOM)，若頻繁發生 OOM 問題，可以試著降低該數值，但可能因此增加運算 時間</p>
       </div>
@@ -184,7 +184,7 @@
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
     <div class="flex items-center w-full">
-      <div class="w-1/2">
+      <div class="w-1/2 mr-6">
         <p class="font-medium text-gray-700	text-sm">日期資料 空值比率</p>
         <p class="font-normal text-gray-500	text-sm">若超過設定比率空值，該欄位會被 Tumblebug 濾掉</p>
       </div>
@@ -200,7 +200,7 @@
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
     <div class="flex items-center w-full">
-      <div class="w-1/2">
+      <div class="w-1/2 mr-6">
         <p class="font-medium text-gray-700	text-sm">時間資料 空值比率</p>
         <p class="font-normal text-gray-500	text-sm">若超過設定比率空值，該欄位會被 Tumblebug 濾掉</p>
       </div>
@@ -216,7 +216,7 @@
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
     <div class="flex items-center w-full">
-      <div class="w-1/2">
+      <div class="w-1/2 mr-6">
         <p class="font-medium text-gray-700	text-sm">數值資料 空值比率</p>
         <p class="font-normal text-gray-500	text-sm">若超過設定比率空值，該欄位會被 Tumblebug 濾掉</p>
       </div>
@@ -232,7 +232,7 @@
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
     <div class="flex items-center w-full">
-      <div class="w-1/2">
+      <div class="w-1/2 mr-6">
         <p class="font-medium text-gray-700	text-sm">布林資料 空值比率</p>
         <p class="font-normal text-gray-500	text-sm">若超過設定比率空值，該欄位會被 Tumblebug 濾掉</p>
       </div>
@@ -248,7 +248,7 @@
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
     <div class="flex items-center w-full">
-      <div class="w-1/2">
+      <div class="w-1/2 mr-6">
         <p class="font-medium text-gray-700	text-sm">類別資料 空值比率</p>
         <p class="font-normal text-gray-500	text-sm">若超過設定比率空值，該欄位會被 Tumblebug 濾掉</p>
       </div>
@@ -265,7 +265,7 @@
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
     <div class="flex items-center w-full">
-      <div class="w-1/2">
+      <div class="w-1/2 mr-6">
         <p class="font-medium text-gray-700	text-sm">類別資料 最大相異值數量</p>
         <p class="font-normal text-gray-500	text-sm">太多相異值會被濾掉</p>
       </div>
@@ -282,7 +282,7 @@
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
     <div class="flex items-center w-full">
-      <div class="w-1/2">
+      <div class="w-1/2 mr-6">
         <p class="font-medium text-gray-700	text-sm">類別資料 最大相異值比率</p>
         <p class="font-normal text-gray-500	text-sm">相異值比率太高會被濾掉</p>
       </div>
@@ -461,10 +461,3 @@ const referenceTablesConfig = reactive({
 
 
 </script>
-
-<style scoped>
-.featureTableWrapper {
-  @apply flex flex-col;
-}
-
-</style>
