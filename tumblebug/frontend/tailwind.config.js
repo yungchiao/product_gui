@@ -11,6 +11,9 @@ module.exports = {
         
         // workaround: 放在 extend.colors 確保 vite 會把 color selector 輸出
         extend: {
+            maxHeight: {
+                "642px": "642px"
+            },
             colors: {
                 transparent: 'transparent', // FIXME: not working 
                 current: 'currentColor', // FIXME: not working
