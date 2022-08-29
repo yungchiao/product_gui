@@ -1,6 +1,12 @@
+
 export type ErrorDetail = {
   isError: boolean,
   errorRes: string
+}
+
+export type NumberRange = {
+  min: number,
+  max: number
 }
 
 export interface Validator {
@@ -10,7 +16,18 @@ export interface Validator {
   validate(val: any): Array<ErrorDetail>; // TODO: can be generator function
 }
 
-const PASS: Array<ErrorDetail> = [];
+export interface NumberRangeValidator{
+  /**
+   * 驗證數字的範圍是否合法
+   * @param val value to be validated
+   * @param range a particular range to be test with
+   */
+  validate(val:number, range: NumberRange ):Array<ErrorDetail>;
+}
+/**
+ * returns a empty list to represent a valid result
+ */
+const PASS = ():Array<ErrorDetail> => [] ;
 
 /**
  * 一般用途的「必填欄位」validator.
@@ -21,7 +38,7 @@ class RequiredFieldValiator implements Validator {
       return [{ isError: true, errorRes: "必填欄位" }]
     }
 
-    return PASS;
+    return PASS();
 
   }
 }
@@ -35,7 +52,7 @@ class SparkRamDriver implements Validator {
     if (hasError && len > 0) {
       return [{ isError: true, errorRes: "記憶體數量不正確, 請輸入 2GB, 0.5GB, 128MB" }];
     }
-    return PASS;
+    return PASS();
   }
 }
 
@@ -49,7 +66,7 @@ class SparkRamExecutor implements Validator {
     if (hasError && len > 0) {
       return [{ isError: true, errorRes: "記憶體數量不正確, 請輸入 2GB, 0.5GB, 128MB" }];
     }
-    return PASS;
+    return PASS();
   }
 }
 
@@ -77,7 +94,7 @@ class LabelColName implements Validator {
     if (hasError && len > 0) {
       return [{ isError: true, errorRes: "欄位名稱不合理, 請輸入英文、數字、底線符號(_)" }];
     }
-    return PASS;
+    return PASS();
   }
 }
 
@@ -90,7 +107,7 @@ class LabelTimeColName implements Validator {
     if (hasError && len > 0) {
       return [{ isError: true, errorRes: "欄位名稱不合理, 請輸入英文、數字、底線符號(_)" }];
     }
-    return PASS;
+    return PASS();
   }
 }
 
@@ -104,7 +121,7 @@ class LabelFieldName implements Validator {
     if (hasError && len > 0) {
       return [{ isError: true, errorRes: "欄位名稱不合理" }]
     }
-    return PASS;
+    return PASS();
   }
 }
 
@@ -117,7 +134,7 @@ class DatabaseName implements Validator {
     if (hasError && len > 0) {
       return [{ isError: true, errorRes: "資料庫名稱不合理" }];
     }
-    return PASS;
+    return PASS();
   }
 }
 
@@ -130,7 +147,7 @@ class FeatureIncluded implements Validator {
     if (hasError && len > 0) {
       return [{ isError: true, errorRes: "欄位不合理" }]
     }
-    return PASS;
+    return PASS();
   }
 }
 
@@ -143,7 +160,7 @@ class TableList implements Validator {
     if (hasError && len > 0) {
       return [{ isError: true, errorRes: "欄位不合理" }];
     }
-    return PASS;
+    return PASS();
   }
 }
 
@@ -156,7 +173,7 @@ class KeyTableName implements Validator {
     if (hasError && len > 0) {
       return [{ isError: true, errorRes: "資料表名稱不合理" }];
     }
-    return PASS;
+    return PASS();
   }
 }
 
@@ -169,7 +186,7 @@ class KeyIdCol implements Validator {
     if (hasError && len > 0) {
       return [{ isError: true, errorRes: "ID 欄位不合理" }];
     }
-    return PASS;
+    return PASS();
   }
 }
 
@@ -182,7 +199,7 @@ class KeyTimeCol implements Validator {
     if (hasError && len > 0) {
       return [{ isError: true, errorRes: "時間欄位不合理" }]
     }
-    return PASS;
+    return PASS();
   }
 }
 
@@ -198,7 +215,7 @@ class CompareDataIsSame implements Validator {
     if (hasSameVal && val !== "" && compareVal !== "") {
       return [{ isError: true, errorRes: "不應該有重複的值" }];
     }
-    return PASS;
+    return PASS();
   }
 }
 
@@ -239,18 +256,52 @@ class CommonNumberValidator implements Validator {
       return [{ isError: true, errorRes: "不合法的數字" }]
     }
 
-    return PASS;
+    return PASS();
   }
+
 }
 
+class CommonNumberRangeValidator implements NumberRangeValidator{
 
-const getValidator = (name: string): Validator => {
+
+  private _range: NumberRange;
+  constructor(range:NumberRange){
+    this._range = range;
+  }
+
+  public validate(val:number):Array<ErrorDetail>{
+    const common:CommonNumberValidator = new CommonNumberValidator();
+    let errors = common.validate(val);
+
+      
+    if( val < this._range.min ){
+      errors.push({isError: true, errorRes: `數字不合法, 最小是 ${this._range.min}`});
+    }
+    
+    if( val > this._range.max){
+      errors.push({isError: true, errorRes: `數字不合法, 最大是 ${this._range.max}`});
+    }
+
+    return errors;
+  }
+
+}
+
+/**
+ * Factory method. Gets the validator instance.
+ * @param name name of the target you would like to validate
+ * @param args additional properties for the validation rules
+ */
+const getValidator = (name: string, args: any = null): Validator => {
   switch (name) {
     case "RequiredField":
       return new RequiredFieldValiator();
-    case "CpuCoreNumber":
     case "CommonNumber":
-      return new CommonNumberValidator();
+        return new CommonNumberValidator();
+    case "CpuCoreNumber":
+    case "NumExecutors":
+    case "NumberRange":
+      return new CommonNumberRangeValidator(args as NumberRange);
     case "SparkRamDriver":
       return new SparkRamDriver()
     case "SparkRamExecutor":
