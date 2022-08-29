@@ -13,7 +13,7 @@
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-    <div class="flex items-start w-full">
+    <div class="flex items-center w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm"><BookmarkAltIcon class="w-4 h-4 inline text-product-500"/> 標籤資料表的名稱 </p>
         <p class="font-normal text-gray-500	text-sm">環境中資料表的全名，需要包含資料庫的名字</p>
@@ -29,7 +29,7 @@
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-    <div class="flex items-start w-full">
+    <div class="flex items-center w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm mb-0.5"><BookmarkAltIcon class="w-4 h-4 inline text-product-500"/> 標籤欄位的名稱</p>
         <p class="font-normal text-gray-500	text-sm">目標資料集的標籤欄位，例如：”label”。欄位應只有 0 或 1 數值</p>
@@ -45,7 +45,7 @@
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-    <div class="flex items-start w-full">
+    <div class="flex items-center w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm mb-0.5"><BookmarkAltIcon class="w-4 h-4 inline text-product-500"/> 目標 ID 欄位名稱</p>
         <p class="font-normal text-gray-500	text-sm">蒐集資料需要的 id 欄位名稱，將以此欄位 join 資料，可為一個或多個， 例如：[“id_1”, “id_2”]。注意 Tumblebug 只會蒐集具有使用者設定 之 id 欄位的資料表
@@ -62,7 +62,7 @@
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-    <div class="flex items-start w-full">
+    <div class="flex items-center w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm mb-0.5"><BookmarkAltIcon class="w-4 h-4 inline text-product-500"/> 資料時間區間欄位的名稱</p>
         <p class="font-normal text-gray-500	text-sm">目標資料集標註時間區間 (partition) 的欄位名稱。例如：”yyyymm”</p>
@@ -79,7 +79,7 @@
 
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-    <div class="flex items-start w-full">
+    <div class="flex items-center w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm mb-0.5">特徵資料篩選抽樣比率</p>
         <p class="font-normal text-gray-500	text-sm">針對特徵篩選資料表的抽樣比率，範圍介於 (0, 1]，設定為 1 則不抽樣。 當資料量較大時，
@@ -96,7 +96,7 @@
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-    <div class="flex items-start w-full">
+    <div class="flex items-center w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm mb-0.5">正樣本抽樣比率</p>
         <p class="font-normal text-gray-500	text-sm">遇到資料不平衡 (Imbalanced Data) 問題時，可以針對特徵篩選資料表的
@@ -122,7 +122,7 @@
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-    <div class="flex items-start w-full">
+    <div class="flex items-center w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm mb-0.5"><BookmarkAltIcon class="w-4 h-4 inline text-product-500"/> 完整資料表名稱</p>
         <p class="font-normal text-gray-500	text-sm">進行特徵產表的目標資料表，須包含 DB 名稱。例如： ‘db1.my_table’。跟 Label Table 的設定相同</p>
@@ -138,7 +138,7 @@
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-    <div class="flex items-start w-full">
+    <div class="flex items-center w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm mb-0.5"><BookmarkAltIcon class="w-4 h-4 inline text-product-500"/> 目標 ID 欄位名稱</p>
         <p class="font-normal text-gray-500	text-sm">蒐集資料需要的 id 欄位名稱，將以此欄位 join 資料，可為一個或多個， 例如：[“id_1”, “id_2”]。跟 Label Table 的設定相同</p>
@@ -154,7 +154,7 @@
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-    <div class="flex items-start w-full">
+    <div class="flex items-center w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm mb-0.5"><BookmarkAltIcon class="w-4 h-4 inline text-product-500"/> 資料時間區間欄位的名稱</p>
         <p class="font-normal text-gray-500	text-sm">目標資料集標註時間區間 (partition) 的欄位名稱。例如：”yyyymm”。跟 Label Table 的設定相同</p>
