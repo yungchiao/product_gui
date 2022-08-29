@@ -15,7 +15,7 @@
 
     <div class="flex items-start w-full">
       <div class="w-1/2">
-        <p class="font-medium text-gray-700	text-sm"> 標籤資料表的名稱 <SunIcon class="w-4 h-4 inline"/></p>
+        <p class="font-medium text-gray-700	text-sm"><BookmarkAltIcon class="w-4 h-4 inline text-product-500"/> 標籤資料表的名稱 </p>
         <p class="font-normal text-gray-500	text-sm">環境中資料表的全名，需要包含資料庫的名字</p>
       </div>
       <Textarea
@@ -31,7 +31,7 @@
 
     <div class="flex items-start w-full">
       <div class="w-1/2">
-        <p class="font-medium text-gray-700	text-sm mb-0.5">標籤欄位的名稱</p>
+        <p class="font-medium text-gray-700	text-sm mb-0.5"><BookmarkAltIcon class="w-4 h-4 inline text-product-500"/> 標籤欄位的名稱</p>
         <p class="font-normal text-gray-500	text-sm">目標資料集的標籤欄位，例如：”label”。欄位應只有 0 或 1 數值</p>
       </div>
       <Textarea
@@ -47,7 +47,7 @@
 
     <div class="flex items-start w-full">
       <div class="w-1/2">
-        <p class="font-medium text-gray-700	text-sm mb-0.5">目標 ID 欄位名稱</p>
+        <p class="font-medium text-gray-700	text-sm mb-0.5"><BookmarkAltIcon class="w-4 h-4 inline text-product-500"/> 目標 ID 欄位名稱</p>
         <p class="font-normal text-gray-500	text-sm">蒐集資料需要的 id 欄位名稱，將以此欄位 join 資料，可為一個或多個， 例如：[“id_1”, “id_2”]。注意 Tumblebug 只會蒐集具有使用者設定 之 id 欄位的資料表
           用於聚合各種特中資料比的主要鍵之名稱，例如 customer_id 常用於銀行客戶的專案</p>
       </div>
@@ -64,7 +64,7 @@
 
     <div class="flex items-start w-full">
       <div class="w-1/2">
-        <p class="font-medium text-gray-700	text-sm mb-0.5">資料時間區間欄位的名稱</p>
+        <p class="font-medium text-gray-700	text-sm mb-0.5"><BookmarkAltIcon class="w-4 h-4 inline text-product-500"/> 資料時間區間欄位的名稱</p>
         <p class="font-normal text-gray-500	text-sm">目標資料集標註時間區間 (partition) 的欄位名稱。例如：”yyyymm”</p>
       </div>
       <Textarea
@@ -122,7 +122,7 @@
 
     <div class="flex items-start w-full">
       <div class="w-1/2">
-        <p class="font-medium text-gray-700	text-sm mb-0.5">完整資料表名稱</p>
+        <p class="font-medium text-gray-700	text-sm mb-0.5"><BookmarkAltIcon class="w-4 h-4 inline text-product-500"/> 完整資料表名稱</p>
         <p class="font-normal text-gray-500	text-sm">進行特徵產表的目標資料表，須包含 DB 名稱。例如： ‘db1.my_table’。跟 Label Table 的設定相同</p>
       </div>
       <Textarea
@@ -138,7 +138,7 @@
 
     <div class="flex items-start w-full">
       <div class="w-1/2">
-        <p class="font-medium text-gray-700	text-sm mb-0.5">目標 ID 欄位名稱</p>
+        <p class="font-medium text-gray-700	text-sm mb-0.5"><BookmarkAltIcon class="w-4 h-4 inline text-product-500"/> 目標 ID 欄位名稱</p>
         <p class="font-normal text-gray-500	text-sm">蒐集資料需要的 id 欄位名稱，將以此欄位 join 資料，可為一個或多個， 例如：[“id_1”, “id_2”]。跟 Label Table 的設定相同</p>
       </div>
       <Textarea
@@ -154,7 +154,7 @@
 
     <div class="flex items-start w-full">
       <div class="w-1/2">
-        <p class="font-medium text-gray-700	text-sm mb-0.5">資料時間區間欄位的名稱</p>
+        <p class="font-medium text-gray-700	text-sm mb-0.5"><BookmarkAltIcon class="w-4 h-4 inline text-product-500"/> 資料時間區間欄位的名稱</p>
         <p class="font-normal text-gray-500	text-sm">目標資料集標註時間區間 (partition) 的欄位名稱。例如：”yyyymm”。跟 Label Table 的設定相同</p>
       </div>
       <Textarea
@@ -180,7 +180,7 @@ import {
 } from '../../../../../common/frontend/src/components'
 
 import { useTumblebugStore } from '../../store'
-import { SunIcon } from '@heroicons/vue/outline'
+import { SunIcon, BookmarkAltIcon } from '@heroicons/vue/outline'
 
 
 const tumblebug = useTumblebugStore()
