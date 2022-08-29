@@ -183,7 +183,6 @@ class TestTbCodeParsing:
         assert next(lookup("spark.executor.memory", m)) == "2GB"
         assert next(lookup("spark.executor.cores", m)) == "1"
         assert next(lookup("spark.dynamicAllocation.enabled", m)) == True
-        assert next(lookup("appName", m)) == "foobar"
         assert next(lookup("full_table_name", m)) == "default.label_table1"
         assert next(lookup("upperbound_of_null_percentage_on_date_type", m)) == 0.94
 

@@ -15,7 +15,7 @@
 
     <div class="flex items-start w-full">
       <div class="w-1/2">
-        <p class="font-medium text-gray-700	text-sm">標籤資料表的名稱</p>
+        <p class="font-medium text-gray-700	text-sm"> 標籤資料表的名稱 <SunIcon class="w-4 h-4 inline"/></p>
         <p class="font-normal text-gray-500	text-sm">環境中資料表的全名，需要包含資料庫的名字</p>
       </div>
       <Textarea
@@ -180,7 +180,8 @@ import {
 } from '../../../../../common/frontend/src/components'
 
 import { useTumblebugStore } from '../../store'
-import getValidator from '../../../../../common/frontend/src/validator'
+import { SunIcon } from '@heroicons/vue/outline'
+
 
 const tumblebug = useTumblebugStore()
 
@@ -212,11 +213,10 @@ const keyTimeColConfig = reactive({
   // }
 })
 
-// const keyTableName = computed(() => tumblebug.viewData.keyTableName)
-// const keyIdCol = computed(() => tumblebug.viewData.keyIdCol)
-// const keyTimeCol = computed(() => tumblebug.viewData.keyTimeCol)
 
-const keyTableNameDisabled = ref<boolean>(false)
+// FIXME: 統一變數的意義為 isEnabled , true == 可用; false  == 不可用
+// 現在這裡是 disabled == true == 不可用. 跟其他地方不統一
+const keyTableNameDisabled = ref<boolean>(true) // key table 會綁定 label table.
 const keyIdColDisabled = ref<boolean>(true); // key table 會綁定 label table. 
 const keyTimeColDisabled = ref<boolean>(true); // key table 會綁定 label table. 
 
