@@ -87,7 +87,7 @@ class LabelTableName implements Validator {
 
 class LabelColName implements Validator {
   public validate(val: any): Array<ErrorDetail> {
-    const verifyPattern = /^[a-z0-9_]+$/gi
+    const verifyPattern = /^(([a-z0-9_]+, )*)([a-z0-9_]+)$/gi
     const hasError = !verifyPattern.test(val)
     const len = val.length
 
