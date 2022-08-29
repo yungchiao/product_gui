@@ -28,7 +28,7 @@
 
     <div class="flex items-start w-full">
       <div class="w-1/2">
-        <p class="font-medium text-gray-700	text-sm">輸出資料庫名稱</p>
+        <p class="font-medium text-gray-700	text-sm"><BookmarkAltIcon class="w-4 h-4 inline text-product-500"/> 輸出資料庫名稱</p>
         <p class="font-normal text-gray-500	text-sm">彙整與統計指標輸出的目標資料庫</p>
       </div>
       <Textarea 
@@ -43,7 +43,7 @@
 
     <div class="flex items-start w-full">
       <div class="w-1/2">
-        <p class="font-medium text-gray-700	text-sm">資料表前綴</p>
+        <p class="font-medium text-gray-700	text-sm"><BookmarkAltIcon class="w-4 h-4 inline text-product-500"/> 資料表前綴</p>
         <p class="font-normal text-gray-500	text-sm">設定 profiling table 前贅字，會影響 profiling table 搜尋結果， 不建議一般使用者改動</p>
       </div>
       <Textarea 
@@ -58,7 +58,7 @@
 
     <div class="flex items-start w-full">
       <div class="w-1/2">
-        <p class="font-medium text-gray-700	text-sm">輸出資料表後綴</p>
+        <p class="font-medium text-gray-700	text-sm"><BookmarkAltIcon class="w-4 h-4 inline text-product-500"/> 輸出資料表後綴</p>
         <p class="font-normal text-gray-500	text-sm">統計指標資料表名稱的後綴</p>
       </div>
       <Textarea 
@@ -108,7 +108,7 @@
 
     <div class="flex items-start w-full">
       <div class="w-1/2">
-        <p class="font-medium text-gray-700	text-sm">要搜尋的資料庫</p>
+        <p class="font-medium text-gray-700	text-sm"><BookmarkAltIcon class="w-4 h-4 inline text-product-500"/> 要搜尋的資料庫</p>
         <p class="font-normal text-gray-500	text-sm">欲搜尋之資料庫 (DB) 列表，Tumblebug 只針對填入的資料庫進行搜尋</p>
       </div>
       <Textarea
@@ -294,6 +294,7 @@
 </template>
 
 <script lang="ts" setup>
+import { BookmarkAltIcon } from '@heroicons/vue/outline'
 import { ref, computed, reactive } from 'vue'
 import { Textarea, NumberInput, Switcher } from '../../../../../common/frontend/src/components'
 import { useTumblebugStore } from '../../store'
