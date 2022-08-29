@@ -27,24 +27,24 @@
     </div>
     <div class="py-5 px-6 flex items-center duration-300">
       <!-- FIX ME: 所有keyError的alert顏色切換都沒有被覆蓋 -->
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('sparkCpuCoreNum') }">主節點 CPU 核心數量</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('sparkCpuCoreNum') }">{{ cpuCoreNum }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.sparkCpuCoreNum.isError }">主節點 CPU 核心數量</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.sparkCpuCoreNum.isError }">{{ cpuCoreNum }}</p>
     </div>
     <div class="py-5 px-6 flex items-center bg-grey-200">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('sparkRamDriver') }">主節點 RAM 數量</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('sparkRamDriver') }">{{ ramDriver }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.sparkRamDriver.isError }">主節點 RAM 數量</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.sparkRamDriver.isError }">{{ ramDriver }}</p>
     </div>
     <div class="py-5 px-6 flex items-center duration-300">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('sparkExecutors') }">分賽節點數量</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('sparkExecutors') }">{{ executors }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.sparkExecutors.isError }">分賽節點數量</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.sparkExecutors.isError }">{{ executors }}</p>
     </div>
     <div class="py-5 px-6 flex items-center bg-grey-200">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('sparkCpuCoreExecutor') }">分散節點 CPU 核心數量</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('sparkCpuCoreExecutor') }">{{ cpuCoreExecutor }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.sparkCpuCoreExecutor.isError }">分散節點 CPU 核心數量</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.sparkCpuCoreExecutor.isError }">{{ cpuCoreExecutor }}</p>
     </div>
     <div class="py-5 px-6 flex items-center duration-300">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('sparkRamExecutor') }">分散節點 RAM 數量</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('sparkRamExecutor') }">{{ ramExecutor }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.sparkRamExecutor.isError }">分散節點 RAM 數量</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.sparkRamExecutor.isError }">{{ ramExecutor }}</p>
     </div>
   </div>
 
@@ -53,40 +53,40 @@
     <div class="font-medium leading-6 text-gray-900 text-lg py-5 px-6 border-b-2 border-b-gray-200">2.資料標籤</div>
     <div class="py-5 px-6 flex items-center bg-grey-200">
       <!-- FIX ME: 所有keyError的alert顏色切換都沒有被覆蓋 -->
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('labelTableName') }">標籤資料表的名稱</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('labelTableName') }">{{ labelTableName }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.labelTableName.isError }">標籤資料表的名稱</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.labelTableName.isError }">{{ labelTableName }}</p>
     </div>
     <div class="py-5 px-6 flex items-center duration-300">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('labelColName') }">目標 ID 欄位名稱</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('labelColName') }">{{ labelIdColName }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.labelColName.isError }">目標 ID 欄位名稱</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.labelColName.isError }">{{ labelIdColName }}</p>
     </div>
     <div class="py-5 px-6 flex items-center bg-grey-200">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('labelTimeColName') }">資料時間區間欄位的名稱</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('labelTimeColName') }">{{ labelTimeColName }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.labelTimeColName.isError }">資料時間區間欄位的名稱</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.labelTimeColName.isError }">{{ labelTimeColName }}</p>
     </div>
     <div class="py-5 px-6 flex items-center duration-300">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('labelFieldName') }">標籤欄位的名稱</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('labelFieldName') }">{{ labelColName }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.labelFieldName.isError }">標籤欄位的名稱</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.labelFieldName.isError }">{{ labelColName }}</p>
     </div>
     <div class="py-5 px-6 flex items-center bg-grey-200">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('labelRate') }">特徵資料篩選抽樣比率</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('labelRate') }">{{ labelRate }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.labelRate.isError }">特徵資料篩選抽樣比率</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.labelRate.isError }">{{ labelRate }}</p>
     </div>
     <div class="py-5 px-6 flex items-center duration-300">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('labelPositiveRate') }">正樣本抽樣比率</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('labelPositiveRate') }">{{ labelPositiveRate }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.labelPositiveRate.isError }">正樣本抽樣比率</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.labelPositiveRate.isError }">{{ labelPositiveRate }}</p>
     </div>
     <div class="py-5 px-6 flex items-center bg-grey-200">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('keyTableName') }">keyTable完整資料表名稱</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('keyTableName') }">{{ keyTableName }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.keyTableName.isError }">keyTable完整資料表名稱</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.keyTableName.isError }">{{ keyTableName }}</p>
     </div>
     <div class="py-5 px-6 flex items-center duration-300">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('keyIdCol') }">keyTable目標 ID 欄位名稱</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('keyIdCol') }">{{ keyIdCol }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.keyIdCol.isError }">keyTable目標 ID 欄位名稱</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.keyIdCol.isError }">{{ keyIdCol }}</p>
     </div>
     <div class="py-5 px-6 flex items-center bg-grey-200">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('keyTimeCol') }">keyTable資料時間區間欄位的名稱</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('keyTimeCol') }">{{ keyTimeCol }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.keyTimeCol.isError }">keyTable資料時間區間欄位的名稱</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.keyTimeCol.isError }">{{ keyTimeCol }}</p>
     </div>
   </div>
 
@@ -95,48 +95,48 @@
     <div class="font-medium leading-6 text-gray-900 text-lg py-5 px-6 border-b-2 border-b-gray-200">3.特徵搜尋範圍</div>
     <div class="py-5 px-6 flex items-center bg-grey-200">
       <!-- FIX ME: 所有keyError的alert顏色切換都沒有被覆蓋 -->
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('featureDatabase') }">要搜尋的資料庫</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('featureDatabase') }">{{ database }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.featureDatabase.isError }">要搜尋的資料庫</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.featureDatabase.isError }">{{ database }}</p>
     </div>
     <div class="py-5 px-6 flex items-center duration-300">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('featureIncluded') }">要搜尋的資料表</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('featureIncluded') }">{{ included }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.featureIncluded.isError }">要搜尋的資料表</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.featureIncluded.isError }">{{ included }}</p>
     </div>
     <div class="py-5 px-6 flex items-center bg-grey-200">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('featureExcluded') }">不要搜尋的資料表</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('featureExcluded') }">{{ excluded }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.featureExcluded.isError }">不要搜尋的資料表</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.featureExcluded.isError }">{{ excluded }}</p>
     </div>
     <div class="py-5 px-6 flex items-center duration-300">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('featureMaxNum') }">分散運行時，每組最大資料表數</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('featureMaxNum') }">{{ maxNum }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.featureMaxNum.isError }">分散運行時，每組最大資料表數</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.featureMaxNum.isError }">{{ maxNum }}</p>
     </div>
     <div class="py-5 px-6 flex items-center bg-grey-200">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('featureDateType') }">日期資料 空值比率</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('featureDateType') }">{{ dateType }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.featureDateType.isError }">日期資料 空值比率</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.featureDateType.isError }">{{ dateType }}</p>
     </div>
     <div class="py-5 px-6 flex items-center duration-300">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('featureTimeType') }">時間資料 空值比率</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('featureTimeType') }">{{ timeType }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.featureTimeType.isError }">時間資料 空值比率</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.featureTimeType.isError }">{{ timeType }}</p>
     </div>
     <div class="py-5 px-6 flex items-center bg-grey-200">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('featureNumericalType') }">數值資料 空值比率</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('featureNumericalType') }">{{ numericalType }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.featureNumericalType.isError }">數值資料 空值比率</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.featureNumericalType.isError }">{{ numericalType }}</p>
     </div>
     <div class="py-5 px-6 flex items-center duration-300">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('featureBooleanType') }">布林資料 空值比率</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('featureBooleanType') }">{{ booleanType }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.featureBooleanType.isError }">布林資料 空值比率</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.featureBooleanType.isError }">{{ booleanType }}</p>
     </div>
     <div class="py-5 px-6 flex items-center bg-grey-200">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('featureCategoricalType') }">類別資料 空值比率</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('featureCategoricalType') }">{{ cateogrical }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.featureCategoricalType.isError }">類別資料 空值比率</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.featureCategoricalType.isError }">{{ cateogrical }}</p>
     </div>
     <div class="py-5 px-6 flex items-center duration-300">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('featureNumDistinctType') }">類別資料 最大相異值數量</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('featureNumDistinctType') }">{{ numDistinctCount }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.featureNumDistinctType.isError }">類別資料 最大相異值數量</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.featureNumDistinctType.isError }">{{ numDistinctCount }}</p>
     </div>
     <div class="py-5 px-6 flex items-center bg-grey-200">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('featureDistinctType') }">類別資料 最大相異值比率</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('featureDistinctType') }">{{ distinct }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.featureDistinctType.isError }">類別資料 最大相異值比率</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.featureDistinctType.isError }">{{ distinct }}</p>
     </div>
   </div>
 
@@ -144,28 +144,28 @@
   <div class="range rounded-lg shadow">
     <div class="font-medium leading-6 text-gray-900 text-lg py-5 px-6 border-b-2 border-b-gray-200">4.資料彙整</div>
     <div class="py-5 px-6 flex items-center duration-300 bg-grey-200">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('profilingIsEnabled') }">使否採用彙整資料表</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('profilingIsEnabled') }">{{ profilingIsEnabled }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.profilingIsEnabled.isError }">使否採用彙整資料表</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.profilingIsEnabled.isError }">{{ profilingIsEnabled }}</p>
     </div>
     <div class="py-5 px-6 flex items-center duration-300">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('profilingOutputDbName') }">輸出資料庫名稱</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('profilingOutputDbName') }">{{ profilingOutputDbName }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.profilingOutputDbName.isError }">輸出資料庫名稱</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.profilingOutputDbName.isError }">{{ profilingOutputDbName }}</p>
     </div>
     <div class="py-5 px-6 flex items-center duration-300 bg-grey-200">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('profilingTablePrefix') }">資料表前綴</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('profilingTablePrefix') }">{{ profilingTablePrefix }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.profilingTablePrefix.isError }">資料表前綴</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.profilingTablePrefix.isError }">{{ profilingTablePrefix }}</p>
     </div>
     <div class="py-5 px-6 flex items-center duration-300">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('profilingOutputTableSuffix') }">輸出資料表後綴</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('profilingOutputTableSuffix') }">{{ profilingOutputTableSuffix }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.profilingOutputTableSuffix.isError }">輸出資料表後綴</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.profilingOutputTableSuffix.isError }">{{ profilingOutputTableSuffix }}</p>
     </div>
     <div class="py-5 px-6 flex items-center duration-300 bg-grey-200">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('profilingIsCollectinNewProfiles') }">每次隨時收集新的彙整資料</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('profilingIsCollectinNewProfiles') }">{{ profilingIsCollectinNewProfiles }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.profilingIsCollectinNewProfiles.isError }">每次隨時收集新的彙整資料</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.profilingIsCollectinNewProfiles.isError }">{{ profilingIsCollectinNewProfiles }}</p>
     </div>
     <div class="py-5 px-6 flex items-center duration-300">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': keyIsError('profilingRefTables') }">可參照的彙整表</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': keyIsError('profilingRefTables') }">{{ profilingRefTables }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.profilingRefTables.isError }">可參照的彙整表</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.profilingRefTables.isError }">{{ profilingRefTables }}</p>
     </div>
   </div>
 </div>
@@ -222,10 +222,6 @@ const profilingTablePrefix = computed(() => tumblebug.viewData.profilingTablePre
 const profilingOutputTableSuffix = computed(() => tumblebug.viewData.profilingOutputTableSuffix)
 const profilingIsCollectinNewProfiles = computed(() => tumblebug.viewData.profilingIsCollectinNewProfiles)
 const profilingRefTables = computed(() => tumblebug.viewData.profilingRefTables)
-
-// handle error tab and key
-const errorKeys: Array<string> = reactive([])
-const keyIsError = (target: string) => errorKeys.includes(target)
 
 // codePopup
 const isOpenCodeResult = ref<boolean>(false)
