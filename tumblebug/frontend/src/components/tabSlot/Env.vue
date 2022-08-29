@@ -22,7 +22,7 @@
       <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
       <div class="flex items-center w-full">
-        <div class="w-1/2">
+        <div class="w-1/2 mr-6">
           <p class="font-medium text-gray-700	text-sm mb-0.5">CPU 核心數量</p>
           <p class="font-normal	text-gray-500 text-sm">CPU 決定了整體的運算速度</p>
         </div>
@@ -38,7 +38,7 @@
       <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
       <div class="flex items-center w-full">
-        <div class="w-1/2">
+        <div class="w-1/2 mr-6">
           <p class="font-medium text-gray-700	text-sm mb-0.5">記憶體大小</p>
           <p class="font-normal text-gray-500	text-sm">記憶體(RAM) 決定了快速運算的幅度</p>
         </div>
@@ -62,7 +62,7 @@
       <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
       <div class="flex items-center w-full">
-        <div class="w-1/2">
+        <div class="w-1/2 mr-6">
           <p class="font-medium text-gray-700	text-sm mb-0.5">節點數量</p>
           <p class="font-normal text-gray-500 text-sm">節點數量決定了分散運算的能力</p>
         </div>
@@ -78,7 +78,7 @@
       <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
       <div class="flex items-center w-full">
-        <div class="w-1/2">
+        <div class="w-1/2 mr-6">
           <p class="font-medium text-gray-700	text-sm mb-0.5">單一節點 CPU 核心數量</p>
           <p class="font-normal text-gray-500	text-sm">記憶體(RAM) 決定了快速運算的幅度</p>
         </div>
@@ -94,7 +94,7 @@
       <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
       <div class="flex items-center w-full">
-        <div class="w-1/2">
+        <div class="w-1/2 mr-6">
           <p class="font-medium text-gray-700	text-sm mb-0.5">單一節點 記憶體 數量</p>
           <p class="font-normal text-gray-500	text-sm">記憶體(RAM) 決定了能承受的資料量</p>
         </div>
