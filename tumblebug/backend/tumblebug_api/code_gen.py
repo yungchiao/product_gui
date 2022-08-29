@@ -1,19 +1,26 @@
 import logging
+import os
+import io
 from collections import UserDict
 from datetime import datetime
 from enum import Enum
-from typing import AnyStr
+import secrets
+from typing import AnyStr, Dict
 
 from api.config import Config
 from api.model import ensure_request_content
 from code_generator.engines import (BaseEngine, CodeTemplateLookUp,
                                     EngineFactory)
-from flask import Blueprint, Request, current_app, request
+from flask import g, Blueprint, Request, current_app, session, request, send_file
+from werkzeug.utils import secure_filename
+from code_generator.code_parse import lookup, parse_generated_code
+
 
 bp = Blueprint("tb_code_gen", __name__)
 logger = logging.getLogger(__name__)
 
-default_template_name = "tb_1.0.jinja"
+# The default Jinja file to generate code with.
+default_template_name = "tb_1.0_2.jinja"
 
 def conver_to_list_of_str_repr(val: str, sep: str = ",") -> str:
     """Utility function to ensure list of str can output valid Python statement.
@@ -55,7 +62,10 @@ def convert_to_list_of_str_repr_in_dict(data: dict, key: str) -> dict:
 
 
 class TbCodeData(UserDict):
-    pass
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self["generated_timestamp"] = datetime.now().isoformat()
+        self["file_hash"] = secrets.token_hex()[:8]
 
 
 class Keys(Enum):
@@ -85,6 +95,12 @@ class Keys(Enum):
     SPARK_ENV_NUM_CPU_CORE_FOR_EXECUTOR = "spark_env_num_cpu_core_for_executor"
     SPARK_ENV_NUM_RAM_FOR_EXECUTOR = "spark_env_num_ram_for_executor"
     SPARK_ENV_NUM_EXECUTORS = "spark_env_num_executors"
+    PROFILING_USE_PROFILE_TABLE = "profiling_use_profile_table"
+    PROFILING_COLLECT_NEW_PROFILES = "profiling_collect_new_profiles"
+    PROFILING_REFERENCE_PROFILE_TABLES = "profiling_reference_profile_tables"
+    PROFILING_TABLE_PREFIX = "profiling_table_prefix"
+    PROFILING_OUTPUT_PROFILE_DB = "profiling_output_profile_db"
+    PROFILING_OUTPUT_PROFILE_TABLE_SUFFIX = "profiling_output_profile_table_suffix"
 
 
 class CodeGenFactory(EngineFactory):
@@ -107,21 +123,58 @@ class TbCodeEngine(BaseEngine):
         return super().build(template_file=template_file, template_data=template_data)
 
 
-__internal_cache = {}
+MAX_NUM_CACHED_CODE_SNIPPET = 200
+INTERNAL_CODE_CACHE = "internal_code_cache"
+# __internal_cache = []
 """ Demo Only. internal in-memory cache for generated code body. """
 
 
-def simple_gen_code_cache(code: str) -> str:
-    import secrets
+def simple_gen_code_cache(uid:str, code: str):
+    """Append new snippet into the cache. But if the cache is full, the first one will be removed.
 
-    key = secrets.token_hex()[:6]
-    __internal_cache[key] = code
-    return key
+    NOTE: If you're going to change this implementation. please refer to the create_app() routine.
+    """
+    
+    if len(current_app.internal_code_cache) > MAX_NUM_CACHED_CODE_SNIPPET:
+        current_app.internal_code_cache.pop(0)
+
+    logger.info(f"OK. The system stores code in cache with uid={uid} len={len(code)}")
+    current_app.internal_code_cache.append((uid, code))
+    return (uid, code)
+
+@bp.route("/code_snippet/<snippet_id>")
+def get_snippet(snippet_id):
+    """File the code body and send JSON to the browser"""
+    if current_app.internal_code_cache :
+        for uid, code_body in current_app.internal_code_cache :
+            if uid == snippet_id:
+                return code_body, 200
+
+    logger.info(f"Code body not found with id={snippet_id}")
+    return "File not found", 400
+
+
+@bp.route("/code_snippet/download/<snippet_id>")
+def download_snippet(snippet_id):
+    """Find the code body in the cache and send a Python file to the browser"""
+    if current_app.internal_code_cache  and len(current_app.internal_code_cache ) > 0:
+        for uid, code_body in current_app.internal_code_cache :
+            if uid == snippet_id:
+                file_buffer = io.BytesIO(bytearray(code_body, encoding="utf-8"))
+                return send_file(file_buffer, 
+                        as_attachment=True,
+                        mimetype="text/plain", 
+                        download_name=f"tumblebug_code_{snippet_id}.py")
+
+
+    logger.info(f"Code body not found with id={snippet_id}")
+    return "File not found.", 400
 
 
 @ensure_request_content
 @bp.route("/code_snippet", methods=["POST"])
 def generate():
+    """Build a code snippet from user's parameters."""
     engine = CodeGenFactory().get_engine()
     file = default_template_name
     data: dict = request.get_json()
@@ -139,16 +192,17 @@ def generate():
     convert_to_list_of_str_repr_in_dict(params, Keys.FEATURE_TABLE_INCLUDE_TABLES.value)
     convert_to_list_of_str_repr_in_dict(params, Keys.FEATURE_TABLE_EXCLUDE_TABLES.value)
     convert_to_list_of_str_repr_in_dict(params, Keys.KEY_TABLE_TARGET_ID_COLUMN_NAMES.value)
+    convert_to_list_of_str_repr_in_dict(params, Keys.PROFILING_REFERENCE_PROFILE_TABLES.value)
 
     td = TbCodeData(params)
 
     try:
         code_snippet = engine.build(template_file=file, template_data=td)
-        snippet_id = simple_gen_code_cache(code_snippet)
+        snippet_id = simple_gen_code_cache(td["file_hash"], code_snippet)
 
         return {
             "code": code_snippet,
-            "snippet_id": snippet_id,
+            "snippet_id": td["file_hash"],
             "result": "ok",
         }
     except Exception as e:
@@ -158,4 +212,270 @@ def generate():
 
 @bp.route("/health", methods=["GET"])
 def healthy_check():
+    """just return a service time"""
     return {"status": "ok", "datetime": datetime.now().isoformat()}
+
+
+ALLOWED_EXTENSIONS = {'txt', 'py'}
+
+@ensure_request_content
+@bp.route("/code_snippet/upload", methods=["POST"])
+def upload_code_snippet():
+    """User uploads a file and system returns the parameter name and value in it.
+    If there are any errors, they will be recored and return.
+    """
+    file = None
+
+    if "file" in request.files:
+        file = request.files['file']
+        if file.filename == "":
+            return {"result": "error", "reason": "no file selected"}
+    
+    if file is None:
+        return {"result": "error", "reason": "no file uploaded"}
+
+    fn = secure_filename(file.filename)
+    if fn == "":
+        return {"result": "error", "reason": "file name is not valid"}
+
+    if not allowed_file_name(fn):
+        return {"result": "error", "reason": "file name is not allowed"}
+
+    # with open(file.stream, "r", encoding="utf-8"):
+    #     print(file.stream)
+
+    text = file.read()
+    print(f"incoming \n{text}")
+
+    pared_code_model = parse_generated_code(text)
+    vm = build_parameter_value_map(pared_code_model)
+
+    if len(vm.get("exceptions", [])) > 0 or vm is None:
+        return {"result": "error", "params": vm.get("params"), "reason": "some fields could not be recognized.", "detail": vm.get("exceptions")}
+    else:
+        return {"result": "ok", "params": vm.get("params"), "detail": "", "reason": "" }
+    
+
+
+def allowed_file_name(name:str) -> bool:
+    """simple validates the file name uploaded by user."""
+    return "." in name and name.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+
+
+def build_parameter_value_map(parsed_map:Dict) -> Dict:
+    """Build a complete dictionary of view data for frontend.
+    
+        obj["params"] = {...view argument name -> value...}
+        obj["exceptions"] = { ...exceptions when parsing respectively... }
+    """
+
+    if not parsed_map:
+        return None
+
+    vm = {}
+    vm["params"] = map = {}
+    vm["exceptions"] = []
+
+    # ================ LABEL CONFIG ================
+
+    try:
+        g = lookup("full_table_name", parsed_map)
+        map[Keys.LABEL_TABLE_FULL_TABLE_NAME.value] = next(g)
+        map[Keys.KEY_TABLE_FULL_TABLE_NAME.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.LABEL_TABLE_FULL_TABLE_NAME.value}")
+        vm["exceptions"].append( f"{Keys.KEY_TABLE_FULL_TABLE_NAME.value}")
+
+    try:
+        g = lookup("target_id_column_names", parsed_map)
+        map[Keys.LABEL_TABLE_TARGET_ID_COLUMN_NAMES.value] = next(g)
+        map[Keys.KEY_TABLE_TARGET_ID_COLUMN_NAMES.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.LABEL_TABLE_TARGET_ID_COLUMN_NAMES.value}")
+        vm["exceptions"].append( f"{Keys.KEY_TABLE_TARGET_ID_COLUMN_NAMES.value}")
+
+    try:
+        g = lookup("time_column_name", parsed_map)
+        map[Keys.LABEL_TABLE_TIME_COLUMN_NAME.value] = next(g)
+        map[Keys.KEY_TABLE_TIME_COLUMN_NAME.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.KEY_TABLE_TIME_COLUMN_NAME.value} ")
+        vm["exceptions"].append( f"{Keys.KEY_TABLE_TIME_COLUMN_NAME.value} ")
+    
+    try:
+        g = lookup("label_column_name", parsed_map)
+        map[Keys.LABEL_TABLE_LABEL_COLUMN_NAME.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.LABEL_TABLE_LABEL_COLUMN_NAME.value} ")
+    
+    try:
+        g = lookup("sampling_rate", parsed_map)
+        map[Keys.LABEL_TABLE_SAMPLING_RATE.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.LABEL_TABLE_SAMPLING_RATE.value} ")
+    
+    try:
+        g = lookup("positive_sampling_rate", parsed_map)
+        map[Keys.LABEL_TABLE_POSITIVE_SAMPLING_RATE.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.LABEL_TABLE_POSITIVE_SAMPLING_RATE.value} ")
+    
+    
+    # ================ FEATURE CONFIG ================
+
+    try:
+        g = lookup("use_databases", parsed_map)
+        map[Keys.FEATURE_TABLE_USE_DATABASES.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.FEATURE_TABLE_USE_DATABASES.value} ")
+    
+    try:
+        g = lookup("included_tables", parsed_map)
+        map[Keys.FEATURE_TABLE_INCLUDE_TABLES.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.FEATURE_TABLE_INCLUDE_TABLES.value} ")
+    
+    try:
+        g = lookup("excluded_tables", parsed_map)
+        map[Keys.FEATURE_TABLE_EXCLUDE_TABLES.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.FEATURE_TABLE_EXCLUDE_TABLES.value} ")
+    
+    # FIXME: where is this?
+    try:
+        g = lookup("max_num_df_per_selection", parsed_map)
+        map[Keys.FEATURE_TABLE_MAX_NUM_DATAFRAMES_PER_SELECTION.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.FEATURE_TABLE_MAX_NUM_DATAFRAMES_PER_SELECTION.value} ")
+    
+    try:
+        g = lookup("upperbound_of_null_percentage_on_date_type", parsed_map)
+        map[Keys.FEATURE_TABLE_COLUMN_FILTER_DATE_TYPE_NULL_RATE.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.FEATURE_TABLE_COLUMN_FILTER_DATE_TYPE_NULL_RATE.value} ")
+    
+    try:
+        g = lookup("upperbound_of_null_percentage_on_time_type", parsed_map)
+        map[Keys.FEATURE_TABLE_COLUMN_FILTER_TIME_TYPE_NULL_RATE.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.FEATURE_TABLE_COLUMN_FILTER_TIME_TYPE_NULL_RATE.value} ")
+    
+    try:
+        g = lookup("upperbound_of_null_percentage_on_numerical_type", parsed_map)
+        map[Keys.FEATURE_TABLE_COLUMN_FILTER_NUMERICAL_TYPE_NULL_RATE.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.FEATURE_TABLE_COLUMN_FILTER_TIME_TYPE_NULL_RATE.value} ")
+    
+    try:
+        g = lookup("upperbound_of_null_percentage_on_boolean_type", parsed_map)
+        map[Keys.FEATURE_TABLE_COLUMN_FILTER_BOOLEAN_TYPE_NULL_RATE.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.FEATURE_TABLE_COLUMN_FILTER_BOOLEAN_TYPE_NULL_RATE.value} ")
+    
+    try:
+        g = lookup("upperbound_of_null_percentage_on_categorical_type", parsed_map)
+        map[Keys.FEATURE_TABLE_COLUMN_FILTER_CATEGORICAL_TYPE_NULL_RATE.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.FEATURE_TABLE_COLUMN_FILTER_CATEGORICAL_TYPE_NULL_RATE.value} ")
+    
+    try:
+        g = lookup("upperbound_of_distinct_percentage_on_categorical_type", parsed_map)
+        map[Keys.FEATURE_TABLE_COLUMN_FILTER_CATEGORICAL_TYPE_DISTINCT_RATE.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.FEATURE_TABLE_COLUMN_FILTER_CATEGORICAL_TYPE_DISTINCT_RATE.value} ")
+    
+    try:
+        g = lookup("upperbound_of_distinct_count_on_categorical_type", parsed_map)
+        map[Keys.FEATURE_TABLE_COLUMN_FILTER_CATEGORICAL_TYPE_DISTINCT_COUNT.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.FEATURE_TABLE_COLUMN_FILTER_CATEGORICAL_TYPE_DISTINCT_COUNT.value} ")
+    
+    
+
+    # ================ KEY TABLE CONFIG ================
+
+    # --> see LABEL CONFIG. They are using the same argument names.
+
+    # ================ PROFILING CONFIG ================
+
+    try:
+        g = lookup("use_profile_table", parsed_map)
+        map[Keys.PROFILING_USE_PROFILE_TABLE.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.PROFILING_USE_PROFILE_TABLE.value} ")
+    
+    try:
+        g = lookup("reference_profiling_tables", parsed_map)
+        map[Keys.PROFILING_REFERENCE_PROFILE_TABLES.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.PROFILING_REFERENCE_PROFILE_TABLES.value} ")
+    
+    try:
+        g = lookup("profiling_table_prefix", parsed_map)
+        map[Keys.PROFILING_TABLE_PREFIX.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.PROFILING_TABLE_PREFIX.value} ")
+    
+    try:
+        g = lookup("collect_new_profiling_info", parsed_map)
+        map[Keys.PROFILING_COLLECT_NEW_PROFILES.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.PROFILING_COLLECT_NEW_PROFILES.value} ")
+    
+    try:
+        g = lookup("output_profiling_db", parsed_map)
+        map[Keys.PROFILING_OUTPUT_PROFILE_DB.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.PROFILING_OUTPUT_PROFILE_DB.value} ")
+    
+    try:
+        g = lookup("output_profiling_table_suffix", parsed_map)
+        map[Keys.PROFILING_OUTPUT_PROFILE_TABLE_SUFFIX.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.PROFILING_OUTPUT_PROFILE_TABLE_SUFFIX.value} ")
+    
+
+    # ================ SPARK CONFIG ================
+
+
+    try:
+        g = lookup("spark.driver.cores", parsed_map)
+        map[Keys.SPARK_ENV_NUM_CPU_CORE_FOR_DRIVER.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.SPARK_ENV_NUM_CPU_CORE_FOR_DRIVER.value} ")
+    
+    try:
+        g = lookup("spark.spark.driver.memory", parsed_map)
+        map[Keys.SPARK_ENV_NUM_RAM_FOR_DRIVER.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.SPARK_ENV_NUM_RAM_FOR_DRIVER.value} ")
+    
+    try:
+        g = lookup("spark.executor.instances", parsed_map)
+        map[Keys.SPARK_ENV_NUM_EXECUTORS.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.SPARK_ENV_NUM_EXECUTORS.value} ")
+    
+    try:
+        g = lookup("spark.executor.memory", parsed_map)
+        map[Keys.SPARK_ENV_NUM_RAM_FOR_EXECUTOR.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.SPARK_ENV_NUM_RAM_FOR_EXECUTOR.value} ")
+    
+    try:
+        g = lookup("spark.executor.cores", parsed_map)
+        map[Keys.SPARK_ENV_NUM_CPU_CORE_FOR_EXECUTOR.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.SPARK_ENV_NUM_CPU_CORE_FOR_EXECUTOR.value} ")
+    
+    try:
+        g = lookup("spark.dynamicAllocation.enabled", parsed_map)
+        map[Keys.SPARK_ENV_RESOURCE_DYNAMICAL_ALLOCATION.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.SPARK_ENV_RESOURCE_DYNAMICAL_ALLOCATION.value} ")
+    
+
+    return vm
+
+
+

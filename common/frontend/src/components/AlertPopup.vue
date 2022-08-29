@@ -1,37 +1,48 @@
 <template>
 <TransitionRoot :show="isOpen" as="template">
-  <Dialog as="div" class="dailog">
+  <Dialog as="div" class="relative z-10">
     <TransitionChild
       as="template"
-      enter="transitionChild-enter"
-      enter-from="tns-opacity-0"
-      enter-to="tns-opacity-100"
-      leave="transitionChild-leave"
-      leave-from="tns-opacity-100"
-      leave-to="tns-opacity-0"
+      enter="duration-300 ease-out"
+      enter-from="opacity-0"
+      enter-to="opacity-100"
+      leave="duration-200 ease-in"
+      leave-from="opacity-100"
+      leave-to="opacity-0"
     >
-      <div class="dailogBg" />
+      <div class="fixed inset-0 bg-black bg-opacity-25" />
     </TransitionChild>
 
-    <div class="dailogWrapper">
-      <div class="dailogInner">
+    <div class="fixed inset-0 overflow-y-auto">
+      <div class="flex min-h-full items-center justify-center text-center">
         <TransitionChild
           as="template"
-          enter="transitionChild-enter"
-          enter-from="tns-opacity-0"
-          enter-to="tns-opacity-100"
-          leave="transitionChild-leave"
-          leave-from="tns-opacity-100"
-          leave-to="tns-opacity-0"
+          enter="duration-300 ease-out"
+          enter-from="opacity-0"
+          enter-to="opacity-100"
+          leave="duration-200 ease-in"
+          leave-from="opacity-100"
+          leave-to="opacity-0"
         >
-          <DialogPanel class="dailogPanel">
-            <DialogTitle class="dailogTitle">{{ title }}</DialogTitle>
-            <DialogDescription class="dailogDescription">
-              {{ description }}
-            </DialogDescription>
-
-            <button class="dailogButton" @click="cancel">取消</button>
-            <button class="dailogButton" @click="confirm">確定</button>
+          <DialogPanel class="relative flex flex-col rounded-lg bg-white shadow-lg p-6">
+            <XIcon
+              class="absolute right-5 cursor-pointer top-5 w-6 h-6 text-gray-400"
+              @click="cancel"
+            />
+            <div class="flex mb-16 mr-32">
+              <div class="mr-4 w-10 h-10 bg-red-100 rounded-full flex justify-center items-center">
+                <ExclamationIcon class="text-alert w-5 h-5" />
+              </div>
+              <div>
+                <DialogTitle class="mb-2 text-gray-900 text-lg leading-6 font-medium flex items-center">
+                  <p>{{ title }}</p>
+                </DialogTitle>
+                <DialogDescription class="text-gray-500 text-sm font-normal">
+                  {{ description }}
+                </DialogDescription>
+              </div>
+            </div>
+            <button class="self-end inline-block px-12 py-2 text-sm font-medium rounded-md bg-alert text-white" @click="confirm">OK</button>
           </DialogPanel>
         </TransitionChild>
       </div>
@@ -51,6 +62,7 @@ import {
   TransitionRoot,
   TransitionChild
 } from '@headlessui/vue'
+import { ExclamationIcon, XIcon } from '@heroicons/vue/solid'
 
 interface AlertPopupInfo {
   title: string,
@@ -76,58 +88,3 @@ const confirm = () => emits("confirm", "confirm")
 const cancel = () => emits("cancel", "cancel")
 
 </script>
-
-<style scoped>
-.dailog {
-  @apply relative z-10;
-}
-
-.dailogWrapper {
-  @apply fixed inset-0 overflow-y-auto;
-}
-
-.dailogInner {
-  @apply
-    flex min-h-full items-center
-    justify-center text-center;
-}
-
-.transitionChild-enter {
-  @apply duration-300 ease-out;
-}
-
-.tns-opacity-0 {
-  @apply opacity-0;
-}
-
-.tns-opacity-100 {
-  @apply opacity-100;
-}
-
-.transitionChild-leave {
-  @apply duration-200 ease-in;
-}
-
-.dailogPanel {
-  @apply
-    w-80 max-w-md p-8 pb-4
-    rounded-lg border bg-white;
-}
-
-.dailogBg {
-  @apply fixed inset-0 bg-black bg-opacity-25;
-}
-
-.dailogTitle {
-  @apply text-lg pb-4 font-medium;
-}
-
-.dailogDescription {
-  @apply text-sm my-6;
-}
-
-.dailogButton {
-  @apply hover:text-primary w-1/2 text-sm py-3 duration-300;
-}
-
-</style>

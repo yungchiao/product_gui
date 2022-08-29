@@ -1,15 +1,22 @@
 <template>
-<div class="uploadWrapper"
+<div
+  class="
+    border-2 border-black
+    border-dashed flex
+    justify-center items-center
+    px-8 py-4 flex-col relative
+    overflow-hidden rounded-lg
+    duration-150"
   @dragover="dragEvent('over')"
   @dragleave="dragEvent('leave')"
   @dragend="dragEvent('end')"
   @drop="dragEvent('drop')"
   :class="{ 'isDrag': isDrag }"
 >
-  <div class="controlGroup">
-    <p class="drapHint">Drag and drop here for upload</p>
+  <div class="text-center">
+    <p class="mb-6">Drag and drop here for upload</p>
     <FileUpload
-      class="uploadBtn"
+      class="px-4 py-2 rounded mb-2 bg-primary text-white"
       ref="upload"
       v-model="files"
       :multiple="multiple"
@@ -23,9 +30,12 @@
       Upload File
     </FileUpload>
 
-    <div class="buttonGroup">
+    <div>
       <button
-        class="btn startUpload"
+        class="
+          border-2 border-black rounded
+          hover:bg-black hover:text-white
+          duration-150 text-sm px-2 py-1 mx-2"
         v-show="!upload || !upload.active"
         @click="upload.active = true"
       >
@@ -33,7 +43,10 @@
       </button>
       <button
         v-if="filesLen > 1"
-        class="btn removeAll"
+        class="
+          border-2 border-black rounded mx-2
+          hover:bg-black hover:text-white
+          duration-150 text-sm px-2 py-1"
         @click="removeAll"
       >
         remove all
@@ -41,15 +54,23 @@
     </div>
   </div>
 
-  <ul v-if="filesLen > 0" class="uploadList">
-    <li v-for="(file, idx) in files">
-      <p class="fileDetail">
-        <span>{{ idx + 1 }}.</span>
+  <ul v-if="filesLen > 0" class="mt-10">
+    <li class="flex justify-between mb-2 last-of-type:mb-0" v-for="(file, idx) in files">
+      <p>
+        <span class="first-of-type:mr-2">{{ idx + 1 }}.</span>
         <span><b>FileName:</b> {{ file.name }}, </span>
         <span v-if="file.error !== ''"><b>Error:</b> {{ file.error }}, </span>
         <span><b>Success:</b> {{ file.success }}</span>
       </p>
-      <button class="btn remove" @click="remove(file)">remove</button>
+      <button
+        class="
+          border-2 border-black rounded
+          hover:bg-black hover:text-white
+          duration-150 text-sm px-2 py-1 ml-8"
+        @click="remove(file)"
+      >
+        remove
+      </button>
     </li>
   </ul>
 
@@ -157,68 +178,3 @@ const inputFilter = (
 }
 
 </script>
-
-<style scoped>
-li {
-  @apply flex justify-between mb-2;
-}
-
-li:last-of-type {
-  @apply mb-0;
-}
-
-.uploadWrapper {
-  min-width: 400px;
-  @apply
-    border-2 border-black
-    border-dashed flex
-    justify-center items-center
-    px-8 py-4 flex-col relative
-    overflow-hidden rounded-lg
-    duration-150;
-}
-
-.uploadWrapper.isDrag {
-  background: rgba(0,0,0,0.2);
-}
-
-.controlGroup {
-  @apply text-center;
-}
-
-.uploadList {
-  @apply mt-10;
-}
-
-.btn {
-  @apply
-    border-2 border-black rounded
-    hover:bg-black hover:text-white
-    duration-150 text-sm;
-}
-
-.uploadBtn {
-  @apply px-4 py-2 rounded mb-2 bg-primary text-white;
-}
-
-.remove, .startUpload, .removeAll {
-  @apply px-2 py-1 rounded;
-}
-
-.remove {
-  @apply ml-8;
-}
-
-.startUpload, .removeAll {
-  @apply mx-2;
-}
-
-.fileDetail > span:first-of-type {
-  @apply mr-2;
-}
-
-.drapHint {
-  @apply mb-6;
-}
-
-</style>

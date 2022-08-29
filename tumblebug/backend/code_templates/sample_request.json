@@ -32,7 +32,14 @@
         "spark_env_num_ram_for_driver": "32GB",
         "spark_env_num_cpu_core_for_executor": 2,
         "spark_env_num_ram_for_executor": "32GB",
-        "spark_env_num_executors": 4
+        "spark_env_num_executors": 4,
+        "profiling_use_profile_table": true, 
+        "profiling_reference_profile_tables": "",
+        "profiling_table_prefix": "tb_profiling",
+        "profiling_collect_new_profiles": true,
+        "profiling_output_profile_db": "default",
+        "profiling_output_profile_table_suffix": "my_profiling_test"
+
 
     }
 }

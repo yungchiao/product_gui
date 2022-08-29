@@ -1,17 +1,47 @@
 <template>
-<div :class="numberInputClassList">
-  <input
-    type="number"
-    v-model="numberInput"
-    @change="updateNumberResult"
-    @keyup.enter="checkCurResult"
-    :min="min"
-    :max="max"
-    :step="step"
+<!-- FIX ME: 動態切換外框警示顏色沒有生效 -->
+<div class="numberInputWrapper" :class="numberInputWrapperClassList">
+  <div
+    class="
+      border border-solid border-gray-300
+      w-16 relative p-1 text-lg h-7 shadow-sm
+      box-border rounded flex justify-between
+      items-center text-black"
+    :class="numberInputInnerClassList"
   >
-  <div class="customNumberArrows">
-    <div :class="['plus', { 'active': isPlus }]"></div>
-    <div :class="['minus', { 'active': isMinus }]"></div>
+    <input
+      class="
+        h-full border-0 bg-transparent
+        outline-0 relative z-20 text-gray-500"
+      type="number"
+      :value="defVal"
+      :min="min"
+      :max="max"
+      :step="step"
+      @focus="isFocus = true"
+      @blur="isFocus = false"
+      @input="emitResult"
+    >
+    <div class="absolute z-10 right-1">
+      <div
+        class="
+          w-0 h-0 border-solid	my-0.5 mx-0 border-t-0
+          border-r-4 border-b-8 border-l-4
+          border-t-transparent border-r-transparent
+          border-b-gray-500 border-l-transparent"
+        :class="numberInputPlusClassList"></div>
+      <!-- FIX ME: 動態切換Minus箭頭顏色沒有生效 -->
+      <div
+        class="
+          w-0 h-0 border-solid	my-0.5 mx-0 border-t-8
+          border-r-4 border-b-0 border-l-4
+          border-t-gray-500 border-r-transparent
+          border-b-transparent border-l-transparent"
+        :class="numberInputMinusClassList"></div>
+    </div>
+  </div>
+  <div class="text-alert text-xs mt-0.5" v-if="isError">
+    <p>{{ errorMessage }}</p>
   </div>
 </div>
 
@@ -29,7 +59,8 @@ import {
 interface NumberInputRangeInfo {
   min: number,
   max: number,
-  step: number
+  step: number,
+  isRequired: boolean
 }
 
 const emits = defineEmits(["changed"])
@@ -39,24 +70,63 @@ const props = defineProps({
     required: true
   },
   defVal: {
-    type: Number,
-    default: 0
+    type: [Number, String],
+    default: 0 || ""
   },
   isDisabled: {
     type: Boolean,
     default: false
   },
+  isError: {
+    type: Boolean,
+    default: false
+  },
+  errorMessage:{
+    type: String,
+    default: ""
+  }
 })
 
-const numberInput = ref<number>(0)
-const { min, max, step } = toRefs(props.config)
-const { isDisabled, defVal } = toRefs(props)
+const { min, max, step, isRequired } = toRefs(props.config)
+const { isDisabled, defVal, isError, errorMessage } = toRefs(props)
+const numberInput = defVal || ref<number | string>(0)
+
 const isPlus = ref<boolean>(false)
 const isMinus = ref<boolean>(false)
+const isFocus = ref<boolean>(false)
 
-numberInput.value = defVal.value
+const numberInputInnerClassList = computed(() => {
+  return [
+    { 'border-primary': isFocus.value && !isError.value },
+    { 'border-alert': isError.value },
+    { 'disabled': isDisabled.value }
+  ]
+})
 
-watch(numberInput, (curVal: number, preVal: number) => {
+const numberInputWrapperClassList = computed(() => {
+  return { 'bg-enabled text-grey-700 pointer-events-none border-grey-400': isDisabled.value }
+})
+
+const numberInputPlusClassList = computed(() => {
+  return [
+    { 'border-t-transparent border-r-transparent border-b-primary border-l-transparent': isPlus.value },
+    { 'border-t-transparent border-r-transparent border-b-grey-400 border-l-transparent': isDisabled.value }
+  ]
+})
+
+const numberInputMinusClassList = computed(() => {
+  return [
+    { 'border-t-primary border-r-transparent border-b-transparent border-l-transparent': isMinus.value },
+    { 'border-t-grey-400 border-r-transparent border-b-transparent border-l-transparent': isDisabled.value }
+  ]
+})
+
+watch(numberInput, (curVal: number | string, preVal: number | string) => {
+  if (curVal === "" || preVal === "") {
+    curVal = Number(curVal)
+    preVal = Number(preVal)
+  }
+
   if (curVal > preVal) {
     isPlus.value = true
     isMinus.value = false
@@ -66,119 +136,24 @@ watch(numberInput, (curVal: number, preVal: number) => {
     isMinus.value = true
     isPlus.value = false
   }
+
+  if (curVal === 0 || curVal === "") {
+    isMinus.value = false
+    isPlus.value = false
+  }
 })
 
-const getSliceRange = () => {
-  const minToStringLen = String(min.value).length
-  const maxToStringLen = String(max.value).length
-  const stepToStringLen = String(step.value).length
-  const getMaxValue = Math.max(minToStringLen, maxToStringLen, stepToStringLen)
-  
-  return getMaxValue + 1
+const emitResult = (e:Event) => {
+  const v = (e.target as HTMLInputElement).value;
+  emits("changed", v)
 }
-
-const updateNumberResult = () => {
-  const formatResult = Number(String(numberInput.value).slice(0, getSliceRange()))
-  numberInput.value = formatResult
-  emits('changed', formatResult)
-}
-
-const checkCurResult = () => {
-  const isInteger = Number.isInteger(step.value)
-
-  if (numberInput.value > max.value) {
-    numberInput.value = max.value
-  }
-
-  if (numberInput.value < min.value) {
-    numberInput.value = min.value
-  }
-
-  if (isInteger) {
-    numberInput.value = Math.round(numberInput.value)
-  }
-
-  emits('changed', numberInput.value)
-}
-
-const numberInputClassList = computed(() => {
-  return [
-    'numberInputWrapper',
-    { 'disabled': isDisabled.value }]
-})
 
 </script>
 
 <style scoped>
-.numberInputWrapper {
-  max-width: 60px;
-  @apply
-    border border-solid border-grey-500
-    w-full relative p-1 text-lg h-7
-    box-border rounded flex justify-center
-    items-center text-black mb-1;
-}
-
-.numberInputWrapper.disabled {
-  color: #656565;
-  @apply bg-enabled pointer-events-none border-grey-400;
-}
-
-.numberInputWrapper.disabled .plus {
-  @apply
-    border-t-transparent border-r-transparent
-    border-b-grey-400 border-l-transparent;
-}
-
-.numberInputWrapper.disabled .minus {
-  @apply
-    border-t-grey-400 border-r-transparent
-    border-b-transparent border-l-transparent;
-}
-
-input {
-  @apply
-    w-full h-full border-0 bg-transparent
-    outline-0 relative z-20;
-}
-
 input[type=number]::-webkit-inner-spin-button,
 input[type=number]::-webkit-outer-spin-button {
   @apply opacity-0;
-}
-
-.customNumberArrows {
-  @apply absolute z-10 right-1;
-}
-
-.plus, .minus {
-  @apply w-0 h-0 border-solid	my-0.5 mx-0;
-}
-
-.plus {
-  @apply
-    border-t-0 border-r-4 border-b-8 border-l-4
-    border-t-transparent border-r-transparent
-    border-b-grey-500 border-l-transparent;
-}
-
-.minus {
-  @apply
-    border-t-8 border-r-4 border-b-0 border-l-4
-    border-t-grey-500 border-r-transparent
-    border-b-transparent border-l-transparent;
-}
-
-.plus.active {
-  @apply
-    border-t-transparent border-r-transparent
-    border-b-primary border-l-transparent;
-}
-
-.minus.active {
-  @apply
-    border-t-primary border-r-transparent
-    border-b-transparent border-l-transparent;
 }
 
 </style>

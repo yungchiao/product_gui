@@ -17,6 +17,9 @@ import TextInput from './TextInput.vue'
 import ToolTips from './ToolTips.vue'
 import Upload from './Upload.vue'
 import Verify from './Verify.vue'
+import ProgressTab from './ProgressTab.vue'
+import ForwardBackwardButtonGroup from './ForwardBackwardButtonGroup.vue'
+import SingleFileUpload from './SingleFileUpload.vue'
 
 export {
   Buttons,
@@ -37,5 +40,8 @@ export {
   TextInput,
   ToolTips,
   Upload,
-  Verify
+  Verify,
+  ProgressTab,
+  ForwardBackwardButtonGroup,
+  SingleFileUpload
 }

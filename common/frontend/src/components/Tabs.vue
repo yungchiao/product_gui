@@ -1,17 +1,20 @@
 <template>
 <div>
   <TabGroup :selectedIndex="getSelected" @change="updateActiveTab">
-    <TabList class="tabList">
+    <TabList class="flex">
       <Tab
         v-slot="{ selected }"
         as="template"
-        class="tab" v-for="(tab, idx) in tabList"
+        class="px-2.5 py-1" v-for="(tab, idx) in tabList"
       >
         <button
-          class="tabButton"
-          :class="[selected ? 'isTabSelected' : 'tabNotSeleted']"
+          class="
+            mx-px outline-0 transition-colors
+            flex flex-col items-center justify-center
+            relative"
+          :class="[selected ? 'text-primary border-b border-primary' : 'border-white']"
         >
-          <ExclamationIcon class="errorIcon" v-if="checkIsError(idx)" />
+          <ExclamationIcon class="h-5 w-5 text-alert absolute -top-3.5" v-if="checkIsError(idx)" />
           {{ tab }}
         </button>
       </Tab>
@@ -28,7 +31,7 @@
 </template>
 
 <script lang="ts" setup>
-import { toRefs, computed } from 'vue'
+import { toRefs, computed, watch } from 'vue'
 import { ExclamationIcon } from '@heroicons/vue/solid'
 
 import {
@@ -64,7 +67,7 @@ const checkIsError = (idx: number) => {
 const getSelected = computed(() => {
   const result =
     (selectedIndex.value > tabList.value.length - 1) ||
-    (selectedIndex.value < 1) ?
+    (selectedIndex.value < 0) ?
       undefined : selectedIndex.value
 
   return result 
@@ -75,33 +78,3 @@ const updateActiveTab = (index: number) => {
 }
 
 </script>
-
-<style scoped>
-.errorIcon {
-  @apply h-5 w-5 text-alert absolute -top-3.5;
-}
-
-.tabList {
-  @apply flex;
-}
-
-.tab {
-  @apply px-2.5 py-1;
-}
-
-.tabButton {
-  @apply
-    mx-px outline-0 transition-colors
-    flex flex-col items-center justify-center
-    relative;
-}
-
-.isTabSelected {
-  @apply text-primary border-b border-primary;
-}
-
-.tabNotSeleted {
-  @apply border-white;
-}
-
-</style>

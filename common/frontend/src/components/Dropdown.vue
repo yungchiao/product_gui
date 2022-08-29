@@ -2,31 +2,37 @@
 <div class="w-40">
   <Listbox v-model="selectedTarget" v-slot="{ open }">
     <ListboxButton
-      class="listboxButton"
+      class="
+        border p-2 pr-5 rounded text-base
+        w-full relative cursor-default"
       :class="[open ? 'bd-primary': 'bd-black']"
     >
       <span :class="['customDropdownArrow', open ? 'open': '']"></span>
-      <span class="tarName">{{ selectedTarget.name }}</span></ListboxButton>
+      <span class="block truncate">{{ selectedTarget.name }}</span></ListboxButton>
     <transition
-      leave-active-class="leave-active"
-      leave-from-class="leave-from"
-      leave-to-class="leave-to"
+      leave-active-class="transition duration-100 ease-in"
+      leave-from-class="opacity-100"
+      leave-to-class="opacity-0"
     >
       <ListboxOptions
-        class="listboxOptions"
+        class="
+          overflow-auto rounded
+          text-base w-full border"
         :class="[open ? 'bd-primary': 'bd-black']"
       >
         <ListboxOption
           v-slot="{ active, selected }"
           v-for="option in list"
-          class="listboxOption"
+          class="
+            hover:bg-grey-200
+            cursor-default p-2 pr-0"
           :key="option.id"
           :value="option"
           :disabled="option.unavailable"
         >
           <li :class="[
-            active ? 'font-md' : 'font-nr',
-            selected ? 'textColor-primary' : 'textColor-black']"
+            active ? 'font-medium' : 'font-normal',
+            selected ? 'text-primary' : 'text-black']"
           >{{ option.name }}</li>
 
         </ListboxOption>
@@ -89,64 +95,6 @@ watch(selectedTarget, (val) => {
   @apply
     border-t-8 border-l-transparent border-r-transparent
     border-t-primary border-solid;
-}
-
-.listboxButton {
-  @apply
-    border p-2 pr-5 rounded text-base
-    w-full relative cursor-default;
-}
-
-.bd-primary {
-  @apply border-primary;
-}
-
-.bd-black {
-  @apply border-black;
-}
-
-.tarName {
-  @apply block truncate;
-}
-
-.leave-active {
-  @apply transition duration-100 ease-in;
-}
-
-.leave-from {
-  @apply opacity-100;
-}
-
-.leave-to {
-  @apply opacity-0;
-}
-
-.listboxOptions {
-  @apply
-    overflow-auto rounded
-    text-base w-full border;
-}
-
-.listboxOption {
-  @apply
-    hover:bg-grey-200
-    cursor-default p-2 pr-0;
-}
-
-.font-md {
-  @apply font-medium;
-}
-
-.font-nr {
-  @apply font-normal;
-}
-
-.textColor-primary {
-  @apply text-primary;
-}
-
-.textColor-black {
-  @apply text-black;
 }
 
 </style>

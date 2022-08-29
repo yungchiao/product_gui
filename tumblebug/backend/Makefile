@@ -18,7 +18,7 @@ run-dev:
 	APP_SECRET_KEY=f84ef3ed3001b0e744236c5c8b622533f5dd8d41a129ac235f46479fa6d9b58c \
     APP_PREFIX=/ \
     APP_SECURE_COOKIES=False \
-    python3 -m gunicorn -w 2 --bind 0.0.0.0:4400 --access-logfile - entrypoint:app
+    python3 -m gunicorn -w 1 --bind 0.0.0.0:4400 --access-logfile - entrypoint:app
 
 
 

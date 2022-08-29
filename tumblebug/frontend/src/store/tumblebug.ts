@@ -1,5 +1,9 @@
 import { defineStore } from 'pinia'
 import axios from '../api/axiosConfig'
+import {ViewNames, viewStacks} from '../router'
+import { useRouter, Router } from 'vue-router'
+import getValidator, {type NumberRange} from '../../../../common/frontend/src/validator'
+import { type ErrorDetail } from '../../../../common/frontend/src/validator';
 
 type ViewData = {
   // spark
@@ -11,7 +15,7 @@ type ViewData = {
   sparkRamExecutor: string,
   // labelTable
   labelTableName: string,
-  labelColName: string,
+  labelTargetColumnName: string,
   labelTimeColName: string
   labelFieldName: string
   labelRate: number,
@@ -27,144 +31,96 @@ type ViewData = {
   featureBooleanType: number,
   featureCateogrical: number,
   featureNumDistinctCount: number,
-  featureDistinct: number,
+  featureDistinctRate: number,
+
+  // profilng
+  profilingIsEnabled: boolean,
+  profilingRefTables: string,
+  profilingTablePrefix: string,
+  profilingIsCollectinNewProfiles: boolean,
+  profilingOutputTableSuffix: string,
+  profilingOutputDbName: string,
+
   // keyTable
   keyTableName: string,
   keyIdCol: string
   keyTimeCol: string
 }
 
+
 type Errors = {
-  sparkRamDriver: {
-    isError: boolean,
-    errorRes: string
-  },
-  sparkRamExecutor: {
-    isError: boolean,
-    errorRes: string
-  },
-  sparkCpuCoreNum: {
-    isError: boolean,
-    errorRes: string
-  },
-  sparkExecutors: {
-    isError: boolean,
-    errorRes: string
-  },
-  sparkCpuCoreExecutor: {
-    isError: boolean,
-    errorRes: string
-  },
-  labelTableName: {
-    isError: boolean,
-    errorRes: string
-  },
-  labelColName: {
-    isError: boolean,
-    errorRes: string
-  },
-  labelTimeColName: {
-    isError: boolean,
-    errorRes: string
-  },
-  labelFieldName: {
-    isError: boolean,
-    errorRes: string
-  },
-  labelRate: {
-    isError: boolean,
-    errorRes: string
-  },
-  labelPositiveRate: {
-    isError: boolean,
-    errorRes: string
-  },
-  featureDatabase: {
-    isError: boolean,
-    errorRes: string
-  },
-  featureIncluded: {
-    isError: boolean,
-    errorRes: string
-  },
-  featureExcluded: {
-    isError: boolean,
-    errorRes: string
-  },
-  featureMaxNum: {
-    isError: boolean,
-    errorRes: string
-  },
-  featureDateType: {
-    isError: boolean,
-    errorRes: string
-  },
-  featureTimeType: {
-    isError: boolean,
-    errorRes: string
-  },
-  featureNumericalType: {
-    isError: boolean,
-    errorRes: string
-  },
-  featureBooleanType: {
-    isError: boolean,
-    errorRes: string
-  },
-  featureCategoricalType: {
-    isError: boolean,
-    errorRes: string
-  },
-  featureNumDistinctType: {
-    isError: boolean,
-    errorRes: string
-  },
-  featureDistinctType: {
-    isError: boolean,
-    errorRes: string
-  },
-  keyTableName: {
-    isError: boolean,
-    errorRes: string
-  },
-  keyIdCol: {
-    isError: boolean,
-    errorRes: string
-  },
-  keyTimeCol: {
-    isError: boolean,
-    errorRes: string
-  },
+  sparkRamDriver: ErrorDetail,
+  sparkRamExecutor: ErrorDetail,
+  sparkCpuCoreNum: ErrorDetail,
+  sparkExecutors: ErrorDetail,
+  sparkCpuCoreExecutor: ErrorDetail,
+  labelTableName: ErrorDetail,
+  labelColName: ErrorDetail,
+  labelTimeColName: ErrorDetail,
+  labelTargetColName: ErrorDetail,
+  labelFieldName: ErrorDetail,
+  labelRate: ErrorDetail,
+  labelPositiveRate: ErrorDetail,
+  featureDatabase: ErrorDetail,
+  featureIncluded: ErrorDetail,
+  featureExcluded: ErrorDetail,
+  featureMaxNum: ErrorDetail,
+  featureDateType: ErrorDetail,
+  featureTimeType: ErrorDetail,
+  featureNumericalType: ErrorDetail,
+  featureBooleanType: ErrorDetail,
+  featureCategoricalType: ErrorDetail,
+  featureCategoricalDistinctCount: ErrorDetail,
+  featureCategoricalDistinctRate: ErrorDetail,
+  profilingIsEnabled: ErrorDetail,
+  profilingRefTables: ErrorDetail,
+  profilingTablePrefix: ErrorDetail,
+  profilingIsCollectinNewProfiles: ErrorDetail,
+  profilingOutputTableSuffix: ErrorDetail,
+  profilingOutputDbName: ErrorDetail,
+  keyTableName: ErrorDetail,
+  keyIdCol: ErrorDetail,
+  keyTimeCol: ErrorDetail,
+  projectName: ErrorDetail
 }
 
+
 type Tumblebug = {
-  projectName: string
+  generateCodeFailRes: {
+    title: string,
+    content: string
+  },
+  isGenerateCodeSuccess: boolean,
+  projectName: string,
   curTabIdx: number,
+  curUserStep: number,
+  isNextStep: boolean,
   sourceCode: string,
   sourceCodeId: string,
-  sourceFile: null,
   errorTableIndices: Array<number>,
-  tabList: Array<string>,
+  tabList: Array<{displayName:string, path:string, name:string }>,
+  router: Router,
   viewData: ViewData,
-  errors: Errors
+  errors: Errors,
+  isBackwardEnabled: boolean,
+  isForwardEnabled: boolean
 }
 
 export const useTumblebugStore = defineStore('tumblebug', {
   state: (): Tumblebug => ({
+    generateCodeFailRes: {
+      title: "",
+      content: ""
+    },
+    isGenerateCodeSuccess: false,
     projectName: "",
     curTabIdx: 0,
+    curUserStep: 1,
+    isNextStep: false,
     sourceCode: "",
     sourceCodeId: "",
-    sourceFile: null,
-    tabList: [
-      "Spark Configs",
-      "Label Table",
-      "Feature Table",
-      "Key Table",
-      "Export",
-      "Excute",
-      "Code Preview"
-    ],
+    tabList: [...viewStacks],
+    router: useRouter(),
     errorTableIndices: [],
     viewData: {
       // spark
@@ -176,7 +132,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
       sparkRamExecutor: "2GB",
       // labelTable
       labelTableName: "",
-      labelColName: "",
+      labelTargetColumnName: "",
       labelTimeColName: "",
       labelFieldName: "label",
       labelRate: 0.8,
@@ -192,7 +148,14 @@ export const useTumblebugStore = defineStore('tumblebug', {
       featureBooleanType: 0.95,
       featureCateogrical: 0.95,
       featureNumDistinctCount: 100,
-      featureDistinct: 0.97,
+      featureDistinctRate: 0.97,
+      // profiling
+      profilingIsEnabled: true,
+      profilingRefTables: "",
+      profilingTablePrefix: "tb_profiling",
+      profilingIsCollectinNewProfiles: true,
+      profilingOutputTableSuffix: "my_profiling_test",
+      profilingOutputDbName: "",
       // keyTable
       keyTableName: "",
       keyIdCol: "",
@@ -228,6 +191,10 @@ export const useTumblebugStore = defineStore('tumblebug', {
         errorRes: ""
       },
       labelTimeColName: {
+        isError: false,
+        errorRes: ""
+      },
+      labelTargetColName:{
         isError: false,
         errorRes: ""
       },
@@ -279,13 +246,37 @@ export const useTumblebugStore = defineStore('tumblebug', {
         isError: false,
         errorRes: ""
       },
-      featureNumDistinctType: {
+      featureCategoricalDistinctCount: {
         isError: false,
         errorRes: ""
       },
-      featureDistinctType: {
+      featureCategoricalDistinctRate: {
         isError: false,
         errorRes: ""
+      },
+      profilingIsEnabled: { 
+        isError: false,
+         errorRes: "" 
+      },
+      profilingRefTables: { 
+        isError: false,
+         errorRes: "" 
+      },
+      profilingTablePrefix: { 
+        isError: false,
+         errorRes: "" 
+      },
+      profilingIsCollectinNewProfiles: { 
+        isError: false,
+         errorRes: "" 
+      },
+      profilingOutputTableSuffix: { 
+        isError: false,
+        errorRes: "" 
+      },
+      profilingOutputDbName: { 
+        isError: false,
+         errorRes: "" 
       },
       keyTableName: {
         isError: false,
@@ -299,14 +290,35 @@ export const useTumblebugStore = defineStore('tumblebug', {
         isError: false,
         errorRes: ""
       },
-    }
+      projectName: {
+        isError: false,
+        errorRes: ""
+      }
+    },
+
+    isBackwardEnabled: true,
+    isForwardEnabled: true
   }),
+
   actions: {
-    createProjectName(name: string) {
-      this.projectName = name
+    //#region setters
+
+    /**
+     * project name 變動. 要檢驗
+     */
+    setProjectName(name: string) {
+      this.projectName = name;
+      this.errors.projectName.isError = this.validateViewDataByName("project").length > 0;
+      this.errors.projectName.errorRes = this.validateViewDataByName("project").map( (v, i, _) => v.errorRes ).join(",");
     },
     changeCurTabIdx(idx: number) {
       this.curTabIdx = idx
+    },
+    changeCurUserStep(step: number) {
+      this.curUserStep = step
+    },
+    changeIsNextStep(state: boolean) {
+      this.isNextStep = state
     },
     clearErrorTableIndices() {
       this.errorTableIndices = []
@@ -315,83 +327,201 @@ export const useTumblebugStore = defineStore('tumblebug', {
       this.errorTableIndices.push(idx)
     },
     setSparkDynamicalAllocation(val: boolean) {
-      this.viewData.sparkDynamicalAllocation = val
+      this.viewData.sparkDynamicalAllocation = val;
     },
     setSparkCpuCoreNum(val: number) {
-      this.viewData.sparkCpuCoreNum = val
+      this.viewData.sparkCpuCoreNum = val;
+      const r: NumberRange = {min: 1, max: 255};
+      const errors = getValidator("CpuCoreNumber", r).validate(val);
+      this.errors.sparkCpuCoreNum.isError = errors.length > 0;
+      this.errors.sparkCpuCoreNum.errorRes = errors.map( (v, i, _) => v.errorRes ).join(",");
     },
     setSparkExecutors(val: number) {
-      this.viewData.sparkExecutors = val
+      this.viewData.sparkExecutors = val;
+      const r: NumberRange = {min: 1, max: 255};
+      const errors = getValidator("NumExecutors", r).validate(val);
+      this.errors.sparkExecutors.isError = errors.length > 0;
+      this.errors.sparkExecutors.errorRes = errors.map( (v, i, _) => v.errorRes ).join(",");
     },
     setSparkCpuCoreExecutor(val: number) {
-      this.viewData.sparkCpuCoreExecutor = val
+      this.viewData.sparkCpuCoreExecutor = val;
+      const r: NumberRange = {min: 1, max: 255};
+      const errors = getValidator("CpuCoreNumber", r).validate(val);
+      this.errors.sparkCpuCoreExecutor.isError = errors.length > 0;
+      this.errors.sparkCpuCoreExecutor.errorRes = errors.map( (v, i, _) => v.errorRes ).join(",");
     },
     setSparkRamDriver(val: string) {
-      this.viewData.sparkRamDriver = val
+      this.viewData.sparkRamDriver = val;
+      const errors =  getValidator("SparkRamDriver").validate(val);
+      this.errors.sparkRamDriver.isError = errors.length > 0;
+      this.errors.sparkRamDriver.errorRes = errors.map((e)=>e.errorRes).join(",");
     },
     setSparkRamExecutor(val: string) {
-      this.viewData.sparkRamExecutor = val
+      this.viewData.sparkRamExecutor = val;
+      const errors = getValidator("SparkRamExecutor").validate(val);
+      this.errors.sparkRamExecutor.isError = errors.length > 0;
+      this.errors.sparkRamExecutor.errorRes = errors.map((e)=>e.errorRes).join(",");
     },
     setLabelTableName(val: string) {
-      this.viewData.labelTableName = val
+      //console.debug(`setLabelTableName = ${val}`);
+      this.viewData.labelTableName = val;
+      const errors = getValidator("LabelTableName").validate(val);
+      this.errors.labelTableName.isError = errors.length > 0;
+      this.errors.labelTableName.errorRes = errors.map((e) => e.errorRes).join(",");
+
+      // 兩個欄位是同步的
+      this.setKeyTableName(val);
+
     },
-    setLabelColName(val: string) {
-      this.viewData.labelColName = val
+    setLabelTargetColumnName(val: string) {
+      this.viewData.labelTargetColumnName = val;
+      const errors = getValidator("LabelColName").validate(val).concat(
+        getValidator("RequiredField").validate(val)
+      );
+
+      this.errors.labelTargetColName.isError = errors.length > 0;
+      this.errors.labelTargetColName.errorRes = errors.map((e) => e.errorRes).join(",")
+
+      // 兩個欄位是同步的
+      this.setKeyIdCol(val);
     },
     setLabelTimeColName(val: string) {
-      this.viewData.labelTimeColName = val
+      this.viewData.labelTimeColName = val;
+      const errors = getValidator("LabelTimeColName").validate(val).concat(
+        getValidator("RequiredField").validate(val)
+      );
+      this.errors.labelTimeColName.isError = errors.length > 0;
+      this.errors.labelTimeColName.errorRes = errors.map((e) => e.errorRes).join(",");
+
+      // 兩個欄位是同步的
+      this.setKeyTimeCol(val);
     },
     setLabelFieldName(val: string) {
-      this.viewData.labelFieldName = val
+      this.viewData.labelFieldName = val;
+      const errors = getValidator("LabelFieldName").validate(val).concat(
+        getValidator("RequiredField").validate(val)
+      );
+      this.errors.labelFieldName.isError = errors.length > 0;
+      this.errors.labelFieldName.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setLabelRate(val: number) {
-      this.viewData.labelRate = val
+      this.viewData.labelRate = val;
+      const errors = getValidator("NumberRange", {min:0.01, max:1}).validate(val);
+      this.errors.labelRate.isError = errors.length > 0;
+      this.errors.labelRate.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setLabelPositiveRate(val: number) {
       this.viewData.labelPositiveRate = val
+      const errors = getValidator("NumberRange", {min:0.01, max:1}).validate(val);
+      this.errors.labelPositiveRate.isError = errors.length > 0;
+      this.errors.labelPositiveRate.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureDatabase(val: string) {
-      this.viewData.featureDatabase = val
+      this.viewData.featureDatabase = val;
+      const errors = getValidator("FeatureDatabase").validate(val).concat(
+        getValidator("RequiredField").validate(val)
+      )
+      this.errors.featureDatabase.isError = errors.length > 0;
+      this.errors.featureDatabase.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureIncluded(val: string) {
-      this.viewData.featureIncluded = val
+      this.viewData.featureIncluded = val;
+      const errors = 
+        getValidator("CompareDataIsSame").validate({
+          val: val, 
+          compareVal: this.viewData.featureExcluded
+        });
+
+      this.errors.featureIncluded.isError = this.errors.featureExcluded.isError = errors.length > 0;
+      this.errors.featureIncluded.errorRes = this.errors.featureExcluded.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureExcluded(val: string) {
-      this.viewData.featureExcluded = val
+      this.viewData.featureExcluded = val;
+      const errors = 
+        getValidator("CompareDataIsSame").validate({
+          val: val, 
+          compareVal: this.viewData.featureIncluded
+        });
+
+        this.errors.featureIncluded.isError = this.errors.featureExcluded.isError = errors.length > 0;
+        this.errors.featureIncluded.errorRes = this.errors.featureExcluded.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureMaxNum(val: number) {
-      this.viewData.featureMaxNum = val
+
+      // TODO: rename  setMaxNumDatatables
+      this.viewData.featureMaxNum = val;
+      const errors = getValidator("NumberRange", {min:1, max:20}).validate(val);
+      this.errors.featureMaxNum.isError = errors.length > 0;
+      this.errors.featureMaxNum.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureDateType(val: number) {
-      this.viewData.featureDateType = val
+      this.viewData.featureDateType = val;
+      const errors = getValidator("NumberRange", {min:0.01, max:1}).validate(val);
+      this.errors.featureDateType.isError = errors.length > 0;
+      this.errors.featureDateType.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureTimeType(val: number) {
-      this.viewData.featureTimeType = val
+      this.viewData.featureTimeType = val;
+      const errors = getValidator("NumberRange", {min:0.01, max:1}).validate(val);
+      this.errors.featureTimeType.isError = errors.length > 0;
+      this.errors.featureTimeType.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureNumericalType(val: number) {
-      this.viewData.featureNumericalType = val
+      this.viewData.featureNumericalType = val;
+      const errors = getValidator("NumberRange", {min:0.01, max:1}).validate(val);
+      this.errors.featureNumericalType.isError = errors.length > 0;
+      this.errors.featureNumericalType.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureBooleanType(val: number) {
-      this.viewData.featureBooleanType = val
+      this.viewData.featureBooleanType = val;
+      const errors = getValidator("NumberRange", {min:0.01, max:1}).validate(val);
+      this.errors.featureBooleanType.isError = errors.length > 0;
+      this.errors.featureBooleanType.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureCateogricalType(val: number) {
-      this.viewData.featureCateogrical = val
+      this.viewData.featureCateogrical = val;
+      const errors = getValidator("NumberRange", {min:0.01, max:1}).validate(val);
+      this.errors.featureCategoricalType.isError = errors.length > 0;
+      this.errors.featureCategoricalType.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureNumDistinctCount(val: number) {
-      this.viewData.featureNumDistinctCount = val
+      this.viewData.featureNumDistinctCount = val;
+      const errors = getValidator("NumberRange", {min:1, max:255}).validate(val);
+      this.errors.featureCategoricalDistinctCount.isError = errors.length > 0;
+      this.errors.featureCategoricalDistinctCount.errorRes = errors.map((e) => e.errorRes).join(",");
     },
-    setFeatureDistinctType(val: number) {
-      this.viewData.featureDistinct = val
+    setFeatureDistinctRate(val: number) {
+      this.viewData.featureDistinctRate = val;
+      const errors = getValidator("NumberRange", {min:0.01, max:1}).validate(val);
+      this.errors.featureCategoricalDistinctRate.isError = errors.length > 0;
+      this.errors.featureCategoricalDistinctRate.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setKeyTableName(val: string) {
-      this.viewData.keyTableName = val
+      this.viewData.keyTableName = val;
+      const errors = getValidator("KeyTableName").validate(val).concat(
+        getValidator("RequiredField").validate(val)
+      );
+
+      this.errors.keyTableName.isError = errors.length > 0;
+      this.errors.keyTableName.errorRes = errors.map((e) => e.errorRes).join(',');
     },
     setKeyIdCol(val: string) {
-      this.viewData.keyIdCol = val
+      this.viewData.keyIdCol = val;
+      const errors = getValidator("KeyIdCol").validate(val).concat(
+        getValidator("RequiredField").validate(val)
+      );
+      this.errors.keyIdCol.isError = errors.length > 0;
+      this.errors.keyIdCol.errorRes = errors.map((e) => e.errorRes).join(',');
     },
     setKeyTimeCol(val: string) {
-      this.viewData.keyTimeCol = val
+      this.viewData.keyTimeCol = val;
+      const errors = getValidator("KeyTimeCol").validate(val).concat(
+        getValidator("RequiredField").validate(val)
+      );
+      this.errors.keyTimeCol.isError = errors.length > 0;
+      this.errors.keyTimeCol.errorRes = errors.map((e) => e.errorRes).join(',');
     },
+    // #region -- setErrors (will remove)
     setSparkRamDriverError(val: boolean) {
       this.errors.sparkRamDriver.isError = val
     },
@@ -453,10 +583,10 @@ export const useTumblebugStore = defineStore('tumblebug', {
       this.errors.featureCategoricalType.isError = val
     },
     setFeatureNumDistinctCountError(val: boolean) {
-      this.errors.featureNumDistinctType.isError = val
+      this.errors.featureCategoricalDistinctCount.isError = val
     },
     setFeatureDistinctTypeError(val: boolean) {
-      this.errors.featureDistinctType.isError = val
+      this.errors.featureCategoricalDistinctRate.isError = val
     },
     setKeyTableNameError(val: boolean) {
       this.errors.keyTableName.isError = val
@@ -467,13 +597,213 @@ export const useTumblebugStore = defineStore('tumblebug', {
     setKeyTimeColError(val: boolean) {
       this.errors.keyTimeCol.isError = val
     },
+    setProjectNameErrors(val: boolean){
+      this.errors.projectName.isError = val;
+    },
+    //#endregion
+
+    setProfilingIsEnabled(val: boolean){
+      this.viewData.profilingIsEnabled = val;
+      this.errors.profilingIsEnabled.isError = false; // always valid
+      this.errors.profilingIsEnabled.errorRes = "";
+    },
+    setProfilingRefTables(val:string){
+      this.viewData.profilingRefTables = val;
+      const errors = getValidator("ReferenceTables").validate(val);
+      this.errors.profilingRefTables.isError = errors.length > 0;
+      this.errors.profilingRefTables.errorRes = errors.map((e) => e.errorRes).join(',');
+
+    },
+    setProfilingTablePrefix(val:string){
+      this.viewData.profilingTablePrefix = val;
+      const errors = getValidator("RequiredField").validate(val);
+      this.errors.profilingTablePrefix.isError = errors.length > 0;
+      this.errors.profilingTablePrefix.errorRes = errors.map((e) => e.errorRes).join(',');
+    },
+    setProfilingIsCollectinNewProfiles(val:boolean){
+      this.viewData.profilingIsCollectinNewProfiles = val;
+      this.errors.profilingIsCollectinNewProfiles.isError = false; // always valid.
+      this.errors.profilingIsCollectinNewProfiles.errorRes = "";
+    },
+    setProfilingOutputTableSuffix(val:string){
+      this.viewData.profilingOutputTableSuffix = val;
+      const errors = getValidator("RequiredField").validate(val);
+      this.errors.profilingOutputTableSuffix.isError = errors.length > 0;
+      this.errors.profilingOutputTableSuffix.errorRes = errors.map((e) => e.errorRes).join(',');
+    },
+    setProfilingOutputDbName(val:string){
+      this.viewData.profilingOutputDbName = val;
+      const errors = getValidator("DatabaseName").validate(val).concat(
+        getValidator("RequiredField").validate(val)
+      );
+      this.errors.profilingOutputDbName.isError = errors.length > 0;
+      this.errors.profilingOutputDbName.errorRes = errors.map((e) => e.errorRes).join(',');
+      
+    },
+    
+
+    //#endregion setters
+
+    /**
+     * 根據要去的元件名稱，切換主畫面的顯示
+     * @param displayName the name of view module defined in router
+     * @return true = 可切; false = 不能切
+     * 
+     */
+    changeMainViewBy(displayName:string): boolean {
+      let target = this.tabList.findIndex( o => o.displayName == displayName );
+      if (target < 0 ){
+        console.log("system can not find the view");
+        return false;
+      }
+
+      this.curTabIdx = target;
+
+      this.router.push({
+        path: `/main/${this.tabList[target].path}`
+      });
+
+      return true;
+    },
+
+    /**
+     * 如果條件允許;
+     * 要整個 main view 往前一個 view
+     */
+    changeViewForward():void{
+      if(this.canForward){
+        this.changeMainViewBy(this.tabList[this.curTabIdx+1].displayName);
+      }
+    },
+
+    /**
+     * 如果條件允許; 要整個 main view 往後一個 view
+     * 
+     */
+    changeViewBackword():void{
+      if(this.canBackward){
+        this.changeMainViewBy(this.tabList[this.curTabIdx-1].displayName);
+      }
+
+    },
+
+    getViewErrorsByName(viewName:ViewNames): Array<ErrorDetail>{
+      let _errors: Array<ErrorDetail> = [];
+
+      switch(viewName){
+        case "project":
+          _errors = [ this.errors.projectName ]; 
+          break;
+
+        case "sparkConfig":
+          _errors = [
+            this.errors.sparkCpuCoreExecutor,
+            this.errors.sparkCpuCoreNum,
+            this.errors.sparkRamDriver,
+            this.errors.sparkExecutors,
+            this.errors.sparkRamExecutor
+          ];
+          break;
+
+        case "dataLabel":
+          _errors = [
+            this.errors.labelColName,
+            this.errors.labelFieldName,
+            this.errors.labelPositiveRate,
+            this.errors.labelRate,
+            this.errors.labelTableName,
+            this.errors.labelTimeColName,
+            this.errors.labelTargetColName,
+            this.errors.keyIdCol,
+            this.errors.keyTableName,
+            this.errors.keyTimeCol,
+          ]
+          break;
+
+        case "dataFeatures":
+          _errors = [
+            this.errors.profilingIsEnabled,
+            this.errors.profilingOutputDbName,
+            this.errors.profilingTablePrefix,
+            this.errors.profilingOutputTableSuffix,
+            this.errors.profilingIsCollectinNewProfiles,
+            this.errors.profilingRefTables,
+            
+            this.errors.featureBooleanType,
+            this.errors.featureCategoricalType,
+            this.errors.featureDatabase,
+            this.errors.featureDateType,
+            this.errors.featureCategoricalDistinctRate,
+            this.errors.featureExcluded,
+            this.errors.featureIncluded,
+            this.errors.featureMaxNum,
+            this.errors.featureCategoricalDistinctCount,
+            this.errors.featureNumericalType,
+
+          ]
+          break;
+
+        case "export":
+          // nothing here.
+          break;
+
+      }
+      return _errors;
+    },
+
+    /**
+     * 針對特定 view 驗證上面的 user 輸入資料; 回傳輸入錯誤的結果; 
+     * 並更新 state.errors 的集合, 個 view 應該呼叫這個方法就可以了
+     * 如果回傳 [] 或 null 代表 OK
+     */
+    validateViewDataByName(viewName:ViewNames):Array<ErrorDetail>{
+
+      let _errors: Array<ErrorDetail> = [];
+      switch(viewName){
+        case "project":
+
+          _errors = [ ...getValidator("ProjectName").validate(this.projectName) ]; 
+          break;
+
+
+        case "sparkConfig":
+          _errors = [
+            ...getValidator("SparkRamExecutor").validate(this.viewData.sparkRamExecutor),
+            ...getValidator("SparkRamDriver").validate(this.viewData.sparkRamDriver),
+          ];
+          break;
+
+        case "dataLabel":
+          // TODO
+          _errors: [
+            
+
+          ]
+          break;
+
+        case "dataFeatures":
+          // TODO
+          _errors: [
+
+          ]
+          break;
+
+        case "export":
+          return [];
+
+      }
+
+      
+      return _errors;
+    },
+
     async generateCode() {
       try {
         // collect all data
         const params = {
           project: this.projectName,
           label_table_full_table_name: this.viewData.labelTableName,
-          label_table_target_id_column_names: this.viewData.labelColName,
+          label_table_target_id_column_names: this.viewData.labelTargetColumnName,
           label_table_time_column_name: this.viewData.labelTimeColName,
           label_table_label_column_name: this.viewData.labelFieldName,
           label_table_sampling_rate: this.viewData.labelRate,
@@ -488,7 +818,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
           feature_table_column_filter_boolean_type_null_rate: this.viewData.featureBooleanType,
           feature_table_column_filter_categorical_type_null_rate: this.viewData.featureCateogrical,
           feature_table_column_filter_categorical_type_distinct_count: this.viewData.featureNumDistinctCount,
-          feature_table_column_filter_categorical_type_distinct_rate: this.viewData.featureDistinct,
+          feature_table_column_filter_categorical_type_distinct_rate: this.viewData.featureDistinctRate,
           key_table_full_table_name: this.viewData.keyTableName,
           key_table_target_id_column_names: this.viewData.keyIdCol,
           key_table_time_column_name: this.viewData.keyTimeCol,
@@ -497,7 +827,15 @@ export const useTumblebugStore = defineStore('tumblebug', {
           spark_env_num_ram_for_driver: this.viewData.sparkRamDriver,
           spark_env_num_cpu_core_for_executor: this.viewData.sparkCpuCoreExecutor,
           spark_env_num_ram_for_executor: this.viewData.sparkRamExecutor,
-          spark_env_num_executors: this.viewData.sparkExecutors
+          spark_env_num_executors: this.viewData.sparkExecutors,
+          // TODO: 填上 user 填的值
+          profiling_use_profile_table: true, 
+          profiling_reference_profile_tables: "",
+          profiling_table_prefix: "tb_profiling",
+          profiling_collect_new_profiles: true,
+          profiling_output_profile_db: "default",
+          profiling_output_profile_table_suffix: "my_profiling_test",
+
         }
 
         // api params
@@ -515,26 +853,190 @@ export const useTumblebugStore = defineStore('tumblebug', {
         if (res.data.result === "ok") {
           this.sourceCode = res.data.code
           this.sourceCodeId = res.data.snippet_id
+          this.isGenerateCodeSuccess = true
         } else throw new Error(res.data.reason)
       } catch(e) {
+        this.generateCodeFailRes.title = "設定錯誤"
+        this.generateCodeFailRes.content = "我們檢查到有些欄位似乎不合理，請檢查看看"
+        this.isGenerateCodeSuccess = false
         console.log("error", e)
       }
     },
     async getDownloadFile(id: string) {
       try {
-        const res = await axios.get(`v1/tumblebug/code_snippet/download/${id}`)
+        const res = await axios.get(`v1/tumblebug/code_snippet/download/${id}`, {
+          responseType: "blob"
+        })
 
         if (res.data.result !== 'failed') {
-          this.sourceFile = res.data.FileStream
+          let url = window.URL.createObjectURL(new Blob([res.data]))
+          let link = document.createElement('a')
+          link.style.display = 'none'
+          link.href = url
+          link.setAttribute('download', `sourceCode_${this.sourceCodeId}.py`)
+          
+          document.body.appendChild(link)
+          link.click()
         } else throw new Error(res.data.reason)
       } catch(e) {
         console.log("error", e)
       }
+    },
+
+    /**
+     * 上傳先前已經產生過的 python 檔案. API 回傳檔案中的各種參數設定
+     *  
+     * @doc https://gitlab.com/cathay-lab-ui-team/product-gui/-/wikis/API-%E6%96%87%E4%BB%B6#dart-%E4%B8%8A%E5%82%B3-python-source-file-%E5%88%B0%E5%89%8D%E7%AB%AF%E7%B3%BB%E7%B5%B1%E6%8A%8A%E8%A8%AD%E5%AE%9A%E5%80%BC%E5%A1%AB%E5%88%B0-ui-%E4%B9%8B%E4%B8%AD%E4%BD%BF%E7%94%A8%E8%80%85%E5%BE%8C%E7%BA%8C%E5%8F%AF%E7%B7%A8%E8%BC%AF
+     * @param files 
+     * 
+     */
+    async uploadUserFile(files: any ){
+      try {
+        console.log(`try to upload ${files}`)
+        const res = await axios.post(`v1/tumblebug/code_snippet/upload`, files, {
+          headers:{'Content-Type': 'multipart/form-data'},
+          timeout: 120 * 1000
+        })
+
+        if (res.data.result == 'ok') {
+          console.log('OK. upload completed');
+          const params = res.data.params;
+          this.setAllViewData(params);
+          
+        } else {
+          console.log("upload failed...", res.data.reason);
+
+        }
+        
+      } catch(e) {
+        console.log("error", e )
+        // rethrows, let the UI handle.
+        throw e;
+      }
+
+    },
+
+    /**
+     * 
+     * @param kv 
+     */
+    setAllViewData(kv:{ [k: string] : any}):void{
+
+      this.setProjectName("user_uploaded"); //TODO
+
+      this.setSparkCpuCoreExecutor(kv["spark_env_num_cpu_core_for_executor"]);
+      this.setSparkCpuCoreNum(kv["spark_env_num_cpu_core_for_driver"]);
+      this.setSparkDynamicalAllocation(kv["spark_env_resource_dynamical_allocation"]);
+      this.setSparkExecutors(kv["spark_env_num_executors"]);
+      this.setSparkRamDriver(kv["spark_env_num_ram_for_driver"]);
+      this.setSparkRamExecutor(kv["spark_env_num_ram_for_executor"]);
+
+      this.setLabelTableName( kv["label_table_full_table_name"] );
+      this.setLabelTargetColumnName( kv["label_table_target_id_column_names"] );
+      this.setLabelTimeColName( kv["label_table_time_column_name"] );
+      this.setLabelFieldName(kv["label_table_label_column_name"]);
+      this.setLabelPositiveRate(kv["label_table_positive_sampling_rate"]);
+      this.setLabelRate(kv["label_table_sampling_rate"]);
+
+      this.setKeyTableName(kv["key_table_full_table_name"]);
+      this.setKeyIdCol(kv["key_table_target_id_column_names"]);
+      this.setKeyTimeCol(kv["key_table_time_column_name"]);
+
+      this.setProfilingOutputDbName(kv["profiling_output_profile_db"]);
+      this.setProfilingOutputTableSuffix(kv["profiling_output_profile_table_suffix"]);
+      this.setProfilingTablePrefix(kv["profiling_table_prefix"]);
+      this.setProfilingRefTables(kv["profiling_reference_profile_tables"]);
+      this.setProfilingIsCollectinNewProfiles(kv["profiling_collect_new_profiles"]);
+      this.setProfilingIsEnabled(kv["profiling_use_profile_table"]);
+
+      this.setFeatureBooleanType(kv["feature_table_column_filter_boolean_type_null_rate"]);
+      this.setFeatureCateogricalType(kv["feature_table_column_filter_categorical_type_null_rate"]);
+      this.setFeatureDatabase(kv["feature_table_use_databases"]);
+      this.setFeatureDateType(kv["feature_table_column_filter_date_type_null_rate"]);
+      this.setFeatureDistinctRate(kv["feature_table_column_filter_categorical_type_distinct_rate"]);
+      this.setFeatureExcluded(kv["feature_table_exclude_tables"]);
+      this.setFeatureIncluded(kv["feature_table_include_tables"]);
+      this.setFeatureMaxNum(kv["feature_table_max_num_dataframes_per_selection"]);
+      this.setFeatureNumDistinctCount(kv["feature_table_column_filter_categorical_type_distinct_count"]);
+      this.setFeatureNumericalType(kv["feature_table_column_filter_numerical_type_null_rate"]);
+      this.setFeatureTimeType(kv["feature_table_column_filter_time_type_null_rate"]);
+
+    },
+
+    /**
+     * validates all current view data by its validators.
+     */
+    validateAllViewData():void{
+
+      this.setFeatureBooleanType(this.viewData.featureBooleanType);
+      this.setFeatureCateogricalType(this.viewData.featureCateogrical);
+      this.setFeatureDatabase(this.viewData.featureDatabase);
+      this.setFeatureDateType(this.viewData.featureDateType);
+      this.setFeatureDistinctRate(this.viewData.featureDistinctRate);
+      this.setFeatureExcluded(this.viewData.featureExcluded);
+      this.setFeatureIncluded(this.viewData.featureIncluded);
+      this.setFeatureMaxNum(this.viewData.featureMaxNum);
+      this.setFeatureNumDistinctCount(this.viewData.featureNumDistinctCount);
+      this.setFeatureNumericalType(this.viewData.featureNumericalType);
+      this.setFeatureTimeType(this.viewData.featureTimeType);
+
+      this.setKeyIdCol(this.viewData.keyIdCol);
+      this.setKeyTableName(this.viewData.keyTableName);
+      this.setKeyTimeCol(this.viewData.keyTimeCol);
+
+      this.setLabelFieldName(this.viewData.labelFieldName);
+      this.setLabelPositiveRate(this.viewData.labelPositiveRate);
+      this.setLabelRate(this.viewData.labelRate);
+      this.setLabelTableName(this.viewData.labelTableName);
+      this.setLabelTargetColumnName(this.viewData.labelTargetColumnName);
+      this.setLabelTimeColName(this.viewData.labelTimeColName);
+
+      this.setProfilingIsEnabled(this.viewData.profilingIsEnabled);
+      this.setProfilingIsCollectinNewProfiles(this.viewData.profilingIsCollectinNewProfiles);
+      this.setProfilingOutputDbName(this.viewData.profilingOutputDbName);
+      this.setProfilingOutputTableSuffix(this.viewData.profilingOutputTableSuffix);
+      this.setProfilingRefTables(this.viewData.profilingRefTables);
+      this.setProfilingTablePrefix(this.viewData.profilingTablePrefix);
+
+      this.setProjectName(this.projectName);
+
+      this.setSparkCpuCoreExecutor(this.viewData.sparkCpuCoreExecutor);
+      this.setSparkCpuCoreNum(this.viewData.sparkCpuCoreNum);
+      this.setSparkDynamicalAllocation(this.viewData.sparkDynamicalAllocation);
+      this.setSparkExecutors(this.viewData.sparkExecutors);
+      this.setSparkRamDriver(this.viewData.sparkRamDriver);
+      this.setSparkRamExecutor(this.viewData.sparkRamExecutor);
+
     }
+
   },
   getters: {
     getErrorTableIndices(state) {
       return [...new Set(state.errorTableIndices)]
+    },
+
+    currentViewName(state):ViewNames{
+      return state.tabList[state.curTabIdx].name as ViewNames;
+    },
+
+    currentViewDisplayName(state):string{
+      return state.tabList[state.curTabIdx].displayName;
+    },
+
+
+    /**
+     * 是否可以往後一個 view
+     */
+    canBackward(state):boolean{
+      return state.isBackwardEnabled && state.curTabIdx > 0;
+    },
+
+    /**
+     * 是否可以往前一個 view
+     * @param state main view state object
+     */
+    canForward(state):boolean{
+      return state.isForwardEnabled && state.curTabIdx < state.tabList.length - 1;
     }
   }
 })
