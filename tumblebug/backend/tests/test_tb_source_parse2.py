@@ -59,7 +59,7 @@ feature_selection_runner_config = FeatureSelectionRunnerConfig(
     ),
     algorithm_config=AlgorithmConfig(
         num_quantiles=4,
-        min_label_su=0.0,
+        min_label_su=0.1,
         second_filter_early_stopping=3,
         raise_if_any_table_fail_load=True,
         raise_if_any_table_fail_join=True,
@@ -146,6 +146,7 @@ class TestTbCodeParsing:
         assert next(lookup("target_id_column_names", m)) == "customer_id"
         assert next(lookup("label_column_name", m)) == "label"
         assert next(lookup("time_column_name", m)) == "yyyymm"
+        assert next(lookup("min_label_su", m)) == 0.1
         
         # we have multiple full_table_name in 2 configs.
         gen = (lookup("full_table_name", m))

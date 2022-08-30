@@ -4,36 +4,15 @@
       <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:max-w-7xl lg:px-8">
         <div class="relative py-5 flex items-center justify-center lg:justify-between">
           <!-- TB Logo -->
-          <div class="absolute left-0 flex-shrink-0 lg:static">
+          <div class="absolute left-0 flex-shrink-0 lg:static flex flex-row place-items-center">
             <a href="#">
-              <img class="h-8 w-auto" src="../assets/logo_32.png" alt="Logo" />
+              <img class="h-8 w-8" src="../assets/logo_32.png" alt="Logo" />
             </a>
+            <p class="text-product-200 pl-4 text-2xl drop-shadow">Tumblebug GUI</p>
           </div>
 
           <!-- Tailwind csss 範例的 header menu -->
-          <div class="hidden lg:ml-4 lg:flex lg:items-center lg:pr-0.5">
-
-            <Menu as="div" class="ml-4 relative flex-shrink-0">
-              <div>
-                <MenuButton
-                  class="bg-white rounded-full flex text-sm ring-2 ring-white ring-opacity-20 focus:outline-none focus:ring-opacity-100">
-
-                  <UserCircleIcon class="w-8 h-8"></UserCircleIcon>
-                </MenuButton>
-              </div>
-              <transition leave-active-class="transition ease-in duration-75"
-                leave-from-class="transform opacity-100 scale-100" leave-to-class="transform opacity-0 scale-95">
-                <MenuItems
-                  class="origin-top-right z-40 absolute -right-2 mt-2 w-48 rounded-md shadow-lg py-1 bg-white ring-1 ring-black ring-opacity-5 focus:outline-none">
-                  <MenuItem v-for="item in userNavigation" :key="item.name" v-slot="{ active }">
-                  <button @click="item.onClick" class="w-full hover:bg-product-500"
-                    :class="[active ? 'bg-gray-100' : '', 'block px-4 py-2 text-sm text-gray-700']">{{ item.name
-                    }}</button>
-                  </MenuItem>
-                </MenuItems>
-              </transition>
-            </Menu>
-          </div>
+          
 
           <!-- Tailwind csss 範例的 button -->
           <div class="absolute right-0 flex-shrink-0 lg:hidden">
@@ -95,25 +74,7 @@
 
                   </div>
                 </div>
-                <div class="pt-4 pb-2">
-                  <div class="flex items-center px-5">
-                    <div class="flex-shrink-0">
-                      <!-- <img class="h-10 w-10 rounded-full" :src="user.imageUrl" alt="" /> -->
-                      <UserCircleIcon class="h-8 w-8"></UserCircleIcon>
-                    </div>
-                    <div class="ml-3 min-w-0 flex-1">
-                      <div class="text-base font-medium text-gray-800 truncate">{{ user.name }}</div>
-                      <div class="text-sm font-medium text-gray-500 truncate">{{ user.email }}</div>
-                    </div>
-
-                  </div>
-                  <div class="mt-3 px-2 space-y-1">
-                    <a v-for="item in userNavigation" :key="item.name"
-                      class="block rounded-md px-3 py-2 text-base text-gray-900 font-medium hover:bg-gray-100 hover:text-gray-800">{{
-                          item.name
-                      }}</a>
-                  </div>
-                </div>
+                
               </div>
             </PopoverPanel>
           </TransitionChild>
@@ -158,6 +119,7 @@
       </div>
     </footer>
   </div>
+  <!-- <Notification :isShow="false" :message="foo" :onClickClosed="onClickClosed"></Notification> -->
 </template>
 
 <script lang="ts" setup>
@@ -181,20 +143,17 @@ import {
 import { MenuIcon, XIcon } from '@heroicons/vue/outline'
 import { UserCircleIcon } from '@heroicons/vue/solid'
 import { ForwardBackwardButtonGroup, ProgressTab } from '../../../../common/frontend/src/components'
-
+import Notification from './Notification.vue'
 
 onMounted(() => {
   // window.onbeforeunload = () => ""
   tumblebug.validateAllViewData();
 })
 
-/**
- * 使用者資訊... TODO: 來自 store 才對
- */
-const user = {
-  name: 'Anonymous',
-  email: '',
-  imageUrl: ''
+const foo = ref<string>("message");
+
+const onClickClosed = (e:any):void =>{
+  
 }
 
 /**
@@ -260,6 +219,8 @@ const onTriggerViewForward = () => {
 
 const onTriggerViewBackward = () => {
   tumblebug.changeViewBackword();
+  tumblebug.changeCurUserStep(tumblebug.curUserStep - 1)
+
 }
 
 
@@ -274,8 +235,8 @@ const handleErrorKey = () => {
 }
 
 const verifyIsChangeCurTab = (val: number) => {
-  if (!getIsNextStep.value) return
-  tumblebug.changeCurTabIdx(val)
+  // if (!getIsNextStep.value) return
+  // tumblebug.changeCurTabIdx(val)
 }
 
 const handleIsNextStep = (isNext: boolean, step: number) => {
