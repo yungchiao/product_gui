@@ -7,7 +7,7 @@
         <p class="font-normal	text-sm text-gray-500">歡迎使用 Tumblebug UI! 透過 UI 可以輕鬆直覺地產生程式碼，供您下載/貼上，省下您撰寫程式碼的時間</p>
       </div>
       <div class="w-full relative pr-4 mb-4">
-        <p class="font-normal text-gray-700 text-sm pb-1"><BookmarkAltIcon class="w-4 h-4 inline text-product-500"/> 您的專案名稱</p>
+        <p class="font-normal text-gray-700 text-sm pb-1"><Required/> 您的專案名稱</p>
 
         <input type="text" v-model="tumblebug.projectName" @input="onNameChange"
           class="max-w-lg pl-2 h-10 outline-none border border-gray-400 text-left w-full focus:ring-product-500 focus:border-product-500 sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
@@ -57,10 +57,11 @@
 import { onMounted } from 'vue';
 
 import { useTumblebugStore } from '../store';
-import { PhotographIcon, BookmarkAltIcon } from '@heroicons/vue/outline'
+import { PhotographIcon } from '@heroicons/vue/outline'
 import { SingleFileUpload } from '../../../../common/frontend/src/components'
 import { computed, ref } from '@vue/reactivity';
 import LoadingIndicator from '../../../../common/frontend/src/components/LoadingIndicator.vue';
+import Required from './Required.vue';
 
 const tumblebug = useTumblebugStore()
 
