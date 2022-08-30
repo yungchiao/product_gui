@@ -132,11 +132,23 @@ const onDrop = async (e: Event) => {
     let fd = new FormData();
     fd.append("file", file as Blob);
     isUploading.value = true;
-    await tumblebug.uploadUserFile(fd);
-
     if (files.length > 1) {
       console.warn("We only accpet only file. Only the first file will upload.");
     }
+    try{
+
+      const isOK = await tumblebug.uploadUserFile(fd);
+      if(isOK){
+        
+      }else{
+
+      }
+
+    }catch(e:any){
+
+    }
+
+    
   }
 
   isUploading.value = false;

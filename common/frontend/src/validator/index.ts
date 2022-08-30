@@ -16,14 +16,6 @@ export interface Validator {
   validate(val: any): Array<ErrorDetail>; // TODO: can be generator function
 }
 
-export interface NumberRangeValidator{
-  /**
-   * 驗證數字的範圍是否合法
-   * @param val value to be validated
-   * @param range a particular range to be test with
-   */
-  validate(val:number, range: NumberRange ):Array<ErrorDetail>;
-}
 /**
  * returns a empty list to represent a valid result
  */
@@ -87,7 +79,7 @@ class LabelTableName implements Validator {
 
 class LabelColName implements Validator {
   public validate(val: any): Array<ErrorDetail> {
-    const verifyPattern = /^[a-z0-9_]+$/gi
+    const verifyPattern = /^(([a-z0-9_]+, )*)([a-z0-9_]+)$/gi
     const hasError = !verifyPattern.test(val)
     const len = val.length
 
@@ -261,7 +253,7 @@ class CommonNumberValidator implements Validator {
 
 }
 
-class CommonNumberRangeValidator implements NumberRangeValidator{
+class CommonNumberRangeValidator implements Validator{
 
 
   private _range: NumberRange;
