@@ -19,8 +19,7 @@
 * headlessui
   * 部分元件使用headlessui提供的UI進行二次封裝(AlertPopup、Dropdown、Switcher、Tabs)。
 * tailwindCSS
-  * @apply: 是tailwind提供組合class方法。特別注意的是在monorepo的狀況下，會遇到Vue元件(SFC)無法順利編譯tailwindCSS的問題，所以必須將tailwindCSS提供的class用@apply的方式進行二次封裝封進該元件裡面，不行直接下在template上面。
-  * tailwindCommonConfig.js: 可自定義且共用的tailwindConfig內容。
+  * @apply: 是tailwind提供組合class方法，非特殊情況請都用inline-style的方式在template上撰寫，或是使用computed or function的方式return inline style template。
   
 * 文件連結: [Vite](https://vitejs.dev/) | [Vue3](https://vuejs.org/) | [TypeScript](https://www.typescriptlang.org/) | [tailwindCSS](https://tailwindcss.com/) | [headlessui/vue](https://headlessui.com/)
 
@@ -44,7 +43,8 @@
 [Verify](#Verify)  |
 [Upload](#Upload)  |
 [SingleFileUpload](#SingleFileUpload)  |
-[ForwardBackwardButtonGroup](#ForwardBackwardButtonGroup)
+[ForwardBackwardButtonGroup](#ForwardBackwardButtonGroup)  |
+[ProgressTab](#ProgressTab)
 
 
 #### AlertPopup
@@ -295,7 +295,7 @@ const isVisible = ref<boolean>(false)
   * 狀態:
     * isDisabled(boolean): 決定目前元件狀態。
     * isError(boolean): 元件驗證結果。
-    * errorMessage(string): 元件驗證錯誤內容。
+    * errorMessage(string): 元件驗證錯誤顯示內容。
 
 `emits`: changed(number)
 
@@ -322,8 +322,7 @@ import { NumberInput } from 'common/frontend/src/components'
 const config = {
   min: 0,
   max: 100,
-  step: 1,
-  isRequired: false
+  step: 1
 }
 
 const isDisabled = ref<boolean>(false)
@@ -555,7 +554,7 @@ const tabList = [
   * 狀態:
     * isDisabled(boolean): 決定目前元件狀態。
     * isError(boolean): 元件驗證結果。
-    * errorMessage(string): 錯誤顯示內容。
+    * errorMessage(string): 元件驗證錯誤顯示內容。
 
 `emits`: changed(string)
 
@@ -636,7 +635,7 @@ import { ToolTips } from 'common/frontend/src/components'
   * 狀態:
     * isDisabled(boolean): 決定目前元件狀態。
     * isError(boolean): 元件驗證結果。
-    * errorMessage(string): 錯誤顯示內容。
+    * errorMessage(string): 元件驗證錯誤顯示內容。
 
 `emits`: changed(string)
 
@@ -680,7 +679,7 @@ const changed = (val: string) => {
 
 ---
 
-`運作邏輯`: 在元件身上掛上class去操作或是使用router path的方式去控制。
+`運作邏輯`: 在元件身上掛上class去操作或是把原件當成router path的方式去控制。
 
 `example:`
 ```vue
@@ -773,8 +772,8 @@ const arrayTypeExtensions = reactive<array>(["jpg", "gif", "png", "webp"])
     * acceptFileFormat(string)?: 接受的內容。
     * extensions(string)?: 上傳檔案的後綴。
     * classes(Array(string) | undefined)?: icon的class。
-    * onInputFile((...args: any[]) => any): 詳閱下方文件連結。
-    * onInputFilter((...args: any[]) => any): 詳閱下方文件連結。
+    * onInputFile((...args: any[]) => any): 詳閱下方文件連結(input-file)。
+    * onInputFilter((...args: any[]) => any): 詳閱下方文件連結(input-filter)。
     * onTriggerUpload((files: any, instance: any) => any)?: 自訂的上傳方式(最高優先度)。
   * 更多細節配置請參閱文件: [vue-upload-component](https://lian-yue.github.io/vue-upload-component/#/zh-cn/documents)
 
@@ -851,6 +850,54 @@ const backwardTriggered = () => {
   // do something
 }
 const fowardTriggered = () => {
+  // do something
+}
+
+
+</script>
+```
+<br/>
+
+
+#### ProgressTab
+
+---
+
+`props`: progressTabList、selectedIndex、progressStep
+  * progressTabList(array): 進度清單。
+  * selectedIndex(number): 目前選擇的位置。
+  * progressStep(number): 目前進度的位置。
+
+`emits`: changStep、changeTab
+  * changStep(number): 改變進度觸發。
+  * changeTab(number): 切換位置觸發。
+
+`運作邏輯`: 將觸發的事件emits出去交由外面邏輯控制該元件是否能切換頁面。
+
+`example:`
+```vue
+<template>
+  <ProgressTab
+    :progressTabList="progressTabList"
+    :selectedIndex="selectedIndex"
+    :progressStep="progressStep"
+    @changStep="changStep"
+    @changeTab="changeTab"
+  />
+
+</template>
+
+<script lang="ts" setup>
+import { ref, reactive } from 'vue'
+import { ProgressTab } from 'common/frontend/src/components'
+
+const progressTabList = reactive(["step1", "step2", "step3", "step4"])
+const selectedIndex = ref<number>(0)
+const progressStep = ref<number>(1)
+const changStep = () => {
+  // do something
+}
+const changeTab = () => {
   // do something
 }
 
