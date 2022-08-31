@@ -1,7 +1,10 @@
-# 共用元件庫
-開發所有專案共用元件。
+# 共用元件庫 / 驗證
+開發並集中管理所有專案共用的內容。
 
-## 快速開始
+[元件庫介紹、使用方式與細節](#元件庫介紹)  、
+[共用驗證介紹、使用方式與細節](#驗證介紹)
+
+## 共用元件庫快速開始
 首先`npm i`下載相關依賴模組
 * dev: `npm run dev`
 * build: `npm run build`
@@ -9,7 +12,7 @@
 
 ## 元件庫介紹、使用方式與細節
 
-### 介紹
+### 元件庫介紹
 
 專案基底為Vite + Vue3 + TypeScript + tailwindCSS + headlessui/vue。
 * Vite + Vue3 + TypeScript
@@ -39,12 +42,12 @@
 [Tabs](#tabs) |
 [TextInput](#textinput) |
 [ToolTips](#tooltips)  |
-[Textarea](#Textarea)  |
-[Verify](#Verify)  |
-[Upload](#Upload)  |
-[SingleFileUpload](#SingleFileUpload)  |
-[ForwardBackwardButtonGroup](#ForwardBackwardButtonGroup)  |
-[ProgressTab](#ProgressTab)
+[Textarea](#textarea)  |
+[Verify](#verify)  |
+[Upload](#upload)  |
+[SingleFileUpload](#singlefileupload)  |
+[ForwardBackwardButtonGroup](#forwardbackwardbuttongroup)  |
+[ProgressTab](#progresstab)
 
 
 #### AlertPopup
@@ -905,3 +908,245 @@ const changeTab = () => {
 </script>
 ```
 <br/>
+
+## 共用驗證介紹、使用方式與細節
+
+### 驗證介紹
+
+將共用的驗證模式邏輯集中管理、維護，以便將來其他專案能夠使用。
+
+### 使用方式與細節
+
+檔案位置: common/frontend/validator。
+
+使用方式: 請import該folder至要使用的地方並取出要使用的內容，並依照規則使用，如下方範例。
+```ts
+import getValidator from 'common/frontend/src/validator'
+import { type NumberRange } from 'common/frontend/src/validator'
+import { type ErrorDetail } from 'common/frontend/src/validator'
+
+// example: 請依照文件中提供的名稱取得該驗證方法並依照規則使用之，以下是在store中使用。
+example(val: string) {
+  // 使用key name去拿取validator
+  const errors = getValidator("your validator name").validate(val)
+  // 將驗證結果存放於store errors中，更詳細請參閱集中驗證的檔案。
+  this.errors.yourKey.isError = errors.length > 0;
+  this.errors.yourKey.errorRes = errors.map((e) => e.errorRes).join(",")
+}
+```
+以下快速查找的名稱分別對應validator裡的Class name。
+
+[RequiredField](#requiredfieldvaliator) |
+[SparkRamDriver](#sparkramdriver) |
+[SparkRamExecutor](#sparkramexecutor) |
+[LabelTableName](#labeltablename) |
+[LabelColName](#labelcolname) |
+[LabelTimeColName](#labeltimecolname) |
+[LabelFieldName](#labelfieldname) |
+[DatabaseName](#databasename) |
+[FeatureIncluded、FeatureExcluded、ReferenceTables](#tablelist) |
+[KeyTableName](#keytablename) |
+[KeyIdCol](#keyidcol) |
+[CompareDataIsSame](#comparedataissame) |
+[ProjectName](#projectnamevalidator) |
+[CommonNumber](#commonnumbervalidator) |
+[CpuCoreNumber、NumExecutors、NumberRange](#commonnumberrangevalidator)
+
+
+
+
+#### RequiredFieldValiator
+
+----
+
+驗證格式: 驗證該欄位是否為必填欄位。
+
+驗證成功: 回傳type為ErrorDetail的空陣列。
+
+驗證失敗: 回傳`[{ isError: true, errorRes: "必填欄位" }]`。
+
+<br />
+
+#### SparkRamDriver
+
+----
+
+驗證格式: 頭尾符合、只接受單一值。接受一個任意數字開頭(接受到小數點後兩位)，且接著GB或MB(不分大小寫)的值。
+
+驗證成功: 回傳type為ErrorDetail的空陣列。
+
+驗證失敗: 回傳`[{ isError: true, errorRes: "記憶體數量不正確, 請輸入 2GB, 0.5GB, 128MB" }]`。
+
+<br />
+
+#### SparkRamExecutor
+
+----
+
+驗證格式: 頭尾符合，只接受單一值。接受一個任意數字開頭(接受到小數點後兩位)，且接著GB或MB(不分大小寫)的值。
+
+驗證成功: 回傳type為ErrorDetail的空陣列。
+
+驗證失敗: 回傳`[{ isError: true, errorRes: "記憶體數量不正確, 請輸入 2GB, 0.5GB, 128MB" }]`。
+
+<br />
+
+#### LabelTableName
+
+----
+
+驗證格式: 頭尾符合、接受多個值。接受一個或多個以英文(不分大小寫)、數字、底線符號(_)、點符號(.)混合的值且以逗點、空白鍵做為多個的區隔條件，結尾則必須符合上述條件且不能有空白鍵和逗點。
+
+驗證成功: 回傳type為ErrorDetail的空陣列。
+
+驗證失敗: 回傳`[{ isError: true, errorRes: "請輸入英文、數字、底線符號(_)、點符號(.)" }]`。
+
+<br />
+
+#### LabelColName
+
+----
+
+驗證格式: 頭尾符合、接受多個值。接受一個或多個以英文(不分大小寫)、數字、底線符號(_)混合的值且以逗點、空白鍵做為多個的區隔條件，結尾則必須符合上述條件且不能有空白鍵和逗點。
+
+驗證成功: 回傳type為ErrorDetail的空陣列。
+
+驗證失敗: 回傳`[{ isError: true, errorRes: "欄位名稱不合理, 請輸入英文、數字、底線符號(_)" }]`。
+
+<br />
+
+#### LabelTimeColName
+
+----
+
+驗證格式: 頭尾符合，只接受單一值。接受一個英文(不分大小寫)、數字、底線(_)混合的值。
+
+驗證成功: 回傳type為ErrorDetail的空陣列。
+
+驗證失敗: 回傳`[{ isError: true, errorRes: "欄位名稱不合理, 請輸入英文、數字、底線符號(_)" }]`。
+
+<br />
+
+#### LabelFieldName
+
+----
+
+驗證格式: 頭尾符合，只接受單一值。接受一個英文(不分大小寫)、數字、底線(_)混合的值。
+
+驗證成功: 回傳type為ErrorDetail的空陣列。
+
+驗證失敗: 回傳`[{ isError: true, errorRes: "欄位名稱不合理" }]`。
+
+<br />
+
+#### DatabaseName
+
+----
+
+驗證格式: 頭尾符合、接受多個值。接受一個或多個以英文(不分大小寫)、數字、底線符號(_)、#、$混合的值且以逗點、空白鍵做為多個的區隔條件，結尾則必須符合上述條件且不能有空白鍵和逗點。
+
+驗證成功: 回傳type為ErrorDetail的空陣列。
+
+驗證失敗: 回傳`[{ isError: true, errorRes: "資料庫名稱不合理" }]`。
+
+<br />
+
+#### TableList
+
+----
+
+驗證格式: 頭尾符合、接受多個值。接受一個或多個以英文(不分大小寫)、數字、底線符號(_)、點符號(.)混合的值且以逗點、空白鍵做為多個的區隔條件，結尾則必須符合上述條件且不能有空白鍵和逗點。
+
+驗證成功: 回傳type為ErrorDetail的空陣列。
+
+驗證失敗: 回傳`[{ isError: true, errorRes: "欄位不合理" }]`。
+
+<br />
+
+#### KeyTableName
+
+----
+
+驗證格式: 頭尾符合、接受多個值。接受一個或多個以英文(不分大小寫)、數字、底線符號(_)、點符號(.)混合的值且以逗點、空白鍵做為多個的區隔條件，結尾則必須符合上述條件且不能有空白鍵和逗點。
+
+驗證成功: 回傳type為ErrorDetail的空陣列。
+
+驗證失敗: 回傳`[{ isError: true, errorRes: "資料表名稱不合理" }]`。
+
+<br />
+
+#### KeyIdCol
+
+----
+
+驗證格式: 頭尾符合、接受多個值。接受一個或多個以英文(不分大小寫)、數字、底線符號(_)、點符號(.)混合的值且以逗點、空白鍵做為多個的區隔條件，結尾則必須符合上述條件且不能有空白鍵和逗點。
+
+驗證成功: 回傳type為ErrorDetail的空陣列。
+
+驗證失敗: 回傳`[{ isError: true, errorRes: "ID 欄位不合理" }]`。
+
+<br />
+
+#### KeyTimeCol
+
+----
+
+驗證格式: 頭尾符合、接受多個值。接受一個或多個以英文(不分大小寫)、數字、底線符號(_)、點符號(.)混合的值且以逗點、空白鍵做為多個的區隔條件，結尾則必須符合上述條件且不能有空白鍵和逗點。
+
+驗證成功: 回傳type為ErrorDetail的空陣列。
+
+驗證失敗: 回傳`[{ isError: true, errorRes: "時間欄位不合理" }]`。
+
+<br />
+
+#### CompareDataIsSame
+
+----
+
+驗證格式: 比對兩個欄位的值是否有重複。
+
+驗證成功: 回傳type為ErrorDetail的空陣列。
+
+驗證失敗: 回傳`[{ isError: true, errorRes: "不應該有重複的值" }]`。
+
+<br />
+
+#### ProjectNameValidator
+
+----
+
+驗證格式: 頭尾符合、只接受一個值。接受一個中文、英文(不分大小寫)、數字混合且長度介於3~100的值。
+
+驗證成功: 回傳type為ErrorDetail的空陣列。
+
+驗證失敗1(空值): 回傳`[{ isError: true, errorRes: "專案名稱不能沒有" }]`。
+
+驗證失敗2(不符合格式): 回傳`[{ isError: true, errorRes: "名稱不可用" }]`。
+
+驗證失敗3(內容過短): 回傳`[{ isError: true, errorRes: "名字太短" }]`。
+
+<br />
+
+#### CommonNumberValidator
+
+----
+
+驗證格式: 值是否大於等於最大安全整數、小於等於最小安全整數、等於負無窮大、等於正無窮大。
+
+驗證成功: 回傳type為ErrorDetail的空陣列。
+
+驗證失敗: 回傳`[{ isError: true, errorRes: "不合法的數字" }]`。
+
+<br />
+
+#### CommonNumberRangeValidator
+
+----
+
+驗證格式: 值是否符合特定區間。
+
+驗證成功: 回傳type為ErrorDetail的空陣列。
+
+驗證失敗(小於指定區間): 回傳`[{ isError: true, errorRes: "數字不合法, 最小是${min}" }]`。
+
+驗證失敗(大於指定區間): 回傳`[{ isError: true, errorRes: "數字不合法, 最大是${max}" }]`。
