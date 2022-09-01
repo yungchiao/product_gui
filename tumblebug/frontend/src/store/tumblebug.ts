@@ -1,8 +1,8 @@
 import { defineStore } from 'pinia'
 import axios from '../api/axiosConfig'
-import {ViewNames, viewStacks} from '../router'
+import { ViewNames, viewStacks } from '../router'
 import { useRouter, Router } from 'vue-router'
-import getValidator, {type NumberRange} from '../../../../common/frontend/src/validator'
+import getValidator, { type NumberRange } from '../../../../common/frontend/src/validator'
 import { type ErrorDetail } from '../../../../common/frontend/src/validator';
 
 type ViewData = {
@@ -74,7 +74,7 @@ type Errors = {
   featureCategoricalType: ErrorDetail,
   featureCategoricalDistinctCount: ErrorDetail,
   featureCategoricalDistinctRate: ErrorDetail,
-  algorithmMinSu:ErrorDetail,
+  algorithmMinSu: ErrorDetail,
   profilingIsEnabled: ErrorDetail,
   profilingRefTables: ErrorDetail,
   profilingTablePrefix: ErrorDetail,
@@ -101,7 +101,7 @@ type Tumblebug = {
   sourceCode: string,
   sourceCodeId: string,
   errorTableIndices: Array<number>,
-  tabList: Array<{displayName:string, path:string, name:string }>,
+  tabList: Array<{ displayName: string, path: string, name: string }>,
   router: Router,
   viewData: ViewData,
   errors: Errors,
@@ -199,7 +199,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
         isError: false,
         errorRes: ""
       },
-      labelTargetColName:{
+      labelTargetColName: {
         isError: false,
         errorRes: ""
       },
@@ -263,29 +263,29 @@ export const useTumblebugStore = defineStore('tumblebug', {
         isError: false,
         errorRes: ""
       },
-      profilingIsEnabled: { 
+      profilingIsEnabled: {
         isError: false,
-         errorRes: "" 
+        errorRes: ""
       },
-      profilingRefTables: { 
+      profilingRefTables: {
         isError: false,
-         errorRes: "" 
+        errorRes: ""
       },
-      profilingTablePrefix: { 
+      profilingTablePrefix: {
         isError: false,
-         errorRes: "" 
+        errorRes: ""
       },
-      profilingIsCollectinNewProfiles: { 
+      profilingIsCollectinNewProfiles: {
         isError: false,
-         errorRes: "" 
+        errorRes: ""
       },
-      profilingOutputTableSuffix: { 
+      profilingOutputTableSuffix: {
         isError: false,
-        errorRes: "" 
+        errorRes: ""
       },
-      profilingOutputDbName: { 
+      profilingOutputDbName: {
         isError: false,
-         errorRes: "" 
+        errorRes: ""
       },
       keyTableName: {
         isError: false,
@@ -317,8 +317,9 @@ export const useTumblebugStore = defineStore('tumblebug', {
      */
     setProjectName(name: string) {
       this.projectName = name;
-      this.errors.projectName.isError = this.validateViewDataByName("project").length > 0;
-      this.errors.projectName.errorRes = this.validateViewDataByName("project").map( (v, i, _) => v.errorRes ).join(",");
+      const errors = getValidator("ProjectName").validate(this.projectName);
+      this.errors.projectName.isError = errors.length > 0;
+      this.errors.projectName.errorRes = errors.map((v, i, _) => v.errorRes).join(",");
     },
     changeCurTabIdx(idx: number) {
       this.curTabIdx = idx
@@ -340,36 +341,36 @@ export const useTumblebugStore = defineStore('tumblebug', {
     },
     setSparkCpuCoreNum(val: number) {
       this.viewData.sparkCpuCoreNum = val;
-      const r: NumberRange = {min: 1, max: 255};
+      const r: NumberRange = { min: 1, max: 255 };
       const errors = getValidator("CpuCoreNumber", r).validate(val);
       this.errors.sparkCpuCoreNum.isError = errors.length > 0;
-      this.errors.sparkCpuCoreNum.errorRes = errors.map( (v, i, _) => v.errorRes ).join(",");
+      this.errors.sparkCpuCoreNum.errorRes = errors.map((v, i, _) => v.errorRes).join(",");
     },
     setSparkExecutors(val: number) {
       this.viewData.sparkExecutors = val;
-      const r: NumberRange = {min: 1, max: 255};
+      const r: NumberRange = { min: 1, max: 255 };
       const errors = getValidator("NumExecutors", r).validate(val);
       this.errors.sparkExecutors.isError = errors.length > 0;
-      this.errors.sparkExecutors.errorRes = errors.map( (v, i, _) => v.errorRes ).join(",");
+      this.errors.sparkExecutors.errorRes = errors.map((v, i, _) => v.errorRes).join(",");
     },
     setSparkCpuCoreExecutor(val: number) {
       this.viewData.sparkCpuCoreExecutor = val;
-      const r: NumberRange = {min: 1, max: 255};
+      const r: NumberRange = { min: 1, max: 255 };
       const errors = getValidator("CpuCoreNumber", r).validate(val);
       this.errors.sparkCpuCoreExecutor.isError = errors.length > 0;
-      this.errors.sparkCpuCoreExecutor.errorRes = errors.map( (v, i, _) => v.errorRes ).join(",");
+      this.errors.sparkCpuCoreExecutor.errorRes = errors.map((v, i, _) => v.errorRes).join(",");
     },
     setSparkRamDriver(val: string) {
       this.viewData.sparkRamDriver = val;
-      const errors =  getValidator("SparkRamDriver").validate(val);
+      const errors = getValidator("SparkRamDriver").validate(val);
       this.errors.sparkRamDriver.isError = errors.length > 0;
-      this.errors.sparkRamDriver.errorRes = errors.map((e)=>e.errorRes).join(",");
+      this.errors.sparkRamDriver.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setSparkRamExecutor(val: string) {
       this.viewData.sparkRamExecutor = val;
       const errors = getValidator("SparkRamExecutor").validate(val);
       this.errors.sparkRamExecutor.isError = errors.length > 0;
-      this.errors.sparkRamExecutor.errorRes = errors.map((e)=>e.errorRes).join(",");
+      this.errors.sparkRamExecutor.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setLabelTableName(val: string) {
       //console.debug(`setLabelTableName = ${val}`);
@@ -415,100 +416,112 @@ export const useTumblebugStore = defineStore('tumblebug', {
     },
     setLabelRate(val: number) {
       this.viewData.labelRate = val;
-      const errors = getValidator("NumberRange", {min:0.01, max:1}).validate(val);
+      const errors = getValidator("NumberRange", { min: 0.01, max: 1 }).validate(val);
       this.errors.labelRate.isError = errors.length > 0;
       this.errors.labelRate.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setLabelPositiveRate(val: number) {
       this.viewData.labelPositiveRate = val
-      const errors = getValidator("NumberRange", {min:0.01, max:1}).validate(val);
+      const errors = getValidator("NumberRange", { min: 0.01, max: 1 }).validate(val);
       this.errors.labelPositiveRate.isError = errors.length > 0;
       this.errors.labelPositiveRate.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureDatabase(val: string) {
       this.viewData.featureDatabase = val;
-      const errors = getValidator("FeatureDatabase").validate(val).concat(
+      let errors = getValidator("FeatureDatabase").validate(val).concat(
         getValidator("RequiredField").validate(val)
       )
+
+      const mutualExclusiveValidator = getValidator("MutualExclusiveColumnName");
+      const featurErrors = mutualExclusiveValidator.validate({
+        dbs: this.viewData.featureDatabase,
+        included: this.viewData.featureIncluded,
+        excluded: this.viewData.featureExcluded
+      })
+
+      errors = [...errors, ...featurErrors];
+
       this.errors.featureDatabase.isError = errors.length > 0;
       this.errors.featureDatabase.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureIncluded(val: string) {
       this.viewData.featureIncluded = val;
-      const errors = 
-        getValidator("CompareDataIsSame").validate({
-          val: val, 
-          compareVal: this.viewData.featureExcluded
-        });
-
-      this.errors.featureIncluded.isError = this.errors.featureExcluded.isError = errors.length > 0;
-      this.errors.featureIncluded.errorRes = this.errors.featureExcluded.errorRes = errors.map((e) => e.errorRes).join(",");
+      const mutualExclusiveValidator = getValidator("MutualExclusiveColumnName");
+      const featurErrors = mutualExclusiveValidator.validate({
+        dbs: this.viewData.featureDatabase,
+        included: this.viewData.featureIncluded,
+        excluded: this.viewData.featureExcluded
+      })
+      this.errors.featureIncluded.isError = featurErrors.length > 0;
+      this.errors.featureIncluded.errorRes = featurErrors.map((e) => e.errorRes).join(",");
     },
+
     setFeatureExcluded(val: string) {
       this.viewData.featureExcluded = val;
-      const errors = 
-        getValidator("CompareDataIsSame").validate({
-          val: val, 
-          compareVal: this.viewData.featureIncluded
-        });
+      const mutualExclusiveValidator = getValidator("MutualExclusiveColumnName");
+      const featurErrors = mutualExclusiveValidator.validate({
+        dbs: this.viewData.featureDatabase,
+        included: this.viewData.featureIncluded,
+        excluded: this.viewData.featureExcluded
+      })
 
-        this.errors.featureIncluded.isError = this.errors.featureExcluded.isError = errors.length > 0;
-        this.errors.featureIncluded.errorRes = this.errors.featureExcluded.errorRes = errors.map((e) => e.errorRes).join(",");
+      this.errors.featureExcluded.isError = featurErrors.length > 0;
+      this.errors.featureExcluded.errorRes = featurErrors.map((e) => e.errorRes).join(",");
     },
     setFeatureMaxNum(val: number) {
 
       // TODO: rename  setMaxNumDatatables
       this.viewData.featureMaxNum = val;
-      const errors = getValidator("NumberRange", {min:1, max:20}).validate(val);
+      const errors = getValidator("NumberRange", { min: 1, max: 20 }).validate(val);
       this.errors.featureMaxNum.isError = errors.length > 0;
       this.errors.featureMaxNum.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureDateType(val: number) {
       this.viewData.featureDateType = val;
-      const errors = getValidator("NumberRange", {min:0.01, max:1}).validate(val);
+      const errors = getValidator("NumberRange", { min: 0.01, max: 1 }).validate(val);
       this.errors.featureDateType.isError = errors.length > 0;
       this.errors.featureDateType.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureTimeType(val: number) {
       this.viewData.featureTimeType = val;
-      const errors = getValidator("NumberRange", {min:0.01, max:1}).validate(val);
+      const errors = getValidator("NumberRange", { min: 0.01, max: 1 }).validate(val);
       this.errors.featureTimeType.isError = errors.length > 0;
       this.errors.featureTimeType.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureNumericalType(val: number) {
       this.viewData.featureNumericalType = val;
-      const errors = getValidator("NumberRange", {min:0.01, max:1}).validate(val);
+      const errors = getValidator("NumberRange", { min: 0.01, max: 1 }).validate(val);
       this.errors.featureNumericalType.isError = errors.length > 0;
       this.errors.featureNumericalType.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureBooleanType(val: number) {
       this.viewData.featureBooleanType = val;
-      const errors = getValidator("NumberRange", {min:0.01, max:1}).validate(val);
+      const errors = getValidator("NumberRange", { min: 0.01, max: 1 }).validate(val);
       this.errors.featureBooleanType.isError = errors.length > 0;
       this.errors.featureBooleanType.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureCateogricalType(val: number) {
       this.viewData.featureCateogrical = val;
-      const errors = getValidator("NumberRange", {min:0.01, max:1}).validate(val);
+      const errors = getValidator("NumberRange", { min: 0.01, max: 1 }).validate(val);
       this.errors.featureCategoricalType.isError = errors.length > 0;
       this.errors.featureCategoricalType.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureNumDistinctCount(val: number) {
       this.viewData.featureNumDistinctCount = val;
-      const errors = getValidator("NumberRange", {min:1, max:255}).validate(val);
+      const errors = getValidator("NumberRange", { min: 1, max: 255 }).validate(val);
       this.errors.featureCategoricalDistinctCount.isError = errors.length > 0;
       this.errors.featureCategoricalDistinctCount.errorRes = errors.map((e) => e.errorRes).join(",");
     },
     setFeatureDistinctRate(val: number) {
       this.viewData.featureDistinctRate = val;
-      const errors = getValidator("NumberRange", {min:0.01, max:1}).validate(val);
+      const errors = getValidator("NumberRange", { min: 0.01, max: 1 }).validate(val);
       this.errors.featureCategoricalDistinctRate.isError = errors.length > 0;
       this.errors.featureCategoricalDistinctRate.errorRes = errors.map((e) => e.errorRes).join(",");
     },
 
-    setAlgorithmMinSu(val: number){
+    setAlgorithmMinSu(val: number) {
       this.viewData.algorithmMinSu = val;
-      const errors = getValidator("NumberRange", {min:0.01, max:1}).validate(val);
+      const errors = getValidator("NumberRange", { min: 0.01, max: 1 }).validate(val);
       this.errors.algorithmMinSu.isError = errors.length > 0;
       this.errors.algorithmMinSu.errorRes = errors.map((e) => e.errorRes).join(",");
     },
@@ -614,50 +627,50 @@ export const useTumblebugStore = defineStore('tumblebug', {
     setKeyTimeColError(val: boolean) {
       this.errors.keyTimeCol.isError = val
     },
-    setProjectNameErrors(val: boolean){
+    setProjectNameErrors(val: boolean) {
       this.errors.projectName.isError = val;
     },
     //#endregion
 
-    setProfilingIsEnabled(val: boolean){
+    setProfilingIsEnabled(val: boolean) {
       this.viewData.profilingIsEnabled = val;
       this.errors.profilingIsEnabled.isError = false; // always valid
       this.errors.profilingIsEnabled.errorRes = "";
     },
-    setProfilingRefTables(val:string){
+    setProfilingRefTables(val: string) {
       this.viewData.profilingRefTables = val;
       const errors = getValidator("ReferenceTables").validate(val);
       this.errors.profilingRefTables.isError = errors.length > 0;
       this.errors.profilingRefTables.errorRes = errors.map((e) => e.errorRes).join(',');
 
     },
-    setProfilingTablePrefix(val:string){
+    setProfilingTablePrefix(val: string) {
       this.viewData.profilingTablePrefix = val;
       const errors = getValidator("LabelFieldName").validate(val);
       this.errors.profilingTablePrefix.isError = errors.length > 0;
       this.errors.profilingTablePrefix.errorRes = errors.map((e) => e.errorRes).join(',');
     },
-    setProfilingIsCollectinNewProfiles(val:boolean){
+    setProfilingIsCollectinNewProfiles(val: boolean) {
       this.viewData.profilingIsCollectinNewProfiles = val;
       this.errors.profilingIsCollectinNewProfiles.isError = false; // always valid.
       this.errors.profilingIsCollectinNewProfiles.errorRes = "";
     },
-    setProfilingOutputTableSuffix(val:string){
+    setProfilingOutputTableSuffix(val: string) {
       this.viewData.profilingOutputTableSuffix = val;
       const errors = getValidator("LabelFieldName").validate(val);
       this.errors.profilingOutputTableSuffix.isError = errors.length > 0;
       this.errors.profilingOutputTableSuffix.errorRes = errors.map((e) => e.errorRes).join(',');
     },
-    setProfilingOutputDbName(val:string){
+    setProfilingOutputDbName(val: string) {
       this.viewData.profilingOutputDbName = val;
       const errors = getValidator("DatabaseName").validate(val).concat(
         getValidator("RequiredField").validate(val)
       );
       this.errors.profilingOutputDbName.isError = errors.length > 0;
       this.errors.profilingOutputDbName.errorRes = errors.map((e) => e.errorRes).join(',');
-      
+
     },
-    
+
 
     //#endregion setters
 
@@ -667,9 +680,9 @@ export const useTumblebugStore = defineStore('tumblebug', {
      * @return true = 可切; false = 不能切
      * 
      */
-    changeMainViewBy(displayName:string): boolean {
-      let target = this.tabList.findIndex( o => o.displayName == displayName );
-      if (target < 0 ){
+    changeMainViewBy(displayName: string): boolean {
+      let target = this.tabList.findIndex(o => o.displayName == displayName);
+      if (target < 0) {
         console.log("system can not find the view");
         return false;
       }
@@ -687,9 +700,9 @@ export const useTumblebugStore = defineStore('tumblebug', {
      * 如果條件允許;
      * 要整個 main view 往前一個 view
      */
-    changeViewForward():void{
-      if(this.canForward){
-        this.changeMainViewBy(this.tabList[this.curTabIdx+1].displayName);
+    changeViewForward(): void {
+      if (this.canForward) {
+        this.changeMainViewBy(this.tabList[this.curTabIdx + 1].displayName);
       }
     },
 
@@ -697,19 +710,19 @@ export const useTumblebugStore = defineStore('tumblebug', {
      * 如果條件允許; 要整個 main view 往後一個 view
      * 
      */
-    changeViewBackword():void{
-      if(this.canBackward){
-        this.changeMainViewBy(this.tabList[this.curTabIdx-1].displayName);
+    changeViewBackword(): void {
+      if (this.canBackward) {
+        this.changeMainViewBy(this.tabList[this.curTabIdx - 1].displayName);
       }
 
     },
 
-    getViewErrorsByName(viewName:ViewNames): Array<ErrorDetail>{
+    getViewErrorsByName(viewName: ViewNames): Array<ErrorDetail> {
       let _errors: Array<ErrorDetail> = [];
 
-      switch(viewName){
+      switch (viewName) {
         case "project":
-          _errors = [ this.errors.projectName ]; 
+          _errors = [this.errors.projectName];
           break;
 
         case "sparkConfig":
@@ -745,7 +758,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
             this.errors.profilingOutputTableSuffix,
             this.errors.profilingIsCollectinNewProfiles,
             this.errors.profilingRefTables,
-            
+
             this.errors.featureBooleanType,
             this.errors.featureCategoricalType,
             this.errors.featureDatabase,
@@ -765,52 +778,6 @@ export const useTumblebugStore = defineStore('tumblebug', {
           break;
 
       }
-      return _errors;
-    },
-
-    /**
-     * 針對特定 view 驗證上面的 user 輸入資料; 回傳輸入錯誤的結果; 
-     * 並更新 state.errors 的集合, 個 view 應該呼叫這個方法就可以了
-     * 如果回傳 [] 或 null 代表 OK
-     */
-    validateViewDataByName(viewName:ViewNames):Array<ErrorDetail>{
-
-      let _errors: Array<ErrorDetail> = [];
-      switch(viewName){
-        case "project":
-
-          _errors = [ ...getValidator("ProjectName").validate(this.projectName) ]; 
-          break;
-
-
-        case "sparkConfig":
-          _errors = [
-            ...getValidator("SparkRamExecutor").validate(this.viewData.sparkRamExecutor),
-            ...getValidator("SparkRamDriver").validate(this.viewData.sparkRamDriver),
-          ];
-          break;
-
-        case "dataLabel":
-          // TODO
-          _errors: [
-            
-
-          ]
-          break;
-
-        case "dataFeatures":
-          // TODO
-          _errors: [
-
-          ]
-          break;
-
-        case "export":
-          return [];
-
-      }
-
-      
       return _errors;
     },
 
@@ -846,7 +813,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
           spark_env_num_cpu_core_for_executor: this.viewData.sparkCpuCoreExecutor,
           spark_env_num_ram_for_executor: this.viewData.sparkRamExecutor,
           spark_env_num_executors: this.viewData.sparkExecutors,
-          profiling_use_profile_table: this.viewData.profilingIsEnabled, 
+          profiling_use_profile_table: this.viewData.profilingIsEnabled,
           profiling_reference_profile_tables: "",
           profiling_table_prefix: this.viewData.profilingTablePrefix,
           profiling_collect_new_profiles: this.viewData.profilingIsCollectinNewProfiles,
@@ -865,14 +832,14 @@ export const useTumblebugStore = defineStore('tumblebug', {
           params: params
         }
 
-        const res = await axios.post("v1/tumblebug/code_snippet", payload )
+        const res = await axios.post("v1/tumblebug/code_snippet", payload)
 
         if (res.data.result === "ok") {
           this.sourceCode = res.data.code
           this.sourceCodeId = res.data.snippet_id
           this.isGenerateCodeSuccess = true
         } else throw new Error(res.data.reason)
-      } catch(e) {
+      } catch (e) {
         this.generateCodeFailRes.title = "設定錯誤"
         this.generateCodeFailRes.content = "我們檢查到有些欄位似乎不合理，請檢查看看"
         this.isGenerateCodeSuccess = false
@@ -891,11 +858,11 @@ export const useTumblebugStore = defineStore('tumblebug', {
           link.style.display = 'none'
           link.href = url
           link.setAttribute('download', `sourceCode_${this.sourceCodeId}.py`)
-          
+
           document.body.appendChild(link)
           link.click()
         } else throw new Error(res.data.reason)
-      } catch(e) {
+      } catch (e) {
         console.log("error", e)
       }
     },
@@ -907,11 +874,11 @@ export const useTumblebugStore = defineStore('tumblebug', {
      * @param files 
      * 
      */
-    async uploadUserFile(files: any ):Promise<boolean>{
+    async uploadUserFile(files: any): Promise<boolean> {
       try {
         console.log(`try to upload ${files}`)
         const res = await axios.post(`v1/tumblebug/code_snippet/upload`, files, {
-          headers:{'Content-Type': 'multipart/form-data'},
+          headers: { 'Content-Type': 'multipart/form-data' },
           timeout: 120 * 1000
         })
 
@@ -920,14 +887,14 @@ export const useTumblebugStore = defineStore('tumblebug', {
           const params = res.data.params;
           this.setAllViewData(params);
           return true;
-          
+
         } else {
           console.log("upload failed...", res.data.reason);
           return false;
         }
-        
-      } catch(e) {
-        console.log("error", e )
+
+      } catch (e) {
+        console.log("error", e)
         // rethrows, let the UI handle.
         throw e;
       }
@@ -938,7 +905,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
      * 
      * @param kv 
      */
-    setAllViewData(kv:{ [k: string] : any}):void{
+    setAllViewData(kv: { [k: string]: any }): void {
 
       this.setProjectName("user_uploaded"); //TODO
 
@@ -949,9 +916,9 @@ export const useTumblebugStore = defineStore('tumblebug', {
       this.setSparkRamDriver(kv["spark_env_num_ram_for_driver"]);
       this.setSparkRamExecutor(kv["spark_env_num_ram_for_executor"]);
 
-      this.setLabelTableName( kv["label_table_full_table_name"] );
-      this.setLabelTargetColumnName( kv["label_table_target_id_column_names"] );
-      this.setLabelTimeColName( kv["label_table_time_column_name"] );
+      this.setLabelTableName(kv["label_table_full_table_name"]);
+      this.setLabelTargetColumnName(kv["label_table_target_id_column_names"]);
+      this.setLabelTimeColName(kv["label_table_time_column_name"]);
       this.setLabelFieldName(kv["label_table_label_column_name"]);
       this.setLabelPositiveRate(kv["label_table_positive_sampling_rate"]);
       this.setLabelRate(kv["label_table_sampling_rate"]);
@@ -985,7 +952,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
     /**
      * validates all current view data by its validators.
      */
-    validateAllViewData():void{
+    validateAllViewData(): void {
 
       this.setFeatureBooleanType(this.viewData.featureBooleanType);
       this.setFeatureCateogricalType(this.viewData.featureCateogrical);
@@ -1035,11 +1002,11 @@ export const useTumblebugStore = defineStore('tumblebug', {
       return [...new Set(state.errorTableIndices)]
     },
 
-    currentViewName(state):ViewNames{
+    currentViewName(state): ViewNames {
       return state.tabList[state.curTabIdx].name as ViewNames;
     },
 
-    currentViewDisplayName(state):string{
+    currentViewDisplayName(state): string {
       return state.tabList[state.curTabIdx].displayName;
     },
 
@@ -1047,7 +1014,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
     /**
      * 是否可以往後一個 view
      */
-    canBackward(state):boolean{
+    canBackward(state): boolean {
       return state.isBackwardEnabled && state.curTabIdx > 0;
     },
 
@@ -1055,7 +1022,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
      * 是否可以往前一個 view
      * @param state main view state object
      */
-    canForward(state):boolean{
+    canForward(state): boolean {
       return state.isForwardEnabled && state.curTabIdx < state.tabList.length - 1;
     }
   }

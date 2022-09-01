@@ -1,3 +1,4 @@
+import { ScaleProperty } from "csstype";
 
 export type ErrorDetail = {
   isError: boolean,
@@ -19,7 +20,7 @@ export interface Validator {
 /**
  * returns a empty list to represent a valid result
  */
-const PASS = ():Array<ErrorDetail> => [] ;
+const PASS = (): Array<ErrorDetail> => [];
 
 /**
  * 一般用途的「必填欄位」validator.
@@ -35,7 +36,7 @@ class RequiredFieldValiator implements Validator {
   }
 }
 
-class SparkRamDriver implements Validator {
+class SparkRamDriverValidator implements Validator {
   public validate(val: string): Array<ErrorDetail> {
     const verifyPattern = /^(([0-9]+)|([0-9]+.[0-9]{1,2}))(GB|MB)$/gi
     const hasError = !verifyPattern.test(val)
@@ -49,7 +50,7 @@ class SparkRamDriver implements Validator {
 }
 
 
-class SparkRamExecutor implements Validator {
+class SparkRamExecutorValidator implements Validator {
   public validate(val: any): Array<ErrorDetail> {
     const verifyPattern = /^(([0-9]+)|([0-9]+.[0-9]{1,2}))(GB|MB)$/gi
     const hasError = !verifyPattern.test(val)
@@ -62,7 +63,7 @@ class SparkRamExecutor implements Validator {
   }
 }
 
-class LabelTableName implements Validator {
+class LabelTableNameValidator implements Validator {
   public validate(val: any): Array<ErrorDetail> {
     const verifyPattern = /^(([a-z0-9_.]+, )*)([a-z0-9_.]+)$/gi
     const hasError = !verifyPattern.test(val)
@@ -77,7 +78,7 @@ class LabelTableName implements Validator {
   }
 }
 
-class LabelColName implements Validator {
+class LabelColNameValidator implements Validator {
   public validate(val: any): Array<ErrorDetail> {
     const verifyPattern = /^(([a-z0-9_]+, )*)([a-z0-9_]+)$/gi
     const hasError = !verifyPattern.test(val)
@@ -90,7 +91,7 @@ class LabelColName implements Validator {
   }
 }
 
-class LabelTimeColName implements Validator {
+class LabelTimeColNameValidator implements Validator {
   public validate(val: any): Array<ErrorDetail> {
     const verifyPattern = /^[a-z0-9_]+$/gi
     const hasError = !verifyPattern.test(val)
@@ -104,7 +105,7 @@ class LabelTimeColName implements Validator {
 }
 
 
-class LabelFieldName implements Validator {
+class LabelFieldNameValidator implements Validator {
   public validate(val: any): Array<ErrorDetail> {
     const verifyPattern = /^[a-z0-9_]+$/gi
     const hasError = !verifyPattern.test(val)
@@ -117,7 +118,7 @@ class LabelFieldName implements Validator {
   }
 }
 
-class DatabaseName implements Validator {
+class DatabaseNameValidator implements Validator {
   public validate(val: any): Array<ErrorDetail> {
     const verifyPattern1 = /^(([a-z0-9_#$]+, )*)([a-z0-9_#$]+)$/gi
     const hasError = !verifyPattern1.test(val)
@@ -130,20 +131,9 @@ class DatabaseName implements Validator {
   }
 }
 
-class FeatureIncluded implements Validator {
-  public validate(val: any): Array<ErrorDetail> {
-    const verifyPattern = /^(([a-z0-9_.]+, )*)([a-z0-9_.]+)$/gi
-    const hasError = !verifyPattern.test(val)
-    const len = val.length
 
-    if (hasError && len > 0) {
-      return [{ isError: true, errorRes: "欄位不合理" }]
-    }
-    return PASS();
-  }
-}
 
-class TableList implements Validator {
+class TableListValidator implements Validator {
   public validate(val: any): Array<ErrorDetail> {
     const verifyPattern = /^(([a-z0-9_.]+, )*)([a-z0-9_.]+)$/gi
     const hasError = !verifyPattern.test(val)
@@ -156,7 +146,7 @@ class TableList implements Validator {
   }
 }
 
-class KeyTableName implements Validator {
+class KeyTableNameValidator implements Validator {
   public validate(val: any): Array<ErrorDetail> {
     const verifyPattern = /^(([a-z0-9_.]+, )*)([a-z0-9_.]+)$/gi
     const hasError = !verifyPattern.test(val)
@@ -169,7 +159,7 @@ class KeyTableName implements Validator {
   }
 }
 
-class KeyIdCol implements Validator {
+class KeyIdColValidator implements Validator {
   public validate(val: any): Array<ErrorDetail> {
     const verifyPattern = /^(([a-z0-9_]+, )*)([a-z0-9_]+)$/gi
     const hasError = !verifyPattern.test(val)
@@ -182,7 +172,7 @@ class KeyIdCol implements Validator {
   }
 }
 
-class KeyTimeCol implements Validator {
+class KeyTimeColValidator implements Validator {
   public validate(val: string): Array<ErrorDetail> {
     const verifyPattern = /^([a-z0-9_.]+)$/gi
     const hasError = !verifyPattern.test(val)
@@ -195,7 +185,7 @@ class KeyTimeCol implements Validator {
   }
 }
 
-class CompareDataIsSame implements Validator {
+class DuplicatedValuesValidator implements Validator {
   // public validate(val: string, compareVal: string) {
   public validate(o: any): Array<ErrorDetail> {
     const { val, compareVal } = o;
@@ -240,11 +230,11 @@ class ProjectNameValidator implements Validator {
 class CommonNumberValidator implements Validator {
   public validate(val: any): Array<ErrorDetail> {
 
-    if (isNaN(Number(val)) || 
-        val >= Number.MAX_SAFE_INTEGER || 
-        val <= Number.MIN_SAFE_INTEGER || 
-        val == Number.NEGATIVE_INFINITY || 
-        val == Number.POSITIVE_INFINITY) {
+    if (isNaN(Number(val)) ||
+      val >= Number.MAX_SAFE_INTEGER ||
+      val <= Number.MIN_SAFE_INTEGER ||
+      val == Number.NEGATIVE_INFINITY ||
+      val == Number.POSITIVE_INFINITY) {
       return [{ isError: true, errorRes: "不合法的數字" }]
     }
 
@@ -253,31 +243,80 @@ class CommonNumberValidator implements Validator {
 
 }
 
-class CommonNumberRangeValidator implements Validator{
+class CommonNumberRangeValidator implements Validator {
 
 
   private _range: NumberRange;
-  constructor(range:NumberRange){
+  constructor(range: NumberRange) {
     this._range = range;
   }
 
-  public validate(val:number):Array<ErrorDetail>{
-    const common:CommonNumberValidator = new CommonNumberValidator();
+  public validate(val: number): Array<ErrorDetail> {
+    const common: CommonNumberValidator = new CommonNumberValidator();
     let errors = common.validate(val);
 
-      
-    if( val < this._range.min ){
-      errors.push({isError: true, errorRes: `數字不合法, 最小是 ${this._range.min}`});
+
+    if (val < this._range.min) {
+      errors.push({ isError: true, errorRes: `數字不合法, 最小是 ${this._range.min}` });
     }
-    
-    if( val > this._range.max){
-      errors.push({isError: true, errorRes: `數字不合法, 最大是 ${this._range.max}`});
+
+    if (val > this._range.max) {
+      errors.push({ isError: true, errorRes: `數字不合法, 最大是 ${this._range.max}` });
     }
 
     return errors;
   }
 
 }
+
+/**
+ * Tumblebug 專用. 
+ * https://gitlab.com/cathay-lab-ui-team/product-gui/-/issues/136
+ * 
+ */
+class MutualExclusiveColumnsValidator implements Validator {
+  public validate(val: any): Array<ErrorDetail> {
+
+    const errors: ErrorDetail[] = PASS();
+
+    type dbnames = string;
+    type columns = string;
+    type Scope = {
+      dbs: dbnames,
+      included: columns,
+      excluded: columns
+    }
+
+    const scope = val as Scope;
+    const databases = scope.dbs.trim().split(",").map((v) => v.trim());
+    const includedCol = scope.included.length > 0 ? scope.included.trim().split(",") : [];
+    const excluedCol = scope.excluded.length > 0 ? scope.excluded.trim().split(",") : [];
+
+    if (includedCol.length == 0 && excluedCol.length == 0) {
+      return PASS();
+    }
+
+    [...includedCol, ...excluedCol].forEach((v) => {
+      const dbName = v.trim().split(".")[0];
+      console.log('checking ', dbName);
+      if (dbName && !databases.includes(dbName)) {
+        errors.push({ isError: true, errorRes: `資料庫: ${dbName} 沒有在搜尋範圍內` })
+      }
+    });
+
+    const includedDBs = includedCol.map((v) => v.trim().split(".")[0]);
+    const excludedDBs = excluedCol.map((v) => v.trim().split(".")[0]);
+
+    excludedDBs.forEach((v) => {
+      if (v.length > 0 && includedDBs.includes(v)) {
+        errors.push({ isError: true, errorRes: `資料庫 ${v} 不應該同時出現在搜尋與排除範圍` })
+      }
+    });
+
+    return errors;
+  }
+}
+
 
 /**
  * Factory method. Gets the validator instance.
@@ -289,40 +328,42 @@ const getValidator = (name: string, args: any = null): Validator => {
     case "RequiredField":
       return new RequiredFieldValiator();
     case "CommonNumber":
-        return new CommonNumberValidator();
+      return new CommonNumberValidator();
     case "CpuCoreNumber":
     case "NumExecutors":
     case "NumberRange":
       return new CommonNumberRangeValidator(args as NumberRange);
     case "SparkRamDriver":
-      return new SparkRamDriver()
+      return new SparkRamDriverValidator()
     case "SparkRamExecutor":
-      return new SparkRamExecutor()
+      return new SparkRamExecutorValidator()
     case "LabelTableName":
-      return new LabelTableName()
+      return new LabelTableNameValidator()
     case "LabelColName":
-      return new LabelColName()
+      return new LabelColNameValidator()
     case "LabelTimeColName":
-      return new LabelTimeColName()
+      return new LabelTimeColNameValidator()
     case "LabelFieldName":
-      return new LabelFieldName()
+      return new LabelFieldNameValidator()
     case "FeatureDatabase":
     case "DatabaseName":
-      return new DatabaseName()
+      return new DatabaseNameValidator()
     case "FeatureIncluded":
     case "FeatureExcluded":
     case "ReferenceTables":
-      return new TableList()
+      return new TableListValidator()
     case "KeyTableName":
-      return new KeyTableName()
+      return new KeyTableNameValidator()
     case "KeyIdCol":
-      return new KeyIdCol()
+      return new KeyIdColValidator()
     case "KeyTimeCol":
-      return new KeyTimeCol()
+      return new KeyTimeColValidator()
     case "CompareDataIsSame":
-      return new CompareDataIsSame();
+      return new DuplicatedValuesValidator();
     case "ProjectName":
       return new ProjectNameValidator();
+    case "MutualExclusiveColumnName":
+      return new MutualExclusiveColumnsValidator();
 
   }
   throw new Error(`validator not found for ${name}`);
