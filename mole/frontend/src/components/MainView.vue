@@ -33,7 +33,7 @@
 
     <TabPanels class="max-w-7xl mx-auto">
       <TabPanel v-for="n in 8">
-        <template v-if="n === 1"></template>
+        <template v-if="n === 1"><ProjectView /></template>
         <template v-if="n === 2"></template>
         <template v-if="n === 3"></template>
         <template v-if="n === 4"></template>
@@ -57,6 +57,7 @@ import {
   TabPanels,
   TabPanel
 } from '@headlessui/vue'
+import { ProjectView } from './tabSlot'
 
 const tabList = reactive(
   [
