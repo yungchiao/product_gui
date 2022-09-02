@@ -1,18 +1,22 @@
 <template>
-<!-- FIX ME: 動態切換外框警示顏色沒有生效 -->
-<div class="numberInputWrapper" :class="numberInputWrapperClassList">
+<div class="numberInputWrapper">
   <div
     class="
-      border border-solid border-gray-300
-      w-16 relative p-1 text-lg h-7 shadow-sm
+      border border-solid shadow-sm
+      w-[4.25rem] relative p-1 text-lg h-7
       box-border rounded flex justify-between
       items-center text-black"
-    :class="numberInputInnerClassList"
+    :class="[
+      [isFocus && !isError ? `border-primary` : `border-gray-300`],
+      [isError ? `border-alert` : `border-gray-300`],
+      [isDisabled ? `bg-enabled text-grey-700 pointer-events-none border-grey-400` : `border-gray-300`]
+    ]"
   >
     <input
       class="
-        h-full border-0 bg-transparent
-        outline-0 relative z-20 text-gray-500"
+        h-full w-full border-0 bg-transparent
+        outline-none relative z-20 text-gray-500
+        text-base leading-4 focus:outline-none"
       type="number"
       :value="defVal"
       :min="min"
@@ -22,22 +26,42 @@
       @blur="isFocus = false"
       @input="emitResult"
     >
-    <div class="absolute z-10 right-1">
+    <div class="absolute right-1">
       <div
         class="
-          w-0 h-0 border-solid	my-0.5 mx-0 border-t-0
-          border-r-4 border-b-8 border-l-4
-          border-t-transparent border-r-transparent
-          border-b-gray-500 border-l-transparent"
-        :class="numberInputPlusClassList"></div>
-      <!-- FIX ME: 動態切換Minus箭頭顏色沒有生效 -->
+          w-0 h-0 border-solid my-0.5 mx-0 border-t-0
+          border-r-[0.5rem] border-b-8 border-l-[0.5rem]"
+        :class="[
+          [
+            isPlus
+              ? `border-t-transparent border-r-transparent border-b-primary border-l-transparent`
+              : `border-t-transparent border-r-transparent border-b-gray-500 border-l-transparent`
+          ],
+          [
+            isDisabled
+              ? `border-t-transparent border-r-transparent border-b-grey-400 border-l-transparent`
+              : ''
+          ]
+        ]"
+      ></div>
+
       <div
         class="
-          w-0 h-0 border-solid	my-0.5 mx-0 border-t-8
-          border-r-4 border-b-0 border-l-4
-          border-t-gray-500 border-r-transparent
-          border-b-transparent border-l-transparent"
-        :class="numberInputMinusClassList"></div>
+          w-0 h-0 border-solid my-0.5 mx-0 border-t-8
+          border-r-[0.5rem] border-b-0 border-l-[0.5rem]"
+        :class="[
+          [
+            isMinus
+              ? `border-t-primary border-r-transparent border-b-transparent border-l-transparent`
+              : `border-t-gray-500 border-r-transparent border-b-transparent border-l-transparent`
+          ],
+          [
+            isDisabled
+              ? `border-t-grey-400 border-r-transparent border-b-transparent border-l-transparent`
+              : ''
+          ]
+        ]"
+        ></div>
     </div>
   </div>
   <div class="text-alert text-xs mt-0.5" v-if="isError">
@@ -52,7 +76,6 @@ import {
   ref,
   toRefs,
   watch,
-  computed,
   PropType
 } from 'vue'
 
@@ -94,32 +117,6 @@ const numberInput = defVal || ref<number | string>(0)
 const isPlus = ref<boolean>(false)
 const isMinus = ref<boolean>(false)
 const isFocus = ref<boolean>(false)
-
-const numberInputInnerClassList = computed(() => {
-  return [
-    { 'border-primary': isFocus.value && !isError.value },
-    { 'border-alert': isError.value },
-    { 'disabled': isDisabled.value }
-  ]
-})
-
-const numberInputWrapperClassList = computed(() => {
-  return { 'bg-enabled text-grey-700 pointer-events-none border-grey-400': isDisabled.value }
-})
-
-const numberInputPlusClassList = computed(() => {
-  return [
-    { 'border-t-transparent border-r-transparent border-b-primary border-l-transparent': isPlus.value },
-    { 'border-t-transparent border-r-transparent border-b-grey-400 border-l-transparent': isDisabled.value }
-  ]
-})
-
-const numberInputMinusClassList = computed(() => {
-  return [
-    { 'border-t-primary border-r-transparent border-b-transparent border-l-transparent': isMinus.value },
-    { 'border-t-grey-400 border-r-transparent border-b-transparent border-l-transparent': isDisabled.value }
-  ]
-})
 
 watch(numberInput, (curVal: number | string, preVal: number | string) => {
   if (curVal === "" || preVal === "") {
