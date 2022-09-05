@@ -5,19 +5,27 @@
 # create a tag from git revision.
 TAG ?= $(shell git log -n 1 --pretty=format:"%h" ./)
 
-# just a simple demo application
-IMG_ID_DEMO ?= asia.gcr.io/dataecolab-lab/product-gui-demo
+# For now the GCP repo(asia.gcr.io/dataecolab-lab) has been shutdown, i've moved the image repo to AWS.
+# Now on AWS, the image repo is created by owner. The product maintainer can change this AWS_OWNER_NAME anytime.
+# This image repository is hosted on AWS ECR. Visit: https://ap-northeast-1.console.aws.amazon.com/ecr/repositories?region=ap-northeast-1 for more info.
+# Before pushing the image, the user MUST login via AWS CLI with the same credentials as well the owners, or have valid IAM permission.
+AWS_OWNER_NAME ?= 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com
 
-IMG_ID_GUI_PLAYGROUND ?= asia.gcr.io/dataecolab-lab/product-gui-playground
+# just a simple demo application
+# IMG_ID_DEMO ?= ${AWS_OWNER_NAME}/product-gui-demo
+
+IMG_ID_GUI_PLAYGROUND ?= ${AWS_OWNER_NAME}/product-gui-playground
 
 # Tumblebug
-IMG_ID_TUMBLEBUG ?= asia.gcr.io/dataecolab-lab/product-gui-tumblebug
+IMG_ID_TUMBLEBUG ?= ${AWS_OWNER_NAME}/product-gui-tumblebug
 
 # Mole
-IMG_ID_MOLE ?= asia.gcr.io/dataecolab-lab/product-gui-mole
+IMG_ID_MOLE ?= ${AWS_OWNER_NAME}/product-gui-mole
 
 # Beaver
-IMG_ID_BEAVER ?= asia.gcr.io/dataecolab-lab/product-gui-beaver
+IMG_ID_BEAVER ?= ${AWS_OWNER_NAME}/product-gui-beaver
+# Whale
+IMG_ID_BEAVER ?= ${AWS_OWNER_NAME}/product-gui-whale
 
 
 # run all build targets
@@ -54,15 +62,33 @@ docker-push-gui-tumblebug:
 	docker push ${IMG_ID_TUMBLEBUG}:${TAG}
 
 
+# ============  Deploy and run on AWS with App Runner  ============ 
+# Visit AWS AppRunner doc: https://docs.aws.amazon.com/apprunner/latest/dg/manage-deploy.html for more info
+
+# Enter App Runner console.
+# Use manual deployment. 
+# Create a new service and choose image in ECR.
+# PLEASE NOTE THAT THIS APPLICATION IS STATELESS.
+# Hit 'create service' 
+# Wait for the completion. 
+# Visit GUI website via URL. e.g. https://jgew4iqhjb.us-west-2.awsapprunner.com
+# Done.
+
+
+
+
+# ============ GCP IS DISALBED ============ # 
+
 # Call gcloud CLI to deploy the image you just made.
 # This will bring up the step-by-step operations to deploy
 # For service name, chose `product-gui-demo`
 # For region to deploy, chose `[1] asia-east1`, because we love Taiwan. ❤❤❤❤
-docker-deploy-demo:
-	gcloud run deploy product-gui-demo --image=${IMG_ID_DEMO}:${TAG}
 
-docker-deploy-gui-playground:
-	gcloud run deploy product-gui-playground --image=${IMG_ID_GUI_PLAYGROUND}:${TAG}
+# docker-deploy-demo:
+# 	gcloud run deploy product-gui-demo --image=${IMG_ID_DEMO}:${TAG}
 
-docker-deploy-gui-tumblebug:
-	gcloud run deploy product-gui-tumblebug --image=${IMG_ID_TUMBLEBUG}:${TAG}
+# docker-deploy-gui-playground:
+# 	gcloud run deploy product-gui-playground --image=${IMG_ID_GUI_PLAYGROUND}:${TAG}
+
+# docker-deploy-gui-tumblebug:
+# 	gcloud run deploy product-gui-tumblebug --image=${IMG_ID_TUMBLEBUG}:${TAG}
