@@ -8,7 +8,7 @@
           <p class="mb-1 text-sm font-medium text-gray-700">新專案名稱</p>
           <TextInput
             class="w-full"
-            :config="config"
+            :config="projectNameConfig"
             :defVal="mole.projectName"
             :isError="mole.errors.projectName.isError"
             :errorMessage="mole.errors.projectName.errorRes"
@@ -61,28 +61,74 @@
     </div>
   </div>
 </div>
+
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue'
+import { reactive, ref } from 'vue'
 import { TextInput, SingleFileUpload } from '../../../../../common/frontend/src/components'
 import { PhotoIcon } from '@heroicons/vue/24/outline'
 import { useMoleStore } from '../../store'
 
 const mole = useMoleStore()
 
-const config = reactive({
+const projectNameConfig = reactive({
   errorText: "此欄位必填。請輸入英文、中文、數字、底線符號(_)、連結符號(-)，長度限制3~100",
   placeholder: "專案名稱",
   isRequired: false
 })
 
-const onDragEnter = () => {}
-const onDragOver = () => {}
-const onDragLeave = () => {}
-const onDrop = () => {}
-const onFileInput = () => {}
+const isDragging = ref<boolean>(false)
+const isUploading = ref<boolean>(false)
+
+const onDragEnter = () => {
+  isDragging.value = true
+}
+const onDragOver = () => {
+  isDragging.value = true
+}
+const onDragLeave = () => {
+  isDragging.value = false
+}
+const onDrop = (e: Event) => {
+  isDragging.value = false
+  const files = (e as DragEvent).dataTransfer?.files
+
+  if (files && files.length > 0) {
+    // we only upload ONE file.
+    const file = files.item(0)
+    let fd = new FormData()
+    fd.append("file", file as Blob)
+    isUploading.value = true
+    
+    if (files.length > 1) {
+      console.warn("We only accept only file. Only the first file will upload.")
+    }
+  }
+}
+const onFileInput = async (newFile: any, oldFile: any) => {
+  if (newFile && !oldFile) {
+    // add
+    console.log("add", newFile)
+  }
+  if (newFile && oldFile) {
+    // update
+    console.log("update", newFile)
+  }
+  if (!newFile && oldFile) {
+    // remove
+    console.log("remove", oldFile)
+  }
+
+  if (newFile) {
+    isUploading.value = true
+    await mole.uploadUserFile([newFile])
+    isUploading.value = false
+  }
+
+  isUploading.value = false
+}
 const onFileFilter = () => {}
-const onTriggerUpload = () => {}
+const onTriggerUpload = (): void => {}
 
 </script>
