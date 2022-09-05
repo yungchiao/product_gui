@@ -34,7 +34,7 @@
     <TabPanels class="max-w-7xl mx-auto -mt-52">
       <TabPanel v-for="(_, idx) in mole.tabList">
         <template v-if="idx === 0"></template>
-        <template v-if="idx === 1"></template>
+        <template v-if="idx === 1"><Source /></template>
         <template v-if="idx === 2"></template>
         <template v-if="idx === 3"></template>
         <template v-if="idx === 4"></template>
@@ -57,6 +57,7 @@ import {
   TabPanel
 } from '@headlessui/vue'
 import { useMoleStore } from '../store'
+import { Source } from '../components/tabSlot'
 
 const mole = useMoleStore()
 

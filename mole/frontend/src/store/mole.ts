@@ -1,8 +1,14 @@
 import { defineStore } from 'pinia'
 import axios from '../api/axiosConfig'
 
+type SourceList = {
+  name: string,
+  introduction: string
+}
+
 type Mole = {
-  tabList: Array<string>
+  tabList: Array<string>,
+  sourceList: Array<SourceList>
 }
 
 export const useMoleStore = defineStore('mole', {
@@ -16,6 +22,56 @@ export const useMoleStore = defineStore('mole', {
       "Sink",
       "Postwork<br /><選填>",
       "Export"
+    ],
+    sourceList: [
+      {
+        name: "HDFS",
+        introduction: `
+          HDFS資料庫<br />
+          說明<br />
+          說明
+        `
+      },
+      {
+        name: "Hive",
+        introduction: `
+          Hive 資料庫<br />
+          說明<br />
+          說明
+        `
+      },
+      {
+        name: "MongoDB",
+        introduction: `
+          MongoDB 資料庫<br />
+          說明<br />
+          說明
+        `
+      },
+      {
+        name: "JDBC",
+        introduction: `
+          JDBC 之支援資料庫<br />
+          說明<br />
+          說明
+        `
+      },
+      {
+        name: "SFTP",
+        introduction: `
+          SFTP<br />
+          說明<br />
+          說明
+        `
+      },
+      {
+        name: "Hive JDBC Source",
+        introduction: `
+          JDBC 之支援資料庫<br />
+          說明<br />
+          說明
+        `
+      }
     ]
   }),
   actions: {
