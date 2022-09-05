@@ -3,7 +3,7 @@
   <TabGroup>
     <header class="
       flex justify-start flex-col
-      items-start pb-32 pt-4
+      items-start pb-52 pt-4
       bg-gray-600"
     >
       <TabList
@@ -16,7 +16,7 @@
         <Tab
           v-slot="{ selected }"
           as="template"
-          v-for="tab in tabList"
+          v-for="tab in mole.tabList"
           :key="tab"
         >
           <button
@@ -31,16 +31,16 @@
       </TabList>
     </header>
 
-    <TabPanels class="max-w-7xl mx-auto">
-      <TabPanel v-for="n in 8">
-        <template v-if="n === 1"></template>
-        <template v-if="n === 2"></template>
-        <template v-if="n === 3"></template>
-        <template v-if="n === 4"></template>
-        <template v-if="n === 5"></template>
-        <template v-if="n === 6"></template>
-        <template v-if="n === 7"></template>
-        <template v-if="n === 8"></template>
+    <TabPanels class="max-w-7xl mx-auto -mt-52">
+      <TabPanel v-for="(_, idx) in mole.tabList">
+        <template v-if="idx === 0"></template>
+        <template v-if="idx === 1"></template>
+        <template v-if="idx === 2"></template>
+        <template v-if="idx === 3"></template>
+        <template v-if="idx === 4"></template>
+        <template v-if="idx === 5"></template>
+        <template v-if="idx === 6"></template>
+        <template v-if="idx === 7"></template>
       </TabPanel>
     </TabPanels>
   </TabGroup>
@@ -49,7 +49,6 @@
 </template>
   
 <script setup lang="ts">
-import { reactive } from 'vue'
 import {
   TabGroup,
   TabList,
@@ -57,18 +56,8 @@ import {
   TabPanels,
   TabPanel
 } from '@headlessui/vue'
+import { useMoleStore } from '../store'
 
-const tabList = reactive(
-  [
-    "Start",
-    "Source",
-    "Source Checker<br /><選填>",
-    "Transform",
-    "Transform Checker<br /><選填>",
-    "Sink",
-    "Postwork<br /><選填>",
-    "Export"
-  ]
-)
+const mole = useMoleStore()
 
 </script>
