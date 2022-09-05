@@ -54,7 +54,7 @@
         </Listbox>
       </div>
       <div class="grid grid-cols-1 lg:col-span-2 h-full">
-        
+        <component :is="HDFS"></component>
       </div>
     </div>
   </div>
@@ -73,6 +73,7 @@ import {
 
 import { CheckIcon } from '@heroicons/vue/24/solid'
 import { useMoleStore } from '../../store'
+import { HDFS } from '../sourceCom'
 
 const mole = useMoleStore()
 const selectedTarget = ref(mole.sourceList[0])
