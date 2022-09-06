@@ -35,6 +35,7 @@ module.exports = {
 
                 // product specific color -- for Tumblebug, we choose green.
                 product: colors.gray,
+                productForm: colors.indigo,
 
                 "primary": "#56ADFF",
                 "primary-h": "#346899",
