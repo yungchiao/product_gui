@@ -3,7 +3,11 @@ import axios from '../api/axiosConfig'
 
 type SourceList = {
   name: "HDFS" | "Hive" | "MongoDB" | "JDBC" | "SFTP" | "Hive JDBC Source",
-  introduction: string
+  introduction: {
+    name: string,
+    des1: string,
+    des2: string
+  }
 }
 
 type SourceView = {
@@ -31,51 +35,51 @@ export const useMoleStore = defineStore('mole', {
       sourceList: [
         {
           name: "HDFS",
-          introduction: `
-            HDFS資料庫<br />
-            說明<br />
-            說明
-          `
+          introduction: {
+            name: "HDFS 資料庫",
+            des1: "說明",
+            des2: "說明"
+          }
         },
         {
           name: "Hive",
-          introduction: `
-            Hive 資料庫<br />
-            說明<br />
-            說明
-          `
+          introduction: {
+            name: "Hive 資料庫",
+            des1: "說明",
+            des2: "說明"
+          }
         },
         {
           name: "MongoDB",
-          introduction: `
-            MongoDB 資料庫<br />
-            說明<br />
-            說明
-          `
+          introduction: {
+            name: "MongoDB 資料庫",
+            des1: "說明",
+            des2: "說明"
+          }
         },
         {
           name: "JDBC",
-          introduction: `
-            JDBC 之支援資料庫<br />
-            說明<br />
-            說明
-          `
+          introduction: {
+            name: "JDBC 之支援資料庫",
+            des1: "說明",
+            des2: "說明"
+          }
         },
         {
           name: "SFTP",
-          introduction: `
-            SFTP<br />
-            說明<br />
-            說明
-          `
+          introduction: {
+            name: "SFTP",
+            des1: "說明",
+            des2: "說明"
+          }
         },
         {
           name: "Hive JDBC Source",
-          introduction: `
-            JDBC 之支援資料庫<br />
-            說明<br />
-            說明
-          `
+          introduction: {
+            name: "JDBC 之支援資料庫",
+            des1: "說明",
+            des2: "說明"
+          }
         }
       ]
     }

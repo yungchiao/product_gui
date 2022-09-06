@@ -43,10 +43,14 @@
                     </span>
                     <CheckIcon v-if="selected" class="w-5 h-4 text-white" />
                   </div>
-                  <p
-                    v-html="option.introduction"
+                  <div
                     class="text-sm"
-                    :class="[active || selected ? 'text-white' : 'text-product-500']"></p>
+                    :class="[active || selected ? 'text-white' : 'text-product-500']"
+                  >
+                    <p>{{ option.introduction.name }}</p>
+                    <p>{{ option.introduction.des1 }}</p>
+                    <p>{{ option.introduction.des2 }}</p>
+                  </div>
                 </li>
               </ListboxOption>
             </ListboxOptions>
