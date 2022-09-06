@@ -4,6 +4,7 @@
   <div class="bg-white py-14 px-14 rounded-lg">
     <div class="grid grid-cols-1 gap-4 items-start lg:grid-cols-3 lg:gap-32">
       <div class="grid grid-cols-1 lg:col-span-1">
+        <p class="text-lg font-medium text-product-700 mb-7">選擇來源資料</p>
         <Listbox v-model="selectedTarget">
           <ListboxButton
             class="
@@ -58,7 +59,7 @@
         </Listbox>
       </div>
       <div class="grid grid-cols-1 lg:col-span-2 h-full">
-        <component :is="HDFS"></component>
+        <component :is="getDynamicCom"></component>
       </div>
     </div>
   </div>
@@ -67,7 +68,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed, watch } from 'vue'
 import {
   Listbox,
   ListboxButton,
@@ -81,5 +82,21 @@ import { HDFS } from '../sourceCom'
 
 const mole = useMoleStore()
 const selectedTarget = ref(mole.sourceView.sourceList[0])
+const getCurSourceListType = computed(() => mole.sourceView.curSourceListType)
+
+watch(selectedTarget, (val) => {
+  if (val) mole.setSourceListType(val.name)
+}, { immediate: true, deep: true })
+
+const dynamicComList = {
+  HDFS: HDFS
+}
+
+const getDynamicCom = computed(() => {
+  for (const [key, value] of Object.entries(dynamicComList)) {
+    if (key === getCurSourceListType.value) return value
+    return false
+  }
+})
 
 </script>

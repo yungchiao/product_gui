@@ -10,7 +10,10 @@
     <p class="text-sm font-medium text-gray-700 w-1/3">
       <span class="text-red-600">(必填)</span>Format
     </p>
-    <Dropdown :list="formatList" />
+    <Dropdown
+      :list="mole.sourceView.HDFS.formatList"
+      @changed="mole.setHDFSFormat"
+    />
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
@@ -18,61 +21,82 @@
     <p class="text-sm font-medium text-gray-700 w-1/3">
       <span class="text-red-600">(必填)</span>Path
     </p>
-    <TextInput :config="pathConfig" />
+    <TextInput
+      :config="pathConfig"
+      :defVal="mole.sourceView.HDFS.path"
+      :isError="mole.sourceView.HDFS.errors.path.isError"
+      :errorMessage="mole.sourceView.HDFS.errors.path.errorRes"
+      @changed="mole.setHDFSPath"
+    />
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
   <div class="flex items-center">
     <p class="text-sm font-medium text-gray-700 w-1/3">Sep</p>
-    <TextInput :config="sepConfig" />
+    <TextInput
+      :config="sepConfig"
+      :defVal="mole.sourceView.HDFS.sep"
+      :isError="mole.sourceView.HDFS.errors.sep.isError"
+      :errorMessage="mole.sourceView.HDFS.errors.sep.errorRes"
+      @changed="mole.setHDFSSep"
+    />
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
   <div class="flex items-center">
     <p class="text-sm font-medium text-gray-700 w-1/3">Schema</p>
-    <Textarea :config="schemaConfig" />
+    <Textarea
+      :config="schemaConfig"
+      :defVal="mole.sourceView.HDFS.schema"
+      :isError="mole.sourceView.HDFS.errors.schema.isError"
+      :errorMessage="mole.sourceView.HDFS.errors.schema.errorRes"
+      @changed="mole.setHDFSSchema"
+    />
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
   <div class="flex items-center">
     <p class="text-sm font-medium text-gray-700 w-1/3">Header</p>
-    <Switcher :config="headerConfig" />
+    <Switcher
+      :config="headerConfig"
+      :defVal="mole.sourceView.HDFS.header"
+      @changed="mole.setHDFSHeader"
+    />
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
   <div class="flex items-center">
     <p class="text-sm font-medium text-gray-700 w-1/3">Infer Schema</p>
-    <Switcher :config="inferSchemaConfig" />
+    <Switcher
+      :config="inferSchemaConfig"
+      :defVal="mole.sourceView.HDFS.inferSchema"
+      @changed="mole.setHDFSInferSchema"
+    />
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
   <div class="flex items-center">
     <p class="text-sm font-medium text-gray-700 w-1/3">Mode</p>
-    <Dropdown :list="modeList" />
+    <Dropdown
+      :list="mole.sourceView.HDFS.modeList"
+      @changed="mole.setHDFSMode"
+    />
   </div>
-  <div class="h-0.5 w-full my-5 bg-grey-200"></div>
-
 </div>
+
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue'
+import { reactive, ref } from 'vue'
 import {
   Dropdown,
   TextInput,
   Textarea,
   Switcher
 } from '../../../../../common/frontend/src/components'
+import { useMoleStore } from '../../store'
 
-const formatList = reactive(
-  [
-    { name: "CSV" },
-    { name: "JSON" },
-    { name: "PARQUET" },
-    { name: "ORC" },
-    { name: "TEXT" }
-  ]
-)
+const mole = useMoleStore()
 
 const pathConfig = reactive({
   errorText: "",
@@ -100,12 +124,10 @@ const inferSchemaConfig = reactive({
   errorText: ""
 })
 
-const modeList = reactive(
-  [
-    { name: "PERMISSIVE" },
-    { name: "DROPMALFORMED" },
-    { name: "FAILFAST" }
-  ]
-)
+const pathDisabled = ref<boolean>(false)
+const sepDisabled = ref<boolean>(false)
+const schemaDisabled = ref<boolean>(false)
+const headerDisabled = ref<boolean>(false)
+const inferSchemaDisabled = ref<boolean>(false)
 
 </script>
