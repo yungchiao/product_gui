@@ -11,8 +11,39 @@ type SourceList = {
   }
 }
 
+type SourceHDFSFormatList = {
+  name: "CSV" | "JSON" | "PARQUET" | "ORC" | "TEXT"
+}
+
+type SourceHDFSModeList = {
+  name: "PERMISSIVE" | "DROPMALFORMED" | "FAILFAST"
+}
+
+type SourceHDFSErrors = {
+  format: ErrorDetail,
+  path: ErrorDetail,
+  sep: ErrorDetail,
+  schema: ErrorDetail,
+  header: ErrorDetail,
+  inferSchema: ErrorDetail,
+  mode: ErrorDetail
+}
+
 type SourceView = {
   sourceList: Array<SourceList>,
+  curSourceListType: string,
+  HDFS: {
+    formatList: Array<SourceHDFSFormatList>,
+    format: string,
+    path: string,
+    sep: string,
+    schema: string,
+    header: boolean,
+    inferSchema: boolean,
+    modeList: Array<SourceHDFSModeList>,
+    mode: string,
+    errors: SourceHDFSErrors
+  },
   Hive: {
     query: string,
     errors: {
@@ -45,6 +76,7 @@ export const useMoleStore = defineStore('mole', {
       "Export"
     ],
     sourceView: {
+      curSourceListType: "",
       sourceList: [
         {
           name: "HDFS",
@@ -95,6 +127,57 @@ export const useMoleStore = defineStore('mole', {
           }
         }
       ],
+      HDFS: {
+        format: "",
+        path: "",
+        sep: "",
+        schema: "",
+        header: false,
+        inferSchema: false,
+        mode: "",
+        formatList: [
+          { name: "CSV" },
+          { name: "JSON" },
+          { name: "PARQUET" },
+          { name: "ORC" },
+          { name: "TEXT" }
+        ],
+        modeList: [
+          { name: "PERMISSIVE" },
+          { name: "DROPMALFORMED" },
+          { name: "FAILFAST" }
+        ],
+        errors: {
+          format: {
+            isError: false,
+            errorRes: ""
+          },
+          path: {
+            isError: false,
+            errorRes: ""
+          },
+          sep: {
+            isError: false,
+            errorRes: ""
+          },
+          schema: {
+            isError: false,
+            errorRes: ""
+          },
+          header: {
+            isError: false,
+            errorRes: ""
+          },
+          inferSchema: {
+            isError: false,
+            errorRes: ""
+          },
+          mode: {
+            isError: false,
+            errorRes: ""
+          }
+        }
+      },
       Hive: {
         query: "",
         errors: {
@@ -116,6 +199,30 @@ export const useMoleStore = defineStore('mole', {
     }
   }),
   actions: {
+    setSourceListType(val: string) {
+      this.sourceView.curSourceListType = val
+    },
+    setHDFSFormat(val: string) {
+      this.sourceView.HDFS.format = val
+    },
+    setHDFSPath(val: string) {
+      this.sourceView.HDFS.path = val
+    },
+    setHDFSSep(val: string) {
+      this.sourceView.HDFS.sep = val
+    },
+    setHDFSSchema(val: string) {
+      this.sourceView.HDFS.schema = val
+    },
+    setHDFSHeader(val: boolean) {
+      this.sourceView.HDFS.header = val
+    },
+    setHDFSInferSchema(val: boolean) {
+      this.sourceView.HDFS.inferSchema = val
+    },
+    setHDFSMode(val: string) {
+      this.sourceView.HDFS.mode = val
+    },
     setHiveQuery(val: string) {
       this.sourceView.Hive.query = val
     },
