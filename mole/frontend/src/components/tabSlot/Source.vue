@@ -90,13 +90,16 @@ watch(selectedTarget, (val) => {
 }, { immediate: true, deep: true })
 
 const dynamicComList = {
-  HDFS: HDFS
+  HDFS: HDFS,
+  Hive: Hive,
+  MongoDB: MongoDB
 }
 
 const getDynamicCom = computed(() => {
   for (const [key, value] of Object.entries(dynamicComList)) {
-    if (key === getCurSourceListType.value) return value
-    return false
+    if (key === getCurSourceListType.value) {
+      return value
+    }
   }
 })
 
