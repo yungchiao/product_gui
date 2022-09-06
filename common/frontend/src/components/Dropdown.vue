@@ -1,43 +1,48 @@
 <template>
 <div class="w-40">
   <Listbox v-model="selectedTarget" v-slot="{ open }">
-    <ListboxButton
-      class="
-        border p-2 pr-5 rounded text-base
-        w-full relative cursor-default"
-      :class="[open ? 'bd-primary': 'bd-black']"
-    >
-      <span :class="['customDropdownArrow', open ? 'open': '']"></span>
-      <span class="block truncate">{{ selectedTarget.name }}</span></ListboxButton>
-    <transition
-      leave-active-class="transition duration-100 ease-in"
-      leave-from-class="opacity-100"
-      leave-to-class="opacity-0"
-    >
-      <ListboxOptions
+    <div class="relative">
+      <ListboxButton
         class="
-          overflow-auto rounded
-          text-base w-full border"
+          border p-2 pr-5 rounded text-sm font-medium
+          w-full relative cursor-default shadow-sm"
         :class="[open ? 'bd-primary': 'bd-black']"
       >
-        <ListboxOption
-          v-slot="{ active, selected }"
-          v-for="option in list"
-          class="
-            hover:bg-grey-200
-            cursor-default p-2 pr-0"
-          :key="option.id"
-          :value="option"
-          :disabled="option.unavailable"
-        >
-          <li :class="[
-            active ? 'font-medium' : 'font-normal',
-            selected ? 'text-primary' : 'text-black']"
-          >{{ option.name }}</li>
+        <span :class="['customDropdownArrow', open ? 'open': '']"></span>
+        <span class="block truncate">{{ selectedTarget.name }}</span>
+      </ListboxButton>
 
-        </ListboxOption>
-      </ListboxOptions>
-    </transition>
+      <transition
+        leave-active-class="transition duration-100 ease-in"
+        leave-from-class="opacity-100"
+        leave-to-class="opacity-0"
+      >
+        <ListboxOptions
+          class="
+            overflow-auto rounded bg-white z-10
+            text-base w-full border absolute ring-1
+            ring-black ring-opacity-5 shadow-lg mt-0.5"
+          :class="[open ? 'bd-primary': 'bd-black']"
+        >
+          <ListboxOption
+            v-slot="{ active, selected }"
+            v-for="option in list"
+            class="
+              hover:bg-grey-200 text-sm font-normal
+              cursor-default p-2 pr-0"
+            :key="option.id"
+            :value="option"
+            :disabled="option.unavailable"
+          >
+            <li :class="[
+              active ? 'font-medium' : 'font-normal',
+              selected ? 'text-primary' : 'text-black']"
+            >{{ option.name }}</li>
+
+          </ListboxOption>
+        </ListboxOptions>
+      </transition>
+    </div>
   </Listbox>
 </div>
 
@@ -94,7 +99,7 @@ watch(selectedTarget, (val) => {
   transform: rotateZ(180deg) translateY(50%);
   @apply
     border-t-8 border-l-transparent border-r-transparent
-    border-t-primary border-solid;
+    border-solid;
 }
 
 </style>
