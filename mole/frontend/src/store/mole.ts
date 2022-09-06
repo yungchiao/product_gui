@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import axios from '../api/axiosConfig'
+import { type ErrorDetail } from '../../../../common/frontend/src/validator'
 
 type SourceList = {
   name: "HDFS" | "Hive" | "MongoDB" | "JDBC" | "SFTP" | "Hive JDBC Source",
@@ -11,7 +12,19 @@ type SourceList = {
 }
 
 type SourceView = {
-  sourceList: Array<SourceList>
+  sourceList: Array<SourceList>,
+  Hive: {
+    query: string,
+    errors: {
+      query: ErrorDetail
+    }
+  },
+  MongoDB: {
+    path: string,
+    errors: {
+      path: ErrorDetail
+    }
+  }
 }
 
 type Mole = {
@@ -81,10 +94,33 @@ export const useMoleStore = defineStore('mole', {
             des2: "說明"
           }
         }
-      ]
+      ],
+      Hive: {
+        query: "",
+        errors: {
+          query: {
+            isError: false,
+            errorRes: ""
+          }
+        }
+      },
+      MongoDB: {
+        path: "",
+        errors: {
+          path: {
+            isError: false,
+            errorRes: ""
+          }
+        }
+      }
     }
   }),
   actions: {
-
+    setHiveQuery(val: string) {
+      this.sourceView.Hive.query = val
+    },
+    setHiveMongoDB(val: string) {
+      this.sourceView.MongoDB.path = val
+    }
   }
 })
