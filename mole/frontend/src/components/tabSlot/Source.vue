@@ -1,6 +1,6 @@
 <template>
 <div>
-  <p class="text-3xl font-bold text-gray-300 mb-10">設定資料來源</p>
+  <p class="text-3xl font-bold text-product-300 mb-10">設定資料來源</p>
   <div class="bg-white py-14 px-14 rounded-lg">
     <div class="grid grid-cols-1 gap-4 items-start lg:grid-cols-3 lg:gap-32">
       <div class="grid grid-cols-1 lg:col-span-1">
@@ -8,7 +8,7 @@
           <ListboxButton
             class="
               p-2 pr-5 rounded-md text-base shadow-sm
-              relative cursor-default bg-indigo-500
+              relative cursor-default bg-productForm-500
               text-white flex w-full items-center mb-1"
           >
             <CheckIcon class="w-5 h-4 mr-3" />
@@ -27,26 +27,30 @@
             >
               <ListboxOption
                 v-slot="{ active, selected }"
-                v-for="option in mole.sourceList"
+                v-for="option in mole.sourceView.sourceList"
                 :key="option.name"
                 :value="option"
                 as="template"
-                class="bg-white hover:bg-indigo-500 cursor-default p-4"
+                class="bg-white hover:bg-productForm-500 cursor-default p-4"
               >
-                <li :class="[selected ? 'bg-indigo-500' : 'bg-white']">
+                <li :class="[selected ? 'bg-productForm-500' : 'bg-white']">
                   <div class="flex justify-between">
                     <span
                       class="text-sm font-normal mb-2 inline-block"
-                      :class="[active || selected ? 'text-white' : 'text-gray-900']"
+                      :class="[active || selected ? 'text-white' : 'text-product-900']"
                     >
                       {{ option.name }}
                     </span>
                     <CheckIcon v-if="selected" class="w-5 h-4 text-white" />
                   </div>
-                  <p
-                    v-html="option.introduction"
+                  <div
                     class="text-sm"
-                    :class="[active || selected ? 'text-white' : 'text-gray-500']"></p>
+                    :class="[active || selected ? 'text-white' : 'text-product-500']"
+                  >
+                    <p>{{ option.introduction.name }}</p>
+                    <p>{{ option.introduction.des1 }}</p>
+                    <p>{{ option.introduction.des2 }}</p>
+                  </div>
                 </li>
               </ListboxOption>
             </ListboxOptions>
@@ -76,6 +80,6 @@ import { useMoleStore } from '../../store'
 import { HDFS } from '../sourceCom'
 
 const mole = useMoleStore()
-const selectedTarget = ref(mole.sourceList[0])
+const selectedTarget = ref(mole.sourceView.sourceList[0])
 
 </script>
