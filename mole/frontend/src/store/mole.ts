@@ -2,13 +2,17 @@ import { defineStore } from 'pinia'
 import axios from '../api/axiosConfig'
 
 type SourceList = {
-  name: string,
+  name: "HDFS" | "Hive" | "MongoDB" | "JDBC" | "SFTP" | "Hive JDBC Source",
   introduction: string
+}
+
+type SourceView = {
+  sourceList: Array<SourceList>
 }
 
 type Mole = {
   tabList: Array<string>,
-  sourceList: Array<SourceList>
+  sourceView: SourceView
 }
 
 export const useMoleStore = defineStore('mole', {
@@ -23,56 +27,58 @@ export const useMoleStore = defineStore('mole', {
       "Postwork<br /><選填>",
       "Export"
     ],
-    sourceList: [
-      {
-        name: "HDFS",
-        introduction: `
-          HDFS資料庫<br />
-          說明<br />
-          說明
-        `
-      },
-      {
-        name: "Hive",
-        introduction: `
-          Hive 資料庫<br />
-          說明<br />
-          說明
-        `
-      },
-      {
-        name: "MongoDB",
-        introduction: `
-          MongoDB 資料庫<br />
-          說明<br />
-          說明
-        `
-      },
-      {
-        name: "JDBC",
-        introduction: `
-          JDBC 之支援資料庫<br />
-          說明<br />
-          說明
-        `
-      },
-      {
-        name: "SFTP",
-        introduction: `
-          SFTP<br />
-          說明<br />
-          說明
-        `
-      },
-      {
-        name: "Hive JDBC Source",
-        introduction: `
-          JDBC 之支援資料庫<br />
-          說明<br />
-          說明
-        `
-      }
-    ]
+    sourceView: {
+      sourceList: [
+        {
+          name: "HDFS",
+          introduction: `
+            HDFS資料庫<br />
+            說明<br />
+            說明
+          `
+        },
+        {
+          name: "Hive",
+          introduction: `
+            Hive 資料庫<br />
+            說明<br />
+            說明
+          `
+        },
+        {
+          name: "MongoDB",
+          introduction: `
+            MongoDB 資料庫<br />
+            說明<br />
+            說明
+          `
+        },
+        {
+          name: "JDBC",
+          introduction: `
+            JDBC 之支援資料庫<br />
+            說明<br />
+            說明
+          `
+        },
+        {
+          name: "SFTP",
+          introduction: `
+            SFTP<br />
+            說明<br />
+            說明
+          `
+        },
+        {
+          name: "Hive JDBC Source",
+          introduction: `
+            JDBC 之支援資料庫<br />
+            說明<br />
+            說明
+          `
+        }
+      ]
+    }
   }),
   actions: {
 
