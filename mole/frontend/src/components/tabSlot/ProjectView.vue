@@ -1,11 +1,11 @@
 <template>
 <div>
-  <p class="text-3xl font-bold text-gray-300 mb-10">歡迎使用 Mole GUI</p>
+  <p class="text-3xl font-bold text-product-300 mb-10">歡迎使用 Mole GUI</p>
   <div class="bg-white py-14 px-14 rounded-lg">
     <div class="grid grid-cols-1 gap-4 items-start lg:grid-cols-2 lg:gap-8">
       <div class="grid grid-cols-1 gap-4 lg:col-span-1">
         <div class="mb-20">
-          <p class="mb-1 text-sm font-medium text-gray-700">新專案名稱</p>
+          <p class="mb-1 text-sm font-medium text-product-700">新專案名稱</p>
           <TextInput
             class="w-full"
             :config="projectNameConfig"
@@ -16,11 +16,11 @@
           />
         </div>
         <div>
-          <p class="mb-1 text-sm font-medium text-gray-700">或者，上傳之前的檔案</p>
+          <p class="mb-1 text-sm font-medium text-product-700">或者，上傳之前的檔案</p>
           <div
             class="
               max-w-lg flex justify-center px-6 pt-5 pb-6
-              border-2 border-gray-300 border-dashed
+              border-2 border-product-300 border-dashed
               rounded-md"
             @dragenter.prevent="onDragEnter"
             @dragover.prevent="onDragOver"
@@ -28,12 +28,12 @@
             @drop.prevent="onDrop"
           >
             <div class="space-y-1 text-center">
-              <PhotoIcon class="mx-auto w-12 h-12 text-gray-400" />
-              <div class="flex text-sm text-gray-600">
+              <PhotoIcon class="mx-auto w-12 h-12 text-product-400" />
+              <div class="flex text-sm text-product-600">
                 <label
                   class="
                     relative cursor-pointer bg-white
-                    rounded-md font-medium hover:text-gray-400"
+                    rounded-md font-medium hover:text-product-400"
                   for="file-upload"
                 >
                   <SingleFileUpload
@@ -46,15 +46,15 @@
                 </label>
                 <p class="ml-2">或拖放檔案到這裡 </p>
               </div>
-              <p class="text-xs text-gray-500">Python 檔案，最多 10 MB大</p>
+              <p class="text-xs text-product-500">Python 檔案，最多 10 MB大</p>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 h-full border-b border-b-gray-200">
-        <p class="text-lg font-medium text-gray-900">為什麼使用 Mole</p>
-        <p class="text-sm font-normal text-gray-500">
+      <div class="grid grid-cols-1 h-full border-b border-b-product-200">
+        <p class="text-lg font-medium text-product-900">為什麼使用 Mole</p>
+        <p class="text-sm font-normal text-product-500">
           隨著資訊和數據量爆發的年代，每天都有數以萬計的資料不斷生成。為了因應資料大量的產生，巨量資料的處理已成為熱門的議題。
           傳統的資料處理工具根據資料庫系統以及資料倉儲的不同而有所區別，但都面臨相同問題，如資料存取效率、系統運算能力等等……。
           近幾年隨著 Open Source 的討論度不斷增高，其中 Apache Hadoop 和 Apache Spark 在巨量資料領域為熱門討論之一，主要可彌補
