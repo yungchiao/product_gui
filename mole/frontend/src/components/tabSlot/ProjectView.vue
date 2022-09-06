@@ -9,9 +9,9 @@
           <TextInput
             class="w-full"
             :config="projectNameConfig"
-            :defVal="mole.projectName"
-            :isError="mole.errors.projectName.isError"
-            :errorMessage="mole.errors.projectName.errorRes"
+            :defVal="mole.startView.projectName"
+            :isError="mole.startView.errors.projectName.isError"
+            :errorMessage="mole.startView.errors.projectName.errorRes"
             @changed="mole.setProjectName"
           />
         </div>

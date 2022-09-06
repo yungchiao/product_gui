@@ -3,31 +3,35 @@ import axios from '../api/axiosConfig'
 import getValidator from '../../../../common/frontend/src/validator'
 import { type ErrorDetail } from '../../../../common/frontend/src/validator'
 
-type Errors = {
-  projectName: ErrorDetail
+type Mole = {
+  startView: StartView
 }
 
-type Mole = {
-  projectName: string
-  errors: Errors
+type StartView = {
+  projectName: string,
+  errors: {
+    projectName: ErrorDetail
+  }
 }
 
 export const useMoleStore = defineStore('mole', {
   state: (): Mole => ({
-    projectName: "",
-    errors: {
-      projectName: {
-        isError: false,
-        errorRes: ""
+    startView: {
+      projectName: "",
+      errors: {
+        projectName: {
+          isError: false,
+          errorRes: ""
+        }
       }
     }
   }),
   actions: {
     setProjectName(name: string) {
-      this.projectName = name;
-      const errors = getValidator("ProjectName").validate(this.projectName);
-      this.errors.projectName.isError = errors.length > 0;
-      this.errors.projectName.errorRes = errors.map((v, i, _) => v.errorRes).join(",");
+      this.startView.projectName = name;
+      const errors = getValidator("ProjectName").validate(this.startView.projectName);
+      this.startView.errors.projectName.isError = errors.length > 0;
+      this.startView.errors.projectName.errorRes = errors.map((v, i, _) => v.errorRes).join(",");
     },
     async uploadUserFile(files: any): Promise<boolean> {
       return false
@@ -51,6 +55,7 @@ export const useMoleStore = defineStore('mole', {
       //   // rethrows, let the UI handle.
       //   throw e;
       // }
-    }
+    },
+    setAllViewData(): void {}
   }
 })
