@@ -250,7 +250,7 @@ export const useMoleStore = defineStore('mole', {
     setHiveQuery(val: string) {
       this.sourceView.Hive.query = val
     },
-    setHiveMongoDB(val: string) {
+    setMongoDBPath(val: string) {
       this.sourceView.MongoDB.path = val
     },
     async uploadUserFile(files: any): Promise<boolean> {

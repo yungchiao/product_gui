@@ -15,7 +15,7 @@
         :defVal="mole.sourceView.MongoDB.path"
         :isError="mole.sourceView.MongoDB.errors.path.isError"
         :errorMessage="mole.sourceView.MongoDB.errors.path.errorRes"
-        @changed="mole.setHiveMongoDB"
+        @changed="mole.setMongoDBPath"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
