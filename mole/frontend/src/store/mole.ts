@@ -1,7 +1,8 @@
 import { defineStore } from 'pinia'
 import axios from '../api/axiosConfig'
+import { type ErrorDetail } from '../../../../common/frontend/src/validator';
 
-type SourceList = {
+type SourceType = {
   name: "HDFS" | "Hive" | "MongoDB" | "JDBC" | "SFTP" | "Hive JDBC Source",
   introduction: {
     name: string,
@@ -10,8 +11,39 @@ type SourceList = {
   }
 }
 
+type SourceHDFSFormat = {
+  name: "CSV" | "JSON" | "PARQUET" | "ORC" | "TEXT"
+}
+
+type SourceHDFSMode = {
+  name: "PERMISSIVE" | "DROPMALFORMED" | "FAILFAST"
+}
+
+type SourceHDFSErrors = {
+  format: ErrorDetail,
+  path: ErrorDetail,
+  sep: ErrorDetail,
+  schema: ErrorDetail,
+  header: ErrorDetail,
+  inferSchema: ErrorDetail,
+  mode: ErrorDetail
+}
+
 type SourceView = {
-  sourceList: Array<SourceList>
+  sourceList: Array<SourceType>,
+  curSourceListType: string,
+  HDFS: {
+    formatList: Array<SourceHDFSFormat>,
+    format: string,
+    path: string,
+    sep: string,
+    schema: string,
+    header: boolean,
+    inferSchema: boolean,
+    modeList: Array<SourceHDFSMode>,
+    mode: string,
+    errors: SourceHDFSErrors
+  }
 }
 
 type Mole = {
@@ -32,6 +64,7 @@ export const useMoleStore = defineStore('mole', {
       "Export"
     ],
     sourceView: {
+      curSourceListType: "",
       sourceList: [
         {
           name: "HDFS",
@@ -81,10 +114,84 @@ export const useMoleStore = defineStore('mole', {
             des2: "說明"
           }
         }
-      ]
+      ],
+      HDFS: {
+        format: "",
+        path: "",
+        sep: "",
+        schema: "",
+        header: false,
+        inferSchema: false,
+        mode: "",
+        formatList: [
+          { name: "CSV" },
+          { name: "JSON" },
+          { name: "PARQUET" },
+          { name: "ORC" },
+          { name: "TEXT" }
+        ],
+        modeList: [
+          { name: "PERMISSIVE" },
+          { name: "DROPMALFORMED" },
+          { name: "FAILFAST" }
+        ],
+        errors: {
+          format: {
+            isError: false,
+            errorRes: ""
+          },
+          path: {
+            isError: false,
+            errorRes: ""
+          },
+          sep: {
+            isError: false,
+            errorRes: ""
+          },
+          schema: {
+            isError: false,
+            errorRes: ""
+          },
+          header: {
+            isError: false,
+            errorRes: ""
+          },
+          inferSchema: {
+            isError: false,
+            errorRes: ""
+          },
+          mode: {
+            isError: false,
+            errorRes: ""
+          }
+        }
+      }
     }
   }),
   actions: {
-
+    setSourceListType(val: string) {
+      this.sourceView.curSourceListType = val
+    },
+    setHDFSFormat(val: string) {
+      this.sourceView.HDFS.format = val
+    },
+    setHDFSPath(val: string) {
+      this.sourceView.HDFS.path = val
+    },
+    setHDFSSep(val: string) {
+      this.sourceView.HDFS.sep = val
+    },
+    setHDFSSchema(val: string) {
+      this.sourceView.HDFS.schema = val
+    },
+    setHDFSHeader(val: boolean) {
+      this.sourceView.HDFS.header = val
+    },
+    setHDFSInferSchema(val: boolean) {
+      this.sourceView.HDFS.inferSchema = val
+    },
+    setHDFSMode(val: string) {
+      this.sourceView.HDFS.mode = val
+    }
   }
 })
