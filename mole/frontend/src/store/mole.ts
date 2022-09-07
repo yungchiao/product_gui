@@ -1,6 +1,14 @@
 import { defineStore } from 'pinia'
 import axios from '../api/axiosConfig'
-import { type ErrorDetail } from '../../../../common/frontend/src/validator';
+import getValidator from '../../../../common/frontend/src/validator'
+import { type ErrorDetail } from '../../../../common/frontend/src/validator'
+
+type StartView = {
+  projectName: string,
+  errors: {
+    projectName: ErrorDetail
+  }
+}
 
 type SourceType = {
   name: "HDFS" | "Hive" | "MongoDB" | "JDBC" | "SFTP" | "Hive JDBC Source",
@@ -48,6 +56,7 @@ type SourceView = {
 
 type Mole = {
   tabList: Array<string>,
+  startView: StartView,
   sourceView: SourceView
 }
 
@@ -63,6 +72,15 @@ export const useMoleStore = defineStore('mole', {
       "Postwork<br /><選填>",
       "Export"
     ],
+    startView: {
+      projectName: "",
+      errors: {
+        projectName: {
+          isError: false,
+          errorRes: ""
+        }
+      }
+    },
     sourceView: {
       curSourceListType: "",
       sourceList: [
@@ -169,6 +187,12 @@ export const useMoleStore = defineStore('mole', {
     }
   }),
   actions: {
+    setProjectName(name: string) {
+      this.startView.projectName = name;
+      const errors = getValidator("ProjectName").validate(this.startView.projectName);
+      this.startView.errors.projectName.isError = errors.length > 0;
+      this.startView.errors.projectName.errorRes = errors.map((v, i, _) => v.errorRes).join(",");
+    },
     setSourceListType(val: string) {
       this.sourceView.curSourceListType = val
     },
@@ -192,6 +216,30 @@ export const useMoleStore = defineStore('mole', {
     },
     setHDFSMode(val: string) {
       this.sourceView.HDFS.mode = val
-    }
+    },
+    async uploadUserFile(files: any): Promise<boolean> {
+      return false
+      // try {
+      //   console.log(`try to upload ${files}`)
+      //   const res = await axios.post(``, files, {
+      //     headers: { 'Content-Type': 'multipart/form-data' },
+      //     timeout: 120 * 1000
+      //   })
+
+      //   if (res.data.result === 'ok') {
+      //     console.log("OK, upload completed")
+      //     const params = res.data.params
+      //     this.setAllViewData(params)
+      //     return true
+      //   } else {
+      //     console.log("upload failed...", res.data.reason)
+      //   }
+      // } catch (e) {
+      //   console.log("error", e)
+      //   // rethrows, let the UI handle.
+      //   throw e;
+      // }
+    },
+    setAllViewData(): void {}
   }
 })
