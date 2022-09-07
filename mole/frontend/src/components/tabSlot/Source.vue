@@ -80,7 +80,6 @@ import { CheckIcon } from '@heroicons/vue/24/solid'
 import { useMoleStore } from '../../store'
 import { HDFS, Hive, MongoDB } from '../sourceCom'
 
-
 const mole = useMoleStore()
 const selectedTarget = ref(mole.sourceView.sourceList[0])
 const getCurSourceListType = computed(() => mole.sourceView.curSourceListType)
@@ -97,9 +96,7 @@ const dynamicComList = {
 
 const getDynamicCom = computed(() => {
   for (const [key, value] of Object.entries(dynamicComList)) {
-    if (key === getCurSourceListType.value) {
-      return value
-    }
+    if (key === getCurSourceListType.value) return value
   }
 })
 

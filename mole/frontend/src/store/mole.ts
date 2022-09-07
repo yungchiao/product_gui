@@ -10,7 +10,7 @@ type StartView = {
   }
 }
 
-type SourceList = {
+type SourceType = {
   name: "HDFS" | "Hive" | "MongoDB" | "JDBC" | "SFTP" | "Hive JDBC Source",
   introduction: {
     name: string,
@@ -19,11 +19,11 @@ type SourceList = {
   }
 }
 
-type SourceHDFSFormatList = {
+type SourceHDFSFormat = {
   name: "CSV" | "JSON" | "PARQUET" | "ORC" | "TEXT"
 }
 
-type SourceHDFSModeList = {
+type SourceHDFSMode = {
   name: "PERMISSIVE" | "DROPMALFORMED" | "FAILFAST"
 }
 
@@ -38,17 +38,17 @@ type SourceHDFSErrors = {
 }
 
 type SourceView = {
-  sourceList: Array<SourceList>,
+  sourceList: Array<SourceType>,
   curSourceListType: string,
   HDFS: {
-    formatList: Array<SourceHDFSFormatList>,
+    formatList: Array<SourceHDFSFormat>,
     format: string,
     path: string,
     sep: string,
     schema: string,
     header: boolean,
     inferSchema: boolean,
-    modeList: Array<SourceHDFSModeList>,
+    modeList: Array<SourceHDFSMode>,
     mode: string,
     errors: SourceHDFSErrors
   },
