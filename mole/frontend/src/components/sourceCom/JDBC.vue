@@ -1,13 +1,13 @@
 <template>
 <div>
   <div>
-    <p class="text-lg font-medium text-gray-900">JDBC 連線資訊</p>
-    <p class="text-sm font-normal text-gray-500">Mole 支援多種 JDBC 類型的資料庫</p>
+    <p class="text-lg font-medium text-product-900">JDBC 連線資訊</p>
+    <p class="text-sm font-normal text-product-500">Mole 支援多種 JDBC 類型的資料庫</p>
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
   <div class="flex items-center">
-    <p class="text-sm font-medium text-gray-700 w-1/3">
+    <p class="text-sm font-medium text-product-700 w-1/3">
       <span class="text-red-600">(必填)</span>Database
     </p>
     <Dropdown
@@ -18,7 +18,7 @@
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
   <div class="flex items-center">
-    <p class="text-sm font-medium text-gray-700 w-1/3">
+    <p class="text-sm font-medium text-product-700 w-1/3">
       <span class="text-red-600">(必填)</span>URI
     </p>
     <TextInput
@@ -32,7 +32,7 @@
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
   <div class="flex items-center">
-    <p class="text-sm font-medium text-gray-700 w-1/3">
+    <p class="text-sm font-medium text-product-700 w-1/3">
       <span class="text-red-600">(必填)</span>User
     </p>
     <TextInput
@@ -46,7 +46,7 @@
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
   <div class="flex items-center">
-    <p class="text-sm font-medium text-gray-700 w-1/3">
+    <p class="text-sm font-medium text-product-700 w-1/3">
       <span class="text-red-600">(必填)</span>Password
     </p>
     <TextInput
@@ -60,7 +60,7 @@
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
   <div class="flex items-center">
-    <p class="text-sm font-medium text-gray-700 w-1/3">
+    <p class="text-sm font-medium text-product-700 w-1/3">
       <span class="text-red-600">(必填)</span>Query
     </p>
     <Textarea
