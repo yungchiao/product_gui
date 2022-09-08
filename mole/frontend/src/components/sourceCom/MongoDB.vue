@@ -7,7 +7,7 @@
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
   
     <div class="flex items-start">
-      <p class="text-sm font-medium text-gray-700 w-1/3">
+      <p class="text-sm font-medium text-product-700 w-1/3">
         <span class="text-red-600">(必填)</span>Path
       </p>
       <Textarea

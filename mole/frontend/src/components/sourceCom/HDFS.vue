@@ -1,13 +1,13 @@
 <template>
 <div>
   <div>
-    <p class="text-lg font-medium text-gray-900">HDFS 連線資訊</p>
-    <p class="text-sm font-normal text-gray-500">從 HDFS 存取檔案並將其轉換乘 DataFrame，支援檔案格式： CSV/JSON/PARQUET/ORC/TEXT</p>
+    <p class="text-lg font-medium text-product-900">HDFS 連線資訊</p>
+    <p class="text-sm font-normal text-product-500">從 HDFS 存取檔案並將其轉換乘 DataFrame，支援檔案格式： CSV/JSON/PARQUET/ORC/TEXT</p>
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
   <div class="flex items-center">
-    <p class="text-sm font-medium text-gray-700 w-1/3">
+    <p class="text-sm font-medium text-product-700 w-1/3">
       <span class="text-red-600">(必填)</span>Format
     </p>
     <Dropdown
@@ -18,7 +18,7 @@
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
   <div class="flex items-center">
-    <p class="text-sm font-medium text-gray-700 w-1/3">
+    <p class="text-sm font-medium text-product-700 w-1/3">
       <span class="text-red-600">(必填)</span>Path
     </p>
     <TextInput
@@ -32,7 +32,7 @@
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
   <div class="flex items-center">
-    <p class="text-sm font-medium text-gray-700 w-1/3">Sep</p>
+    <p class="text-sm font-medium text-product-700 w-1/3">Sep</p>
     <TextInput
       :config="sepConfig"
       :defVal="mole.sourceView.hdfs.sep"
@@ -44,7 +44,7 @@
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
   <div class="flex items-center">
-    <p class="text-sm font-medium text-gray-700 w-1/3">Schema</p>
+    <p class="text-sm font-medium text-product-700 w-1/3">Schema</p>
     <Textarea
       :config="schemaConfig"
       :defVal="mole.sourceView.hdfs.schema"
@@ -56,7 +56,7 @@
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
   <div class="flex items-center">
-    <p class="text-sm font-medium text-gray-700 w-1/3">Header</p>
+    <p class="text-sm font-medium text-product-700 w-1/3">Header</p>
     <Switcher
       :config="headerConfig"
       :defVal="mole.sourceView.hdfs.header"
@@ -66,7 +66,7 @@
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
   <div class="flex items-center">
-    <p class="text-sm font-medium text-gray-700 w-1/3">Infer Schema</p>
+    <p class="text-sm font-medium text-product-700 w-1/3">Infer Schema</p>
     <Switcher
       :config="inferSchemaConfig"
       :defVal="mole.sourceView.hdfs.inferSchema"
@@ -76,7 +76,7 @@
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
   <div class="flex items-center">
-    <p class="text-sm font-medium text-gray-700 w-1/3">Mode</p>
+    <p class="text-sm font-medium text-product-700 w-1/3">Mode</p>
     <Dropdown
       :list="mole.sourceView.hdfs.modeList"
       @changed="mole.setHdfsMode"

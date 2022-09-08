@@ -1,13 +1,13 @@
 <template>
   <div>
     <div>
-      <p class="text-lg font-medium text-gray-900">SFTP 連線資訊</p>
-      <p class="text-sm font-normal text-gray-500">透過 SFTP 機制從 File server 存取檔案並將其轉換成 DataFrame，支援以下檔案格式：</p>
+      <p class="text-lg font-medium text-product-900">SFTP 連線資訊</p>
+      <p class="text-sm font-normal text-product-500">透過 SFTP 機制從 File server 存取檔案並將其轉換成 DataFrame，支援以下檔案格式：</p>
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
   
     <div class="flex items-center">
-      <p class="text-sm font-medium text-gray-700 w-1/3">
+      <p class="text-sm font-medium text-product-700 w-1/3">
         <span class="text-red-600">(必填)</span>Host
       </p>
       <TextInput
@@ -21,7 +21,7 @@
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
   
     <div class="flex items-center">
-      <p class="text-sm font-medium text-gray-700 w-1/3">
+      <p class="text-sm font-medium text-product-700 w-1/3">
         <span class="text-red-600">(必填)</span>Port
       </p>
       <TextInput
@@ -35,7 +35,7 @@
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
   
     <div class="flex items-center">
-      <p class="text-sm font-medium text-gray-700 w-1/3">
+      <p class="text-sm font-medium text-product-700 w-1/3">
         <span class="text-red-600">(必填)</span>User
       </p>
       <TextInput
@@ -49,7 +49,7 @@
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
   
     <div class="flex items-center">
-      <p class="text-sm font-medium text-gray-700 w-1/3">
+      <p class="text-sm font-medium text-product-700 w-1/3">
         <span class="text-red-600">(必填)</span>Password
       </p>
       <TextInput
@@ -63,7 +63,7 @@
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
   
     <div class="flex items-center">
-      <p class="text-sm font-medium text-gray-700 w-1/3">
+      <p class="text-sm font-medium text-product-700 w-1/3">
         <span class="text-red-600">(必填)</span>Format
       </p>
       <TextInput
@@ -77,7 +77,7 @@
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
   
     <div class="flex items-center">
-      <p class="text-sm font-medium text-gray-700 w-1/3">Infer Schema</p>
+      <p class="text-sm font-medium text-product-700 w-1/3">Infer Schema</p>
       <Switcher
         :config="inferSchemaConfig"
         :defVal="mole.sourceView.sftp.inferSchema"
@@ -87,7 +87,7 @@
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
   
     <div class="flex items-center">
-      <p class="text-sm font-medium text-gray-700 w-1/3">Header</p>
+      <p class="text-sm font-medium text-product-700 w-1/3">Header</p>
       <Switcher
         :config="headerConfig"
         :defVal="mole.sourceView.sftp.header"
@@ -97,7 +97,7 @@
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
   
     <div class="flex items-center">
-      <p class="text-sm font-medium text-gray-700 w-1/3">Sep</p>
+      <p class="text-sm font-medium text-product-700 w-1/3">Sep</p>
       <TextInput
         :config="sepConfig"
         :defVal="mole.sourceView.sftp.sep"
@@ -109,7 +109,7 @@
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
   
     <div class="flex items-center">
-      <p class="text-sm font-medium text-gray-700 w-1/3">Source Path</p>
+      <p class="text-sm font-medium text-product-700 w-1/3">Source Path</p>
       <TextInput
         :config="sourcePathConfig"
         :defVal="mole.sourceView.sftp.sep"
@@ -121,7 +121,7 @@
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
   
     <div class="flex items-center">
-      <p class="text-sm font-medium text-gray-700 w-1/3">Local Temp Path</p>
+      <p class="text-sm font-medium text-product-700 w-1/3">Local Temp Path</p>
       <TextInput
         :config="localTempPathConfig"
         :defVal="mole.sourceView.sftp.localTempPath"
@@ -133,7 +133,7 @@
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
   
     <div class="flex items-center">
-      <p class="text-sm font-medium text-gray-700 w-1/3">HDFS Temp Path</p>
+      <p class="text-sm font-medium text-product-700 w-1/3">HDFS Temp Path</p>
       <TextInput
         :config="hdfsTempPathConfig"
         :defVal="mole.sourceView.sftp.hdfsTempPath"
