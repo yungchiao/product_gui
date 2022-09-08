@@ -19,15 +19,15 @@ type SourceType = {
   }
 }
 
-type SourceHDFSFormat = {
+type HdfsFormat = {
   name: "CSV" | "JSON" | "PARQUET" | "ORC" | "TEXT"
 }
 
-type SourceHDFSMode = {
+type HdfsMode = {
   name: "PERMISSIVE" | "DROPMALFORMED" | "FAILFAST"
 }
 
-type SourceHDFSErrors = {
+type SourceHdfsErrors = {
   format: ErrorDetail,
   path: ErrorDetail,
   sep: ErrorDetail,
@@ -37,20 +37,32 @@ type SourceHDFSErrors = {
   mode: ErrorDetail
 }
 
+type JdbcDatabase = {
+  name: "MySQL" | "Oracle" | "Teradata" | "SQL Server"
+}
+
+type SourceJdbcErrors = {
+  database: ErrorDetail,
+  uri: ErrorDetail,
+  user: ErrorDetail,
+  password: ErrorDetail,
+  query: ErrorDetail,
+}
+
 type SourceView = {
   sourceList: Array<SourceType>,
   curSourceListType: string,
   hdfs: {
-    formatList: Array<SourceHDFSFormat>,
+    formatList: Array<HdfsFormat>,
     format: string,
     path: string,
     sep: string,
     schema: string,
     header: boolean,
     inferSchema: boolean,
-    modeList: Array<SourceHDFSMode>,
+    modeList: Array<HdfsMode>,
     mode: string,
-    errors: SourceHDFSErrors
+    errors: SourceHdfsErrors
   },
   hive: {
     query: string,
@@ -63,6 +75,15 @@ type SourceView = {
     errors: {
       path: ErrorDetail
     }
+  },
+  jdbc: {
+    databaseList: Array<JdbcDatabase>,
+    database: string,
+    uri: string,
+    user: string,
+    password: string,
+    query: string,
+    errors: SourceJdbcErrors
   }
 }
 
@@ -213,6 +234,41 @@ export const useMoleStore = defineStore('mole', {
             errorRes: ""
           }
         }
+      },
+      jdbc: {
+        database: "",
+        uri: "",
+        user: "",
+        password: "",
+        query: "",
+        databaseList: [
+          { name: "MySQL" },
+          { name: "Oracle" },
+          { name: "Teradata" },
+          { name: "SQL Server" }
+        ],
+        errors: {
+          database: {
+            isError: false,
+            errorRes: ""
+          },
+          uri: {
+            isError: false,
+            errorRes: ""
+          },
+          user: {
+            isError: false,
+            errorRes: ""
+          },
+          password: {
+            isError: false,
+            errorRes: ""
+          },
+          query: {
+            isError: false,
+            errorRes: ""
+          },
+        }
       }
     }
   }),
@@ -252,6 +308,21 @@ export const useMoleStore = defineStore('mole', {
     },
     setMongoDbPath(val: string) {
       this.sourceView.mongoDb.path = val
+    },
+    setJdbcDatabase(val: string) {
+      this.sourceView.jdbc.database = val
+    },
+    setJdbcUri(val: string) {
+      this.sourceView.jdbc.uri = val
+    },
+    setJdbcUser(val: string) {
+      this.sourceView.jdbc.user = val
+    },
+    setJdbcPassword(val: string) {
+      this.sourceView.jdbc.password = val
+    },
+    setJdbcQuery(val: string) {
+      this.sourceView.jdbc.query = val
     },
     async uploadUserFile(files: any): Promise<boolean> {
       return false

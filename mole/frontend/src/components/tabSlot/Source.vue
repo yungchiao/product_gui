@@ -78,7 +78,7 @@ import {
 
 import { CheckIcon } from '@heroicons/vue/24/solid'
 import { useMoleStore } from '../../store'
-import { HDFS, Hive, MongoDB } from '../sourceCom'
+import { HDFS, Hive, MongoDB, JDBC } from '../sourceCom'
 
 const mole = useMoleStore()
 const selectedTarget = ref(mole.sourceView.sourceList[0])
@@ -91,7 +91,8 @@ watch(selectedTarget, (val) => {
 const dynamicComList = {
   HDFS: HDFS,
   Hive: Hive,
-  MongoDB: MongoDB
+  MongoDB: MongoDB,
+  JDBC: JDBC
 }
 
 const getDynamicCom = computed(() => {
