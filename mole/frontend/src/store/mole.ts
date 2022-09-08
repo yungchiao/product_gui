@@ -63,6 +63,18 @@ type SourceSftpErrors = {
   hdfsTempPath: ErrorDetail
 }
 
+type SourceHiveJDBCErrors = {
+  uri: ErrorDetail,
+  user: ErrorDetail,
+  password: ErrorDetail,
+  kerboeros: ErrorDetail,
+  query: ErrorDetail,
+  columnName: ErrorDetail,
+  partitionNumber: ErrorDetail,
+  whereClause: ErrorDetail,
+  allowColumnNull: ErrorDetail
+}
+
 type SourceView = {
   sourceList: Array<SourceType>,
   curSourceListType: string,
@@ -112,6 +124,18 @@ type SourceView = {
     localTempPath: string,
     hdfsTempPath: string,
     errors: SourceSftpErrors
+  },
+  hiveJdbc: {
+    uri: string,
+    user: string,
+    password: string,
+    kerboeros: string,
+    query: string,
+    columnName: string,
+    partitionNumber: string,
+    whereClause: string,
+    allowColumnNull: boolean,
+    errors: SourceHiveJDBCErrors
   }
 }
 
@@ -356,6 +380,55 @@ export const useMoleStore = defineStore('mole', {
             errorRes: ""
           },
         }
+      },
+      hiveJdbc: {
+        uri: "",
+        user: "",
+        password: "",
+        kerboeros: "",
+        query: "",
+        columnName: "",
+        partitionNumber: "",
+        whereClause: "",
+        allowColumnNull: false,
+        errors: {
+          uri: {
+            isError: false,
+            errorRes: ""
+          },
+          user: {
+            isError: false,
+            errorRes: ""
+          },
+          password: {
+            isError: false,
+            errorRes: ""
+          },
+          kerboeros: {
+            isError: false,
+            errorRes: ""
+          },
+          query: {
+            isError: false,
+            errorRes: ""
+          },
+          columnName: {
+            isError: false,
+            errorRes: ""
+          },
+          partitionNumber: {
+            isError: false,
+            errorRes: ""
+          },
+          whereClause: {
+            isError: false,
+            errorRes: ""
+          },
+          allowColumnNull: {
+            isError: false,
+            errorRes: ""
+          }
+        }
       }
     }
   }),
@@ -443,6 +516,33 @@ export const useMoleStore = defineStore('mole', {
     },
     setSftpHdfsTempPath(val: string) {
       this.sourceView.sftp.hdfsTempPath = val
+    },
+    setHiveJdbcUri(val: string) {
+      this.sourceView.hiveJdbc.uri = val
+    },
+    setHiveJdbcUser(val: string) {
+      this.sourceView.hiveJdbc.user = val
+    },
+    setHiveJdbcPassword(val: string) {
+      this.sourceView.hiveJdbc.password = val
+    },
+    setHiveJdbcKerboeros(val: string) {
+      this.sourceView.hiveJdbc.kerboeros = val
+    },
+    setHiveJdbcQuery(val: string) {
+      this.sourceView.hiveJdbc.query = val
+    },
+    setHiveJdbcColumnName(val: string) {
+      this.sourceView.hiveJdbc.columnName = val
+    },
+    setHiveJdbcPartitionNumber(val: string) {
+      this.sourceView.hiveJdbc.partitionNumber = val
+    },
+    setHiveJdbcWhereClause(val: string) {
+      this.sourceView.hiveJdbc.whereClause = val
+    },
+    setHiveJdbcAllowColumnNull(val: boolean) {
+      this.sourceView.hiveJdbc.allowColumnNull = val
     },
     async uploadUserFile(files: any): Promise<boolean> {
       return false
