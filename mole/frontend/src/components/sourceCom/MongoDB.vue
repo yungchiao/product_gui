@@ -12,10 +12,10 @@
       </p>
       <Textarea
         :config="pathConfig"
-        :defVal="mole.sourceView.MongoDB.path"
-        :isError="mole.sourceView.MongoDB.errors.path.isError"
-        :errorMessage="mole.sourceView.MongoDB.errors.path.errorRes"
-        @changed="mole.setMongoDBPath"
+        :defVal="mole.sourceView.mongoDb.path"
+        :isError="mole.sourceView.mongoDb.errors.path.isError"
+        :errorMessage="mole.sourceView.mongoDb.errors.path.errorRes"
+        @changed="mole.setMongoDbPath"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>

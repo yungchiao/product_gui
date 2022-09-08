@@ -12,9 +12,9 @@
     </p>
     <Textarea
       :config="queryConfig"
-      :defVal="mole.sourceView.Hive.query"
-      :isError="mole.sourceView.Hive.errors.query.isError"
-      :errorMessage="mole.sourceView.Hive.errors.query.errorRes"
+      :defVal="mole.sourceView.hive.query"
+      :isError="mole.sourceView.hive.errors.query.isError"
+      :errorMessage="mole.sourceView.hive.errors.query.errorRes"
       @changed="mole.setHiveQuery"
     />
   </div>
