@@ -11,8 +11,8 @@
       <span class="text-red-600">(必填)</span>Format
     </p>
     <Dropdown
-      :list="mole.sourceView.HDFS.formatList"
-      @changed="mole.setHDFSFormat"
+      :list="mole.sourceView.hdfs.formatList"
+      @changed="mole.setHdfsFormat"
     />
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -23,10 +23,10 @@
     </p>
     <TextInput
       :config="pathConfig"
-      :defVal="mole.sourceView.HDFS.path"
-      :isError="mole.sourceView.HDFS.errors.path.isError"
-      :errorMessage="mole.sourceView.HDFS.errors.path.errorRes"
-      @changed="mole.setHDFSPath"
+      :defVal="mole.sourceView.hdfs.path"
+      :isError="mole.sourceView.hdfs.errors.path.isError"
+      :errorMessage="mole.sourceView.hdfs.errors.path.errorRes"
+      @changed="mole.setHdfsPath"
     />
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -35,10 +35,10 @@
     <p class="text-sm font-medium text-gray-700 w-1/3">Sep</p>
     <TextInput
       :config="sepConfig"
-      :defVal="mole.sourceView.HDFS.sep"
-      :isError="mole.sourceView.HDFS.errors.sep.isError"
-      :errorMessage="mole.sourceView.HDFS.errors.sep.errorRes"
-      @changed="mole.setHDFSSep"
+      :defVal="mole.sourceView.hdfs.sep"
+      :isError="mole.sourceView.hdfs.errors.sep.isError"
+      :errorMessage="mole.sourceView.hdfs.errors.sep.errorRes"
+      @changed="mole.setHdfsSep"
     />
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -47,10 +47,10 @@
     <p class="text-sm font-medium text-gray-700 w-1/3">Schema</p>
     <Textarea
       :config="schemaConfig"
-      :defVal="mole.sourceView.HDFS.schema"
-      :isError="mole.sourceView.HDFS.errors.schema.isError"
-      :errorMessage="mole.sourceView.HDFS.errors.schema.errorRes"
-      @changed="mole.setHDFSSchema"
+      :defVal="mole.sourceView.hdfs.schema"
+      :isError="mole.sourceView.hdfs.errors.schema.isError"
+      :errorMessage="mole.sourceView.hdfs.errors.schema.errorRes"
+      @changed="mole.setHdfsSchema"
     />
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -59,8 +59,8 @@
     <p class="text-sm font-medium text-gray-700 w-1/3">Header</p>
     <Switcher
       :config="headerConfig"
-      :defVal="mole.sourceView.HDFS.header"
-      @changed="mole.setHDFSHeader"
+      :defVal="mole.sourceView.hdfs.header"
+      @changed="mole.setHdfsHeader"
     />
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -69,8 +69,8 @@
     <p class="text-sm font-medium text-gray-700 w-1/3">Infer Schema</p>
     <Switcher
       :config="inferSchemaConfig"
-      :defVal="mole.sourceView.HDFS.inferSchema"
-      @changed="mole.setHDFSInferSchema"
+      :defVal="mole.sourceView.hdfs.inferSchema"
+      @changed="mole.setHdfsInferSchema"
     />
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -78,8 +78,8 @@
   <div class="flex items-center">
     <p class="text-sm font-medium text-gray-700 w-1/3">Mode</p>
     <Dropdown
-      :list="mole.sourceView.HDFS.modeList"
-      @changed="mole.setHDFSMode"
+      :list="mole.sourceView.hdfs.modeList"
+      @changed="mole.setHdfsMode"
     />
   </div>
 </div>

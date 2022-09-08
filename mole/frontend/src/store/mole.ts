@@ -40,7 +40,7 @@ type SourceHDFSErrors = {
 type SourceView = {
   sourceList: Array<SourceType>,
   curSourceListType: string,
-  HDFS: {
+  hdfs: {
     formatList: Array<SourceHDFSFormat>,
     format: string,
     path: string,
@@ -51,6 +51,18 @@ type SourceView = {
     modeList: Array<SourceHDFSMode>,
     mode: string,
     errors: SourceHDFSErrors
+  },
+  hive: {
+    query: string,
+    errors: {
+      query: ErrorDetail
+    }
+  },
+  mongoDb: {
+    path: string,
+    errors: {
+      path: ErrorDetail
+    }
   }
 }
 
@@ -133,7 +145,7 @@ export const useMoleStore = defineStore('mole', {
           }
         }
       ],
-      HDFS: {
+      hdfs: {
         format: "",
         path: "",
         sep: "",
@@ -183,6 +195,24 @@ export const useMoleStore = defineStore('mole', {
             errorRes: ""
           }
         }
+      },
+      hive: {
+        query: "",
+        errors: {
+          query: {
+            isError: false,
+            errorRes: ""
+          }
+        }
+      },
+      mongoDb: {
+        path: "",
+        errors: {
+          path: {
+            isError: false,
+            errorRes: ""
+          }
+        }
       }
     }
   }),
@@ -196,26 +226,32 @@ export const useMoleStore = defineStore('mole', {
     setSourceListType(val: string) {
       this.sourceView.curSourceListType = val
     },
-    setHDFSFormat(val: string) {
-      this.sourceView.HDFS.format = val
+    setHdfsFormat(val: string) {
+      this.sourceView.hdfs.format = val
     },
-    setHDFSPath(val: string) {
-      this.sourceView.HDFS.path = val
+    setHdfsPath(val: string) {
+      this.sourceView.hdfs.path = val
     },
-    setHDFSSep(val: string) {
-      this.sourceView.HDFS.sep = val
+    setHdfsSep(val: string) {
+      this.sourceView.hdfs.sep = val
     },
-    setHDFSSchema(val: string) {
-      this.sourceView.HDFS.schema = val
+    setHdfsSchema(val: string) {
+      this.sourceView.hdfs.schema = val
     },
-    setHDFSHeader(val: boolean) {
-      this.sourceView.HDFS.header = val
+    setHdfsHeader(val: boolean) {
+      this.sourceView.hdfs.header = val
     },
-    setHDFSInferSchema(val: boolean) {
-      this.sourceView.HDFS.inferSchema = val
+    setHdfsInferSchema(val: boolean) {
+      this.sourceView.hdfs.inferSchema = val
     },
-    setHDFSMode(val: string) {
-      this.sourceView.HDFS.mode = val
+    setHdfsMode(val: string) {
+      this.sourceView.hdfs.mode = val
+    },
+    setHiveQuery(val: string) {
+      this.sourceView.hive.query = val
+    },
+    setMongoDbPath(val: string) {
+      this.sourceView.mongoDb.path = val
     },
     async uploadUserFile(files: any): Promise<boolean> {
       return false
