@@ -49,6 +49,20 @@ type SourceJdbcErrors = {
   query: ErrorDetail,
 }
 
+type SourceSftpErrors = {
+  host: ErrorDetail,
+  port: ErrorDetail,
+  user: ErrorDetail,
+  password: ErrorDetail,
+  format: ErrorDetail,
+  inferSchema: ErrorDetail,
+  header: ErrorDetail,
+  sep: ErrorDetail,
+  sourcePath: ErrorDetail,
+  localTempPath: ErrorDetail,
+  hdfsTempPath: ErrorDetail
+}
+
 type SourceView = {
   sourceList: Array<SourceType>,
   curSourceListType: string,
@@ -84,6 +98,20 @@ type SourceView = {
     password: string,
     query: string,
     errors: SourceJdbcErrors
+  },
+  sftp: {
+    host: string,
+    port: string,
+    user: string,
+    password: string,
+    format: string,
+    inferSchema: boolean,
+    header: boolean,
+    sep: string,
+    sourcePath: string,
+    localTempPath: string,
+    hdfsTempPath: string,
+    errors: SourceSftpErrors
   }
 }
 
@@ -269,6 +297,65 @@ export const useMoleStore = defineStore('mole', {
             errorRes: ""
           },
         }
+      },
+      sftp: {
+        host: "",
+        port: "",
+        user: "",
+        password: "",
+        format: "",
+        inferSchema: false,
+        header: false,
+        sep: "",
+        sourcePath: "",
+        localTempPath: "",
+        hdfsTempPath: "",
+        errors: {
+          host: {
+            isError: false,
+            errorRes: ""
+          },
+          port: {
+            isError: false,
+            errorRes: ""
+          },
+          user: {
+            isError: false,
+            errorRes: ""
+          },
+          password: {
+            isError: false,
+            errorRes: ""
+          },
+          format: {
+            isError: false,
+            errorRes: ""
+          },
+          inferSchema: {
+            isError: false,
+            errorRes: ""
+          },
+          header: {
+            isError: false,
+            errorRes: ""
+          },
+          sep: {
+            isError: false,
+            errorRes: ""
+          },
+          sourcePath: {
+            isError: false,
+            errorRes: ""
+          },
+          localTempPath: {
+            isError: false,
+            errorRes: ""
+          },
+          hdfsTempPath: {
+            isError: false,
+            errorRes: ""
+          },
+        }
       }
     }
   }),
@@ -323,6 +410,39 @@ export const useMoleStore = defineStore('mole', {
     },
     setJdbcQuery(val: string) {
       this.sourceView.jdbc.query = val
+    },
+    setSftpHost(val: string) {
+      this.sourceView.sftp.host = val
+    },
+    setSftpPort(val: string) {
+      this.sourceView.sftp.port = val
+    },
+    setSftpUser(val: string) {
+      this.sourceView.sftp.user = val
+    },
+    setSftpPassword(val: string) {
+      this.sourceView.sftp.password = val
+    },
+    setSftpFormat(val: string) {
+      this.sourceView.sftp.format = val
+    },
+    setSftpInferSchema(val: boolean) {
+      this.sourceView.sftp.inferSchema = val
+    },
+    setSftpHeader(val: boolean) {
+      this.sourceView.sftp.header = val
+    },
+    setSftpSep(val: string) {
+      this.sourceView.sftp.sep = val
+    },
+    setSftpSourcePath(val: string) {
+      this.sourceView.sftp.sourcePath = val
+    },
+    setSftpLocalTempPath(val: string) {
+      this.sourceView.sftp.localTempPath = val
+    },
+    setSftpHdfsTempPath(val: string) {
+      this.sourceView.sftp.hdfsTempPath = val
     },
     async uploadUserFile(files: any): Promise<boolean> {
       return false
