@@ -37,12 +37,15 @@
                 <DialogTitle class="mb-2 text-gray-900 text-lg leading-6 font-medium flex items-center">
                   <p>{{ title }}</p>
                 </DialogTitle>
-                <DialogDescription class="text-gray-500 text-sm font-normal">
+                <DialogDescription class="text-left text-gray-500 text-sm font-normal">
                   {{ description }}
                 </DialogDescription>
               </div>
             </div>
-            <button class="self-end inline-block px-12 py-2 text-sm font-medium rounded-md bg-alert text-white" @click="confirm">OK</button>
+            <div class="self-end">
+              <button class="shadow-sm border-gray-300 border inline-block px-4 py-2 text-sm font-medium rounded-md text-gray-700 mr-3" @click="cancel">取消</button>
+              <button class="inline-block px-4 py-2 text-sm font-medium rounded-md bg-alert text-white" @click="confirm">確認</button>
+            </div>
           </DialogPanel>
         </TransitionChild>
       </div>
@@ -84,7 +87,7 @@ const props = defineProps({
 const { title, description } = toRefs(props.config)
 const { isOpen } = toRefs(props)
 
-const confirm = () => emits("confirm", "confirm")
-const cancel = () => emits("cancel", "cancel")
+const confirm = () => emits("confirm")
+const cancel = () => emits("cancel")
 
 </script>

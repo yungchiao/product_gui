@@ -1,7 +1,20 @@
 import { defineStore } from 'pinia'
+import { markRaw } from 'vue'
 import axios from '../api/axiosConfig'
 import getValidator from '../../../../common/frontend/src/validator'
 import { type ErrorDetail } from '../../../../common/frontend/src/validator'
+import {
+  CathayZooExpression,
+  ComplexConvert,
+  Drop,
+  Trimmer,
+  FieldConverter,
+  Filter,
+  Group,
+  KeyGenerator,
+  QueryExecutor,
+  TimeFormatter
+} from '../components/transformType'
 
 type StartView = {
   projectName: string,
@@ -63,7 +76,7 @@ type SourceSftpErrors = {
   hdfsTempPath: ErrorDetail
 }
 
-type SourceHiveJDBCErrors = {
+type SourceHiveJdbcErrors = {
   uri: ErrorDetail,
   user: ErrorDetail,
   password: ErrorDetail,
@@ -135,14 +148,53 @@ type SourceView = {
     partitionNumber: string,
     whereClause: string,
     allowColumnNull: boolean,
-    errors: SourceHiveJDBCErrors
+    errors: SourceHiveJdbcErrors
   }
+}
+
+type TransformProgramType = {
+  name: 
+    "Complex Convert" | "Drop" |
+    "Field Converter" | "Filter" |
+    "Group" | "Key Generator" |
+    "Query Executor" | "Time Formatter" |
+    "Trimmer" | "CathayZoo Expression"
+}
+
+type ProgramList = {
+  itemName: string,
+  comName: string
+}
+
+type TransformProgramTypeCom = {
+  "CathayZooExpression": typeof CathayZooExpression,
+  "ComplexConvert": typeof ComplexConvert,
+  "Drop": typeof Drop,
+  "FieldConverter": typeof FieldConverter,
+  "Filter": typeof Filter,
+  "Group": typeof Group,
+  "KeyGenerator": typeof KeyGenerator,
+  "QueryExecutor": typeof QueryExecutor,
+  "TimeFormatter": typeof TimeFormatter,
+  "Trimmer": typeof Trimmer
+}
+
+type TransformView = {
+  transformProgramTypes: Array<TransformProgramType>,
+  transformProgramList: Array<ProgramList>,
+  transformProgramTypeCom: TransformProgramTypeCom,
+  curActiveProgramItemIdx: number,
+  transformName: string,
+  transformType: string,
 }
 
 type Mole = {
   tabList: Array<string>,
+  isItemCreatorOpen: boolean,
+  isAlertPopupOpen: boolean,
   startView: StartView,
-  sourceView: SourceView
+  sourceView: SourceView,
+  transformView: TransformView
 }
 
 export const useMoleStore = defineStore('mole', {
@@ -157,6 +209,8 @@ export const useMoleStore = defineStore('mole', {
       "Postwork<br /><選填>",
       "Export"
     ],
+    isItemCreatorOpen: false,
+    isAlertPopupOpen: false,
     startView: {
       projectName: "",
       errors: {
@@ -430,6 +484,36 @@ export const useMoleStore = defineStore('mole', {
           }
         }
       }
+    },
+    transformView: {
+      transformProgramList: [],
+      transformName: "",
+      transformType: "",
+      curActiveProgramItemIdx: -1,
+      transformProgramTypes: [
+        { name: "Complex Convert" },
+        { name: "Drop" },
+        { name: "Field Converter" },
+        { name: "Filter" },
+        { name: "Group" },
+        { name: "Key Generator" },
+        { name: "Query Executor" },
+        { name: "Time Formatter" },
+        { name: "Trimmer" },
+        { name: "CathayZoo Expression" }
+      ],
+      transformProgramTypeCom: markRaw({
+        "CathayZooExpression": CathayZooExpression,
+        "ComplexConvert": ComplexConvert,
+        "Drop": Drop,
+        "FieldConverter": FieldConverter,
+        "Filter": Filter,
+        "Group": Group,
+        "KeyGenerator": KeyGenerator,
+        "QueryExecutor": QueryExecutor,
+        "TimeFormatter": TimeFormatter,
+        "Trimmer": Trimmer
+      })
     }
   }),
   actions: {
@@ -517,6 +601,44 @@ export const useMoleStore = defineStore('mole', {
     setSftpHdfsTempPath(val: string) {
       this.sourceView.sftp.hdfsTempPath = val
     },
+    setIsOpenItemCreator(val: boolean) {
+      this.isItemCreatorOpen = val
+    },
+    handleItemComName(str: string) {
+      return str.split(" ").join("")
+    },
+    setTransformCurActiveProgramItemIdx(val: number) {
+      this.transformView.curActiveProgramItemIdx = val
+    },
+    setTransformName(val: string) {
+      this.transformView.transformName = val
+    },
+    setTransformType(val: string) {
+      this.transformView.transformType = val
+    },
+    addTransformProgramItem() {
+      this.transformView.transformProgramList.push(
+        {
+          itemName: `<${this.transformView.transformType}> ${this.transformView.transformName}`,
+          comName: this.handleItemComName(this.transformView.transformType)
+        }
+      )
+
+      this.setTransformCurActiveProgramItemIdx(this.transformView.transformProgramList.length - 1)
+      this.setTransformName("")
+    },
+    deleteTransformProgramItemAt(target: number) {
+      this.transformView.transformProgramList =
+        this.transformView.transformProgramList.filter((_, idx) => {
+          return idx !== target
+        })
+      
+      this.setIsOpenAlertPopup(false)
+      this.setTransformCurActiveProgramItemIdx(-1)
+    },
+    setIsOpenAlertPopup(val: boolean) {
+      this.isAlertPopupOpen = val
+    },
     setHiveJdbcUri(val: string) {
       this.sourceView.hiveJdbc.uri = val
     },
@@ -568,5 +690,19 @@ export const useMoleStore = defineStore('mole', {
       // }
     },
     setAllViewData(): void {}
+  },
+  getters: {
+    hasSelectedTransformProgramItem(): boolean {
+      return this.transformView.transformProgramList.length > 0 && this.transformView.curActiveProgramItemIdx !== -1
+    },
+    getTransformCurTypeComName(): string {
+      if (this.transformView.transformProgramList.length < 1) return ""
+      return this.transformView.transformProgramList[this.transformView.curActiveProgramItemIdx]?.comName
+    },
+    getTransformTypeCom(): any {
+      for (const [key, value] of Object.entries(this.transformView.transformProgramTypeCom)) {
+        if (key === this.getTransformCurTypeComName) return value
+      }
+    }
   }
 })

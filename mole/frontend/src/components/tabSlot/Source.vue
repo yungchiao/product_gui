@@ -78,7 +78,7 @@ import {
 
 import { CheckIcon } from '@heroicons/vue/24/solid'
 import { useMoleStore } from '../../store'
-import { HDFS, Hive, MongoDB, JDBC, SFTP, HiveJDBC } from '../sourceCom'
+import { HDFS, Hive, MongoDB, JDBC, SFTP, HiveJDBC } from '../sourceType'
 
 const mole = useMoleStore()
 const selectedTarget = ref(mole.sourceView.sourceList[0])
