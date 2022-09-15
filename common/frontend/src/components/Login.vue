@@ -1,30 +1,38 @@
 <template>
-<div class="loginWrapper">
-  <div class="titleGroup">
-    <img class="logo" src="../assets/img/logo_32.png" alt="">
-    <p class="hint">Login to your account</p>
+<div
+  class="
+    fixed w-screen h-screen
+    top-0 left-0 flex flex-col
+    justify-center items-center
+    bg-white z-50"
+>
+  <div class="text-3xl font-bold">
+    <img class="w-16 h-16 mx-0 my-auto" src="../assets/img/logo_32.png" alt="">
+    <p class="my-6">Login to your account</p>
   </div>
   <div class="loginInner">
-    <div class="loginInfo">
-      <div class="inputGroup">
-        <p class="mb-4px inputTitle">User Name / Email</p>
+    <div class="w-96 shadow-lg p-14 flex flex-col bg-white">
+      <div class="mb-6">
+        <p class="mb-1 font-semibold leading-6 text-sm">User Name / Email</p>
         <input
+          class="outline-none h-8 text-center w-full rounded ring-disabled ring-1"
           type="text"
           v-model="account"
           @change="verifyAccount"
         >
       </div>
-      <div class="inputGroup">
-        <p class="mb-4px inputTitle">Password</p>
-        <div class="passwordGroup">
+      <div class="mb-6">
+        <p class="mb-4px font-semibold leading-6 text-sm">Password</p>
+        <div class="relative">
           <input
+            class="outline-none h-8 text-center w-full rounded ring-disabled ring-1"
             :type="passwordInputType"
             v-model="password"
             @change="verifyPassword"
           >
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            class="eyeSvg"
+            class="h-5 w-5 absolute right-1 top-1/2 -translate-y-1/2"
             viewBox="0 0 20 20"
             fill="currentColor"
             @click="changePasswordInputType"
@@ -39,7 +47,7 @@
           </svg>
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            class="eyeSvg"
+            class="h-5 w-5 absolute backdrop:right-1 top-1/2 -translate-y-1/2"
             viewBox="0 0 20 20"
             fill="currentColor"
             @click="changePasswordInputType"
@@ -53,8 +61,19 @@
           </svg>
         </div>
       </div>
-      <button class="px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-500 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">Login</button>
-      <button class="guestLogin" @click="gusetLogin">Guest</button>
+      <button
+        class="
+          px-4 py-2 border border-transparent text-sm font-medium
+          rounded-md shadow-sm text-white bg-blue-500 hover:bg-blue-700
+          focus:outline-none focus:ring-2 focus:ring-offset-2
+          focus:ring-blue-500"
+        >Login</button>
+      <button
+        class="
+          border-2 leading-4 text-center mt-2 text-sm bg-transparent
+          w-full py-2 rounded-lg border-[#3D5CD9] text-[#3D5CD9]"
+          @click="gusetLogin"
+        >Guest</button>
     </div>
   </div>
 </div>
@@ -102,85 +121,3 @@ const verifyPassword = () => {
 
 }
 </script>
-
-<style scoped>
-input {
-  @apply
-    outline-none h-8
-    text-center w-full rounded ring-disabled ring-1;
-}
-
-.titleGroup {
-  @apply text-3xl font-bold;
-}
-
-.logo {
-  margin: 0 auto;
-  @apply w-16 h-16;
-}
-
-.hint {
-  @apply my-6;
-}
-
-.mb-4px {
-  @apply mb-1;
-}
-
-.inputTitle {
-  @apply font-semibold leading-6 text-sm;
-}
-
-.loginWrapper {
-  @apply
-    fixed w-screen h-screen
-    top-0 left-0 flex flex-col
-    justify-center items-center
-    bg-white z-50;
-}
-
-.loginInfo {
-  @apply
-    w-96 shadow-lg
-    p-14 flex flex-col bg-white;
-}
-
-.inputGroup:nth-of-type(1) {
-  @apply mb-6;
-}
-
-.inputGroup:nth-of-type(2) {
-  @apply mb-6;
-}
-
-.loginButton {
-  background: #3D5CD9;
-  @apply
-    text-center text-white text-sm
-    duration-300 py-2 rounded-lg;
-}
-
-.loginButton:hover {
-  background: #458ACC;
-}
-
-.guestLogin {
-  color: #3D5CD9;
-  border-color: #3D5CD9;
-  @apply
-    text-lg border-2 leading-4
-    text-center mt-2 text-sm
-    bg-transparent w-full py-2 rounded-lg;
-}
-
-.passwordGroup {
-  @apply relative;
-}
-
-.eyeSvg {
-  @apply
-    h-5 w-5 absolute
-    right-1 top-1/2 -translate-y-1/2;
-}
-
-</style>

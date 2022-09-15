@@ -19,7 +19,6 @@
         <p class="font-normal text-gray-500	text-sm">是否使用已存在的 Profiling table 作為參照，若設定為 True 則使用 他人/自己 過去所計算的 profiling table 資訊，加快 Tumblebug 運 算速度</p>
       </div>
       <Switcher 
-        :config="useProfilingTableConfig"
         :defVal="tumblebug.viewData.profilingIsEnabled"
         @changed="tumblebug.setProfilingIsEnabled"
       />
@@ -31,12 +30,12 @@
         <p class="font-medium text-gray-700	text-sm"><Required/> 輸出資料庫名稱</p>
         <p class="font-normal text-gray-500	text-sm">彙整與統計指標輸出的目標資料庫</p>
       </div>
-      <Textarea 
-        :config="outputDBConfig" 
+      <Textarea
+        :placeholder="outputDbPlaceholder"
         :defVal="tumblebug.viewData.profilingOutputDbName"
-        @changed="tumblebug.setProfilingOutputDbName"
         :isError="tumblebug.errors.profilingOutputDbName.isError"
         :errorMessage="tumblebug.errors.profilingOutputDbName.errorRes"
+        @changed="tumblebug.setProfilingOutputDbName"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -47,11 +46,11 @@
         <p class="font-normal text-gray-500	text-sm">設定 profiling table 前贅字，會影響 profiling table 搜尋結果<br/>請注意：不建議一般使用者改動</p>
       </div>
       <Textarea 
-        :config="tablePrefixConfig"
+        :placeholder="tablePrefixPlaceholder"
         :defVal="tumblebug.viewData.profilingTablePrefix" 
-        @changed="tumblebug.setProfilingTablePrefix"
         :isError="tumblebug.errors.profilingTablePrefix.isError"
         :errorMessage="tumblebug.errors.profilingTablePrefix.errorRes"
+        @changed="tumblebug.setProfilingTablePrefix"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -61,12 +60,12 @@
         <p class="font-medium text-gray-700	text-sm">輸出資料表後綴</p>
         <p class="font-normal text-gray-500	text-sm">統計指標資料表名稱的後綴</p>
       </div>
-      <Textarea 
-        :config="tableSuffixConfig"
+      <Textarea
+        :placeholder="tableSuffixPlaceholder"
         :defVal="tumblebug.viewData.profilingOutputTableSuffix"
-        @changed="tumblebug.setProfilingOutputTableSuffix"
         :isError="tumblebug.errors.profilingOutputTableSuffix.isError"
         :errorMessage="tumblebug.errors.profilingOutputTableSuffix.errorRes"
+        @changed="tumblebug.setProfilingOutputTableSuffix"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -77,7 +76,6 @@
         <p class="font-normal text-gray-500	text-sm">除了現有的統計指標資訊，是否還計算新的資訊，如果要，會花費多一點時間，但會獲得更多資訊</p>
       </div>
       <Switcher 
-        :config="collectInfoConfig"
         :defVal="tumblebug.viewData.profilingIsCollectinNewProfiles"
         @changed="tumblebug.setProfilingIsCollectinNewProfiles" />
     </div>
@@ -88,12 +86,12 @@
         <p class="font-medium text-gray-700	text-sm">可參照的統計指標表</p>
         <p class="font-normal text-gray-500	text-sm">欲使用的參照表，如為 None 則使用所有具有特定前贅字的 profiling table。例如：‘btmp_cmd.tb_profiling_user1’, ‘btmp_cmd.tb_profiling_user2’，則使用這兩張 profiling 表格</p>
       </div>
-      <Textarea 
-        :config="referenceTablesConfig"
+      <Textarea
+        :placeholder="referenceTablesPlaceholder"
         :defVal="tumblebug.viewData.profilingRefTables"
-        @changed="tumblebug.setProfilingRefTables"
         :isError="tumblebug.errors.profilingRefTables.isError"
         :errorMessage="tumblebug.errors.profilingRefTables.errorRes"
+        @changed="tumblebug.setProfilingRefTables"
       />
     </div>
   </div>
@@ -113,12 +111,12 @@
       </div>
       <Textarea
         class="mb-4"
-        :config="databaseConfig"
-        :isDisabled="databaseDisabled"
+        :placeholder="databasePlaceholder"
+        :isEnabled="databaseIsEnabled"
         :defVal="tumblebug.viewData.featureDatabase"
-        @changed="tumblebug.setFeatureDatabase"
         :isError="tumblebug.errors.featureDatabase.isError"
         :errorMessage="tumblebug.errors.featureDatabase.errorRes"
+        @changed="tumblebug.setFeatureDatabase"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -130,13 +128,12 @@
       </div>
       <Textarea
         class="mb-4"
-        :config="includedConfig"
-        :isDisabled="includedDisabled"
+        :placeholder="includedPlaceholder"
+        :isEnabled="includedIsEnabled"
         :defVal="tumblebug.viewData.featureIncluded"
-        :compareVal="excluded"
-        @changed="tumblebug.setFeatureIncluded"
         :isError="tumblebug.errors.featureIncluded.isError"
         :errorMessage="tumblebug.errors.featureIncluded.errorRes"
+        @changed="tumblebug.setFeatureIncluded"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -147,13 +144,12 @@
         <p class="font-normal text-gray-500	text-sm">欲排除之資料表列表，應包含 db_name, table_name。若有設定，則不搜 尋指定資料表，節省計算時間</p>
       </div>
       <Textarea
-        :config="excludedConfig"
-        :isDisabled="excludedDisabled"
+        :placeholder="excludedPlaceholder"
+        :isEnabled="excludedIsEnabled"
         :defVal="tumblebug.viewData.featureExcluded"
-        :compareVal="included"
-        @changed="tumblebug.setFeatureExcluded"
         :isError="tumblebug.errors.featureExcluded.isError"
         :errorMessage="tumblebug.errors.featureExcluded.errorRes"
+        @changed="tumblebug.setFeatureExcluded"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -164,12 +160,14 @@
         <p class="font-normal text-gray-500	text-sm pr-2">特徵篩選時每組最大的資料表數量，預設值為 20，最低為 1. Tumblebug 進行特徵篩 選時會透過分組執行的方式進行加速，但每組資料表過多可能導致記憶體不足 (OOM)，若頻繁發生 OOM 問題，可以試著降低該數值，但可能因此增加運算 時間</p>
       </div>
       <NumberInput
-        :config="maxNumConfig"
-        :isDisabled="maxNumDisabled"
+        :min="maxNumMin"
+        :max="maxNumMax"
+        :step="maxNumStep"
+        :isEnabled="isMaxNumEnabled"
         :defVal="tumblebug.viewData.featureMaxNum"
-        @changed="tumblebug.setFeatureMaxNum"
         :isError="tumblebug.errors.featureMaxNum.isError"
         :errorMessage="tumblebug.errors.featureMaxNum.errorRes"
+        @changed="tumblebug.setFeatureMaxNum"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -190,12 +188,14 @@
           提高此值可以加速演算法進行，但亦會減少回傳的特徵數量， 某些較難預測的標籤，甚至可能回傳 0 個特徵。此時便可以考慮降低此參數的數 值。</p>
       </div>
       <NumberInput
-        :config="algoConfig"
-        :isDisabled="false"
+        :min="algoMin"
+        :max="algoMax"
+        :step="algoStep"
+        :isEnabled="true"
         :defVal="tumblebug.viewData.algorithmMinSu"
-        @changed="tumblebug.setAlgorithmMinSu"
         :isError="tumblebug.errors.algorithmMinSu.isError"
         :errorMessage="tumblebug.errors.algorithmMinSu.errorRes"
+        @changed="tumblebug.setAlgorithmMinSu"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -206,12 +206,14 @@
         <p class="font-normal text-gray-500	text-sm">若超過設定比率空值，該欄位會被 Tumblebug 濾掉</p>
       </div>
       <NumberInput
-        :config="dateTypeConfig"
-        :isDisabled="dateTypeDisabled"
+        :min="dateTypeMin"
+        :max="dateTypeMax"
+        :step="dateTypeStep"
+        :isEnabled="isDateTypeEnabled"
         :defVal="tumblebug.viewData.featureDateType"
-        @changed="tumblebug.setFeatureDateType"
         :isError="tumblebug.errors.featureDateType.isError"
         :errorMessage="tumblebug.errors.featureDateType.errorRes"
+        @changed="tumblebug.setFeatureDateType"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -222,12 +224,14 @@
         <p class="font-normal text-gray-500	text-sm">若超過設定比率空值，該欄位會被 Tumblebug 濾掉</p>
       </div>
       <NumberInput
-        :config="timeTypeConfig"
-        :isDisabled="timeTypeDisabled"
+        :min="timeTypeMin"
+        :max="timeTypeMax"
+        :step="timeTypeStep"
+        :isEnabled="isTimeTypeEnabled"
         :defVal="tumblebug.viewData.featureTimeType"
-        @changed="tumblebug.setFeatureTimeType"
         :isError="tumblebug.errors.featureTimeType.isError"
         :errorMessage="tumblebug.errors.featureTimeType.errorRes"
+        @changed="tumblebug.setFeatureTimeType"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -238,12 +242,14 @@
         <p class="font-normal text-gray-500	text-sm">若超過設定比率空值，該欄位會被 Tumblebug 濾掉</p>
       </div>
       <NumberInput
-        :config="numericalTypeConfig"
-        :isDisabled="numericalTypeDisabled"
+        :min="numericalTypeMin"
+        :max="numericalTypeMax"
+        :step="numericalTypeStep"
+        :isEnabled="isNumericalTypeEnabled"
         :defVal="tumblebug.viewData.featureNumericalType"
-        @changed="tumblebug.setFeatureNumericalType"
         :isError="tumblebug.errors.featureNumericalType.isError"
         :errorMessage="tumblebug.errors.featureNumericalType.errorRes"
+        @changed="tumblebug.setFeatureNumericalType"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -254,12 +260,14 @@
         <p class="font-normal text-gray-500	text-sm">若超過設定比率空值，該欄位會被 Tumblebug 濾掉</p>
       </div>
       <NumberInput
-        :config="booleanTypeConfig"
-        :isDisabled="booleanTypeDisabled"
+        :min="booleanTypeMin"
+        :max="booleanTypeMax"
+        :step="booleanTypeStep"
+        :isEnabled="isBooleanTypeEnabled"
         :defVal="tumblebug.viewData.featureBooleanType"
-        @changed="tumblebug.setFeatureBooleanType"
         :isError="tumblebug.errors.featureBooleanType.isError"
         :errorMessage="tumblebug.errors.featureBooleanType.errorRes"
+        @changed="tumblebug.setFeatureBooleanType"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -271,12 +279,14 @@
       </div>
       <NumberInput
         class="mb-4"
-        :config="categoricalTypeConfig"
-        :isDisabled="categoricalTypeDisabled"
+        :min="categoricalTypeMin"
+        :max="categoricalTypeMax"
+        :step="categoricalTypeStep"
+        :isEnabled="isCategoricalTypeEnabled"
         :defVal="tumblebug.viewData.featureCateogrical"
-        @changed="tumblebug.setFeatureCateogricalType"
         :isError="tumblebug.errors.featureCategoricalType.isError"
         :errorMessage="tumblebug.errors.featureCategoricalType.errorRes"
+        @changed="tumblebug.setFeatureCateogricalType"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -288,12 +298,14 @@
       </div>
       <NumberInput
         class="mb-4"
-        :config="numDistinctTypeConfig"
-        :isDisabled="numDistinctTypeDisabled"
+        :min="numDistinctTypeMin"
+        :max="numDistinctTypeMax"
+        :step="numDistinctTypeStep"
+        :isEnabled="isNumDistinctTypeEnabled"
         :defVal="tumblebug.viewData.featureNumDistinctCount"
-        @changed="tumblebug.setFeatureNumDistinctCount"
         :isError="tumblebug.errors.featureCategoricalDistinctCount.isError"
         :errorMessage="tumblebug.errors.featureCategoricalDistinctCount.errorRes"
+        @changed="tumblebug.setFeatureNumDistinctCount"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -304,12 +316,14 @@
         <p class="font-normal text-gray-500	text-sm">相異值比率太高會被濾掉</p>
       </div>
       <NumberInput
-        :config="distinctTypeConfig"
-        :isDisabled="distinctTypeDisabled"
+        :min="disinctTypeMin"
+        :max="disinctTypeMax"
+        :step="disinctTypeStep"
+        :isEnabled="isDistinctTypeEnabled"
         :defVal="tumblebug.viewData.featureDistinctRate"
-        @changed="tumblebug.setFeatureDistinctRate"
         :isError="tumblebug.errors.featureCategoricalDistinctRate.isError"
         :errorMessage="tumblebug.errors.featureCategoricalDistinctRate.errorRes"
+        @changed="tumblebug.setFeatureDistinctRate"
       />
     </div>
     <div class="h-0.5 w-full mt-5 bg-grey-200"></div>
@@ -319,169 +333,69 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, reactive } from 'vue'
+import { ref } from 'vue'
 import { Textarea, NumberInput, Switcher } from '../../../../../common/frontend/src/components'
 import { useTumblebugStore } from '../../store'
-import getValidator from '../../../../../common/frontend/src/validator'
 import Required from '../Required.vue'
 
 const tumblebug = useTumblebugStore()
-const database = computed(() => tumblebug.viewData.featureDatabase)
-const included = computed(() => tumblebug.viewData.featureIncluded)
-const excluded = computed(() => tumblebug.viewData.featureExcluded)
 
-// database range
-const databaseConfig = reactive({
-  errorText: { typeError: "請輸入英文、數字、底線符號(_)、點符號(.)、#、$" },
-  isRequired: false,
-  placeholder: "例子: vp_bank, scjic, database5",
-  validator: (val: string) => {
-    return getValidator("FeatureDatabase").validate(val);
-  }
-})
+const databasePlaceholder = ref<string>("例子: vp_bank, scjic, database5")
+const includedPlaceholder = ref<string>("例子: my_table, her_table, his_table")
+const excludedPlaceholder = ref<string>("例子: not_my_table, not_her_table, not_his_table")
 
-const includedConfig = reactive({
-  errorText: {
-    typeError: "請輸入英文、數字、底線符號(_)、點符號(.)",
-    sameError: "有與不要搜尋資料表相同內容"
-  },
-  isRequired: false,
-  placeholder: "例子: my_table, her_table, his_table",
-  // validator: (val: string) => {
-  //   return getValidator("FeatureIncluded").validate(val)
-  // },
-  // validator2: (val: string, compareVal: string) => {
-  //   return getValidator("CompareDataIsSame").validate({val, compareVal})
-  // }
-})
+const databaseIsEnabled = ref<boolean>(true)
+const includedIsEnabled = ref<boolean>(true)
+const excludedIsEnabled = ref<boolean>(true)
 
-const excludedConfig = reactive({
-  errorText: {
-    typeError: "請輸入英文、數字、底線符號(_)、點符號(.)",
-    sameError: "有與要搜尋資料表相同內容"
-  },
-  isRequired: false,
-  placeholder: "例子: not_my_table, not_her_table, not_his_table",
-  // validator: (val: string) => {
-  //   return getValidator("FeatureExcluded").validate(val)
-  // },
-  // validator2: (val: string, compareVal: string) => {
-  //   return getValidator("CompareDataIsSame").validate({val, compareVal})
-  // }
-})
+const maxNumMin = ref<number>(1)
+const maxNumMax = ref<number>(20)
+const maxNumStep = ref<number>(1)
 
-const databaseDisabled = ref<boolean>(false)
-const includedDisabled = ref<boolean>(false)
-const excludedDisabled = ref<boolean>(false)
+const algoMin = ref<number>(0.01)
+const algoMax = ref<number>(1)
+const algoStep = ref<number>(0.01)
 
-// filter condition
-const maxNumConfig = reactive({
-  min: 1,
-  max: 20,
-  step: 1,
-  isRequired: false
-})
+const dateTypeMin = ref<number>(0.01)
+const dateTypeMax = ref<number>(1)
+const dateTypeStep = ref<number>(0.01)
 
-const algoConfig = reactive({
-  min: 0.01,
-  max: 1,
-  step: 0.01,
-  isRequired: true
-})
+const timeTypeMin = ref<number>(0.01)
+const timeTypeMax = ref<number>(1)
+const timeTypeStep = ref<number>(0.01)
 
-const dateTypeConfig = reactive({
-  min: 0.01,
-  max: 1,
-  step: 0.01,
-  isRequired: false
-})
+const numericalTypeMin = ref<number>(0.01)
+const numericalTypeMax = ref<number>(1)
+const numericalTypeStep = ref<number>(0.01)
 
-const timeTypeConfig = reactive({
-  min: 0.01,
-  max: 1,
-  step: 0.01,
-  isRequired: false
-})
+const booleanTypeMin = ref<number>(0.01)
+const booleanTypeMax = ref<number>(1)
+const booleanTypeStep = ref<number>(0.01)
 
-const numericalTypeConfig = reactive({
-  min: 0.01,
-  max: 1,
-  step: 0.01,
-  isRequired: false
-})
+const categoricalTypeMin = ref<number>(0.01)
+const categoricalTypeMax = ref<number>(1)
+const categoricalTypeStep = ref<number>(0.01)
 
-const booleanTypeConfig = reactive({
-  min: 0.01,
-  max: 1,
-  step: 0.01,
-  isRequired: false
-})
+const numDistinctTypeMin = ref<number>(1)
+const numDistinctTypeMax = ref<number>(255)
+const numDistinctTypeStep = ref<number>(1)
 
-const categoricalTypeConfig = reactive({
-  min: 0.01,
-  max: 1,
-  step: 0.01,
-  isRequired: false
-})
+const disinctTypeMin = ref<number>(0.01)
+const disinctTypeMax = ref<number>(1)
+const disinctTypeStep = ref<number>(0.01)
 
-const numDistinctTypeConfig = reactive({
-  min: 1,
-  max: 255,
-  step: 1,
-  isRequired: false
-})
+const outputDbPlaceholder = "要寫出彙整結果的目標資料庫"
+const tablePrefixPlaceholder = ref<string>("資料表前綴, 比如: abc_pro_")
+const tableSuffixPlaceholder = ref<string>("資料表後綴字，用於區分，比如： 00801995_cn_test")
+const referenceTablesPlaceholder = ref<string>("參照已經做好彙整的資料表")
 
-const distinctTypeConfig = reactive({
-  min: 0.01,
-  max: 1,
-  step: 0.01,
-  isRequired: false
-})
-
-const maxNumDisabled = ref<boolean>(false)
-const dateTypeDisabled = ref<boolean>(false)
-const timeTypeDisabled = ref<boolean>(false)
-const numericalTypeDisabled = ref<boolean>(false)
-const booleanTypeDisabled = ref<boolean>(false)
-const categoricalTypeDisabled = ref<boolean>(false)
-const numDistinctTypeDisabled = ref<boolean>(false)
-const distinctTypeDisabled = ref<boolean>(false)
-
-
-const useProfilingTableConfig = reactive({
-  errorText: ""
-})
-
-const outputDBConfig = reactive({
-  errorText: { typeError: "" },
-  isRequired: false,
-  placeholder: "要寫出彙整結果的目標資料庫",
-  // validator: () => {}
-})
-
-const tablePrefixConfig = reactive({
-  errorText: { typeError: "" },
-  isRequired: false,
-  placeholder: "資料表前綴, 比如: abc_pro_",
-  // validator: () => {}
-})
-
-const tableSuffixConfig = reactive({
-  errorText: { typeError: "" },
-  isRequired: false,
-  placeholder: "資料表後綴字，用於區分，比如： 00801995_cn_test",
-  // validator: () => {}
-})
-
-const collectInfoConfig = reactive({
-  errorText: ""
-})
-
-const referenceTablesConfig = reactive({
-  errorText: { typeError: "" },
-  isRequired: false,
-  placeholder: "參照已經做好彙整的資料表"
-})
-
+const isMaxNumEnabled = ref<boolean>(true)
+const isDateTypeEnabled = ref<boolean>(true)
+const isTimeTypeEnabled = ref<boolean>(true)
+const isNumericalTypeEnabled = ref<boolean>(true)
+const isBooleanTypeEnabled = ref<boolean>(true)
+const isCategoricalTypeEnabled = ref<boolean>(true)
+const isNumDistinctTypeEnabled = ref<boolean>(true)
+const isDistinctTypeEnabled = ref<boolean>(true)
 
 </script>

@@ -28,7 +28,7 @@
   <input
     class="opacity-0 mr-2"
     type="checkbox"
-    :disabled="isDisabled"
+    :disabled="isEnabled"
     :id="name"
     v-model="isChecked"
     @change="emitCheckboxResult"
@@ -47,9 +47,9 @@ const props = defineProps({
     type: String,
     default: ""
   },
-  isDisabled: {
+  isEnabled: {
     type: Boolean,
-    default: false
+    default: true
   },
   defVal: {
     type: Boolean,
@@ -57,7 +57,7 @@ const props = defineProps({
   }
 })
 
-const { name, isDisabled, defVal } = toRefs(props)
+const { name, isEnabled, defVal } = toRefs(props)
 const isChecked = ref<boolean>(false)
 
 const bindDefVal = () => isChecked.value = defVal.value
@@ -67,7 +67,7 @@ const emitCheckboxResult = () => emits("changed", isChecked.value)
 const dynamicCheckboxClassList = computed(() => {
   return [
     { 'bg-primary border-0 isChecked': isChecked.value },
-    { 'bg-enabled pointer-events-none': isDisabled.value }
+    { 'bg-enabled pointer-events-none': !isEnabled.value }
   ]
 })
 const dynamicSvgClassList = computed(() => {

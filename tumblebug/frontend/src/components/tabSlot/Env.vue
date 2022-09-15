@@ -8,9 +8,8 @@
       <p class="font-medium leading-6 text-gray-700 text-lg mb-1">動態配置運算資源</p>
       <p class="font-normal text-gray-500 text-sm mb-1">為了確保 Spark 環境資源的良好分配，建議開啟動態資源分配</p>
       <Switcher
-        :config="dynamicalAllocationConfig"
+        :errorMessage="dynamicalAllocationErrorMessage"
         :defVal="tumblebug.viewData.sparkDynamicalAllocation"
-        :isDisabled="dynamicalAllocationDisabled"
         @changed="tumblebug.setSparkDynamicalAllocation"
       />
     </div>
@@ -27,12 +26,14 @@
           <p class="font-normal	text-gray-500 text-sm">CPU 決定了整體的運算速度</p>
         </div>
         <NumberInput
-          :config="cpuCoreNumConfig"
+          :min="cpuCoreNumMin"
+          :max="cpuCoreNumMax"
+          :step="cpuCoreNumStep"
           :defVal="tumblebug.viewData.sparkCpuCoreNum"
-          :isDisabled="cpuCoreNumDisabled"
-          @changed="tumblebug.setSparkCpuCoreNum"
+          :isEnabled="isCpuCoreNumEnabled"
           :isError="tumblebug.errors.sparkCpuCoreNum.isError"
           :errorMessage="tumblebug.errors.sparkCpuCoreNum.errorRes"
+          @changed="tumblebug.setSparkCpuCoreNum"
         />
       </div>
       <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -43,8 +44,8 @@
           <p class="font-normal text-gray-500	text-sm">記憶體 (RAM) 決定了快速運算的幅度</p>
         </div>
         <TextInput
-          :config="ramDriverConfig"
-          :isDisabled="ramDriverDisabled"
+          :placeholder="ramDriverPlaceholder"
+          :isEnabled="isRamDriverEnabled"
           :defVal="tumblebug.viewData.sparkRamDriver"
           :isError="tumblebug.errors.sparkRamDriver.isError"
           :errorMessage="tumblebug.errors.sparkRamDriver.errorRes"
@@ -67,12 +68,14 @@
           <p class="font-normal text-gray-500 text-sm">節點數量決定了分散運算的能力</p>
         </div>
         <NumberInput
-          :config="executorsConfig"
+          :min="executorsMin"
+          :max="executorsMax"
+          :step="executorsStep"
           :defVal="tumblebug.viewData.sparkExecutors"
-          :isDisabled="executorsDisabled"
-          @changed="tumblebug.setSparkExecutors"
+          :isEnabled="isExecutorsEnabled"
           :isError="tumblebug.errors.sparkExecutors.isError"
           :errorMessage="tumblebug.errors.sparkExecutors.errorRes"
+          @changed="tumblebug.setSparkExecutors"
         />
       </div>
       <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -83,12 +86,14 @@
           <p class="font-normal text-gray-500	text-sm">CPU 決定了快速運算的幅度</p>
         </div>
         <NumberInput
-          :config="cpuCoreExecutorConfig"
+          :min="cpuCoreExecutorMin"
+          :max="cpuCoreExecutorMax"
+          :step="cpuCoreExecutorStep"
           :defVal="tumblebug.viewData.sparkCpuCoreExecutor"
-          :isDisabled="cpuCoreExecutorDisabled"
-          @changed="tumblebug.setSparkCpuCoreExecutor"
+          :isEnabled="isCpuCoreExecutorEnabled"
           :isError="tumblebug.errors.sparkCpuCoreExecutor.isError"
           :errorMessage="tumblebug.errors.sparkCpuCoreExecutor.errorRes"
+          @changed="tumblebug.setSparkCpuCoreExecutor"
         />
       </div>
       <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -99,8 +104,8 @@
           <p class="font-normal text-gray-500	text-sm">記憶體 (RAM) 決定了能承受的資料量</p>
         </div>
         <TextInput
-          :config="ramExecutorConfig"
-          :isDisabled="ramExecutorDisabled"
+          :placeholder="ramExecutorPlaceholder"
+          :isEnabled="isRamExecutorEnabled"
           :defVal="tumblebug.viewData.sparkRamExecutor"
           :isError="tumblebug.errors.sparkRamExecutor.isError"
           :errorMessage="tumblebug.errors.sparkRamExecutor.errorRes"
@@ -114,53 +119,35 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, reactive, computed } from 'vue'
+import { ref } from 'vue'
 import { TextInput, NumberInput, Switcher } from '../../../../../common/frontend/src/components'
 import { useTumblebugStore } from '../../store'
 
 const tumblebug = useTumblebugStore()
 
-const dynamicalAllocationConfig = reactive({
-  errorText: "Switcher error"
-})
-const dynamicalAllocationDisabled = ref<boolean>(false)
+const dynamicalAllocationErrorMessage = ref<string>("Switcher error")
+const dynamicalAllocationIsEnabled = ref<boolean>(true)
 
-const cpuCoreNumConfig = reactive({
-  min: 1,
-  max: 255,
-  step: 1,
-  isRequired: false
-})
-const executorsConfig = reactive({
-  min: 1,
-  max: 255,
-  step: 1,
-  isRequired: false
-})
-const cpuCoreExecutorConfig = reactive({
-  min: 1,
-  max: 64,
-  step: 1,
-  isRequired: false
-})
+const cpuCoreNumMin = ref<number>(1)
+const cpuCoreNumMax = ref<number>(255)
+const cpuCoreNumStep = ref<number>(1)
 
-const cpuCoreNumDisabled = ref<boolean>(false)
-const executorsDisabled = ref<boolean>(false)
-const cpuCoreExecutorDisabled = ref<boolean>(false)
+const executorsMin = ref<number>(1)
+const executorsMax = ref<number>(255)
+const executorsStep = ref<number>(1)
 
-const ramDriverConfig = reactive({
-  errorText: "例如2GB, 0.5GB",
-  placeholder: "2GB, 0.5GB",
-  isRequired: false,
-})
+const cpuCoreExecutorMin = ref<number>(1)
+const cpuCoreExecutorMax = ref<number>(64)
+const cpuCoreExecutorStep = ref<number>(1)
 
-const ramExecutorConfig = reactive({
-  errorText: "例如2GB, 0.5GB",
-  placeholder: "2GB, 0.5GB",
-  isRequired: false,
-})
+const isCpuCoreNumEnabled = ref<boolean>(true)
+const isExecutorsEnabled = ref<boolean>(true)
+const isCpuCoreExecutorEnabled = ref<boolean>(true)
 
-const ramDriverDisabled = ref<boolean>(false)
-const ramExecutorDisabled = ref<boolean>(false)
+const ramDriverPlaceholder = ref<string>("2GB, 0.5GB")
+const ramExecutorPlaceholder = ref<string>("2GB, 0.5GB")
+
+const isRamDriverEnabled = ref<boolean>(true)
+const isRamExecutorEnabled = ref<boolean>(true)
 
 </script>

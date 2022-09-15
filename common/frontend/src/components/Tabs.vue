@@ -31,7 +31,7 @@
 </template>
 
 <script lang="ts" setup>
-import { toRefs, computed, watch } from 'vue'
+import { toRefs, computed } from 'vue'
 import { ExclamationIcon } from '@heroicons/vue/solid'
 
 import {

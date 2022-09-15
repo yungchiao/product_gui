@@ -9,7 +9,7 @@
     :class="[
       [isFocus && !isError ? `border-primary` : `border-gray-300`],
       [isError ? `border-alert` : `border-gray-300`],
-      [isDisabled ? `bg-enabled text-grey-700 pointer-events-none border-grey-400` : `border-gray-300`]
+      [isEnabled ? `border-gray-300` :`bg-enabled text-grey-700 pointer-events-none border-grey-400`]
     ]"
   >
     <input
@@ -38,9 +38,9 @@
               : `border-t-transparent border-r-transparent border-b-gray-500 border-l-transparent`
           ],
           [
-            isDisabled
-              ? `border-t-transparent border-r-transparent border-b-grey-400 border-l-transparent`
-              : ''
+            isEnabled
+              ? ''
+              : `border-t-transparent border-r-transparent border-b-grey-400 border-l-transparent`
           ]
         ]"
       ></div>
@@ -56,9 +56,9 @@
               : `border-t-gray-500 border-r-transparent border-b-transparent border-l-transparent`
           ],
           [
-            isDisabled
-              ? `border-t-grey-400 border-r-transparent border-b-transparent border-l-transparent`
-              : ''
+            isEnabled
+              ? ''
+              : `border-t-grey-400 border-r-transparent border-b-transparent border-l-transparent`
           ]
         ]"
         ></div>
@@ -75,30 +75,30 @@
 import {
   ref,
   toRefs,
-  watch,
-  PropType
+  watch
 } from 'vue'
-
-interface NumberInputRangeInfo {
-  min: number,
-  max: number,
-  step: number,
-  isRequired: boolean
-}
 
 const emits = defineEmits(["changed"])
 const props = defineProps({
-  config: {
-    type: Object as PropType<NumberInputRangeInfo>,
+  min: {
+    type: Number,
+    required: true
+  },
+  max: {
+    type: Number,
+    required: true
+  },
+  step: {
+    type: Number,
     required: true
   },
   defVal: {
     type: [Number, String],
     default: 0 || ""
   },
-  isDisabled: {
+  isEnabled: {
     type: Boolean,
-    default: false
+    default: true
   },
   isError: {
     type: Boolean,
@@ -110,8 +110,7 @@ const props = defineProps({
   }
 })
 
-const { min, max, step, isRequired } = toRefs(props.config)
-const { isDisabled, defVal, isError, errorMessage } = toRefs(props)
+const { isEnabled, defVal, isError, errorMessage, min, max, step } = toRefs(props)
 const numberInput = defVal || ref<number | string>(0)
 
 const isPlus = ref<boolean>(false)

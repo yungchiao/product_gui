@@ -34,7 +34,6 @@
 
 <script lang="ts" setup>
 import { toRefs } from 'vue'
-import {  } from '@heroicons/vue/solid'
 
 const props = defineProps({
   isVisible: {

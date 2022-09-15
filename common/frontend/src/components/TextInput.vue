@@ -1,6 +1,5 @@
 <template>
-<div class="textInputWrapper relative text-lg inline-flex flex-col">
-  <!-- FIX ME: isFocus狀態之下primary color變化沒有覆蓋 -->
+<div class="max-w-[70%] min-w-[33.3333%] relative text-lg inline-flex flex-col">
   <div
     class="
       relative inline-block py-2 px-3 shadow-sm
@@ -24,27 +23,18 @@
   </div>
   <div class="text-alert text-xs mt-0.5" v-if="isError">
     <p>{{ errorMessage }}</p>
-    <!-- <p v-if="isEmptyError">必填欄位</p>
-    <p v-if="isPatternError">{{ errorText }}</p> -->
   </div>
 </div>
 </template>
 
 <script lang="ts" setup>
-import { ref, toRefs, computed, PropType } from 'vue'
-
-interface TextInputInfo {
-  errorText: string, // TODO: to be removed.
-  placeholder: string,
-  isRequired: boolean,
-  validator?: Function // TODO: to be removed
-}
+import { ref, toRefs, computed } from 'vue'
 
 const emits = defineEmits(["valueCommit", "changed", "isError"])
 const props = defineProps({
-  config: {
-    type: Object as PropType<TextInputInfo>,
-    required: true
+  placeholder: {
+    type: String,
+    default: ""
   },
   defVal: {
     type: String,
@@ -58,42 +48,20 @@ const props = defineProps({
     type: String,
     default: ""
   },
-  isDisabled: {
+  isEnabled: {
     type: Boolean,
-    default: false
+    default: true
   }
 })
 
-const { errorText, placeholder, isRequired } = toRefs(props.config)
-const { validator } = props.config
-const { isError, errorMessage, isDisabled, defVal } = toRefs(props)
+const { isError, errorMessage, isEnabled, defVal, placeholder } = toRefs(props)
 const isFocus = ref<boolean>(false)
-// const isPatternError = ref<boolean>(false)
-// const isEmptyError = ref<boolean>(false)
-
-// const inputResult = defVal || ref<string>("");
-
-// const bindDefVal = () => {
-//   inputResult.value = defVal.value
-// }
-
-// bindDefVal()
-
-// const verifyIsEmpty = () => {
-//   isEmptyError.value = isRequired.value && (inputResult.value.length === 0)
-// }
-
-// const verifyIsMatchPattern = () => {
-//   isPatternError.value = validator(inputResult.value)
-// }
-
-// const isError = computed(() => isEmptyError.value || isPatternError.value)
 
 const textInputClassList = computed(() => {
   return [
     { 'border-primary': isFocus.value && !isError.value },
     { 'border-alert':  isError.value },
-    { 'bg-enabled pointer-events-none border-grey-400': isDisabled.value }
+    { 'bg-enabled pointer-events-none border-grey-400': !isEnabled.value }
   ]
 })
 
@@ -104,18 +72,7 @@ const emitResult = (event:Event) => {
     return;
   }
 
-  // verifyIsEmpty()
-  // verifyIsMatchPattern()
-  // emits("isError", isError.value)
   emits("changed", v);
 }
 
 </script>
-
-<style scoped>
-.textInputWrapper {
-  min-width: 33.3333%;
-  max-width: 50%;
-}
-
-</style>
