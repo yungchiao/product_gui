@@ -185,6 +185,12 @@ type GroupErrors = {
   aggregateFields: ErrorDetail,
 }
 
+type QueryExecutorErrors = {
+  sourceViewName: ErrorDetail,
+  tempViews: ErrorDetail,
+  query: ErrorDetail,
+}
+
 type FilterOperator = {
   name: "大於" | "小於" | "大於等於" | "小於等於" | "等於" | "不等於"
 }
@@ -234,6 +240,20 @@ type TransformView = {
     aggregateFields: string,
     aggregateList: Array<FilterAggregate>,
     errors: GroupErrors
+  },
+  keyGenerator: {
+    keyField: string,
+    keyName: string,
+    errors: {
+      keyField: ErrorDetail,
+      keyName: ErrorDetail
+    }
+  },
+  queryExecutor: {
+    sourceViewName: string,
+    tempViews: string,
+    query: string,
+    errors: QueryExecutorErrors
   }
 }
 
@@ -664,6 +684,39 @@ export const useMoleStore = defineStore('mole', {
           }
         }
       },
+      keyGenerator: {
+        keyField: "",
+        keyName: "",
+        errors: {
+          keyField: {
+            isError: false,
+            errorRes: ""
+          },
+          keyName: {
+            isError: false,
+            errorRes: ""
+          }
+        }
+      },
+      queryExecutor: {
+        sourceViewName: "",
+        tempViews: "",
+        query: "",
+        errors: {
+          sourceViewName: {
+            isError: false,
+            errorRes: ""
+          },
+          tempViews: {
+            isError: false,
+            errorRes: ""
+          },
+          query: {
+            isError: false,
+            errorRes: ""
+          },
+        }
+      },
       transformProgramTypeCom: markRaw({
         "CathayZooExpression": CathayZooExpression,
         "ComplexConvert": ComplexConvert,
@@ -866,6 +919,21 @@ export const useMoleStore = defineStore('mole', {
     },
     setGroupAggregateFields(val: string) {
       this.transformView.group.aggregateFields = val
+    },
+    setKeyGeneratorKeyField(val: string) {
+      this.transformView.keyGenerator.keyField = val
+    },
+    setKeyGeneratorKeyName(val: string) {
+      this.transformView.keyGenerator.keyName = val
+    },
+    setQueryExecutorSourceViewName(val: string) {
+      this.transformView.queryExecutor.sourceViewName = val
+    },
+    setQueryExecutorTempViews(val: string) {
+      this.transformView.queryExecutor.tempViews = val
+    },
+    setQueryExecutorQuery(val: string) {
+      this.transformView.queryExecutor.query = val
     },
     async uploadUserFile(files: any): Promise<boolean> {
       return false
