@@ -173,6 +173,26 @@ type ComplexConvertErrors = {
   dropSource: ErrorDetail
 }
 
+type FilterErrors = {
+  fieldName: ErrorDetail,
+  operator: ErrorDetail,
+  value: ErrorDetail,
+}
+
+type GroupErrors = {
+  key: ErrorDetail,
+  aggregate: ErrorDetail,
+  aggregateFields: ErrorDetail,
+}
+
+type FilterOperator = {
+  name: "大於" | "小於" | "大於等於" | "小於等於" | "等於" | "不等於"
+}
+
+type FilterAggregate = {
+  name: "sum" | "count" | "max" | "min" | "avg"
+}
+
 type TransformView = {
   transformProgramTypes: Array<TransformProgramType>,
   transformProgramList: Array<ProgramList>,
@@ -200,6 +220,20 @@ type TransformView = {
       from: ErrorDetail,
       to: ErrorDetail
     }
+  },
+  filter: {
+    fieldName: string,
+    operator: string,
+    value: string,
+    operatorList: Array<FilterOperator>
+    errors: FilterErrors
+  },
+  group: {
+    key: string,
+    aggregate: string,
+    aggregateFields: string,
+    aggregateList: Array<FilterAggregate>,
+    errors: GroupErrors
   }
 }
 
@@ -577,6 +611,59 @@ export const useMoleStore = defineStore('mole', {
           }
         }
       },
+      filter: {
+        fieldName: "",
+        operator: "",
+        value: "",
+        operatorList: [
+          { name: "大於" },
+          { name: "小於" },
+          { name: "大於等於" },
+          { name: "小於等於" },
+          { name: "等於" },
+          { name: "不等於" },
+        ],
+        errors: {
+          fieldName: {
+            isError: false,
+            errorRes: ""
+          },
+          operator: {
+            isError: false,
+            errorRes: ""
+          },
+          value: {
+            isError: false,
+            errorRes: ""
+          }
+        }
+      },
+      group: {
+        key: "",
+        aggregate: "",
+        aggregateFields: "",
+        aggregateList: [
+          { name: "sum" },
+          { name: "count" },
+          { name: "max" },
+          { name: "min" },
+          { name: "avg" }
+        ],
+        errors: {
+          key: {
+            isError: false,
+            errorRes: ""
+          },
+          aggregate: {
+            isError: false,
+            errorRes: ""
+          },
+          aggregateFields: {
+            isError: false,
+            errorRes: ""
+          }
+        }
+      },
       transformProgramTypeCom: markRaw({
         "CathayZooExpression": CathayZooExpression,
         "ComplexConvert": ComplexConvert,
@@ -761,6 +848,24 @@ export const useMoleStore = defineStore('mole', {
     },
     setFieldConverterTo(val: string) {
       this.transformView.fieldConverter.to = val
+    },
+    setFilterFieldName(val: string) {
+      this.transformView.filter.fieldName = val
+    },
+    setFilterOperator(val: string) {
+      this.transformView.filter.operator = val
+    },
+    setFilterValue(val: string) {
+      this.transformView.filter.value = val
+    },
+    setGroupKey(val: string) {
+      this.transformView.group.key = val
+    },
+    setGroupAggregate(val: string) {
+      this.transformView.group.aggregate = val
+    },
+    setGroupAggregateFields(val: string) {
+      this.transformView.group.aggregateFields = val
     },
     async uploadUserFile(files: any): Promise<boolean> {
       return false
