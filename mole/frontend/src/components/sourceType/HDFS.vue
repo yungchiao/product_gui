@@ -8,7 +8,7 @@
 
   <div class="flex items-center">
     <p class="text-sm font-medium text-product-700 w-1/3">
-      <span class="text-red-600">(必填)</span>Format
+      <span class="text-red-600 mr-1">(必填)</span>Format
     </p>
     <Dropdown
       :list="mole.sourceView.hdfs.formatList"
@@ -19,10 +19,11 @@
 
   <div class="flex items-center">
     <p class="text-sm font-medium text-product-700 w-1/3">
-      <span class="text-red-600">(必填)</span>Path
+      <span class="text-red-600 mr-1">(必填)</span>Path
     </p>
     <TextInput
-      :config="pathConfig"
+      :placeholder="pathPlaceholder"
+      :isEnabled="isPathEnabled"
       :defVal="mole.sourceView.hdfs.path"
       :isError="mole.sourceView.hdfs.errors.path.isError"
       :errorMessage="mole.sourceView.hdfs.errors.path.errorRes"
@@ -34,7 +35,8 @@
   <div class="flex items-center">
     <p class="text-sm font-medium text-product-700 w-1/3">Sep</p>
     <TextInput
-      :config="sepConfig"
+      :placeholder="sepPlaceholder"
+      :isEnabled="isSepEnabled"
       :defVal="mole.sourceView.hdfs.sep"
       :isError="mole.sourceView.hdfs.errors.sep.isError"
       :errorMessage="mole.sourceView.hdfs.errors.sep.errorRes"
@@ -46,7 +48,8 @@
   <div class="flex items-center">
     <p class="text-sm font-medium text-product-700 w-1/3">Schema</p>
     <Textarea
-      :config="schemaConfig"
+      :placeholder="schemaPlaceholder"
+      :isEnabled="isSchemaEnabled"
       :defVal="mole.sourceView.hdfs.schema"
       :isError="mole.sourceView.hdfs.errors.schema.isError"
       :errorMessage="mole.sourceView.hdfs.errors.schema.errorRes"
@@ -58,7 +61,8 @@
   <div class="flex items-center">
     <p class="text-sm font-medium text-product-700 w-1/3">Header</p>
     <Switcher
-      :config="headerConfig"
+      :errorMessage="headerErrorMessage"
+      :isEnabled="isHeaderEnabled"
       :defVal="mole.sourceView.hdfs.header"
       @changed="mole.setHdfsHeader"
     />
@@ -68,7 +72,8 @@
   <div class="flex items-center">
     <p class="text-sm font-medium text-product-700 w-1/3">Infer Schema</p>
     <Switcher
-      :config="inferSchemaConfig"
+      :placeholder="inferSchemaErrorMessage"
+      :isEnabled="isInferSchemaEnabled"
       :defVal="mole.sourceView.hdfs.inferSchema"
       @changed="mole.setHdfsInferSchema"
     />
@@ -87,7 +92,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { ref } from 'vue'
 import {
   Dropdown,
   TextInput,
@@ -98,36 +103,16 @@ import { useMoleStore } from '../../store'
 
 const mole = useMoleStore()
 
-const pathConfig = reactive({
-  errorText: "",
-  placeholder: "",
-  isRequired: false
-})
+const pathPlaceholder = ref<string>("")
+const sepPlaceholder = ref<string>("")
+const schemaPlaceholder = ref<string>("")
+const headerErrorMessage = ref<string>("")
+const inferSchemaErrorMessage = ref<string>("")
 
-const sepConfig = reactive({
-  errorText: "",
-  placeholder: "",
-  isRequired: false
-})
-
-const schemaConfig = reactive({
-  errorText: { typeError: "" },
-  placeholder: "",
-  isRequired: false
-})
-
-const headerConfig = reactive({
-  errorText: ""
-})
-
-const inferSchemaConfig = reactive({
-  errorText: ""
-})
-
-const pathDisabled = ref<boolean>(false)
-const sepDisabled = ref<boolean>(false)
-const schemaDisabled = ref<boolean>(false)
-const headerDisabled = ref<boolean>(false)
-const inferSchemaDisabled = ref<boolean>(false)
+const isPathEnabled = ref<boolean>(true)
+const isSepEnabled = ref<boolean>(true)
+const isSchemaEnabled = ref<boolean>(true)
+const isHeaderEnabled = ref<boolean>(true)
+const isInferSchemaEnabled = ref<boolean>(true)
 
 </script>

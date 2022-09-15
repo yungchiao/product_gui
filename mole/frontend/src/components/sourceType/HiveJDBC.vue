@@ -11,10 +11,11 @@
 
   <div class="flex items-center">
     <p class="text-sm font-medium text-product-700 w-1/3">
-      <span class="text-red-600">(必填)</span>URI
+      <span class="text-red-600 mr-1">(必填)</span>URI
     </p>
     <TextInput
-      :config="uriConfig"
+      :placeholder="uriPlaceholder"
+      :isEnabled="isUriEnabled"
       :defVal="mole.sourceView.hiveJdbc.uri"
       :isError="mole.sourceView.hiveJdbc.errors.uri.isError"
       :errorMessage="mole.sourceView.hiveJdbc.errors.uri.errorRes"
@@ -26,7 +27,8 @@
   <div class="flex items-center">
     <p class="text-sm font-medium text-product-700 w-1/3">User</p>
     <TextInput
-      :config="userConfig"
+      :placeholder="userPlaceholder"
+      :isEnabled="isUserEnabled"
       :defVal="mole.sourceView.hiveJdbc.user"
       :isError="mole.sourceView.hiveJdbc.errors.user.isError"
       :errorMessage="mole.sourceView.hiveJdbc.errors.user.errorRes"
@@ -38,7 +40,8 @@
   <div class="flex items-center">
     <p class="text-sm font-medium text-product-700 w-1/3">Password</p>
     <TextInput
-      :config="passwordConfig"
+      :placeholder="passwordPlaceholder"
+      :isEnabled="isPasswordEnabled"
       :defVal="mole.sourceView.hiveJdbc.password"
       :isError="mole.sourceView.hiveJdbc.errors.password.isError"
       :errorMessage="mole.sourceView.hiveJdbc.errors.password.errorRes"
@@ -50,7 +53,8 @@
   <div class="flex items-center">
     <p class="text-sm font-medium text-product-700 w-1/3">Kerboeros</p>
     <Textarea
-      :config="kerboerosConfig"
+      :placeholder="kerboerosPlaceholder"
+      :isEnabled="isKerboerosEnabled"
       :defVal="mole.sourceView.hiveJdbc.kerboeros"
       :isError="mole.sourceView.hiveJdbc.errors.kerboeros.isError"
       :errorMessage="mole.sourceView.hiveJdbc.errors.kerboeros.errorRes"
@@ -61,10 +65,11 @@
 
   <div class="flex items-center">
     <p class="text-sm font-medium text-product-700 w-1/3">
-      <span class="text-red-600">(必填)</span>Query
+      <span class="text-red-600 mr-1">(必填)</span>Query
     </p>
     <Textarea
-      :config="queryConfig"
+      :placeholder="queryPlaceholder"
+      :isEnabled="isQueryEnabled"
       :defVal="mole.sourceView.hiveJdbc.query"
       :isError="mole.sourceView.hiveJdbc.errors.query.isError"
       :errorMessage="mole.sourceView.hiveJdbc.errors.query.errorRes"
@@ -74,13 +79,14 @@
   <div class="h-0.5 w-full mt-5 mb-2 bg-grey-200"></div>
 
   <p class="text-sm font-medium text-product-700 w-1/3 mb-10">
-    <span class="text-red-600">(必填)</span>Partition By
+    <span class="text-red-600 mr-1">(必填)</span>Partition By
   </p>
 
   <div class="flex items-center mb-5">
     <p class="text-sm font-medium text-product-700 w-1/3">Column Name</p>
     <TextInput
-      :config="columnNameConfig"
+      :placeholder="columnNamePlaceholder"
+      :isEnabled="isColumnNameEnabled"
       :defVal="mole.sourceView.hiveJdbc.columnName"
       :isError="mole.sourceView.hiveJdbc.errors.columnName.isError"
       :errorMessage="mole.sourceView.hiveJdbc.errors.columnName.errorRes"
@@ -91,7 +97,8 @@
   <div class="flex items-center mb-5">
     <p class="text-sm font-medium text-product-700 w-1/3">Partition Number</p>
     <TextInput
-      :config="partitionNumber"
+      :placeholder="partitionPlaceholder"
+      :isEnabled="isPartitionNumberEnabled"
       :defVal="mole.sourceView.hiveJdbc.partitionNumber"
       :isError="mole.sourceView.hiveJdbc.errors.partitionNumber.isError"
       :errorMessage="mole.sourceView.hiveJdbc.errors.partitionNumber.errorRes"
@@ -102,7 +109,8 @@
   <div class="flex items-center mb-5">
     <p class="text-sm font-medium text-product-700 w-1/3">Where Clause</p>
     <TextInput
-      :config="whereClauseConfig"
+      :placeholder="whereClausPlaceholder"
+      :isEnabled="isWhereClauseEnabled"
       :defVal="mole.sourceView.hiveJdbc.whereClause"
       :isError="mole.sourceView.hiveJdbc.errors.whereClause.isError"
       :errorMessage="mole.sourceView.hiveJdbc.errors.whereClause.errorRes"
@@ -113,8 +121,8 @@
   <div class="flex items-center">
     <p class="text-sm font-medium text-product-700 w-1/3">Allow Column Null</p>
     <Switcher
-      :config="allowColumnNullConfig"
       :defVal="mole.sourceView.hiveJdbc.allowColumnNull"
+      :isEnabled="isAllowColumnNullEnabled"
       @changed="mole.setHiveJdbcAllowColumnNull"
     />
   </div>
@@ -123,7 +131,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { ref } from 'vue'
 import {
   TextInput,
   Textarea,
@@ -133,66 +141,23 @@ import { useMoleStore } from '../../store'
 
 const mole = useMoleStore()
 
-const uriConfig = reactive({
-  errorText: "",
-  placeholder: "",
-  isRequired: false
-})
+const uriPlaceholder = ref<string>("")
+const userPlaceholder = ref<string>("")
+const passwordPlaceholder = ref<string>("")
+const kerboerosPlaceholder = ref<string>("")
+const queryPlaceholder = ref<string>("")
+const columnNamePlaceholder = ref<string>("")
+const partitionPlaceholder = ref<string>("")
+const whereClausPlaceholder = ref<string>("")
 
-const userConfig = reactive({
-  errorText: "",
-  placeholder: "",
-  isRequired: false
-})
-
-const passwordConfig = reactive({
-  errorText: "",
-  placeholder: "",
-  isRequired: false
-})
-
-const kerboerosConfig = reactive({
-  errorText: { typeError: "" },
-  placeholder: "",
-  isRequired: false
-})
-
-const queryConfig = reactive({
-  errorText: { typeError: "" },
-  placeholder: "",
-  isRequired: false
-})
-
-const columnNameConfig = reactive({
-  errorText: "",
-  placeholder: "",
-  isRequired: false
-})
-
-const partitionNumber = reactive({
-  errorText: "",
-  placeholder: "",
-  isRequired: false
-})
-
-const whereClauseConfig = reactive({
-  errorText: "",
-  placeholder: "",
-  isRequired: false
-})
-
-const allowColumnNullConfig = reactive({
-  errorText: ""
-})
-
-const uriDisabled = ref<boolean>(false)
-const userDisabled = ref<boolean>(false)
-const passwordDisabled = ref<boolean>(false)
-const kerboerosDisabled = ref<boolean>(false)
-const queryDisabled = ref<boolean>(false)
-const columnNameDisabled = ref<boolean>(false)
-const partitionNumberDisabled = ref<boolean>(false)
-const whereClauseDisabled = ref<boolean>(false)
-const allowColumnNullDisabled = ref<boolean>(false)
+const isUriEnabled = ref<boolean>(true)
+const isUserEnabled = ref<boolean>(true)
+const isPasswordEnabled = ref<boolean>(true)
+const isKerboerosEnabled = ref<boolean>(true)
+const isQueryEnabled = ref<boolean>(true)
+const isColumnNameEnabled = ref<boolean>(true)
+const isPartitionNumberEnabled = ref<boolean>(true)
+const isWhereClauseEnabled = ref<boolean>(true)
+const isAllowColumnNullEnabled = ref<boolean>(true)
 
 </script>

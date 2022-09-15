@@ -8,10 +8,11 @@
 
   <div class="flex items-center">
     <p class="text-sm font-medium text-product-700 w-1/3">
-      <span class="text-red-600">(必填)</span>Database
+      <span class="text-red-600 mr-1">(必填)</span>Database
     </p>
     <Dropdown
       :list="mole.sourceView.jdbc.databaseList"
+      :isEnabled="isDatabaseEnabled"
       @changed="mole.setJdbcDatabase"
     />
   </div>
@@ -19,10 +20,11 @@
 
   <div class="flex items-center">
     <p class="text-sm font-medium text-product-700 w-1/3">
-      <span class="text-red-600">(必填)</span>URI
+      <span class="text-red-600 mr-1">(必填)</span>URI
     </p>
     <TextInput
-      :config="uriConfig"
+      :placeholder="uriPlaceholder"
+      :isEnabled="isUriEnabled"
       :defVal="mole.sourceView.jdbc.uri"
       :isError="mole.sourceView.jdbc.errors.uri.isError"
       :errorMessage="mole.sourceView.jdbc.errors.uri.errorRes"
@@ -33,10 +35,11 @@
 
   <div class="flex items-center">
     <p class="text-sm font-medium text-product-700 w-1/3">
-      <span class="text-red-600">(必填)</span>User
+      <span class="text-red-600 mr-1">(必填)</span>User
     </p>
     <TextInput
-      :config="userConfig"
+      :placeholder="userPlaceholder"
+      :isEnabled="isUserEnabled"
       :defVal="mole.sourceView.jdbc.user"
       :isError="mole.sourceView.jdbc.errors.user.isError"
       :errorMessage="mole.sourceView.jdbc.errors.user.errorRes"
@@ -47,10 +50,11 @@
 
   <div class="flex items-center">
     <p class="text-sm font-medium text-product-700 w-1/3">
-      <span class="text-red-600">(必填)</span>Password
+      <span class="text-red-600 mr-1">(必填)</span>Password
     </p>
     <TextInput
-      :config="passwordConfig"
+      :placeholder="passwordPlaceholder"
+      :isEnabled="isPasswordEnabled"
       :defVal="mole.sourceView.jdbc.password"
       :isError="mole.sourceView.jdbc.errors.password.isError"
       :errorMessage="mole.sourceView.jdbc.errors.password.errorRes"
@@ -61,10 +65,11 @@
 
   <div class="flex items-center">
     <p class="text-sm font-medium text-product-700 w-1/3">
-      <span class="text-red-600">(必填)</span>Query
+      <span class="text-red-600 mr-1">(必填)</span>Query
     </p>
     <Textarea
-      :config="queryConfig"
+      :placeholder="queryPlaceholder"
+      :isEnabled="isQueryEnabled"
       :defVal="mole.sourceView.jdbc.query"
       :isError="mole.sourceView.jdbc.errors.query.isError"
       :errorMessage="mole.sourceView.jdbc.errors.query.errorRes"
@@ -76,39 +81,21 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { ref } from 'vue'
 import { Dropdown, TextInput, Textarea } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
 
 const mole = useMoleStore()
 
-const uriConfig = reactive({
-  errorText: "",
-  placeholder: "",
-  isRequired: false
-})
+const uriPlaceholder = ref<string>("")
+const userPlaceholder = ref<string>("")
+const passwordPlaceholder = ref<string>("")
+const queryPlaceholder = ref<string>("")
 
-const userConfig = reactive({
-  errorText: "",
-  placeholder: "",
-  isRequired: false
-})
-
-const passwordConfig = reactive({
-  errorText: "",
-  placeholder: "",
-  isRequired: false
-})
-
-const queryConfig = reactive({
-  errorText: { typeError: "" },
-  placeholder: "",
-  isRequired: false
-})
-
-const uriDisabled = ref<boolean>(false)
-const userDisabled = ref<boolean>(false)
-const passwordDisabled = ref<boolean>(false)
-const queryDisabled = ref<boolean>(false)
+const isDatabaseEnabled = ref<boolean>(true)
+const isUriEnabled = ref<boolean>(true)
+const isUserEnabled = ref<boolean>(true)
+const isPasswordEnabled = ref<boolean>(true)
+const isQueryEnabled = ref<boolean>(true)
 
 </script>

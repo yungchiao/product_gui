@@ -8,10 +8,11 @@
 
   <div class="flex items-start">
     <p class="text-sm font-medium text-product-700 w-1/3">
-      <span class="text-red-600">(必填)</span>Query
+      <span class="text-red-600 mr-1">(必填)</span>Query
     </p>
     <Textarea
-      :config="queryConfig"
+      :placeholder="queryPlaceholder"
+      :isEnabled="isQueryEnabled"
       :defVal="mole.sourceView.hive.query"
       :isError="mole.sourceView.hive.errors.query.isError"
       :errorMessage="mole.sourceView.hive.errors.query.errorRes"
@@ -24,16 +25,13 @@
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue'
+import { ref } from 'vue'
 import { useMoleStore } from '../../store'
 import { Textarea } from '../../../../../common/frontend/src/components'
 
 const mole = useMoleStore()
 
-const queryConfig = reactive({
-  errorText: { typeError: "" },
-  placeholder: "",
-  isRequired: false
-})
+const queryPlaceholder = ref<string>("")
+const isQueryEnabled = ref<boolean>(true)
 
 </script>

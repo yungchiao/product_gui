@@ -166,6 +166,43 @@ type ProgramList = {
   comName: string
 }
 
+type ComplexConvertErrors = {
+  fieldName: ErrorDetail,
+  fieldType: ErrorDetail,
+  sourceCols: ErrorDetail,
+  dropSource: ErrorDetail
+}
+
+type TransformView = {
+  transformProgramTypes: Array<TransformProgramType>,
+  transformProgramList: Array<ProgramList>,
+  curActiveProgramItemIdx: number,
+  transformProgramTypeCom: TransformProgramTypeCom,
+  transformName: string,
+  transformType: string,
+  complexConvert: {
+    fieldName: string,
+    fieldType: string
+    sourceCols: string,
+    dropSource: boolean,
+    errors: ComplexConvertErrors
+  },
+  drop: {
+    name: string,
+    errors: {
+      name: ErrorDetail
+    }
+  },
+  fieldConverter: {
+    from: string,
+    to: string,
+    errors: {
+      from: ErrorDetail,
+      to: ErrorDetail
+    }
+  }
+}
+
 type TransformProgramTypeCom = {
   "CathayZooExpression": typeof CathayZooExpression,
   "ComplexConvert": typeof ComplexConvert,
@@ -177,15 +214,6 @@ type TransformProgramTypeCom = {
   "QueryExecutor": typeof QueryExecutor,
   "TimeFormatter": typeof TimeFormatter,
   "Trimmer": typeof Trimmer
-}
-
-type TransformView = {
-  transformProgramTypes: Array<TransformProgramType>,
-  transformProgramList: Array<ProgramList>,
-  transformProgramTypeCom: TransformProgramTypeCom,
-  curActiveProgramItemIdx: number,
-  transformName: string,
-  transformType: string,
 }
 
 type Mole = {
@@ -502,6 +530,53 @@ export const useMoleStore = defineStore('mole', {
         { name: "Trimmer" },
         { name: "CathayZoo Expression" }
       ],
+      complexConvert: {
+        fieldName: "",
+        fieldType: "",
+        sourceCols: "",
+        dropSource: false,
+        errors: {
+          fieldName: {
+            isError: false,
+            errorRes: ""
+          },
+          fieldType: {
+            isError: false,
+            errorRes: ""
+          },
+          sourceCols: {
+            isError: false,
+            errorRes: ""
+          },
+          dropSource: {
+            isError: false,
+            errorRes: ""
+          }
+        }
+      },
+      drop: {
+        name: "",
+        errors: {
+          name: {
+            isError: false,
+            errorRes: ""
+          }
+        }
+      },
+      fieldConverter: {
+        from: "",
+        to: "",
+        errors: {
+          from: {
+            isError: false,
+            errorRes: ""
+          },
+          to: {
+            isError: false,
+            errorRes: ""
+          }
+        }
+      },
       transformProgramTypeCom: markRaw({
         "CathayZooExpression": CathayZooExpression,
         "ComplexConvert": ComplexConvert,
@@ -665,6 +740,27 @@ export const useMoleStore = defineStore('mole', {
     },
     setHiveJdbcAllowColumnNull(val: boolean) {
       this.sourceView.hiveJdbc.allowColumnNull = val
+    },
+    setComplexConvertFieldName(val: string) {
+      this.transformView.complexConvert.fieldName = val
+    },
+    setComplexConvertFieldType(val: string) {
+      this.transformView.complexConvert.fieldType = val
+    },
+    setComplexConvertSourceCols(val: string) {
+      this.transformView.complexConvert.sourceCols = val
+    },
+    setComplexConvertDropSource(val: boolean) {
+      this.transformView.complexConvert.dropSource = val
+    },
+    setDropName(val: string) {
+      this.transformView.drop.name = val
+    },
+    setFieldConverterFrom(val: string) {
+      this.transformView.fieldConverter.from = val
+    },
+    setFieldConverterTo(val: string) {
+      this.transformView.fieldConverter.to = val
     },
     async uploadUserFile(files: any): Promise<boolean> {
       return false
