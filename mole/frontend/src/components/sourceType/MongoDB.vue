@@ -8,10 +8,11 @@
   
     <div class="flex items-start">
       <p class="text-sm font-medium text-product-700 w-1/3">
-        <span class="text-red-600">(必填)</span>Path
+        <span class="text-red-600 mr-1">(必填)</span>Path
       </p>
       <Textarea
-        :config="pathConfig"
+        :placeholder="pathPlaceholder"
+        :isEnabled="isPathEnabled"
         :defVal="mole.sourceView.mongoDb.path"
         :isError="mole.sourceView.mongoDb.errors.path.isError"
         :errorMessage="mole.sourceView.mongoDb.errors.path.errorRes"
@@ -23,17 +24,14 @@
   </div>
   </template>
   
-  <script setup lang="ts">
-  import { reactive } from 'vue'
-  import { useMoleStore } from '../../store'
-  import { Textarea } from '../../../../../common/frontend/src/components'
-  
-  const mole = useMoleStore()
-  
-  const pathConfig = reactive({
-    errorText: { typeError: "" },
-    placeholder: "",
-    isRequired: false
-  })
-  
-  </script>
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useMoleStore } from '../../store'
+import { Textarea } from '../../../../../common/frontend/src/components'
+
+const mole = useMoleStore()
+
+const pathPlaceholder = ref<string>("")
+const isPathEnabled = ref<boolean>(true)
+
+</script>

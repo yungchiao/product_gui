@@ -1,7 +1,8 @@
 <template>
 <div>
   <AlertPopup
-    :config="alertPopupConfig"
+    :title="alertPopupTitle"
+    :description="alertPopupDescription"
     :isOpen="mole.isAlertPopupOpen"
     @confirm="mole.deleteTransformProgramItemAt(curActiveProgramItemIdx)"
     @cancel="mole.setIsOpenAlertPopup(false)"
@@ -28,10 +29,11 @@
             >
               <template #name>
                 <p class="text-sm font-medium text-gray-700 mb-2">
-                  <span class="text-red-600">(必填)</span>名稱
+                  <span class="text-red-600 mr-1">(必填)</span>名稱
                 </p>
                 <TextInput class="w-full"
-                  :config="myTransformNameConfig"
+                  :placeholder="myTransformNamePlaceholder"
+                  :isEnabled="myTransformNameIsEnabled"
                   :defVal="mole.transformView.transformName"
                   @changed="mole.setTransformName"
                 />
@@ -71,23 +73,18 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, watch, computed } from 'vue'
+import { ref, watch, computed } from 'vue'
 import { ItemEditor, ItemCreator } from '../common'
 import { TextInput, Dropdown, AlertPopup } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
 
 const mole = useMoleStore()
 
-const myTransformNameConfig = reactive({
-  errorText: "",
-  placeholder: "",
-  isRequired: false
-})
+const myTransformNamePlaceholder = ref<string>("")
+const myTransformNameIsEnabled = ref<boolean>(true)
 
-let alertPopupConfig = reactive({
-  title: "確定要刪除這個項目嗎?",
-  description: ""
-})
+let alertPopupTitle = ref<string>("確定要刪除這個項目嗎")
+let alertPopupDescription = ref<string>("")
 
 const creatorName = ref<string>("選擇轉化程序")
 
@@ -106,7 +103,7 @@ const curActiveProgramItemIdx = computed(() => mole.transformView.curActiveProgr
 
 watch(curActiveProgramItemIdx, (newNum, oldNum) => {
   if (newNum !== oldNum && newNum !== -1) {
-    alertPopupConfig.description = `即將要刪除 ${getCurDeleteTarget.value}`
+    alertPopupDescription.value = `即將要刪除 ${getCurDeleteTarget.value}`
   }
 })
 
