@@ -13,38 +13,34 @@
 </template>
 
 <script lang="ts" setup>
-import { toRefs, computed, PropType } from 'vue'
-
-interface ButtonInfo {
-  buttonType: string,
-  buttonText: string,
-  isNormalSize: boolean
-}
+import { toRefs, computed } from 'vue'
 
 const props = defineProps({
-  config: {
-    type: Object as PropType<ButtonInfo>,
+  buttonType: {
+    type: String,
     required: true
   },
-  isDisabled: {
+  buttonText: {
+    type: String,
+    required: true
+  },
+  isNormalSize: {
     type: Boolean,
-    default: false
+    default: true
+  },
+  isEnabled: {
+    type: Boolean,
+    default: true
   }
 })
 
-const {
-  buttonType,
-  buttonText,
-  isNormalSize
-} = toRefs(props.config)
-
-const { isDisabled } = toRefs(props)
+const { isEnabled, buttonType, buttonText, isNormalSize } = toRefs(props)
 
 const dynamicButtonClassList = computed(() => {
   return [
     dynamicButtonTypeClassList(buttonType.value),
     isNormalSize.value ? "py-2 px-5" : "py-1 px-2.5",
-    (isDisabled.value && buttonType.value === "ghost")
+    (!isEnabled.value && buttonType.value === "ghost")
       ? "border border-disabled text-disabled bg-transparent pointer-events-none"
       : "bg-disabled text-enabled pointer-events-none",
   ]

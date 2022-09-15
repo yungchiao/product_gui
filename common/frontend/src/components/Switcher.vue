@@ -27,7 +27,7 @@
       </Switch>
     </div>
   </div>
-  <div class="text-alert" v-if="isError">{{ errorText }}</div>
+  <div class="text-alert" v-if="isError">{{ errorMessage }}</div>
 </div>
 
 </template>
@@ -37,25 +37,20 @@ import {
   ref,
   watch,
   toRefs,
-  computed,
-  PropType
+  computed
 } from 'vue'
 
 import { Switch } from '@headlessui/vue'
 
-interface SwitchInfo {
-  errorText: string
-}
-
 const emits = defineEmits(["changed"])
 const props = defineProps({
-  config: {
-    type: Object as PropType<SwitchInfo>,
-    required: true
+  errorMessage: {
+    type: String,
+    default: ""
   },
-  isDisabled: {
+  isEnabled: {
     type: Boolean,
-    defalut: false
+    default: true
   },
   defVal: {
     type: Boolean,
@@ -63,29 +58,28 @@ const props = defineProps({
   }
 })
 
-const { errorText } = toRefs(props.config)
-const { isDisabled, defVal } = toRefs(props)
+const { isEnabled, defVal, errorMessage } = toRefs(props)
 const enabled = ref<boolean>(false)
 const isError = ref<boolean>(false)
 
 const bindDefVal = () => enabled.value = defVal.value
 bindDefVal()
 
-const errorEvent = () => isError.value = isDisabled.value
+const errorEvent = () => isError.value = !isEnabled.value
 
 watch(enabled, (val: boolean) => emits("changed", val))
 
 const dynamicSwitchBoxClassList = computed(() => {
   return [
     enabled.value ? 'bg-primary' : 'bg-enabled',
-    isDisabled.value ? 'bg-enabled cursor-default pointer-events-none' : 'pointer-events-auto'
+    isEnabled.value ? 'pointer-events-auto' : 'bg-enabled cursor-default pointer-events-none'
   ]
 })
 
 const dynamicSwitchDotClassList = computed(() => {
   return [
     enabled.value ? 'translate-x-6' : 'translate-x-0.5',
-    { 'translate-x-6 translate-y-0.5': isDisabled.value }
+    { 'translate-x-6 translate-y-0.5': !isEnabled.value }
   ]
 })
 

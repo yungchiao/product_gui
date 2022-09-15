@@ -56,7 +56,7 @@
 </template>
 
 <script lang="ts" setup>
-import { toRefs, PropType } from 'vue'
+import { toRefs } from 'vue'
 import {
   Dialog,
   DialogPanel,
@@ -67,15 +67,14 @@ import {
 } from '@headlessui/vue'
 import { ExclamationIcon, XIcon } from '@heroicons/vue/solid'
 
-interface AlertPopupInfo {
-  title: string,
-  description: string
-}
-
 const emits = defineEmits(["confirm", "cancel"])
 const props = defineProps({
-  config: {
-    type: Object as PropType<AlertPopupInfo>,
+  title: {
+    type: String,
+    required: true
+  },
+  description: {
+    type: String,
     required: true
   },
   isOpen: {
@@ -84,8 +83,7 @@ const props = defineProps({
   }
 })
 
-const { title, description } = toRefs(props.config)
-const { isOpen } = toRefs(props)
+const { isOpen, title, description } = toRefs(props)
 
 const confirm = () => emits("confirm")
 const cancel = () => emits("cancel")

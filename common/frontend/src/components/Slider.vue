@@ -1,7 +1,7 @@
 <template>
 <div
   class="sliderWrapper"
-  :class="{ 'disabled': isEnabled }"
+  :class="{ 'disabled': !isEnabled }"
   :style="{
     'background':
       `linear-gradient(
@@ -31,20 +31,21 @@ import {
   ref,
   toRefs,
   computed,
-  watch,
-  PropType
+  watch
 } from 'vue'
-
-interface SliderInfo {
-  min: number,
-  max: number,
-  step: number
-}
 
 const emits = defineEmits(["changed"])
 const props = defineProps({
-  config: {
-    type: Object as PropType<SliderInfo>,
+  min: {
+    type: Number,
+    required: true
+  },
+  max: {
+    type: Number,
+    required: true
+  },
+  step: {
+    type: Number,
     required: true
   },
   isEnabled: {
@@ -53,8 +54,7 @@ const props = defineProps({
   }
 })
 
-const { min, max, step } = toRefs(props.config)
-const { isEnabled } = toRefs(props)
+const { isEnabled, min, max, step } = toRefs(props)
 const sliderVal = ref<number>(0)
 
 const getDynamicRangeNumber = computed(() => {
@@ -69,7 +69,7 @@ const getCurLinearColor = computed(() => {
     disabled: "#A7A7A7"
   }
 
-  return isEnabled.value ? BACKGROUND_COLOR.disabled : BACKGROUND_COLOR.active
+  return isEnabled.value ? BACKGROUND_COLOR.active : BACKGROUND_COLOR.disabled
 })
 
 watch(sliderVal, (val: number) => {

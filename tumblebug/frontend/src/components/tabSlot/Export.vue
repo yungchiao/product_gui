@@ -1,6 +1,7 @@
 <template>
 <AlertPopup
-  :config="alertPopupConfig"
+  :title="alertPopupTitle"
+  :description="alertPopupDescription"
   :isOpen="isOpenAlertPopup"
   @confirm="alertPopupConfirm"
   @cancel="alertPopupCancel"
@@ -173,7 +174,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, reactive, toRefs, watch } from 'vue'
+import { ref, computed, toRefs, watch } from 'vue'
 import { useTumblebugStore } from '../../store'
 import { AlertPopup } from '../../../../../common/frontend/src/components'
 import { Code } from '../tabSlot'
@@ -232,10 +233,8 @@ const getGenerateFailRes = computed(() => tumblebug.generateCodeFailRes)
 const { title, content } = toRefs(getGenerateFailRes.value)
 
 const isOpenAlertPopup = ref<boolean>(false)
-let alertPopupConfig = reactive({
-  title: "",
-  description: ""
-})
+const alertPopupTitle = ref<string>("")
+const alertPopupDescription = ref<string>("")
 
 const alertPopupConfirm = (val: string) => {
   if (val === 'confirm') isOpenAlertPopup.value = false
@@ -246,8 +245,8 @@ const alertPopupCancel = (val: string) => {
 
 watch(getGenerateFailRes, (val) => {
   if (val) {
-    alertPopupConfig.title = title.value
-    alertPopupConfig.description = content.value
+    alertPopupTitle.value = title.value
+    alertPopupDescription.value = content.value
   }
 }, { deep: true })
 
