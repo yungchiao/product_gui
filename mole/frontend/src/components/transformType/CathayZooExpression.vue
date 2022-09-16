@@ -1,9 +1,66 @@
 <template>
-<div>
-  <p>Hello Expression Transformer</p>
+<div class="h-full">
+  <div class="mb-5">
+    <p class="text-lg font-medium text-product-700">Expression Transformer 設定</p>
+    <p class="text-sm font-normal text-product-500">透過表達式字串使用 Spark 內建的SQL 函數, 或 Hive 的 UDF</p>
+  </div>
+
+  <div class="flex h-full">
+    <div class="mr-7">
+      <div class="flex flex-col items-start mb-7">
+        <p class="text-sm font-medium text-product-700 w-1/3 mb-1">
+          <span class="text-red-600 mr-1">(必填)</span>欄位名稱
+        </p>
+        <TextInput
+          :placeholder="colNamePlaceholder"
+          :isEnabled="isColNameEnabled"
+          :defVal="mole.transformView.expressionTransformer.colName"
+          :isError="mole.transformView.expressionTransformer.errors.colName.isError"
+          :errorMessage="mole.transformView.expressionTransformer.errors.colName.errorRes"
+          @changed="mole.setExpressionTransformerColName"
+        />
+      </div>
+
+      <div class="flex flex-col items-start">
+        <p class="text-sm font-medium text-product-700 w-1/3 mb-1">
+          <span class="text-red-600 mr-1">(必填)</span>運算式
+        </p>
+        <Textarea
+          :placeholder="operationPlaceholder"
+          :isEnabled="isOperationEnabled"
+          :defVal="mole.transformView.expressionTransformer.operation"
+          :isError="mole.transformView.expressionTransformer.errors.operation.isError"
+          :errorMessage="mole.transformView.expressionTransformer.errors.operation.errorRes"
+          @changed="mole.setExpressionTransformerOperation"
+        />
+      </div>
+    </div>
+
+    <div class="w-full h-3/4">
+      <p class="text-sm font-medium text-product-700 mb-1">常用 Spark Functions</p>
+      <div class="border border-product-300 h-full w-full py-2 px-3 pl-8 text-sm font-normal text-product-900">
+        <ul class="list-disc">
+          <li>Apache Spark Official User Guide</li>
+          <li>Other source ...</li>
+        </ul>
+      </div>
+    </div>
+  </div>
 </div>
+
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
+import { TextInput, Textarea } from '../../../../../common/frontend/src/components'
+import { useMoleStore } from '../../store'
+
+const mole = useMoleStore()
+
+const colNamePlaceholder = ref<string>("")
+const operationPlaceholder = ref<string>("")
+
+const isColNameEnabled = ref<boolean>(true)
+const isOperationEnabled = ref<boolean>(true)
 
 </script>
