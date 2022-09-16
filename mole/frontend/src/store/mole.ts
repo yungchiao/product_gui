@@ -191,6 +191,12 @@ type QueryExecutorErrors = {
   query: ErrorDetail,
 }
 
+type TimeFormatterErrors = {
+  field: ErrorDetail,
+  format: ErrorDetail,
+  outputName: ErrorDetail
+}
+
 type FilterOperator = {
   name: "大於" | "小於" | "大於等於" | "小於等於" | "等於" | "不等於"
 }
@@ -199,11 +205,15 @@ type FilterAggregate = {
   name: "sum" | "count" | "max" | "min" | "avg"
 }
 
+type TrimerCutType = {
+  name: "All" | "Right" | "Left"
+}
+
 type TransformView = {
   transformProgramTypes: Array<TransformProgramType>,
   transformProgramList: Array<ProgramList>,
-  curActiveProgramItemIdx: number,
   transformProgramTypeCom: TransformProgramTypeCom,
+  curActiveProgramItemIdx: number,
   transformName: string,
   transformType: string,
   complexConvert: {
@@ -254,6 +264,29 @@ type TransformView = {
     tempViews: string,
     query: string,
     errors: QueryExecutorErrors
+  },
+  timeFormatter: {
+    field: string,
+    format: string,
+    outputName: string,
+    errors: TimeFormatterErrors
+  },
+  trimer: {
+    stringCol: string,
+    stringCutType: string,
+    stringCutTypeList: Array<TrimerCutType>,
+    errors: {
+      stringCol: ErrorDetail,
+      stringCutType: ErrorDetail
+    }
+  },
+  expressionTransformer: {
+    colName: string,
+    operation: string,
+    errors: {
+      colName: ErrorDetail,
+      operation: ErrorDetail
+    }
   }
 }
 
@@ -641,7 +674,7 @@ export const useMoleStore = defineStore('mole', {
           { name: "大於等於" },
           { name: "小於等於" },
           { name: "等於" },
-          { name: "不等於" },
+          { name: "不等於" }
         ],
         errors: {
           fieldName: {
@@ -715,6 +748,58 @@ export const useMoleStore = defineStore('mole', {
             isError: false,
             errorRes: ""
           },
+        }
+      },
+      timeFormatter: {
+        field: "",
+        format: "",
+        outputName: "",
+        errors: {
+          field: {
+            isError: false,
+            errorRes: ""
+          },
+          format: {
+            isError: false,
+            errorRes: ""
+          },
+          outputName: {
+            isError: false,
+            errorRes: ""
+          },
+        }
+      },
+      trimer: {
+        stringCol: "",
+        stringCutType: "",
+        stringCutTypeList: [
+          { name: "All" },
+          { name: "Right" },
+          { name: "Left" }
+        ],
+        errors: {
+          stringCol: {
+            isError: false,
+            errorRes: ""
+          },
+          stringCutType: {
+            isError: false,
+            errorRes: ""
+          }
+        }
+      },
+      expressionTransformer: {
+        colName: "",
+        operation: "",
+        errors: {
+          colName: {
+            isError: false,
+            errorRes: ""
+          },
+          operation: {
+            isError: false,
+            errorRes: ""
+          }
         }
       },
       transformProgramTypeCom: markRaw({
@@ -934,6 +1019,27 @@ export const useMoleStore = defineStore('mole', {
     },
     setQueryExecutorQuery(val: string) {
       this.transformView.queryExecutor.query = val
+    },
+    setTimeFormatterField(val: string) {
+      this.transformView.timeFormatter.field = val
+    },
+    setTimeFormatterFormat(val: string) {
+      this.transformView.timeFormatter.format = val
+    },
+    setTimeFormatterOutputName(val: string) {
+      this.transformView.timeFormatter.outputName = val
+    },
+    setTrimerStringCol(val: string) {
+      this.transformView.trimer.stringCol = val
+    },
+    setTrimerStringCutType(val: string) {
+      this.transformView.trimer.stringCutType = val
+    },
+    setExpressionTransformerColName(val: string) {
+      this.transformView.expressionTransformer.colName = val
+    },
+    setExpressionTransformerOperation(val: string) {
+      this.transformView.expressionTransformer.operation = val
     },
     async uploadUserFile(files: any): Promise<boolean> {
       return false
