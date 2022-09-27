@@ -49,9 +49,8 @@
                   @click="cancel"
                   >取消</button>
                 <button
-                  class="
-                    px-10 py-2 bg-productForm-600 rounded-md
-                    text-product-100 text-sm shadow-sm"
+                  class="px-10 py-2 rounded-md text-sm shadow-sm duration-150"
+                  :class="[isEnabled ? 'text-product-100 bg-productForm-600' : 'bg-disabled text-enabled pointer-events-none']"
                   @click="confirm"
                   >確認</button>
               </div>
@@ -84,12 +83,16 @@ const props = defineProps({
   name: {
     type: String,
     required: true
+  },
+  isEnabled: {
+    type: Boolean,
+    default: true
   }
 })
 
 const emits = defineEmits(["confirm", "cancel"])
 
-const { isOpen, name } = toRefs(props)
+const { isOpen, name, isEnabled } = toRefs(props)
 
 const confirm = () => emits("confirm")
 const cancel = () => emits("cancel")

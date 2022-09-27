@@ -12,9 +12,9 @@
     <TextInput
       :placeholder="sourceViewNamePlaceholder"
       :isEnabled="isSourceViewNameEnabled"
-      :defVal="mole.transformView.queryExecutor.sourceViewName"
-      :isError="mole.transformView.queryExecutor.errors.sourceViewName.isError"
-      :errorMessage="mole.transformView.queryExecutor.errors.sourceViewName.errorRes"
+      :defVal="sourceViewName"
+      :isError="errors.sourceViewName?.isError"
+      :errorMessage="errors.sourceViewName?.errorRes"
       @changed="mole.setQueryExecutorSourceViewName"
     />
   </div>
@@ -26,9 +26,9 @@
     <TextInput
       :placeholder="tempViewsPlaceholder"
       :isEnabled="isTempViewsEnabled"
-      :defVal="mole.transformView.queryExecutor.tempViews"
-      :isError="mole.transformView.queryExecutor.errors.tempViews.isError"
-      :errorMessage="mole.transformView.queryExecutor.errors.tempViews.errorRes"
+      :defVal="tempViews"
+      :isError="errors.tempViews?.isError"
+      :errorMessage="errors.tempViews?.errorRes"
       @changed="mole.setQueryExecutorTempViews"
     />
   </div>
@@ -40,9 +40,9 @@
     <Textarea
       :placeholder="queryPlaceholder"
       :isEnabled="isQueryEnabled"
-      :defVal="mole.transformView.queryExecutor.query"
-      :isError="mole.transformView.queryExecutor.errors.query.isError"
-      :errorMessage="mole.transformView.queryExecutor.errors.query.errorRes"
+      :defVal="query"
+      :isError="errors.query?.isError"
+      :errorMessage="errors.query?.errorRes"
       @changed="mole.setQueryExecutorQuery"
     />
   </div>
@@ -51,11 +51,21 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, toRefs, PropType } from 'vue'
 import { TextInput, Textarea } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
+import type { TransformQueryExecutor } from '../../store/mole'
 
 const mole = useMoleStore()
+
+const props = defineProps({
+  data: {
+    type: Object as PropType<TransformQueryExecutor>,
+    required: true
+  }
+})
+
+const { sourceViewName, tempViews, query, errors } = toRefs(props.data)
 
 const sourceViewNamePlaceholder = ref<string>("")
 const tempViewsPlaceholder = ref<string>("")

@@ -12,9 +12,9 @@
     <TextInput
       :placeholder="trimerPlaceholder"
       :isEnabled="isTrimerStrEnabled"
-      :defVal="mole.transformView.trimer.stringCol"
-      :isError="mole.transformView.trimer.errors.stringCol.isError"
-      :errorMessage="mole.transformView.trimer.errors.stringCol.errorRes"
+      :defVal="stringCol"
+      :isError="errors.stringCol?.isError"
+      :errorMessage="errors.stringCol?.errorRes"
       @changed="mole.setTrimerStringCol"
     />
   </div>
@@ -24,8 +24,9 @@
       <span class="text-red-600 mr-1">(必填)</span>Operator
     </p>
     <Dropdown
-      :list="mole.transformView.trimer.stringCutTypeList"
-      @changed="mole.setTrimerStringCutType"
+      :list="mole.stringCutTypeList"
+      :selectedIndex="stringCutTypeListActiveIndex"
+      @changed="mole.setTrimmerStringCutType"
     />
   </div>
 
@@ -33,11 +34,25 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, toRefs, PropType } from 'vue'
 import { TextInput, Dropdown } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
+import type { TransformTrimmer } from '../../store/mole'
 
 const mole = useMoleStore()
+
+const props = defineProps({
+  data: {
+    type: Object as PropType<TransformTrimmer>,
+    required: true
+  }
+})
+
+const {
+  stringCol,
+  stringCutTypeListActiveIndex,
+  errors
+} = toRefs(props.data)
 
 const trimerPlaceholder = ref<string>("")
 const isTrimerStrEnabled = ref<boolean>(true)

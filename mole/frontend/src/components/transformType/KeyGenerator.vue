@@ -12,9 +12,9 @@
     <TextInput
       :placeholder="keyFieldPlaceholder"
       :isEnabled="isKeyFieldEnabled"
-      :defVal="mole.transformView.keyGenerator.keyField"
-      :isError="mole.transformView.keyGenerator.errors.keyField.isError"
-      :errorMessage="mole.transformView.keyGenerator.errors.keyField.errorRes"
+      :defVal="keyField"
+      :isError="errors.keyField?.isError"
+      :errorMessage="errors.keyField?.errorRes"
       @changed="mole.setKeyGeneratorKeyField"
     />
   </div>
@@ -26,9 +26,9 @@
     <TextInput
       :placeholder="keyNamePlaceholder"
       :isEnabled="isKeyNameEnabled"
-      :defVal="mole.transformView.keyGenerator.keyName"
-      :isError="mole.transformView.keyGenerator.errors.keyName.isError"
-      :errorMessage="mole.transformView.keyGenerator.errors.keyName.errorRes"
+      :defVal="keyName"
+      :isError="errors.keyName?.isError"
+      :errorMessage="errors.keyName?.errorRes"
       @changed="mole.setKeyGeneratorKeyName"
     />
   </div>
@@ -37,11 +37,21 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, toRefs, PropType } from 'vue'
 import { TextInput } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
+import type { TransformKeyGenerator } from '../../store/mole'
 
 const mole = useMoleStore()
+
+const props = defineProps({
+  data: {
+    type: Object as PropType<TransformKeyGenerator>,
+    required: true
+  }
+})
+
+const { keyField, keyName, errors } = toRefs(props.data)
 
 const keyFieldPlaceholder = ref<string>("")
 const keyNamePlaceholder = ref<string>("")

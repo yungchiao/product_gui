@@ -26,8 +26,8 @@
       :placeholder="uriPlaceholder"
       :isEnabled="isUriEnabled"
       :defVal="mole.sourceView.jdbc.uri"
-      :isError="mole.sourceView.jdbc.errors.uri.isError"
-      :errorMessage="mole.sourceView.jdbc.errors.uri.errorRes"
+      :isError="mole.sourceView.jdbc.errors.uri?.isError"
+      :errorMessage="mole.sourceView.jdbc.errors.uri?.errorRes"
       @changed="mole.setJdbcUri"
     />
   </div>
@@ -41,8 +41,8 @@
       :placeholder="userPlaceholder"
       :isEnabled="isUserEnabled"
       :defVal="mole.sourceView.jdbc.user"
-      :isError="mole.sourceView.jdbc.errors.user.isError"
-      :errorMessage="mole.sourceView.jdbc.errors.user.errorRes"
+      :isError="mole.sourceView.jdbc.errors.user?.isError"
+      :errorMessage="mole.sourceView.jdbc.errors.user?.errorRes"
       @changed="mole.setJdbcUser"
     />
   </div>
@@ -56,8 +56,8 @@
       :placeholder="passwordPlaceholder"
       :isEnabled="isPasswordEnabled"
       :defVal="mole.sourceView.jdbc.password"
-      :isError="mole.sourceView.jdbc.errors.password.isError"
-      :errorMessage="mole.sourceView.jdbc.errors.password.errorRes"
+      :isError="mole.sourceView.jdbc.errors.password?.isError"
+      :errorMessage="mole.sourceView.jdbc.errors.password?.errorRes"
       @changed="mole.setJdbcPassword"
     />
   </div>
@@ -71,8 +71,8 @@
       :placeholder="queryPlaceholder"
       :isEnabled="isQueryEnabled"
       :defVal="mole.sourceView.jdbc.query"
-      :isError="mole.sourceView.jdbc.errors.query.isError"
-      :errorMessage="mole.sourceView.jdbc.errors.query.errorRes"
+      :isError="mole.sourceView.jdbc.errors.query?.isError"
+      :errorMessage="mole.sourceView.jdbc.errors.query?.errorRes"
       @changed="mole.setJdbcQuery"
     />
   </div>

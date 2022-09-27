@@ -14,8 +14,8 @@
       :placeholder="queryPlaceholder"
       :isEnabled="isQueryEnabled"
       :defVal="mole.sourceView.hive.query"
-      :isError="mole.sourceView.hive.errors.query.isError"
-      :errorMessage="mole.sourceView.hive.errors.query.errorRes"
+      :isError="mole.sourceView.hive.errors.query?.isError"
+      :errorMessage="mole.sourceView.hive.errors.query?.errorRes"
       @changed="mole.setHiveQuery"
     />
   </div>

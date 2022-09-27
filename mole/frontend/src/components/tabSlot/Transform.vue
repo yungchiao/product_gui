@@ -14,7 +14,7 @@
       <div class="grid grid-cols-1 lg:col-span-1">
         <p class="text-lg font-medium text-product-700 mb-5">轉化程序</p>
         <ItemEditor
-          :list="mole.transformView.transformProgramList"
+          :list="mole.getTransformCurProgramList"
           :activeItemIdx="curActiveProgramItemIdx"
           @add="mole.setIsOpenItemCreator(true)"
           @delete="deleteItem"
@@ -24,6 +24,7 @@
             <ItemCreator
               :isOpen="mole.isItemCreatorOpen"
               :name="creatorName"
+              :isEnabled="!mole.transformView.errors.transformName.isError"
               @confirm="confirm"
               @cancel="mole.setIsOpenItemCreator(false)"
             >
@@ -31,10 +32,12 @@
                 <p class="text-sm font-medium text-gray-700 mb-2">
                   <span class="text-red-600 mr-1">(必填)</span>名稱
                 </p>
-                <TextInput class="w-full"
+                <TextInput class="w-full text-left"
                   :placeholder="myTransformNamePlaceholder"
                   :isEnabled="myTransformNameIsEnabled"
                   :defVal="mole.transformView.transformName"
+                  :isError="mole.transformView.errors.transformName.isError"
+                  :errorMessage="mole.transformView.errors.transformName.errorRes"
                   @changed="mole.setTransformName"
                 />
               </template>
@@ -45,7 +48,7 @@
                   <Dropdown
                     class="text-left w-full"
                     :list="mole.transformView.transformProgramTypes"
-                    @changed="mole.setTransformType"
+                    @changed="mole.setTransformKind"
                   />
                 </div>
               </template>
@@ -56,7 +59,15 @@
 
       <div class="grid grid-cols-1 lg:col-span-2 h-full">
         <div v-if="mole.hasSelectedTransformProgramItem">
-          <component :is="mole.getTransformTypeCom"></component>
+          <template v-for="(item, index) in mole.getTransformCurProgramList">
+            <KeepAlive>
+              <component
+                v-if="index === curActiveProgramItemIdx"
+                :is="mole.getTransformTypeCom"
+                :data="item"
+              />
+            </KeepAlive>
+          </template>
         </div>
         <div v-else class="flex flex-col items-center justify-center">
           <div>
@@ -80,6 +91,8 @@ import { useMoleStore } from '../../store'
 
 const mole = useMoleStore()
 
+mole.setTransformName("")
+
 const myTransformNamePlaceholder = ref<string>("")
 const myTransformNameIsEnabled = ref<boolean>(true)
 
@@ -98,7 +111,7 @@ const deleteItem = () => {
   mole.setIsOpenAlertPopup(true)
 }
 
-const getCurDeleteTarget = computed(() => mole.transformView.transformProgramList[mole.transformView.curActiveProgramItemIdx]?.itemName)
+const getCurDeleteTarget = computed(() => mole.getTransformCurProgramList[curActiveProgramItemIdx.value]?.id)
 const curActiveProgramItemIdx = computed(() => mole.transformView.curActiveProgramItemIdx)
 
 watch(curActiveProgramItemIdx, (newNum, oldNum) => {

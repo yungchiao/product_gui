@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { markRaw } from 'vue'
 import axios from '../api/axiosConfig'
 import getValidator from '../../../../common/frontend/src/validator'
-import { type ErrorDetail } from '../../../../common/frontend/src/validator'
+import { type ErrorDetail, type WithVaildationErrors } from '../../../../common/frontend/src/validator'
 import {
   CathayZooExpression,
   ComplexConvert,
@@ -16,12 +16,11 @@ import {
   TimeFormatter
 } from '../components/transformType'
 
-type StartView = {
+import ItemManager from '../components/common/ItemManager'
+
+type StartView = WithVaildationErrors<{
   projectName: string,
-  errors: {
-    projectName: ErrorDetail
-  }
-}
+}>
 
 type SourceType = {
   name: "HDFS" | "Hive" | "MongoDB" | "JDBC" | "SFTP" | "Hive JDBC Source",
@@ -40,91 +39,39 @@ type HdfsMode = {
   name: "PERMISSIVE" | "DROPMALFORMED" | "FAILFAST"
 }
 
-type SourceHdfsErrors = {
-  format: ErrorDetail,
-  path: ErrorDetail,
-  sep: ErrorDetail,
-  schema: ErrorDetail,
-  header: ErrorDetail,
-  inferSchema: ErrorDetail,
-  mode: ErrorDetail
-}
-
 type JdbcDatabase = {
   name: "MySQL" | "Oracle" | "Teradata" | "SQL Server"
 }
 
-type SourceJdbcErrors = {
-  database: ErrorDetail,
-  uri: ErrorDetail,
-  user: ErrorDetail,
-  password: ErrorDetail,
-  query: ErrorDetail,
-}
-
-type SourceSftpErrors = {
-  host: ErrorDetail,
-  port: ErrorDetail,
-  user: ErrorDetail,
-  password: ErrorDetail,
-  format: ErrorDetail,
-  inferSchema: ErrorDetail,
-  header: ErrorDetail,
-  sep: ErrorDetail,
-  sourcePath: ErrorDetail,
-  localTempPath: ErrorDetail,
-  hdfsTempPath: ErrorDetail
-}
-
-type SourceHiveJdbcErrors = {
-  uri: ErrorDetail,
-  user: ErrorDetail,
-  password: ErrorDetail,
-  kerboeros: ErrorDetail,
-  query: ErrorDetail,
-  columnName: ErrorDetail,
-  partitionNumber: ErrorDetail,
-  whereClause: ErrorDetail,
-  allowColumnNull: ErrorDetail
-}
-
 type SourceView = {
-  sourceList: Array<SourceType>,
+  sourceList: Readonly<Array<SourceType>>,
   curSourceListType: string,
-  hdfs: {
-    formatList: Array<HdfsFormat>,
+  hdfs: WithVaildationErrors<{
+    formatList: Readonly<Array<HdfsFormat>>,
     format: string,
     path: string,
     sep: string,
     schema: string,
     header: boolean,
     inferSchema: boolean,
-    modeList: Array<HdfsMode>,
+    modeList: Readonly<Array<HdfsMode>>,
     mode: string,
-    errors: SourceHdfsErrors
-  },
-  hive: {
+  }>,
+  hive: WithVaildationErrors<{
     query: string,
-    errors: {
-      query: ErrorDetail
-    }
-  },
-  mongoDb: {
+  }>,
+  mongoDb: WithVaildationErrors<{
     path: string,
-    errors: {
-      path: ErrorDetail
-    }
-  },
-  jdbc: {
-    databaseList: Array<JdbcDatabase>,
+  }>,
+  jdbc: WithVaildationErrors<{
+    databaseList: Readonly<Array<JdbcDatabase>>,
     database: string,
     uri: string,
     user: string,
     password: string,
     query: string,
-    errors: SourceJdbcErrors
-  },
-  sftp: {
+  }>,
+  sftp: WithVaildationErrors<{
     host: string,
     port: string,
     user: string,
@@ -136,9 +83,8 @@ type SourceView = {
     sourcePath: string,
     localTempPath: string,
     hdfsTempPath: string,
-    errors: SourceSftpErrors
-  },
-  hiveJdbc: {
+  }>,
+  hiveJdbc: WithVaildationErrors<{
     uri: string,
     user: string,
     password: string,
@@ -148,53 +94,16 @@ type SourceView = {
     partitionNumber: string,
     whereClause: string,
     allowColumnNull: boolean,
-    errors: SourceHiveJdbcErrors
-  }
+  }>
 }
 
 type TransformProgramType = {
-  name: 
-    "Complex Convert" | "Drop" |
-    "Field Converter" | "Filter" |
-    "Group" | "Key Generator" |
-    "Query Executor" | "Time Formatter" |
-    "Trimmer" | "CathayZoo Expression"
-}
-
-type ProgramList = {
-  itemName: string,
-  comName: string
-}
-
-type ComplexConvertErrors = {
-  fieldName: ErrorDetail,
-  fieldType: ErrorDetail,
-  sourceCols: ErrorDetail,
-  dropSource: ErrorDetail
-}
-
-type FilterErrors = {
-  fieldName: ErrorDetail,
-  operator: ErrorDetail,
-  value: ErrorDetail,
-}
-
-type GroupErrors = {
-  key: ErrorDetail,
-  aggregate: ErrorDetail,
-  aggregateFields: ErrorDetail,
-}
-
-type QueryExecutorErrors = {
-  sourceViewName: ErrorDetail,
-  tempViews: ErrorDetail,
-  query: ErrorDetail,
-}
-
-type TimeFormatterErrors = {
-  field: ErrorDetail,
-  format: ErrorDetail,
-  outputName: ErrorDetail
+  name:
+  "Complex Convert" | "Drop" |
+  "Field Converter" | "Filter" |
+  "Group" | "Key Generator" |
+  "Query Executor" | "Time Formatter" |
+  "Trimmer" | "CathayZoo Expression"
 }
 
 type FilterOperator = {
@@ -209,85 +118,102 @@ type TrimerCutType = {
   name: "All" | "Right" | "Left"
 }
 
+
+export type TransformComplexConvert = WithVaildationErrors<{
+  fieldName: string,
+  fieldType: string
+  sourceCols: string,
+  dropSource: boolean,
+}> & Item;
+
+
+export type TransformDrop = WithVaildationErrors<{
+  dropName: string,
+}> & Item;
+
+export type TransformFieldConverter = WithVaildationErrors<{
+  from: string,
+  to: string,
+}> & Item;
+
+export type TransformFilter = WithVaildationErrors<{
+  fieldName: string,
+  operator: string,
+  value: string,
+  operatorListActiveIndex: number,
+}> & Item;
+
+export type TransformGroup = WithVaildationErrors<{
+  key: string,
+  aggregate: string,
+  aggregateFields: string,
+  aggregateListActiveIndex: number,
+}> & Item;
+
+export type TransformKeyGenerator = WithVaildationErrors<{
+  keyField: string,
+  keyName: string,
+}> & Item;
+
+export type TransformQueryExecutor = WithVaildationErrors<{
+  sourceViewName: string,
+  tempViews: string,
+  query: string,
+}> & Item;
+
+export type TransformTimeFormatter = WithVaildationErrors<{
+  field: string,
+  format: string,
+  outputName: string,
+}> & Item;
+
+export type TransformTrimmer = WithVaildationErrors<{
+  stringCol: string,
+  stringCutType: string,
+  stringCutTypeListActiveIndex: number,
+}> & Item;
+
+export type TransformExpressionTransformer = WithVaildationErrors<{
+  colName: string,
+  operation: string,
+}> & Item;
+
+/**
+ * abstract processs item for step of ETL
+ */
+type Item = {
+  id: string,
+  kind: string,
+  name: string
+}
+
+
+type TransformTypeMap = {
+  "Complex Convert": TransformComplexConvert,
+  "Drop": TransformDrop,
+  "Filter": TransformFilter,
+  "Field Converter": TransformFieldConverter,
+  "Group": TransformGroup,
+  "Key Generator": TransformKeyGenerator,
+  "Query Executor": TransformQueryExecutor,
+  "Time Formatter": TransformTimeFormatter,
+  "Trimmer": TransformTrimmer,
+  "CathayZoo Expression": TransformExpressionTransformer
+}
+
+type TransformItems = Required<Item> & Partial<TransformComplexConvert & TransformFieldConverter & TransformDrop &
+  TransformFilter & TransformGroup & TransformKeyGenerator & TransformQueryExecutor & TransformTimeFormatter
+  & TransformTrimmer & TransformExpressionTransformer>;
+
 type TransformView = {
-  transformProgramTypes: Array<TransformProgramType>,
-  transformProgramList: Array<ProgramList>,
+  transformProgramTypes: Readonly<Array<TransformProgramType>>,
   transformProgramTypeCom: TransformProgramTypeCom,
   curActiveProgramItemIdx: number,
+  itemManager: ItemManager<TransformItems>,
+  transformObjectDefaults: TransformTypeMap,
   transformName: string,
-  transformType: string,
-  complexConvert: {
-    fieldName: string,
-    fieldType: string
-    sourceCols: string,
-    dropSource: boolean,
-    errors: ComplexConvertErrors
-  },
-  drop: {
-    name: string,
-    errors: {
-      name: ErrorDetail
-    }
-  },
-  fieldConverter: {
-    from: string,
-    to: string,
-    errors: {
-      from: ErrorDetail,
-      to: ErrorDetail
-    }
-  },
-  filter: {
-    fieldName: string,
-    operator: string,
-    value: string,
-    operatorList: Array<FilterOperator>
-    errors: FilterErrors
-  },
-  group: {
-    key: string,
-    aggregate: string,
-    aggregateFields: string,
-    aggregateList: Array<FilterAggregate>,
-    errors: GroupErrors
-  },
-  keyGenerator: {
-    keyField: string,
-    keyName: string,
-    errors: {
-      keyField: ErrorDetail,
-      keyName: ErrorDetail
-    }
-  },
-  queryExecutor: {
-    sourceViewName: string,
-    tempViews: string,
-    query: string,
-    errors: QueryExecutorErrors
-  },
-  timeFormatter: {
-    field: string,
-    format: string,
-    outputName: string,
-    errors: TimeFormatterErrors
-  },
-  trimer: {
-    stringCol: string,
-    stringCutType: string,
-    stringCutTypeList: Array<TrimerCutType>,
-    errors: {
-      stringCol: ErrorDetail,
-      stringCutType: ErrorDetail
-    }
-  },
-  expressionTransformer: {
-    colName: string,
-    operation: string,
-    errors: {
-      colName: ErrorDetail,
-      operation: ErrorDetail
-    }
-  }
+  transformKind: string,
+  errors: { transformName: ErrorDetail }
 }
 
 type TransformProgramTypeCom = {
@@ -304,13 +230,16 @@ type TransformProgramTypeCom = {
 }
 
 type Mole = {
-  tabList: Array<string>,
+  tabList: Readonly<Array<string>>,
+  operatorList: Readonly<Array<FilterOperator>>,
+  aggregateList: Readonly<Array<FilterAggregate>>,
+  stringCutTypeList: Readonly<Array<TrimerCutType>>,
   isItemCreatorOpen: boolean,
   isAlertPopupOpen: boolean,
   startView: StartView,
   sourceView: SourceView,
   transformView: TransformView
-}
+};
 
 export const useMoleStore = defineStore('mole', {
   state: (): Mole => ({
@@ -323,6 +252,26 @@ export const useMoleStore = defineStore('mole', {
       "Sink",
       "Postwork<br /><選填>",
       "Export"
+    ],
+    operatorList: [
+      { name: "大於" },
+      { name: "小於" },
+      { name: "大於等於" },
+      { name: "小於等於" },
+      { name: "等於" },
+      { name: "不等於" }
+    ],
+    aggregateList: [
+      { name: "sum" },
+      { name: "count" },
+      { name: "max" },
+      { name: "min" },
+      { name: "avg" }
+    ],
+    stringCutTypeList: [
+      { name: "All" },
+      { name: "Right" },
+      { name: "Left" }
     ],
     isItemCreatorOpen: false,
     isAlertPopupOpen: false,
@@ -601,10 +550,10 @@ export const useMoleStore = defineStore('mole', {
       }
     },
     transformView: {
-      transformProgramList: [],
       transformName: "",
-      transformType: "",
+      transformKind: "",
       curActiveProgramItemIdx: -1,
+      itemManager: new ItemManager([]),
       transformProgramTypes: [
         { name: "Complex Convert" },
         { name: "Drop" },
@@ -617,188 +566,209 @@ export const useMoleStore = defineStore('mole', {
         { name: "Trimmer" },
         { name: "CathayZoo Expression" }
       ],
-      complexConvert: {
-        fieldName: "",
-        fieldType: "",
-        sourceCols: "",
-        dropSource: false,
-        errors: {
-          fieldName: {
-            isError: false,
-            errorRes: ""
-          },
-          fieldType: {
-            isError: false,
-            errorRes: ""
-          },
-          sourceCols: {
-            isError: false,
-            errorRes: ""
-          },
-          dropSource: {
-            isError: false,
-            errorRes: ""
+      errors: {
+        transformName: {
+          isError: false,
+          errorRes: ""
+        }
+      },
+      transformObjectDefaults: {
+        "Complex Convert": {
+          id: "",
+          kind: "",
+          name: "",
+          fieldName: "",
+          fieldType: "",
+          sourceCols: "",
+          dropSource: false,
+          errors: {
+            fieldName: {
+              isError: false,
+              errorRes: ""
+            },
+            fieldType: {
+              isError: false,
+              errorRes: ""
+            },
+            sourceCols: {
+              isError: false,
+              errorRes: ""
+            },
+            dropSource: {
+              isError: false,
+              errorRes: ""
+            }
           }
-        }
-      },
-      drop: {
-        name: "",
-        errors: {
-          name: {
-            isError: false,
-            errorRes: ""
+        },
+        "Drop": {
+          id: "",
+          kind: "",
+          name: "",
+          dropName: "",
+          errors: {
+            dropName: {
+              isError: false,
+              errorRes: ""
+            }
           }
-        }
-      },
-      fieldConverter: {
-        from: "",
-        to: "",
-        errors: {
-          from: {
-            isError: false,
-            errorRes: ""
-          },
-          to: {
-            isError: false,
-            errorRes: ""
+        },
+        "Field Converter": {
+          id: "",
+          kind: "",
+          name: "",
+          from: "",
+          to: "",
+          errors: {
+            from: {
+              isError: false,
+              errorRes: ""
+            },
+            to: {
+              isError: false,
+              errorRes: ""
+            }
           }
-        }
-      },
-      filter: {
-        fieldName: "",
-        operator: "",
-        value: "",
-        operatorList: [
-          { name: "大於" },
-          { name: "小於" },
-          { name: "大於等於" },
-          { name: "小於等於" },
-          { name: "等於" },
-          { name: "不等於" }
-        ],
-        errors: {
-          fieldName: {
-            isError: false,
-            errorRes: ""
-          },
-          operator: {
-            isError: false,
-            errorRes: ""
-          },
-          value: {
-            isError: false,
-            errorRes: ""
+        },
+        "Filter": {
+          id: "",
+          kind: "",
+          name: "",
+          fieldName: "",
+          operator: "",
+          value: "",
+          operatorListActiveIndex: 0,
+          errors: {
+            fieldName: {
+              isError: false,
+              errorRes: ""
+            },
+            operator: {
+              isError: false,
+              errorRes: ""
+            },
+            value: {
+              isError: false,
+              errorRes: ""
+            }
           }
-        }
-      },
-      group: {
-        key: "",
-        aggregate: "",
-        aggregateFields: "",
-        aggregateList: [
-          { name: "sum" },
-          { name: "count" },
-          { name: "max" },
-          { name: "min" },
-          { name: "avg" }
-        ],
-        errors: {
-          key: {
-            isError: false,
-            errorRes: ""
-          },
-          aggregate: {
-            isError: false,
-            errorRes: ""
-          },
-          aggregateFields: {
-            isError: false,
-            errorRes: ""
+        },
+        "Group": {
+          id: "",
+          kind: "",
+          name: "",
+          key: "",
+          aggregate: "",
+          aggregateFields: "",
+          aggregateListActiveIndex: 0,
+          errors: {
+            key: {
+              isError: false,
+              errorRes: ""
+            },
+            aggregate: {
+              isError: false,
+              errorRes: ""
+            },
+            aggregateFields: {
+              isError: false,
+              errorRes: ""
+            }
           }
-        }
-      },
-      keyGenerator: {
-        keyField: "",
-        keyName: "",
-        errors: {
-          keyField: {
-            isError: false,
-            errorRes: ""
-          },
-          keyName: {
-            isError: false,
-            errorRes: ""
+        },
+        "Key Generator": {
+          id: "",
+          kind: "",
+          name: "",
+          keyField: "",
+          keyName: "",
+          errors: {
+            keyField: {
+              isError: false,
+              errorRes: ""
+            },
+            keyName: {
+              isError: false,
+              errorRes: ""
+            }
           }
-        }
-      },
-      queryExecutor: {
-        sourceViewName: "",
-        tempViews: "",
-        query: "",
-        errors: {
-          sourceViewName: {
-            isError: false,
-            errorRes: ""
-          },
-          tempViews: {
-            isError: false,
-            errorRes: ""
-          },
-          query: {
-            isError: false,
-            errorRes: ""
-          },
-        }
-      },
-      timeFormatter: {
-        field: "",
-        format: "",
-        outputName: "",
-        errors: {
-          field: {
-            isError: false,
-            errorRes: ""
-          },
-          format: {
-            isError: false,
-            errorRes: ""
-          },
-          outputName: {
-            isError: false,
-            errorRes: ""
-          },
-        }
-      },
-      trimer: {
-        stringCol: "",
-        stringCutType: "",
-        stringCutTypeList: [
-          { name: "All" },
-          { name: "Right" },
-          { name: "Left" }
-        ],
-        errors: {
-          stringCol: {
-            isError: false,
-            errorRes: ""
-          },
-          stringCutType: {
-            isError: false,
-            errorRes: ""
+        },
+        "Query Executor": {
+          id: "",
+          kind: "",
+          name: "",
+          sourceViewName: "",
+          tempViews: "",
+          query: "",
+          errors: {
+            sourceViewName: {
+              isError: false,
+              errorRes: ""
+            },
+            tempViews: {
+              isError: false,
+              errorRes: ""
+            },
+            query: {
+              isError: false,
+              errorRes: ""
+            },
           }
-        }
-      },
-      expressionTransformer: {
-        colName: "",
-        operation: "",
-        errors: {
-          colName: {
-            isError: false,
-            errorRes: ""
-          },
-          operation: {
-            isError: false,
-            errorRes: ""
+        },
+        "Time Formatter": {
+          id: "",
+          kind: "",
+          name: "",
+          field: "",
+          format: "",
+          outputName: "",
+          errors: {
+            field: {
+              isError: false,
+              errorRes: ""
+            },
+            format: {
+              isError: false,
+              errorRes: ""
+            },
+            outputName: {
+              isError: false,
+              errorRes: ""
+            },
+          }
+        },
+        "Trimmer": {
+          id: "",
+          kind: "",
+          name: "",
+          stringCol: "",
+          stringCutType: "",
+          stringCutTypeListActiveIndex: 0,
+          errors: {
+            stringCol: {
+              isError: false,
+              errorRes: ""
+            },
+            stringCutType: {
+              isError: false,
+              errorRes: ""
+            }
+          }
+        },
+        "CathayZoo Expression": {
+          id: "",
+          kind: "",
+          name: "",
+          colName: "",
+          operation: "",
+          errors: {
+            colName: {
+              isError: false,
+              errorRes: ""
+            },
+            operation: {
+              isError: false,
+              errorRes: ""
+            }
           }
         }
       },
@@ -820,8 +790,8 @@ export const useMoleStore = defineStore('mole', {
     setProjectName(name: string) {
       this.startView.projectName = name;
       const errors = getValidator("ProjectName").validate(this.startView.projectName);
-      this.startView.errors.projectName.isError = errors.length > 0;
-      this.startView.errors.projectName.errorRes = errors.map((v, i, _) => v.errorRes).join(",");
+      this.startView.errors.projectName!.isError = errors.length > 0;
+      this.startView.errors.projectName!.errorRes = errors.map((v, i, _) => v.errorRes).join(",");
     },
     setSourceListType(val: string) {
       this.sourceView.curSourceListType = val
@@ -904,35 +874,38 @@ export const useMoleStore = defineStore('mole', {
     setIsOpenItemCreator(val: boolean) {
       this.isItemCreatorOpen = val
     },
-    handleItemComName(str: string) {
-      return str.split(" ").join("")
-    },
     setTransformCurActiveProgramItemIdx(val: number) {
       this.transformView.curActiveProgramItemIdx = val
     },
     setTransformName(val: string) {
       this.transformView.transformName = val
+      const errors = getValidator("RequiredField").validate(this.transformView.transformName)
+      this.transformView.errors.transformName.isError = errors.length > 0
+      this.transformView.errors.transformName.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
-    setTransformType(val: string) {
-      this.transformView.transformType = val
+    setTransformKind(val: { name: string, index: number }) {
+      this.transformView.transformKind = val.name
     },
     addTransformProgramItem() {
-      this.transformView.transformProgramList.push(
-        {
-          itemName: `<${this.transformView.transformType}> ${this.transformView.transformName}`,
-          comName: this.handleItemComName(this.transformView.transformType)
-        }
-      )
+      for (const [key, value] of Object.entries(this.transformView.transformObjectDefaults)) {
+        if (key === this.transformView.transformKind) {
+          const item = {
+            id: `<${this.transformView.transformKind}> ${this.transformView.transformName}`,
+            kind: this.transformView.transformKind,
+            name: this.transformView.transformName
+          }
 
-      this.setTransformCurActiveProgramItemIdx(this.transformView.transformProgramList.length - 1)
+          const newTarget = Object.assign({}, value, item)
+          this.transformView.itemManager.addItemAt(newTarget);
+        }
+      }
+
+      this.setTransformCurActiveProgramItemIdx(this.getTransformCurProgramList.length - 1)
       this.setTransformName("")
     },
     deleteTransformProgramItemAt(target: number) {
-      this.transformView.transformProgramList =
-        this.transformView.transformProgramList.filter((_, idx) => {
-          return idx !== target
-        })
-      
+      this.transformView.itemManager.removeItemAt(target)
+
       this.setIsOpenAlertPopup(false)
       this.setTransformCurActiveProgramItemIdx(-1)
     },
@@ -967,79 +940,91 @@ export const useMoleStore = defineStore('mole', {
       this.sourceView.hiveJdbc.allowColumnNull = val
     },
     setComplexConvertFieldName(val: string) {
-      this.transformView.complexConvert.fieldName = val
+      this.getTransformCurTargetItem.fieldName = val
     },
     setComplexConvertFieldType(val: string) {
-      this.transformView.complexConvert.fieldType = val
+      this.getTransformCurTargetItem.fieldType = val
     },
     setComplexConvertSourceCols(val: string) {
-      this.transformView.complexConvert.sourceCols = val
+      this.getTransformCurTargetItem.sourceCols = val
     },
     setComplexConvertDropSource(val: boolean) {
-      this.transformView.complexConvert.dropSource = val
+      this.getTransformCurTargetItem.dropSource = val
     },
     setDropName(val: string) {
-      this.transformView.drop.name = val
+      this.getTransformCurTargetItem.dropName = val
     },
     setFieldConverterFrom(val: string) {
-      this.transformView.fieldConverter.from = val
+      this.getTransformCurTargetItem.from = val
     },
     setFieldConverterTo(val: string) {
-      this.transformView.fieldConverter.to = val
+      this.getTransformCurTargetItem.to = val
     },
     setFilterFieldName(val: string) {
-      this.transformView.filter.fieldName = val
+      this.getTransformCurTargetItem.fieldName = val
     },
-    setFilterOperator(val: string) {
-      this.transformView.filter.operator = val
+    setFilterOperator(val: { name: string, index: number }) {
+      this.setFilterOperatorListActiveIndex(val.index)
+      this.getTransformCurTargetItem.operator = val.name;
+    },
+    setFilterOperatorListActiveIndex(val: number) {
+      this.getTransformCurTargetItem.operatorListActiveIndex = val
     },
     setFilterValue(val: string) {
-      this.transformView.filter.value = val
+      this.getTransformCurTargetItem.value = val
     },
     setGroupKey(val: string) {
-      this.transformView.group.key = val
+      this.getTransformCurTargetItem.key = val
     },
-    setGroupAggregate(val: string) {
-      this.transformView.group.aggregate = val
+    setGroupAggregate(val: { name: string, index: number }) {
+      this.setGroupAggregateListActiveIndex(val.index)
+      this.getTransformCurTargetItem.aggregate = val.name
+    },
+    setGroupAggregateListActiveIndex(val: number) {
+      this.getTransformCurTargetItem.aggregateListActiveIndex = val
     },
     setGroupAggregateFields(val: string) {
-      this.transformView.group.aggregateFields = val
+      this.getTransformCurTargetItem.aggregateFields = val
     },
     setKeyGeneratorKeyField(val: string) {
-      this.transformView.keyGenerator.keyField = val
+      this.getTransformCurTargetItem.keyField = val
     },
     setKeyGeneratorKeyName(val: string) {
-      this.transformView.keyGenerator.keyName = val
+      this.getTransformCurTargetItem.keyName = val
     },
     setQueryExecutorSourceViewName(val: string) {
-      this.transformView.queryExecutor.sourceViewName = val
+      this.getTransformCurTargetItem.sourceViewName = val
     },
     setQueryExecutorTempViews(val: string) {
-      this.transformView.queryExecutor.tempViews = val
+      this.getTransformCurTargetItem.tempViews = val
     },
     setQueryExecutorQuery(val: string) {
-      this.transformView.queryExecutor.query = val
+      this.getTransformCurTargetItem.query = val
     },
     setTimeFormatterField(val: string) {
-      this.transformView.timeFormatter.field = val
+      this.getTransformCurTargetItem.field = val
     },
     setTimeFormatterFormat(val: string) {
-      this.transformView.timeFormatter.format = val
+      this.getTransformCurTargetItem.format = val
     },
     setTimeFormatterOutputName(val: string) {
-      this.transformView.timeFormatter.outputName = val
+      this.getTransformCurTargetItem.outputName = val
     },
     setTrimerStringCol(val: string) {
-      this.transformView.trimer.stringCol = val
+      this.getTransformCurTargetItem.stringCol = val
     },
-    setTrimerStringCutType(val: string) {
-      this.transformView.trimer.stringCutType = val
+    setTrimmerStringCutType(val: { name: string, index: number }) {
+      this.setTrimmerStringCutTypeActiveIndex(val.index)
+      this.getTransformCurTargetItem.stringCutType = val.name
+    },
+    setTrimmerStringCutTypeActiveIndex(val: number) {
+      this.getTransformCurTargetItem.stringCutTypeListActiveIndex = val
     },
     setExpressionTransformerColName(val: string) {
-      this.transformView.expressionTransformer.colName = val
+      this.getTransformCurTargetItem.colName = val
     },
     setExpressionTransformerOperation(val: string) {
-      this.transformView.expressionTransformer.operation = val
+      this.getTransformCurTargetItem.operation = val
     },
     async uploadUserFile(files: any): Promise<boolean> {
       return false
@@ -1064,20 +1049,28 @@ export const useMoleStore = defineStore('mole', {
       //   throw e;
       // }
     },
-    setAllViewData(): void {}
+    setAllViewData(): void { }
   },
   getters: {
     hasSelectedTransformProgramItem(): boolean {
-      return this.transformView.transformProgramList.length > 0 && this.transformView.curActiveProgramItemIdx !== -1
+      return this.getTransformCurProgramList.length > 0 && this.transformView.curActiveProgramItemIdx !== -1
     },
     getTransformCurTypeComName(): string {
-      if (this.transformView.transformProgramList.length < 1) return ""
-      return this.transformView.transformProgramList[this.transformView.curActiveProgramItemIdx]?.comName
+      if (this.getTransformCurProgramList.length < 1)
+        return ""
+
+      return this.getTransformCurTargetItem?.kind.split(" ").join("")
     },
     getTransformTypeCom(): any {
       for (const [key, value] of Object.entries(this.transformView.transformProgramTypeCom)) {
         if (key === this.getTransformCurTypeComName) return value
       }
+    },
+    getTransformCurTargetItem(): TransformItems {
+      return this.transformView.itemManager.getItemAt(this.transformView.curActiveProgramItemIdx) as TransformItems;
+    },
+    getTransformCurProgramList(): Array<TransformItems> {
+      return this.transformView.itemManager?.items as Array<TransformItems>
     }
   }
 })

@@ -12,9 +12,9 @@
     <TextInput
       :placeholder="fromPlaceholder"
       :isEnabled="isFromEnabled"
-      :defVal="mole.transformView.fieldConverter.from"
-      :isError="mole.transformView.fieldConverter.errors.from.isError"
-      :errorMessage="mole.transformView.fieldConverter.errors.from.errorRes"
+      :defVal="from"
+      :isError="errors.from?.isError"
+      :errorMessage="errors.from?.errorRes"
       @changed="mole.setFieldConverterFrom"
     />
   </div>
@@ -26,9 +26,9 @@
     <TextInput
       :placeholder="toPlaceholder"
       :isEnabled="isToEnabled"
-      :defVal="mole.transformView.fieldConverter.to"
-      :isError="mole.transformView.fieldConverter.errors.to.isError"
-      :errorMessage="mole.transformView.fieldConverter.errors.to.errorRes"
+      :defVal="to"
+      :isError="errors.to?.isError"
+      :errorMessage="errors.to?.errorRes"
       @changed="mole.setFieldConverterTo"
     />
   </div>
@@ -36,11 +36,21 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, toRefs, PropType } from 'vue'
 import { TextInput } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
+import type { TransformFieldConverter } from '../../store/mole'
 
 const mole = useMoleStore()
+
+const props = defineProps({
+  data: {
+    type: Object as PropType<TransformFieldConverter>,
+    required: true
+  }
+})
+
+const { from, to, errors } = toRefs(props.data)
 
 const fromPlaceholder = ref<string>("")
 const toPlaceholder = ref<string>("")

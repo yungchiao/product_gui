@@ -1,14 +1,23 @@
-import { ScaleProperty } from "csstype";
 
 export type ErrorDetail = {
   isError: boolean,
   errorRes: string
-}
+};
+
+/**
+ * Extracts all fields of target type and transform their types to ErrorDetail. The new fields store in `errors` field.
+ */
+export type ExtractForValidationDetail<T extends object> = { errors: { [K in keyof T]?: T[K] extends object ? ExtractForValidationDetail<T[K]> : ErrorDetail } };
+/**
+ * Generates from all fields except `errors` of target type, and append a new field `errors` where stores all validation details(ErrorDetail).
+ */
+export type WithVaildationErrors<T extends object, V = Omit<T, "errors">> = V extends object ? { [K in keyof V]: V[K] } & ExtractForValidationDetail<V> : never;
+
 
 export type NumberRange = {
   min: number,
   max: number
-}
+};
 
 export interface Validator {
   /**

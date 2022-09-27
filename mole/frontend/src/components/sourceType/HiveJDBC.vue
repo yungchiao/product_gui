@@ -17,8 +17,8 @@
       :placeholder="uriPlaceholder"
       :isEnabled="isUriEnabled"
       :defVal="mole.sourceView.hiveJdbc.uri"
-      :isError="mole.sourceView.hiveJdbc.errors.uri.isError"
-      :errorMessage="mole.sourceView.hiveJdbc.errors.uri.errorRes"
+      :isError="mole.sourceView.hiveJdbc.errors.uri?.isError"
+      :errorMessage="mole.sourceView.hiveJdbc.errors.uri?.errorRes"
       @changed="mole.setHiveJdbcUri"
     />
   </div>
@@ -30,8 +30,8 @@
       :placeholder="userPlaceholder"
       :isEnabled="isUserEnabled"
       :defVal="mole.sourceView.hiveJdbc.user"
-      :isError="mole.sourceView.hiveJdbc.errors.user.isError"
-      :errorMessage="mole.sourceView.hiveJdbc.errors.user.errorRes"
+      :isError="mole.sourceView.hiveJdbc.errors.user?.isError"
+      :errorMessage="mole.sourceView.hiveJdbc.errors.user?.errorRes"
       @changed="mole.setHiveJdbcUser"
     />
   </div>
@@ -43,8 +43,8 @@
       :placeholder="passwordPlaceholder"
       :isEnabled="isPasswordEnabled"
       :defVal="mole.sourceView.hiveJdbc.password"
-      :isError="mole.sourceView.hiveJdbc.errors.password.isError"
-      :errorMessage="mole.sourceView.hiveJdbc.errors.password.errorRes"
+      :isError="mole.sourceView.hiveJdbc.errors.password?.isError"
+      :errorMessage="mole.sourceView.hiveJdbc.errors.password?.errorRes"
       @changed="mole.setHiveJdbcPassword"
     />
   </div>
@@ -56,8 +56,8 @@
       :placeholder="kerboerosPlaceholder"
       :isEnabled="isKerboerosEnabled"
       :defVal="mole.sourceView.hiveJdbc.kerboeros"
-      :isError="mole.sourceView.hiveJdbc.errors.kerboeros.isError"
-      :errorMessage="mole.sourceView.hiveJdbc.errors.kerboeros.errorRes"
+      :isError="mole.sourceView.hiveJdbc.errors.kerboeros?.isError"
+      :errorMessage="mole.sourceView.hiveJdbc.errors.kerboeros?.errorRes"
       @changed="mole.setHiveJdbcKerboeros"
     />
   </div>
@@ -71,8 +71,8 @@
       :placeholder="queryPlaceholder"
       :isEnabled="isQueryEnabled"
       :defVal="mole.sourceView.hiveJdbc.query"
-      :isError="mole.sourceView.hiveJdbc.errors.query.isError"
-      :errorMessage="mole.sourceView.hiveJdbc.errors.query.errorRes"
+      :isError="mole.sourceView.hiveJdbc.errors.query?.isError"
+      :errorMessage="mole.sourceView.hiveJdbc.errors.query?.errorRes"
       @changed="mole.setHiveJdbcQuery"
     />
   </div>
@@ -88,8 +88,8 @@
       :placeholder="columnNamePlaceholder"
       :isEnabled="isColumnNameEnabled"
       :defVal="mole.sourceView.hiveJdbc.columnName"
-      :isError="mole.sourceView.hiveJdbc.errors.columnName.isError"
-      :errorMessage="mole.sourceView.hiveJdbc.errors.columnName.errorRes"
+      :isError="mole.sourceView.hiveJdbc.errors.columnName?.isError"
+      :errorMessage="mole.sourceView.hiveJdbc.errors.columnName?.errorRes"
       @changed="mole.setHiveJdbcColumnName"
     />
   </div>
@@ -100,8 +100,8 @@
       :placeholder="partitionPlaceholder"
       :isEnabled="isPartitionNumberEnabled"
       :defVal="mole.sourceView.hiveJdbc.partitionNumber"
-      :isError="mole.sourceView.hiveJdbc.errors.partitionNumber.isError"
-      :errorMessage="mole.sourceView.hiveJdbc.errors.partitionNumber.errorRes"
+      :isError="mole.sourceView.hiveJdbc.errors.partitionNumber?.isError"
+      :errorMessage="mole.sourceView.hiveJdbc.errors.partitionNumber?.errorRes"
       @changed="mole.setHiveJdbcPartitionNumber"
     />
   </div>
@@ -112,8 +112,8 @@
       :placeholder="whereClausPlaceholder"
       :isEnabled="isWhereClauseEnabled"
       :defVal="mole.sourceView.hiveJdbc.whereClause"
-      :isError="mole.sourceView.hiveJdbc.errors.whereClause.isError"
-      :errorMessage="mole.sourceView.hiveJdbc.errors.whereClause.errorRes"
+      :isError="mole.sourceView.hiveJdbc.errors.whereClause?.isError"
+      :errorMessage="mole.sourceView.hiveJdbc.errors.whereClause?.errorRes"
       @changed="mole.setHiveJdbcWhereClause"
     />
   </div>
