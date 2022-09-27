@@ -53,6 +53,22 @@
         />
       </div>
       <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+      <div class="flex items-center w-full">
+        <div class="w-1/2 mr-6">
+          <p class="font-medium text-gray-700	text-sm mb-0.5">Master URL</p>
+          <p class="font-normal text-gray-500	text-sm">Master 伺服器的位址，例如: local, yarn 等</p>
+        </div>
+        <TextInput
+          :placeholder="masterUrlPlaceholder"
+          :isEnabled="isMasterUrlEnabled"
+          :defVal="tumblebug.viewData.sparkMasterUrl"
+          :isError="tumblebug.errors.sparkMasterUrl.isError"
+          :errorMessage="tumblebug.errors.sparkMasterUrl.errorRes"
+          @changed="tumblebug.setSparkMasterUrl"
+        />
+      </div>
+      <div class="h-0.5 w-full my-5 bg-grey-200"></div>
     </div>
 
     <div>
@@ -146,8 +162,10 @@ const isCpuCoreExecutorEnabled = ref<boolean>(true)
 
 const ramDriverPlaceholder = ref<string>("2GB, 0.5GB")
 const ramExecutorPlaceholder = ref<string>("2GB, 0.5GB")
+const masterUrlPlaceholder = ref<string>("local, yarn")
 
 const isRamDriverEnabled = ref<boolean>(true)
 const isRamExecutorEnabled = ref<boolean>(true)
+const isMasterUrlEnabled = ref<boolean>(true)
 
 </script>
