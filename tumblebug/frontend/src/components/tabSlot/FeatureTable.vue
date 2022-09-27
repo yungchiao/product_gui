@@ -157,7 +157,7 @@
     <div class="flex items-center w-full">
       <div class="w-1/2 mr-6">
         <p class="font-medium text-gray-700	text-sm">分散運行時，每組最大資料表數</p>
-        <p class="font-normal text-gray-500	text-sm pr-2">特徵篩選時每組最大的資料表數量，預設值為 20，最低為 1. Tumblebug 進行特徵篩 選時會透過分組執行的方式進行加速，但每組資料表過多可能導致記憶體不足 (OOM)，若頻繁發生 OOM 問題，可以試著降低該數值，但可能因此增加運算 時間</p>
+        <p class="font-normal text-gray-500	text-sm pr-2">特徵篩選時每組最大的資料表數量，預設值為 7，最低為 1. Tumblebug 進行特徵篩 選時會透過分組執行的方式進行加速，但每組資料表過多可能導致記憶體不足 (OOM)，若頻繁發生 OOM 問題，可以試著降低該數值，但可能因此增加運算 時間</p>
       </div>
       <NumberInput
         :min="maxNumMin"
@@ -349,7 +349,7 @@ const includedIsEnabled = ref<boolean>(true)
 const excludedIsEnabled = ref<boolean>(true)
 
 const maxNumMin = ref<number>(1)
-const maxNumMax = ref<number>(20)
+const maxNumMax = ref<number>(100)
 const maxNumStep = ref<number>(1)
 
 const algoMin = ref<number>(0.01)

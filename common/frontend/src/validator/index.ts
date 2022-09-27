@@ -264,13 +264,27 @@ class CommonNumberRangeValidator implements Validator {
     const common: CommonNumberValidator = new CommonNumberValidator();
     let errors = common.validate(val);
 
+    const isNumberPatternError = /^(0[\d]+)|(0\d+\\.)$/g.test(String(val));
+    const minIsInteger = /^[1-9]+$/g.test(String(this._range.min));
+    const valIsInteger = /^([1-9]{1})?[0-9]+$/g.test(String(val));
+    const inRange = (val >= this._range.min) && (val <= this._range.max);
 
-    if (val < this._range.min) {
-      errors.push({ isError: true, errorRes: `數字不合法, 最小是 ${this._range.min}` });
+    if (isNumberPatternError) {
+      errors.push({ isError: true, errorRes: "數字不合法, 格式錯誤" });
     }
 
-    if (val > this._range.max) {
+    if (!isNumberPatternError) {
+      if (minIsInteger && !valIsInteger && inRange) {
+        errors.push({ isError: true, errorRes: "數字不合法, 不能有小數點" });
+      }
+
+      if (val < this._range.min) {
+        errors.push({ isError: true, errorRes: `數字不合法, 最小是 ${this._range.min}` });
+      }
+
+      if (val > this._range.max) {
       errors.push({ isError: true, errorRes: `數字不合法, 最大是 ${this._range.max}` });
+      }
     }
 
     return errors;

@@ -144,7 +144,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
       featureDatabase: "",
       featureIncluded: "",
       featureExcluded: "",
-      featureMaxNum: 20,
+      featureMaxNum: 7,
       featureDateType: 0.95,
       featureTimeType: 0.95,
       featureNumericalType: 0.95,
@@ -472,7 +472,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
 
       // TODO: rename  setMaxNumDatatables
       this.viewData.featureMaxNum = val;
-      const errors = getValidator("NumberRange", { min: 1, max: 20 }).validate(val);
+      const errors = getValidator("NumberRange", { min: 1, max: 100 }).validate(val);
       this.errors.featureMaxNum.isError = errors.length > 0;
       this.errors.featureMaxNum.errorRes = errors.map((e) => e.errorRes).join(",");
     },
