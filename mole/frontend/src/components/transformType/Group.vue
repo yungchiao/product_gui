@@ -12,9 +12,9 @@
     <TextInput
       :placeholder="keyPlaceholder"
       :isEnabled="isKeyEnabled"
-      :defVal="mole.transformView.group.key"
-      :isError="mole.transformView.group.errors.key.isError"
-      :errorMessage="mole.transformView.group.errors.key.errorRes"
+      :defVal="key"
+      :isError="errors.key?.isError"
+      :errorMessage="errors.key?.errorRes"
       @changed="mole.setGroupKey"
     />
   </div>
@@ -24,7 +24,8 @@
       <span class="text-red-600 mr-1">(必填)</span>Aggregate
     </p>
     <Dropdown
-      :list="mole.transformView.group.aggregateList"
+      :list="mole.aggregateList"
+      :selectedIndex="aggregateListActiveIndex"
       @changed="mole.setGroupAggregate"
     />
   </div>
@@ -36,9 +37,9 @@
     <TextInput
       :placeholder="aggregateFieldsPlaceholder"
       :isEnabled="isAggregateFieldsEnabled"
-      :defVal="mole.transformView.group.aggregateFields"
-      :isError="mole.transformView.group.errors.aggregateFields.isError"
-      :errorMessage="mole.transformView.group.errors.aggregateFields.errorRes"
+      :defVal="aggregateFields"
+      :isError="errors.aggregateFields?.isError"
+      :errorMessage="errors.aggregateFields?.errorRes"
       @changed="mole.setGroupAggregateFields"
     />
   </div>
@@ -47,11 +48,26 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, toRefs, PropType } from 'vue'
 import { TextInput, Dropdown } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
+import type { TransformGroup } from '../../store/mole'
 
 const mole = useMoleStore()
+
+const props = defineProps({
+  data: {
+    type: Object as PropType<TransformGroup>,
+    required: true
+  }
+})
+
+const {
+  key,
+  aggregateListActiveIndex,
+  aggregateFields,
+  errors
+} = toRefs(props.data)
 
 const keyPlaceholder = ref<string>("")
 const aggregateFieldsPlaceholder = ref<string>("")

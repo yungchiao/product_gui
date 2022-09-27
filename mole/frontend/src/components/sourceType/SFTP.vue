@@ -14,8 +14,8 @@
         :placeholder="hostPlaceholder"
         :isEnabled="isHostEnabled"
         :defVal="mole.sourceView.sftp.host"
-        :isError="mole.sourceView.sftp.errors.host.isError"
-        :errorMessage="mole.sourceView.sftp.errors.host.errorRes"
+        :isError="mole.sourceView.sftp.errors.host?.isError"
+        :errorMessage="mole.sourceView.sftp.errors.host?.errorRes"
         @changed="mole.setSftpHost"
       />
     </div>
@@ -29,8 +29,8 @@
         :placeholder="portPlaceholder"
         :isEnabled="isPortEnabled"
         :defVal="mole.sourceView.sftp.port"
-        :isError="mole.sourceView.sftp.errors.port.isError"
-        :errorMessage="mole.sourceView.sftp.errors.port.errorRes"
+        :isError="mole.sourceView.sftp.errors.port?.isError"
+        :errorMessage="mole.sourceView.sftp.errors.port?.errorRes"
         @changed="mole.setSftpPort"
       />
     </div>
@@ -44,8 +44,8 @@
         :placeholder="userPlaceholder"
         :isEnabled="isUserEnabled"
         :defVal="mole.sourceView.sftp.user"
-        :isError="mole.sourceView.sftp.errors.user.isError"
-        :errorMessage="mole.sourceView.sftp.errors.user.errorRes"
+        :isError="mole.sourceView.sftp.errors.user?.isError"
+        :errorMessage="mole.sourceView.sftp.errors.user?.errorRes"
         @changed="mole.setSftpUser"
       />
     </div>
@@ -59,8 +59,8 @@
         :placeholder="passwordPlaceholder"
         :isEnabled="isPasswordEnabled"
         :defVal="mole.sourceView.sftp.password"
-        :isError="mole.sourceView.sftp.errors.password.isError"
-        :errorMessage="mole.sourceView.sftp.errors.password.errorRes"
+        :isError="mole.sourceView.sftp.errors.password?.isError"
+        :errorMessage="mole.sourceView.sftp.errors.password?.errorRes"
         @changed="mole.setSftpPassword"
       />
     </div>
@@ -74,8 +74,8 @@
         :placeholder="formatPlaceholder"
         :isEnabled="isFormatEnabled"
         :defVal="mole.sourceView.sftp.format"
-        :isError="mole.sourceView.sftp.errors.format.isError"
-        :errorMessage="mole.sourceView.sftp.errors.format.errorRes"
+        :isError="mole.sourceView.sftp.errors.format?.isError"
+        :errorMessage="mole.sourceView.sftp.errors.format?.errorRes"
         @changed="mole.setSftpFormat"
       />
     </div>
@@ -107,8 +107,8 @@
         :placeholder="sepPlaceholder"
         :isEnabled="isSepEnabled"
         :defVal="mole.sourceView.sftp.sep"
-        :isError="mole.sourceView.sftp.errors.sep.isError"
-        :errorMessage="mole.sourceView.sftp.errors.sep.errorRes"
+        :isError="mole.sourceView.sftp.errors.sep?.isError"
+        :errorMessage="mole.sourceView.sftp.errors.sep?.errorRes"
         @changed="mole.setSftpSep"
       />
     </div>
@@ -120,8 +120,8 @@
         :placeholder="sourcePathPlaceholder"
         :isEnabled="isSourcePathEnabled"
         :defVal="mole.sourceView.sftp.sep"
-        :isError="mole.sourceView.sftp.errors.sep.isError"
-        :errorMessage="mole.sourceView.sftp.errors.sep.errorRes"
+        :isError="mole.sourceView.sftp.errors.sep?.isError"
+        :errorMessage="mole.sourceView.sftp.errors.sep?.errorRes"
         @changed="mole.setSftpSourcePath"
       />
     </div>
@@ -133,8 +133,8 @@
         :placeholder="localTempPathPlaceholder"
         :isEnabled="isLocalTempPathEnabled"
         :defVal="mole.sourceView.sftp.localTempPath"
-        :isError="mole.sourceView.sftp.errors.localTempPath.isError"
-        :errorMessage="mole.sourceView.sftp.errors.localTempPath.errorRes"
+        :isError="mole.sourceView.sftp.errors.localTempPath?.isError"
+        :errorMessage="mole.sourceView.sftp.errors.localTempPath?.errorRes"
         @changed="mole.setSftpLocalTempPath"
       />
     </div>
@@ -146,8 +146,8 @@
         :placeholder="hdfsTempPathPlaceholder"
         :isEnabled="isHdfsTempPathEnabled"
         :defVal="mole.sourceView.sftp.hdfsTempPath"
-        :isError="mole.sourceView.sftp.errors.hdfsTempPath.isError"
-        :errorMessage="mole.sourceView.sftp.errors.hdfsTempPath.errorRes"
+        :isError="mole.sourceView.sftp.errors.hdfsTempPath?.isError"
+        :errorMessage="mole.sourceView.sftp.errors.hdfsTempPath?.errorRes"
         @changed="mole.setSftpHdfsTempPath"
       />
     </div>

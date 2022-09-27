@@ -25,8 +25,8 @@
       :placeholder="pathPlaceholder"
       :isEnabled="isPathEnabled"
       :defVal="mole.sourceView.hdfs.path"
-      :isError="mole.sourceView.hdfs.errors.path.isError"
-      :errorMessage="mole.sourceView.hdfs.errors.path.errorRes"
+      :isError="mole.sourceView.hdfs.errors.path?.isError"
+      :errorMessage="mole.sourceView.hdfs.errors.path?.errorRes"
       @changed="mole.setHdfsPath"
     />
   </div>
@@ -38,8 +38,8 @@
       :placeholder="sepPlaceholder"
       :isEnabled="isSepEnabled"
       :defVal="mole.sourceView.hdfs.sep"
-      :isError="mole.sourceView.hdfs.errors.sep.isError"
-      :errorMessage="mole.sourceView.hdfs.errors.sep.errorRes"
+      :isError="mole.sourceView.hdfs.errors.sep?.isError"
+      :errorMessage="mole.sourceView.hdfs.errors.sep?.errorRes"
       @changed="mole.setHdfsSep"
     />
   </div>
@@ -51,8 +51,8 @@
       :placeholder="schemaPlaceholder"
       :isEnabled="isSchemaEnabled"
       :defVal="mole.sourceView.hdfs.schema"
-      :isError="mole.sourceView.hdfs.errors.schema.isError"
-      :errorMessage="mole.sourceView.hdfs.errors.schema.errorRes"
+      :isError="mole.sourceView.hdfs.errors.schema?.isError"
+      :errorMessage="mole.sourceView.hdfs.errors.schema?.errorRes"
       @changed="mole.setHdfsSchema"
     />
   </div>

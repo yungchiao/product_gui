@@ -12,9 +12,9 @@
     <TextInput
       :placeholder="fieldPlaceholder"
       :isEnabled="isFieldEnabled"
-      :defVal="mole.transformView.timeFormatter.field"
-      :isError="mole.transformView.timeFormatter.errors.field.isError"
-      :errorMessage="mole.transformView.timeFormatter.errors.field.errorRes"
+      :defVal="field"
+      :isError="errors.field?.isError"
+      :errorMessage="errors.field?.errorRes"
       @changed="mole.setTimeFormatterField"
     />
   </div>
@@ -26,9 +26,9 @@
     <TextInput
       :placeholder="formatPlaceholder"
       :isEnabled="isFormatEnabled"
-      :defVal="mole.transformView.timeFormatter.format"
-      :isError="mole.transformView.timeFormatter.errors.format.isError"
-      :errorMessage="mole.transformView.timeFormatter.errors.format.errorRes"
+      :defVal="format"
+      :isError="errors.format?.isError"
+      :errorMessage="errors.format?.errorRes"
       @changed="mole.setTimeFormatterFormat"
     />
   </div>
@@ -40,9 +40,9 @@
     <TextInput
       :placeholder="outputNamePlaceholder"
       :isEnabled="isOutputNameEnabled"
-      :defVal="mole.transformView.timeFormatter.outputName"
-      :isError="mole.transformView.timeFormatter.errors.outputName.isError"
-      :errorMessage="mole.transformView.timeFormatter.errors.outputName.errorRes"
+      :defVal="outputName"
+      :isError="errors.outputName?.isError"
+      :errorMessage="errors.outputName?.errorRes"
       @changed="mole.setTimeFormatterOutputName"
     />
   </div>
@@ -51,11 +51,21 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, toRefs, PropType } from 'vue'
 import { TextInput } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
+import type { TransformTimeFormatter } from '../../store/mole'
 
 const mole = useMoleStore()
+
+const props = defineProps({
+  data: {
+    type: Object as PropType<TransformTimeFormatter>,
+    required: true
+  }
+})
+
+const { field, format, outputName, errors } = toRefs(props.data)
 
 const fieldPlaceholder = ref<string>("")
 const formatPlaceholder = ref<string>("")

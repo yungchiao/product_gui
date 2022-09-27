@@ -14,9 +14,9 @@
         <TextInput
           :placeholder="colNamePlaceholder"
           :isEnabled="isColNameEnabled"
-          :defVal="mole.transformView.expressionTransformer.colName"
-          :isError="mole.transformView.expressionTransformer.errors.colName.isError"
-          :errorMessage="mole.transformView.expressionTransformer.errors.colName.errorRes"
+          :defVal="colName"
+          :isError="errors.colName?.isError"
+          :errorMessage="errors.colName?.errorRes"
           @changed="mole.setExpressionTransformerColName"
         />
       </div>
@@ -28,9 +28,9 @@
         <Textarea
           :placeholder="operationPlaceholder"
           :isEnabled="isOperationEnabled"
-          :defVal="mole.transformView.expressionTransformer.operation"
-          :isError="mole.transformView.expressionTransformer.errors.operation.isError"
-          :errorMessage="mole.transformView.expressionTransformer.errors.operation.errorRes"
+          :defVal="operation"
+          :isError="errors.operation?.isError"
+          :errorMessage="errors.operation?.errorRes"
           @changed="mole.setExpressionTransformerOperation"
         />
       </div>
@@ -51,11 +51,21 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, toRefs, PropType } from 'vue'
 import { TextInput, Textarea } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
+import type { TransformExpressionTransformer } from '../../store/mole'
 
 const mole = useMoleStore()
+
+const props = defineProps({
+  data: {
+    type: Object as PropType<TransformExpressionTransformer>,
+    required: true
+  }
+})
+
+const { colName, operation, errors } = toRefs(props.data)
 
 const colNamePlaceholder = ref<string>("")
 const operationPlaceholder = ref<string>("")

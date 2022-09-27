@@ -12,9 +12,9 @@
     <TextInput
       :placeholder="dropNamePlaceholder"
       :isEnabled="isDropNameEnabled"
-      :defVal="mole.transformView.drop.name"
-      :isError="mole.transformView.drop.errors.name.isError"
-      :errorMessage="mole.transformView.drop.errors.name.errorRes"
+      :defVal="dropName"
+      :isError="errors.dropName?.isError"
+      :errorMessage="errors.dropName?.errorRes"
       @changed="mole.setDropName"
     />
   </div>
@@ -23,11 +23,21 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, toRefs, PropType } from 'vue'
 import { TextInput } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
+import type { TransformDrop } from '../../store/mole'
 
 const mole = useMoleStore()
+
+const props = defineProps({
+  data: {
+    type: Object as PropType<TransformDrop>,
+    required: true
+  }
+})
+
+const { dropName, errors } = toRefs(props.data)
 
 const dropNamePlaceholder = ref<string>("")
 const isDropNameEnabled = ref<boolean>(true)

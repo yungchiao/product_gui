@@ -7,7 +7,7 @@
       v-for="(item, idx) in list"
       @click="setActiveItem(idx)"
     >
-      {{ item.itemName }}
+      {{ item.id }}
     </div>
   </div>
   <div class="mt-5">
@@ -32,14 +32,9 @@
 <script setup lang="ts">
 import { toRefs } from 'vue'
 
-type ComLinkItem = {
-  itemName: string,
-  comName: string
-}
-
 const props = defineProps({
   list: {
-    type: Array<ComLinkItem>,
+    type: Array<{ id: string }>,
     default: []
   },
   activeItemIdx: {

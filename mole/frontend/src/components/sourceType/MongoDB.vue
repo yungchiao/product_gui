@@ -14,8 +14,8 @@
         :placeholder="pathPlaceholder"
         :isEnabled="isPathEnabled"
         :defVal="mole.sourceView.mongoDb.path"
-        :isError="mole.sourceView.mongoDb.errors.path.isError"
-        :errorMessage="mole.sourceView.mongoDb.errors.path.errorRes"
+        :isError="mole.sourceView.mongoDb.errors.path?.isError"
+        :errorMessage="mole.sourceView.mongoDb.errors.path?.errorRes"
         @changed="mole.setMongoDbPath"
       />
     </div>

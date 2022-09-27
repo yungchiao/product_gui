@@ -12,9 +12,9 @@
     <TextInput
       :placeholder="fieldNamePlaceholder"
       :isEnabled="isFieldNameEnabled"
-      :defVal="mole.transformView.filter.fieldName"
-      :isError="mole.transformView.filter.errors.fieldName.isError"
-      :errorMessage="mole.transformView.filter.errors.fieldName.errorRes"
+      :defVal="fieldName"
+      :isError="errors.fieldName?.isError"
+      :errorMessage="errors.fieldName?.errorRes"
       @changed="mole.setFilterFieldName"
     />
   </div>
@@ -24,7 +24,8 @@
       <span class="text-red-600 mr-1">(必填)</span>Operator
     </p>
     <Dropdown
-      :list="mole.transformView.filter.operatorList"
+      :list="mole.operatorList"
+      :selectedIndex="operatorListActiveIndex"
       @changed="mole.setFilterOperator"
     />
   </div>
@@ -36,9 +37,9 @@
     <TextInput
       :placeholder="valuePlaceholder"
       :isEnabled="isValueEnabled"
-      :defVal="mole.transformView.filter.value"
-      :isError="mole.transformView.filter.errors.value.isError"
-      :errorMessage="mole.transformView.filter.errors.value.errorRes"
+      :defVal="value"
+      :isError="errors.value?.isError"
+      :errorMessage="errors.value?.errorRes"
       @changed="mole.setFilterValue"
     />
   </div>
@@ -47,11 +48,26 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, toRefs, PropType } from 'vue'
 import { TextInput, Dropdown } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
+import type { TransformFilter } from '../../store/mole'
 
 const mole = useMoleStore()
+
+const props = defineProps({
+  data: {
+    type: Object as PropType<TransformFilter>,
+    required: true
+  }
+})
+
+const {
+  fieldName,
+  operatorListActiveIndex,
+  value,
+  errors
+} = toRefs(props.data)
 
 const fieldNamePlaceholder = ref<string>("")
 const valuePlaceholder = ref<string>("")

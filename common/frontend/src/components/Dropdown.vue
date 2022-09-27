@@ -72,14 +72,24 @@ const props = defineProps({
   list: {
     type: Object as PropType<DropdownInfo>,
     required: true
+  },
+  selectedIndex: {
+    type: Number,
+    default: 0
   }
 })
 
-const { list } = toRefs(props)
-const selectedTarget = ref(list.value[0])
+const { list, selectedIndex } = toRefs(props)
+const defValIndex = ref<number>(0)
+const bindDefVal = () => defValIndex.value = selectedIndex.value
+bindDefVal()
+
+const selectedTarget = ref(list.value[defValIndex.value])
 
 watch(selectedTarget, (val) => {
-  if (val) emits("changed", val.name)
+  const targetIndex = list.value.findIndex((item: any) => item.name === val.name)
+
+  if (val) emits("changed", { name: val.name, index: targetIndex })
 }, { deep: true, immediate: true })
 
 </script>
