@@ -6,7 +6,7 @@
 # └───────────────────────────────────────┘
 # time generated: {{ generated_timestamp }}
 # file id: {{ file_hash }}
-#
+# project name: {{ project }}
 
 
 
@@ -64,12 +64,14 @@ feature_selection_runner_config = FeatureSelectionRunnerConfig(
 
 # 2. 執行特徵篩選任務
 custom_spark_conf={
+    "spark.app.name" : "{{ project }}",
     "spark.driver.cores": "{{ spark_env_num_cpu_core_for_driver }}",
     "spark.spark.driver.memory": "{{ spark_env_num_ram_for_driver }}",
     "spark.executor.instances": "{{ spark_env_num_executors }}",
     "spark.executor.memory": "{{ spark_env_num_ram_for_executor }}",
     "spark.executor.cores": "{{spark_env_num_cpu_core_for_executor}}",
-    "spark.dynamicAllocation.enabled": {{spark_env_resource_dynamical_allocation}}
+    "spark.dynamicAllocation.enabled": {{spark_env_resource_dynamical_allocation}},
+    "spark.dynamicAllocation.maxExecutors" : "{{ spark_env_num_executors }}"
 }
 runner = FeatureSelectionRunner(feature_selection_config=feature_selection_runner_config, spark_config=custom_spark_conf)
 

@@ -857,7 +857,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
           let link = document.createElement('a')
           link.style.display = 'none'
           link.href = url
-          link.setAttribute('download', `sourceCode_${this.sourceCodeId}.py`)
+          link.setAttribute('download', `tb_code_${this.projectName}_${this.sourceCodeId}.py`)
 
           document.body.appendChild(link)
           link.click()
