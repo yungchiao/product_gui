@@ -65,6 +65,7 @@ feature_selection_runner_config = FeatureSelectionRunnerConfig(
 # 2. 執行特徵篩選任務
 custom_spark_conf={
     "spark.app.name" : "{{ project }}",
+    "spark.master" : "{{ spark_env_master_url }}",
     "spark.driver.cores": "{{ spark_env_num_cpu_core_for_driver }}",
     "spark.spark.driver.memory": "{{ spark_env_num_ram_for_driver }}",
     "spark.executor.instances": "{{ spark_env_num_executors }}",

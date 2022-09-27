@@ -36,14 +36,18 @@
       <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.sparkRamDriver.isError }">{{ ramDriver }}</p>
     </div>
     <div class="py-5 px-6 flex items-center duration-300">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.sparkExecutors.isError }">分賽節點數量</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.sparkExecutors.isError }">{{ executors }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.sparkMasterUrl.isError }">Master URL</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.sparkMasterUrl.isError }">{{ masterUrl }}</p>
     </div>
     <div class="py-5 px-6 flex items-center bg-grey-200">
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.sparkExecutors.isError }">分散節點數量</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.sparkExecutors.isError }">{{ executors }}</p>
+    </div>
+    <div class="py-5 px-6 flex items-center duration-300">
       <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.sparkCpuCoreExecutor.isError }">分散節點 CPU 核心數量</p>
       <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.sparkCpuCoreExecutor.isError }">{{ cpuCoreExecutor }}</p>
     </div>
-    <div class="py-5 px-6 flex items-center duration-300">
+    <div class="py-5 px-6 flex items-center bg-grey-200">
       <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.sparkRamExecutor.isError }">分散節點 RAM 數量</p>
       <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.sparkRamExecutor.isError }">{{ ramExecutor }}</p>
     </div>
@@ -186,6 +190,7 @@ const tumblebug = useTumblebugStore()
 const dynamicalAllocation = computed(() => tumblebug.viewData.sparkDynamicalAllocation)
 const cpuCoreNum = computed(() => tumblebug.viewData.sparkCpuCoreNum)
 const ramDriver = computed(() => tumblebug.viewData.sparkRamDriver)
+const masterUrl = computed(() => tumblebug.viewData.sparkMasterUrl)
 const executors = computed(() => tumblebug.viewData.sparkExecutors)
 const cpuCoreExecutor = computed(() => tumblebug.viewData.sparkCpuCoreExecutor)
 const ramExecutor = computed(() => tumblebug.viewData.sparkRamExecutor)

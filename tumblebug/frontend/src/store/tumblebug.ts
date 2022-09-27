@@ -10,6 +10,7 @@ type ViewData = {
   sparkDynamicalAllocation: boolean,
   sparkCpuCoreNum: number,
   sparkRamDriver: string,
+  sparkMasterUrl: string,
   sparkExecutors: number,
   sparkCpuCoreExecutor: number,
   sparkRamExecutor: string,
@@ -54,6 +55,7 @@ type Errors = {
   sparkRamDriver: ErrorDetail,
   sparkRamExecutor: ErrorDetail,
   sparkCpuCoreNum: ErrorDetail,
+  sparkMasterUrl: ErrorDetail,
   sparkExecutors: ErrorDetail,
   sparkCpuCoreExecutor: ErrorDetail,
   labelTableName: ErrorDetail,
@@ -130,6 +132,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
       sparkDynamicalAllocation: true,
       sparkCpuCoreNum: 2,
       sparkRamDriver: "16GB",
+      sparkMasterUrl: "local",
       sparkExecutors: 2,
       sparkCpuCoreExecutor: 1,
       sparkRamExecutor: "2GB",
@@ -176,6 +179,10 @@ export const useTumblebugStore = defineStore('tumblebug', {
         errorRes: ""
       },
       sparkCpuCoreNum: {
+        isError: false,
+        errorRes: ""
+      },
+      sparkMasterUrl: {
         isError: false,
         errorRes: ""
       },
@@ -345,6 +352,12 @@ export const useTumblebugStore = defineStore('tumblebug', {
       const errors = getValidator("CpuCoreNumber", r).validate(val);
       this.errors.sparkCpuCoreNum.isError = errors.length > 0;
       this.errors.sparkCpuCoreNum.errorRes = errors.map((v, i, _) => v.errorRes).join(",");
+    },
+    setSparkMasterUrl(val: string) {
+      this.viewData.sparkMasterUrl = val;
+      const errors = getValidator("RequiredField").validate(this.viewData.sparkMasterUrl);
+      this.errors.sparkMasterUrl.isError = errors.length > 0;
+      this.errors.sparkMasterUrl.errorRes = errors.map((v, i, _) => v.errorRes).join("");
     },
     setSparkExecutors(val: number) {
       this.viewData.sparkExecutors = val;
@@ -730,6 +743,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
             this.errors.sparkCpuCoreExecutor,
             this.errors.sparkCpuCoreNum,
             this.errors.sparkRamDriver,
+            this.errors.sparkMasterUrl,
             this.errors.sparkExecutors,
             this.errors.sparkRamExecutor
           ];
@@ -813,6 +827,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
           spark_env_num_cpu_core_for_executor: this.viewData.sparkCpuCoreExecutor,
           spark_env_num_ram_for_executor: this.viewData.sparkRamExecutor,
           spark_env_num_executors: this.viewData.sparkExecutors,
+          spark_env_master_url: this.viewData.sparkMasterUrl,
           profiling_use_profile_table: this.viewData.profilingIsEnabled,
           profiling_reference_profile_tables: "",
           profiling_table_prefix: this.viewData.profilingTablePrefix,
@@ -913,6 +928,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
       this.setSparkCpuCoreNum(kv["spark_env_num_cpu_core_for_driver"]);
       this.setSparkDynamicalAllocation(kv["spark_env_resource_dynamical_allocation"]);
       this.setSparkExecutors(kv["spark_env_num_executors"]);
+      this.setSparkMasterUrl(kv["spark_env_master_url"]);
       this.setSparkRamDriver(kv["spark_env_num_ram_for_driver"]);
       this.setSparkRamExecutor(kv["spark_env_num_ram_for_executor"]);
 
@@ -989,6 +1005,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
 
       this.setSparkCpuCoreExecutor(this.viewData.sparkCpuCoreExecutor);
       this.setSparkCpuCoreNum(this.viewData.sparkCpuCoreNum);
+      this.setSparkMasterUrl(this.viewData.sparkMasterUrl);
       this.setSparkDynamicalAllocation(this.viewData.sparkDynamicalAllocation);
       this.setSparkExecutors(this.viewData.sparkExecutors);
       this.setSparkRamDriver(this.viewData.sparkRamDriver);
