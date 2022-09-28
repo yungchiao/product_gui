@@ -74,7 +74,7 @@ class SparkRamExecutorValidator implements Validator {
 
 class LabelTableNameValidator implements Validator {
   public validate(val: any): Array<ErrorDetail> {
-    const verifyPattern = /^(([a-z0-9_.]+, )*)([a-z0-9_.]+)$/gi
+    const verifyPattern = /^(([a-z0-9_]+(\.?)[a-z0-9_]+( *,)|(,* ))*)([a-z0-9_]+(\.?)[a-z0-9_]+)$/gi
     const hasError = !verifyPattern.test(val)
     const len = val.length;
     let errors: Array<ErrorDetail> = [];
@@ -129,7 +129,7 @@ class LabelFieldNameValidator implements Validator {
 
 class DatabaseNameValidator implements Validator {
   public validate(val: any): Array<ErrorDetail> {
-    const verifyPattern1 = /^(([a-z0-9_#$]+( ?,)|(,? ))*)([a-z0-9_#$]+)$/gi
+    const verifyPattern1 = /^(([a-z0-9_#$]+(\.?)[a-z0-9_#$]+( *,)|(,* ))*)([a-z0-9_#$]+(\.?)[a-z0-9_#$]+)$/gi
     const hasError = !verifyPattern1.test(val)
     const len = val.length
 
@@ -157,7 +157,7 @@ class TableListValidator implements Validator {
 
 class KeyTableNameValidator implements Validator {
   public validate(val: any): Array<ErrorDetail> {
-    const verifyPattern = /^(([a-z0-9_.]+, )*)([a-z0-9_.]+)$/gi
+    const verifyPattern = /^(([a-z0-9_]+(\.?)[a-z0-9_]+( *,)|(,* ))*)([a-z0-9_]+(\.?)[a-z0-9_]+)$/gi
     const hasError = !verifyPattern.test(val)
     const len = val.length
 
