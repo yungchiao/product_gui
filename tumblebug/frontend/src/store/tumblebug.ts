@@ -133,11 +133,11 @@ export const useTumblebugStore = defineStore('tumblebug', {
       // spark
       sparkDynamicalAllocation: true,
       sparkCpuCoreNum: 2,
-      sparkRamDriver: "16GB",
+      sparkRamDriver: "16g",
       sparkMasterUrl: "local",
       sparkExecutors: 2,
       sparkCpuCoreExecutor: 1,
-      sparkRamExecutor: "2GB",
+      sparkRamExecutor: "2g",
       // labelTable
       labelTableName: "",
       labelTargetColumnName: "",

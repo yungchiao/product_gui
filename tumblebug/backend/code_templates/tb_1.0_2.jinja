@@ -20,7 +20,6 @@ from tumblebug.feature_selection.config import (
     LabelTableConfig,
     ProfilingTableConfig,
 )
-from tumblebug.data_profiling.schema import ProfilingTableSchema
 
 # 1. 設定 config
 feature_selection_runner_config = FeatureSelectionRunnerConfig(
@@ -67,7 +66,7 @@ custom_spark_conf={
     "spark.app.name" : "{{ project }}",
     "spark.master" : "{{ spark_env_master_url }}",
     "spark.driver.cores": "{{ spark_env_num_cpu_core_for_driver }}",
-    "spark.spark.driver.memory": "{{ spark_env_num_ram_for_driver }}",
+    "spark.driver.memory": "{{ spark_env_num_ram_for_driver }}",
     "spark.executor.instances": "{{ spark_env_num_executors }}",
     "spark.executor.memory": "{{ spark_env_num_ram_for_executor }}",
     "spark.executor.cores": "{{spark_env_num_cpu_core_for_executor}}",
@@ -82,13 +81,20 @@ feature_selection_model = runner.fit()
 
 
 # 2. 儲存特徵篩選結果
-models.save(model=feature_selection_model, output_path="{{ model_output_path }}")
+models.save_model(model=feature_selection_model, output_path="{{ model_output_path }}")
 
 # or 在當前路徑自動建立儲存結果目錄
-# models.save(model=feature_selection_model)
+# models.save_model(model=feature_selection_model)
 
 # 3. 讀取特徵篩選結果
-feature_selection_model = models.load(model_dir_path="{{ model_output_path }}")
+feature_selection_model = models.load_model(model_dir_path="{{ model_output_path }}")
+
+# 取得第一階段篩選特徵集合(pandas dataframe)
+# feature_selection_model.first_features
+
+# 取得第二階段篩選特徵集合(pandas dataframe)
+# feature_selection_model.second_features
+
 
 # (TEST ONLY) print the result 
 # feature_selection_model.tb_complete_result.dict()
@@ -97,11 +103,15 @@ feature_selection_model = models.load(model_dir_path="{{ model_output_path }}")
 # from tumblebug.feature_selection.config import KeyTableConfig
 from tumblebug.feature_selection.constants import FCBFLevel
 
-features_df = feature_selection_model.transfrom(key_table_name="{{ key_table_full_table_name }}", level=FCBFLevel.FIRST, n=30)
+features_df = feature_selection_model.transform(key_table_name="{{ key_table_full_table_name }}", level=FCBFLevel.FIRST, n=30)
 
 
 # (TEST ONLY) print the result
 # features_df.show()
+
+
+# (TEST ONLY) save result to hive table
+# features_df.write.saveAsTable("default.feature_dataset", mode="overwrite")
 
 
 # ================= end of geneated code =================
