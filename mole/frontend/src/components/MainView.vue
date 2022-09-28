@@ -38,7 +38,7 @@
         <template v-if="idx === 2"></template>
         <template v-if="idx === 3"><Transform /></template>
         <template v-if="idx === 4"></template>
-        <template v-if="idx === 5"></template>
+        <template v-if="idx === 5"><Sink /></template>
         <template v-if="idx === 6"></template>
         <template v-if="idx === 7"></template>
       </TabPanel>
@@ -56,7 +56,7 @@ import {
   TabPanels,
   TabPanel
 } from '@headlessui/vue'
-import { ProjectView, Source, Transform } from './tabSlot'
+import { ProjectView, Source, Transform, Sink } from './tabSlot'
 import { useMoleStore } from '../store'
 
 const mole = useMoleStore()

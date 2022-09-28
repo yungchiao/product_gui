@@ -16,6 +16,16 @@ import {
   TimeFormatter
 } from '../components/transformType'
 
+import {
+  CSV,
+  Hive,
+  MongoDB,
+  MySQL,
+  Oracle,
+  SFTP,
+  Teradata
+} from '../components/sinkType'
+
 import ItemManager from '../components/common/ItemManager'
 
 type StartView = WithVaildationErrors<{
@@ -229,6 +239,37 @@ type TransformProgramTypeCom = {
   "Trimmer": typeof Trimmer
 }
 
+type SinkProgramType = {
+  name:
+    "Hive" | "CSV" | "MongoDB" | "MySQL" |
+    "Oracle" | "Cathay Zoo - SFTP" | "Cathay Zoo - Teradata"
+}
+
+type SinkProgramTypeCom = {
+  "Hive": typeof Hive,
+  "CSV": typeof CSV,
+  "MongoDB": typeof MongoDB,
+  "MySQL": typeof MySQL,
+  "Oracle": typeof Oracle,
+  "CathayZoo-SFTP": typeof SFTP,
+  "CathayZoo-Teradata": typeof Teradata
+}
+
+type SinkItems = Required<Item>
+
+type SinkTypeMap = {}
+
+type SinkView = {
+  sinkProgramTypes: Array<SinkProgramType>,
+  sinkProgramTypeCom: SinkProgramTypeCom,
+  curActiveProgramItemIdx: number,
+  itemManager: ItemManager<SinkItems>,
+  sinkObjectDefaults: SinkTypeMap,
+  sinkName: string,
+  sinkKind: string,
+  errors: { sinkName: ErrorDetail }
+}
+
 type Mole = {
   tabList: Readonly<Array<string>>,
   operatorList: Readonly<Array<FilterOperator>>,
@@ -238,8 +279,9 @@ type Mole = {
   isAlertPopupOpen: boolean,
   startView: StartView,
   sourceView: SourceView,
-  transformView: TransformView
-};
+  transformView: TransformView,
+  sinkView: SinkView
+}
 
 export const useMoleStore = defineStore('mole', {
   state: (): Mole => ({
@@ -784,6 +826,45 @@ export const useMoleStore = defineStore('mole', {
         "TimeFormatter": TimeFormatter,
         "Trimmer": Trimmer
       })
+    },
+    sinkView: {
+      sinkName: "",
+      sinkKind: "",
+      curActiveProgramItemIdx: -1,
+      itemManager: new ItemManager([]),
+      sinkProgramTypes: [
+        { name: "Hive" },
+        { name: "CSV" },
+        { name: "MongoDB" },
+        { name: "MySQL" },
+        { name: "Oracle" },
+        { name: "Cathay Zoo - SFTP" },
+        { name: "Cathay Zoo - Teradata" }
+      ],
+      errors: {
+        sinkName: {
+          isError: false,
+          errorRes: ""
+        }
+      },
+      sinkObjectDefaults: {
+        "Hive": {},
+        "CSV": {},
+        "MongoDB": {},
+        "MySQL": {},
+        "Oracle": {},
+        "Cathay Zoo - SFTP": {},
+        "Cathay Zoo - Teradata": {}
+      },
+      sinkProgramTypeCom: markRaw({
+        "Hive": Hive,
+        "CSV": CSV,
+        "MongoDB": MongoDB,
+        "MySQL": MySQL,
+        "Oracle": Oracle,
+        "CathayZoo-SFTP": SFTP,
+        "CathayZoo-Teradata": Teradata
+      })
     }
   }),
   actions: {
@@ -874,6 +955,9 @@ export const useMoleStore = defineStore('mole', {
     setIsOpenItemCreator(val: boolean) {
       this.isItemCreatorOpen = val
     },
+    setIsOpenAlertPopup(val: boolean) {
+      this.isAlertPopupOpen = val
+    },
     setTransformCurActiveProgramItemIdx(val: number) {
       this.transformView.curActiveProgramItemIdx = val
     },
@@ -906,11 +990,43 @@ export const useMoleStore = defineStore('mole', {
     deleteTransformProgramItemAt(target: number) {
       this.transformView.itemManager.removeItemAt(target)
 
-      this.setIsOpenAlertPopup(false)
+      this.setIsOpenItemCreator(false)
       this.setTransformCurActiveProgramItemIdx(-1)
     },
-    setIsOpenAlertPopup(val: boolean) {
-      this.isAlertPopupOpen = val
+    setSinkName(val: string) {
+      this.sinkView.sinkName = val
+      const errors = getValidator("RequiredField").validate(this.sinkView.sinkName)
+      this.sinkView.errors.sinkName.isError = errors.length > 0
+      this.sinkView.errors.sinkName.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+    },
+    setSinkKind(val: string) {
+      this.sinkView.sinkKind = val
+    },
+    setSinkCurActiveProgramItemIdx(val: number) {
+      this.sinkView.curActiveProgramItemIdx = val
+    },
+    addSinkProgramItem() {
+      for (const [key, value] of Object.entries(this.sinkView.sinkObjectDefaults)) {
+        if (key === this.sinkView.sinkKind) {
+          const item = {
+            id: `<${this.sinkView.sinkKind}> ${this.sinkView.sinkName}`,
+            kind: this.sinkView.sinkKind,
+            name: this.sinkView.sinkName
+          }
+
+          const newTarget = Object.assign({}, value, item)
+          this.sinkView.itemManager.addItemAt(newTarget);
+        }
+      }
+
+      this.setSinkCurActiveProgramItemIdx(this.getSinkCurProgramList.length - 1)
+      this.setSinkName("")
+    },
+    deleteSinkProgramItemAt(target: number) {
+      this.sinkView.itemManager.removeItemAt(target)
+
+      this.setIsOpenItemCreator(false)
+      this.setSinkCurActiveProgramItemIdx(-1)
     },
     setHiveJdbcUri(val: string) {
       this.sourceView.hiveJdbc.uri = val
@@ -1052,6 +1168,7 @@ export const useMoleStore = defineStore('mole', {
     setAllViewData(): void { }
   },
   getters: {
+    // transform
     hasSelectedTransformProgramItem(): boolean {
       return this.getTransformCurProgramList.length > 0 && this.transformView.curActiveProgramItemIdx !== -1
     },
@@ -1071,6 +1188,27 @@ export const useMoleStore = defineStore('mole', {
     },
     getTransformCurProgramList(): Array<TransformItems> {
       return this.transformView.itemManager?.items as Array<TransformItems>
+    },
+    // sink
+    hasSelectedSinkProgramItem(): boolean {
+      return this.getSinkCurProgramList.length > 0 && this.sinkView.curActiveProgramItemIdx !== -1
+    },
+    getSinkCurTypeComName(): string {
+      if (this.getSinkCurProgramList.length < 1)
+        return ""
+
+      return this.getSinkCurTargetItem?.kind.split(" ").join("")
+    },
+    getSinkTypeCom(): any {
+      for (const [key, value] of Object.entries(this.sinkView.sinkProgramTypeCom)) {
+        if (key === this.getSinkCurTypeComName) return value
+      }
+    },
+    getSinkCurTargetItem(): SinkItems {
+      return this.sinkView.itemManager.getItemAt(this.sinkView.curActiveProgramItemIdx) as SinkItems
+    },
+    getSinkCurProgramList(): Array<SinkItems> {
+      return this.sinkView.itemManager?.items as Array<SinkItems>
     }
   }
 })
