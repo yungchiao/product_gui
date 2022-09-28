@@ -68,12 +68,14 @@ class TbCodeData(UserDict):
         self["file_hash"] = secrets.token_hex()[:8]
         # output path is optional
         # https://gitlab.com/cathay-lab-ui-team/product-gui/-/issues/187
-        self.setdefault(Keys.MODEL_OUTPUT_PATH.value, get_default_output_dir_name())
+        if self.get(Keys.MODEL_OUTPUT_PATH.value) is None or self.get(Keys.MODEL_OUTPUT_PATH.value) == "":
+            self[Keys.MODEL_OUTPUT_PATH.value] = get_default_output_dir_name()
         
 
 def get_default_output_dir_name() -> str :
+    """get dir name by timestamp in ISO8601 format"""
     from datetime import datetime
-    return datetime.now().strftime("%Y%m%dT%H%M")
+    return datetime.now().strftime("%Y%m%dT%H%M%S")
 
 class Keys(Enum):
     LABEL_TABLE_FULL_TABLE_NAME = "label_table_full_table_name"
@@ -469,7 +471,7 @@ def build_parameter_value_map(parsed_map:Dict) -> Dict:
         vm["exceptions"].append( f"{Keys.SPARK_ENV_NUM_CPU_CORE_FOR_DRIVER.value} ")
     
     try:
-        g = lookup("spark.spark.driver.memory", parsed_map)
+        g = lookup("spark.driver.memory", parsed_map)
         map[Keys.SPARK_ENV_NUM_RAM_FOR_DRIVER.value] = next(g)
     except StopIteration:
         vm["exceptions"].append( f"{Keys.SPARK_ENV_NUM_RAM_FOR_DRIVER.value} ")

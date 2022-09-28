@@ -160,8 +160,8 @@ const isCpuCoreNumEnabled = ref<boolean>(true)
 const isExecutorsEnabled = ref<boolean>(true)
 const isCpuCoreExecutorEnabled = ref<boolean>(true)
 
-const ramDriverPlaceholder = ref<string>("2GB, 0.5GB")
-const ramExecutorPlaceholder = ref<string>("2GB, 0.5GB")
+const ramDriverPlaceholder = ref<string>("2g, 0.5g")
+const ramExecutorPlaceholder = ref<string>("2g, 0.5g")
 const masterUrlPlaceholder = ref<string>("local, yarn")
 
 const isRamDriverEnabled = ref<boolean>(true)

@@ -45,32 +45,28 @@ class RequiredFieldValiator implements Validator {
   }
 }
 
+/**
+ * https://spark.apache.org/docs/2.4.6/configuration.html#spark-properties
+ * 1b (bytes)
+1k or 1kb (kibibytes = 1024 bytes)
+1m or 1mb (mebibytes = 1024 kibibytes)
+1g or 1gb (gibibytes = 1024 mebibytes)
+1t or 1tb (tebibytes = 1024 gibibytes)
+1p or 1pb (pebibytes = 1024 tebibytes)
+ */
 class SparkRamDriverValidator implements Validator {
-  public validate(val: string): Array<ErrorDetail> {
-    const verifyPattern = /^(([0-9]+)|([0-9]+.[0-9]{1,2}))(GB|MB)$/gi
-    const hasError = !verifyPattern.test(val)
-    const len = val.length
-
-    if (hasError && len > 0) {
-      return [{ isError: true, errorRes: "記憶體數量不正確, 請輸入 2GB, 0.5GB, 128MB" }];
-    }
-    return PASS();
-  }
-}
-
-
-class SparkRamExecutorValidator implements Validator {
   public validate(val: any): Array<ErrorDetail> {
-    const verifyPattern = /^(([0-9]+)|([0-9]+.[0-9]{1,2}))(GB|MB)$/gi
+    const verifyPattern = /^(([0-9]+)|([0-9]+.[0-9]{1,2}))(k|m|g|t|p)$/gi
     const hasError = !verifyPattern.test(val)
     const len = val.length
 
     if (hasError && len > 0) {
-      return [{ isError: true, errorRes: "記憶體數量不正確, 請輸入 2GB, 0.5GB, 128MB" }];
+      return [{ isError: true, errorRes: "記憶體數量不正確, 請輸入 2g, 0.5g, 128m" }];
     }
     return PASS();
   }
 }
+
 
 class LabelTableNameValidator implements Validator {
   public validate(val: any): Array<ErrorDetail> {
@@ -357,9 +353,8 @@ const getValidator = (name: string, args: any = null): Validator => {
     case "NumberRange":
       return new CommonNumberRangeValidator(args as NumberRange);
     case "SparkRamDriver":
-      return new SparkRamDriverValidator()
     case "SparkRamExecutor":
-      return new SparkRamExecutorValidator()
+      return new SparkRamDriverValidator()
     case "LabelTableName":
       return new LabelTableNameValidator()
     case "LabelColName":
