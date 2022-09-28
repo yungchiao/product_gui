@@ -13,7 +13,7 @@ REQUIRES = [
 
 setuptools.setup(
     name="tumblebug-backend",
-    version="0.1",
+    version="0.2",
     author="lab product ui team",
     description="backend service of tumblebug",
     packages=setuptools.find_packages(),

@@ -173,8 +173,32 @@
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
   </div>
 
+  <div class="mb-6">
+    <div>
+      <p class="font-medium leading-6 text-gray-900 text-lg mb-1">自動特徵輸出</p>
+      <p class="font-normal text-gray-500	text-sm">輸出 Tumblebug 最後計算出的特徵模型</p>
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-center w-full">
+      <div class="w-1/2">
+        <p class="font-medium text-gray-700	text-sm">輸出的目錄路徑</p>
+        <p class="font-normal text-gray-500	text-sm">指定一個給特徵模型物件落地的目錄，可供未來使用。如果不指定，系統會自動產生</p>
+      </div>
+      <TextInput
+        class="mb-0 flex-1 pl-4 pr-2"
+        :placeholder="outputPathPlaceholder"
+        :isEnabled="true"
+        :defVal="tumblebug.viewData.modelOutputPath"
+        :isError="tumblebug.errors.modelOutputPath.isError"
+        :errorMessage="tumblebug.errors.modelOutputPath.errorRes"
+        @changed="tumblebug.setModelOutputPath"
+      />
+    </div>
+  </div>
+
   <!-- 特徵資料篩選條件 -->
-  <div>
+  <div class="mt-2">
     <div>
       <p class="font-medium text-lg">特徵資料篩選條件</p>
       <p class="font-normal	text-sm">有許多資料特徵的良率不高，我們可以根據一些條件先排除掉</p>
@@ -337,12 +361,14 @@ import { ref } from 'vue'
 import { Textarea, NumberInput, Switcher } from '../../../../../common/frontend/src/components'
 import { useTumblebugStore } from '../../store'
 import Required from '../Required.vue'
+import TextInput from '../../../../../common/frontend/src/components/TextInput.vue';
 
 const tumblebug = useTumblebugStore()
 
 const databasePlaceholder = ref<string>("例子: vp_bank, scjic, database5")
 const includedPlaceholder = ref<string>("例子: my_table, her_table, his_table")
 const excludedPlaceholder = ref<string>("例子: not_my_table, not_her_table, not_his_table")
+const outputPathPlaceholder = ref<string>("例子: tb_20220928, foobar/tb/out")
 
 const databaseIsEnabled = ref<boolean>(true)
 const includedIsEnabled = ref<boolean>(true)

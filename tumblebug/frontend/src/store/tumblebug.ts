@@ -33,6 +33,7 @@ type ViewData = {
   featureCateogrical: number,
   featureNumDistinctCount: number,
   featureDistinctRate: number,
+  modelOutputPath: string,
   // alogrithm
   algorithmMinSu: number,
 
@@ -66,6 +67,7 @@ type Errors = {
   labelRate: ErrorDetail,
   labelPositiveRate: ErrorDetail,
   featureDatabase: ErrorDetail,
+  modelOutputPath: ErrorDetail,
   featureIncluded: ErrorDetail,
   featureExcluded: ErrorDetail,
   featureMaxNum: ErrorDetail,
@@ -155,6 +157,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
       featureCateogrical: 0.95,
       featureNumDistinctCount: 100,
       featureDistinctRate: 0.97,
+      modelOutputPath: "",
       // algorithm
       algorithmMinSu: 0.1,
       // profiling
@@ -307,6 +310,10 @@ export const useTumblebugStore = defineStore('tumblebug', {
         errorRes: ""
       },
       projectName: {
+        isError: false,
+        errorRes: ""
+      },
+      modelOutputPath: {
         isError: false,
         errorRes: ""
       }
@@ -481,6 +488,15 @@ export const useTumblebugStore = defineStore('tumblebug', {
       this.errors.featureExcluded.isError = featurErrors.length > 0;
       this.errors.featureExcluded.errorRes = featurErrors.map((e) => e.errorRes).join(",");
     },
+
+    setModelOutputPath(val: string){
+      this.viewData.modelOutputPath = val;
+      // TODO: dir path validator
+      this.errors.modelOutputPath.errorRes = "";
+      this.errors.modelOutputPath.isError = false;
+
+    },
+
     setFeatureMaxNum(val: number) {
 
       // TODO: rename  setMaxNumDatatables
@@ -819,8 +835,10 @@ export const useTumblebugStore = defineStore('tumblebug', {
           feature_table_column_filter_categorical_type_distinct_rate: this.viewData.featureDistinctRate,
           algorithm_min_su: this.viewData.algorithmMinSu,
           key_table_full_table_name: this.viewData.keyTableName,
-          key_table_target_id_column_names: this.viewData.keyIdCol,
-          key_table_time_column_name: this.viewData.keyTimeCol,
+          // No long need the keyTable's id column and time column. 
+          // Ref: https://gitlab.com/cathay-lab-ui-team/product-gui/-/issues/187
+          // key_table_target_id_column_names: this.viewData.keyIdCol,
+          // key_table_time_column_name: this.viewData.keyTimeCol,
           spark_env_resource_dynamical_allocation: this.viewData.sparkDynamicalAllocation,
           spark_env_num_cpu_core_for_driver: this.viewData.sparkCpuCoreNum,
           spark_env_num_ram_for_driver: this.viewData.sparkRamDriver,
@@ -834,6 +852,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
           profiling_collect_new_profiles: this.viewData.profilingIsCollectinNewProfiles,
           profiling_output_profile_db: this.viewData.profilingOutputDbName,
           profiling_output_profile_table_suffix: this.viewData.profilingOutputTableSuffix,
+          model_output_path: this.viewData.modelOutputPath
 
         }
 
@@ -940,8 +959,6 @@ export const useTumblebugStore = defineStore('tumblebug', {
       this.setLabelRate(kv["label_table_sampling_rate"]);
 
       this.setKeyTableName(kv["key_table_full_table_name"]);
-      this.setKeyIdCol(kv["key_table_target_id_column_names"]);
-      this.setKeyTimeCol(kv["key_table_time_column_name"]);
 
       this.setProfilingOutputDbName(kv["profiling_output_profile_db"]);
       this.setProfilingOutputTableSuffix(kv["profiling_output_profile_table_suffix"]);
@@ -962,6 +979,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
       this.setFeatureNumericalType(kv["feature_table_column_filter_numerical_type_null_rate"]);
       this.setFeatureTimeType(kv["feature_table_column_filter_time_type_null_rate"]);
       this.setAlgorithmMinSu(kv["algorithm_min_su"]);
+      this.setModelOutputPath(kv["model_output_path"]);
 
     },
 

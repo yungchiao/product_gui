@@ -66,7 +66,14 @@ class TbCodeData(UserDict):
         super().__init__(*args, **kwargs)
         self["generated_timestamp"] = datetime.now().isoformat()
         self["file_hash"] = secrets.token_hex()[:8]
+        # output path is optional
+        # https://gitlab.com/cathay-lab-ui-team/product-gui/-/issues/187
+        self.setdefault(Keys.MODEL_OUTPUT_PATH.value, get_default_output_dir_name())
+        
 
+def get_default_output_dir_name() -> str :
+    from datetime import datetime
+    return datetime.now().strftime("%Y%m%dT%H%M")
 
 class Keys(Enum):
     LABEL_TABLE_FULL_TABLE_NAME = "label_table_full_table_name"
@@ -88,8 +95,9 @@ class Keys(Enum):
     FEATURE_TABLE_COLUMN_FILTER_CATEGORICAL_TYPE_DISTINCT_RATE = "feature_table_column_filter_categorical_type_distinct_rate"
     ALGORITHM_MIN_SU = "algorithm_min_su"
     KEY_TABLE_FULL_TABLE_NAME = "key_table_full_table_name"
-    KEY_TABLE_TARGET_ID_COLUMN_NAMES = "key_table_target_id_column_names"
-    KEY_TABLE_TIME_COLUMN_NAME = "key_table_time_column_name"
+    # https://gitlab.com/cathay-lab-ui-team/product-gui/-/issues/187
+    # KEY_TABLE_TARGET_ID_COLUMN_NAMES = "key_table_target_id_column_names"
+    # KEY_TABLE_TIME_COLUMN_NAME = "key_table_time_column_name"
     SPARK_ENV_RESOURCE_DYNAMICAL_ALLOCATION = "spark_env_resource_dynamical_allocation"
     SPARK_ENV_NUM_CPU_CORE_FOR_DRIVER = "spark_env_num_cpu_core_for_driver"
     SPARK_ENV_NUM_RAM_FOR_DRIVER = "spark_env_num_ram_for_driver"
@@ -104,6 +112,7 @@ class Keys(Enum):
     PROFILING_TABLE_PREFIX = "profiling_table_prefix"
     PROFILING_OUTPUT_PROFILE_DB = "profiling_output_profile_db"
     PROFILING_OUTPUT_PROFILE_TABLE_SUFFIX = "profiling_output_profile_table_suffix"
+    MODEL_OUTPUT_PATH = "model_output_path"
 
 
 class CodeGenFactory(EngineFactory):
@@ -194,7 +203,9 @@ def generate():
     convert_to_list_of_str_repr_in_dict(params, Keys.FEATURE_TABLE_USE_DATABASES.value)
     convert_to_list_of_str_repr_in_dict(params, Keys.FEATURE_TABLE_INCLUDE_TABLES.value)
     convert_to_list_of_str_repr_in_dict(params, Keys.FEATURE_TABLE_EXCLUDE_TABLES.value)
-    convert_to_list_of_str_repr_in_dict(params, Keys.KEY_TABLE_TARGET_ID_COLUMN_NAMES.value)
+    # https://gitlab.com/cathay-lab-ui-team/product-gui/-/issues/187
+    # KeyTable.ID and Time removed.
+    # convert_to_list_of_str_repr_in_dict(params, Keys.KEY_TABLE_TARGET_ID_COLUMN_NAMES.value)
     convert_to_list_of_str_repr_in_dict(params, Keys.PROFILING_REFERENCE_PROFILE_TABLES.value)
 
     td = TbCodeData(params)
@@ -284,26 +295,30 @@ def build_parameter_value_map(parsed_map:Dict) -> Dict:
     try:
         g = lookup("full_table_name", parsed_map)
         map[Keys.LABEL_TABLE_FULL_TABLE_NAME.value] = next(g)
-        map[Keys.KEY_TABLE_FULL_TABLE_NAME.value] = next(g)
     except StopIteration:
         vm["exceptions"].append( f"{Keys.LABEL_TABLE_FULL_TABLE_NAME.value}")
+    
+    try:
+        g = lookup("key_table_name", parsed_map)
+        map[Keys.KEY_TABLE_FULL_TABLE_NAME.value] = next(g)
+    except StopIteration:
         vm["exceptions"].append( f"{Keys.KEY_TABLE_FULL_TABLE_NAME.value}")
 
     try:
         g = lookup("target_id_column_names", parsed_map)
         map[Keys.LABEL_TABLE_TARGET_ID_COLUMN_NAMES.value] = next(g)
-        map[Keys.KEY_TABLE_TARGET_ID_COLUMN_NAMES.value] = next(g)
+        # map[Keys.KEY_TABLE_TARGET_ID_COLUMN_NAMES.value] = next(g)
     except StopIteration:
         vm["exceptions"].append( f"{Keys.LABEL_TABLE_TARGET_ID_COLUMN_NAMES.value}")
-        vm["exceptions"].append( f"{Keys.KEY_TABLE_TARGET_ID_COLUMN_NAMES.value}")
+        # vm["exceptions"].append( f"{Keys.KEY_TABLE_TARGET_ID_COLUMN_NAMES.value}")
 
     try:
         g = lookup("time_column_name", parsed_map)
         map[Keys.LABEL_TABLE_TIME_COLUMN_NAME.value] = next(g)
-        map[Keys.KEY_TABLE_TIME_COLUMN_NAME.value] = next(g)
+        # map[Keys.KEY_TABLE_TIME_COLUMN_NAME.value] = next(g)
     except StopIteration:
-        vm["exceptions"].append( f"{Keys.KEY_TABLE_TIME_COLUMN_NAME.value} ")
-        vm["exceptions"].append( f"{Keys.KEY_TABLE_TIME_COLUMN_NAME.value} ")
+        vm["exceptions"].append( f"{Keys.LABEL_TABLE_TIME_COLUMN_NAME.value} ")
+        # vm["exceptions"].append( f"{Keys.KEY_TABLE_TIME_COLUMN_NAME.value} ")
     
     try:
         g = lookup("label_column_name", parsed_map)
@@ -489,6 +504,12 @@ def build_parameter_value_map(parsed_map:Dict) -> Dict:
     except StopIteration:
         vm["exceptions"].append( f"{Keys.SPARK_ENV_MASTER_URL.value} ")
     
+    # ================ Model Output Path ================
+    try:
+        g = lookup("output_path", parsed_map)
+        map[Keys.MODEL_OUTPUT_PATH.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.output_path.value} ")
 
     return vm
 

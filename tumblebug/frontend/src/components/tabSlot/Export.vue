@@ -85,19 +85,19 @@
       <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.keyTableName.isError }">keyTable完整資料表名稱</p>
       <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.keyTableName.isError }">{{ keyTableName }}</p>
     </div>
-    <div class="py-5 px-6 flex items-center duration-300">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.keyIdCol.isError }">keyTable目標 ID 欄位名稱</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.keyIdCol.isError }">{{ keyIdCol }}</p>
-    </div>
+  </div>
+
+  <div class="range rounded-lg shadow mb-14">
+    <div class="font-medium leading-6 text-gray-900 text-lg py-5 px-6 border-b-2 border-b-gray-200">3.特徵模型輸出位置</div>
     <div class="py-5 px-6 flex items-center bg-grey-200">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.keyTimeCol.isError }">keyTable資料時間區間欄位的名稱</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.keyTimeCol.isError }">{{ keyTimeCol }}</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.modelOutputPath.isError }">輸出目錄路徑</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.featureDatabase.isError }">{{ modelOutputPath }}</p>
     </div>
   </div>
 
   <!-- featureTable -->
   <div class="range rounded-lg shadow mb-14">
-    <div class="font-medium leading-6 text-gray-900 text-lg py-5 px-6 border-b-2 border-b-gray-200">3.特徵搜尋範圍</div>
+    <div class="font-medium leading-6 text-gray-900 text-lg py-5 px-6 border-b-2 border-b-gray-200">4.特徵搜尋範圍</div>
     <div class="py-5 px-6 flex items-center bg-grey-200">
       <!-- FIX ME: 所有keyError的alert顏色切換都沒有被覆蓋 -->
       <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.featureDatabase.isError }">要搜尋的資料庫</p>
@@ -147,7 +147,7 @@
 
   <!-- profiling -->
   <div class="range rounded-lg shadow">
-    <div class="font-medium leading-6 text-gray-900 text-lg py-5 px-6 border-b-2 border-b-gray-200">4.資料彙整</div>
+    <div class="font-medium leading-6 text-gray-900 text-lg py-5 px-6 border-b-2 border-b-gray-200">5.資料彙整</div>
     <div class="py-5 px-6 flex items-center duration-300 bg-grey-200">
       <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.profilingIsEnabled.isError }">使否採用彙整資料表</p>
       <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.profilingIsEnabled.isError }">{{ profilingIsEnabled }}</p>
@@ -215,6 +215,7 @@ const booleanType = computed(() => tumblebug.viewData.featureBooleanType)
 const cateogrical = computed(() => tumblebug.viewData.featureCateogrical)
 const numDistinctCount = computed(() => tumblebug.viewData.featureNumDistinctCount)
 const distinct = computed(() => tumblebug.viewData.featureDistinctRate)
+const modelOutputPath = computed( () => { return tumblebug.viewData.modelOutputPath == "" ?  "未指定" : tumblebug.viewData.modelOutputPath } )
 
 // keyTable
 const keyTableName = computed(() => tumblebug.viewData.keyTableName)
