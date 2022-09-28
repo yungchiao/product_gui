@@ -255,9 +255,96 @@ type SinkProgramTypeCom = {
   "CathayZoo-Teradata": typeof Teradata
 }
 
-type SinkItems = Required<Item>
+type OperationType = {
+  name: "Overwrite" | "Append"
+}
 
-type SinkTypeMap = {}
+export type SinkHive = WithVaildationErrors<{
+  databaseName: string,
+  operation: string,
+  operatorListActiveIndex: number,
+  tableName: string,
+  partition: string,
+  partitionSize: string,
+  dateCast: boolean,
+  timeCast: boolean,
+  decimalCast: boolean,
+}> & Item
+
+export type SinkCsv = WithVaildationErrors<{
+  path: string,
+  operation: string,
+  operatorListActiveIndex: number,
+  partitionSize: string,
+  header: boolean,
+  step: string,
+}> & Item
+
+export type SinkMySql = WithVaildationErrors<{
+  uri: string,
+  operation: string,
+  operatorListActiveIndex: number,
+  databaseName: string,
+  table: string,
+  userName: string,
+  password: string,
+}> & Item
+
+export type SinkOracle = WithVaildationErrors<{
+  uri: string,
+  operation: string,
+  operatorListActiveIndex: number,
+  databaseName: string,
+  table: string,
+  userName: string,
+  password: string,
+}> & Item
+
+export type SinkMongoDb = WithVaildationErrors<{
+  path: string,
+  operation: string
+  operatorListActiveIndex: number
+}> & Item
+
+export type SinkTeradata = WithVaildationErrors<{
+  uri: string,
+  operation: string,
+  databaseName: string,
+  table: string,
+  user: string,
+  password: string,
+  keepSchema: boolean
+  operatorListActiveIndex: number
+}> & Item
+
+export type SinkSftp = WithVaildationErrors<{
+  host: string,
+  operation: string,
+  sep: string,
+  localTempPath: string,
+  hdfsTempPath: string,
+  portNumber: string,
+  path: string,
+  user: string,
+  password: string,
+  header: boolean,
+  operatorListActiveIndex: number
+}> & Item
+
+type SinkItems = Required<Item> & Partial<
+  SinkHive & SinkCsv & SinkMySql & SinkOracle &
+  SinkMongoDb & SinkTeradata & SinkSftp
+>
+
+type SinkTypeMap = {
+  "Hive": SinkHive,
+  "CSV": SinkCsv,
+  "MySQL": SinkMySql,
+  "Oracle": SinkOracle,
+  "MongoDB": SinkMongoDb,
+  "Cathay Zoo - SFTP": SinkSftp,
+  "Cathay Zoo - Teradata": SinkTeradata
+}
 
 type SinkView = {
   sinkProgramTypes: Array<SinkProgramType>,
@@ -272,7 +359,8 @@ type SinkView = {
 
 type Mole = {
   tabList: Readonly<Array<string>>,
-  operatorList: Readonly<Array<FilterOperator>>,
+  transformOperatorList: Readonly<Array<FilterOperator>>,
+  sinkOperatorList: Readonly<Array<OperationType>>
   aggregateList: Readonly<Array<FilterAggregate>>,
   stringCutTypeList: Readonly<Array<TrimerCutType>>,
   isItemCreatorOpen: boolean,
@@ -295,13 +383,17 @@ export const useMoleStore = defineStore('mole', {
       "Postwork<br /><選填>",
       "Export"
     ],
-    operatorList: [
+    transformOperatorList: [
       { name: "大於" },
       { name: "小於" },
       { name: "大於等於" },
       { name: "小於等於" },
       { name: "等於" },
       { name: "不等於" }
+    ],
+    sinkOperatorList: [
+      { name: "Overwrite" },
+      { name: "Append" }
     ],
     aggregateList: [
       { name: "sum" },
@@ -848,13 +940,282 @@ export const useMoleStore = defineStore('mole', {
         }
       },
       sinkObjectDefaults: {
-        "Hive": {},
-        "CSV": {},
-        "MongoDB": {},
-        "MySQL": {},
-        "Oracle": {},
-        "Cathay Zoo - SFTP": {},
-        "Cathay Zoo - Teradata": {}
+        "Hive": {
+          id: "",
+          kind: "",
+          name: "",
+          databaseName: "",
+          operation: "",
+          operatorListActiveIndex: 0,
+          tableName: "",
+          partition: "",
+          partitionSize: "",
+          dateCast: false,
+          timeCast: false,
+          decimalCast: false,
+          errors: {
+            databaseName: {
+              isError: false,
+              errorRes: ""
+            },
+            operation: {
+              isError: false,
+              errorRes: ""
+            },
+            tableName: {
+              isError: false,
+              errorRes: ""
+            },
+            partition: {
+              isError: false,
+              errorRes: ""
+            },
+            partitionSize: {
+              isError: false,
+              errorRes: ""
+            },
+            dateCast: {
+              isError: false,
+              errorRes: ""
+            },
+            timeCast: {
+              isError: false,
+              errorRes: ""
+            },
+            decimalCast: {
+              isError: false,
+              errorRes: ""
+            },
+          }
+        },
+        "CSV": {
+          id: "",
+          kind: "",
+          name: "",
+          path: "",
+          operation: "",
+          operatorListActiveIndex: 0,
+          partitionSize: "",
+          header: false,
+          step: "",
+          errors: {
+            path: {
+              isError: false,
+              errorRes: ""
+            },
+            operation: {
+              isError: false,
+              errorRes: ""
+            },
+            partitionSize: {
+              isError: false,
+              errorRes: ""
+            },
+            header: {
+              isError: false,
+              errorRes: ""
+            },
+            step: {
+              isError: false,
+              errorRes: ""
+            },
+          }
+        },
+        "MongoDB": {
+          id: "",
+          kind: "",
+          name: "",
+          path: "",
+          operation: "",
+          operatorListActiveIndex: 0,
+          errors: {
+            path: {
+              isError: false,
+              errorRes: ""
+            },
+            operation: {
+              isError: false,
+              errorRes: ""
+            }
+          }
+        },
+        "MySQL": {
+          id: "",
+          kind: "",
+          name: "",
+          uri: "",
+          operation: "",
+          operatorListActiveIndex: 0,
+          databaseName: "",
+          table: "",
+          userName: "",
+          password: "",
+          errors: {
+            uri: {
+              isError: false,
+              errorRes: ""
+            },
+            operation: {
+              isError: false,
+              errorRes: ""
+            },
+            databaseName: {
+              isError: false,
+              errorRes: ""
+            },
+            table: {
+              isError: false,
+              errorRes: ""
+            },
+            userName: {
+              isError: false,
+              errorRes: ""
+            },
+            password: {
+              isError: false,
+              errorRes: ""
+            },
+          }
+        },
+        "Oracle": {
+          id: "",
+          kind: "",
+          name: "",
+          uri: "",
+          operation: "",
+          operatorListActiveIndex: 0,
+          databaseName: "",
+          table: "",
+          userName: "",
+          password: "",
+          errors: {
+            uri: {
+              isError: false,
+              errorRes: ""
+            },
+            operation: {
+              isError: false,
+              errorRes: ""
+            },
+            databaseName: {
+              isError: false,
+              errorRes: ""
+            },
+            table: {
+              isError: false,
+              errorRes: ""
+            },
+            userName: {
+              isError: false,
+              errorRes: ""
+            },
+            password: {
+              isError: false,
+              errorRes: ""
+            },
+          }
+        },
+        "Cathay Zoo - SFTP": {
+          id: "",
+          kind: "",
+          name: "",
+          host: "",
+          operation: "",
+          operatorListActiveIndex: 0,
+          sep: "",
+          localTempPath: "",
+          hdfsTempPath: "",
+          portNumber: "",
+          path: "",
+          user: "",
+          password: "",
+          header: false,
+          errors: {
+            host: {
+              isError: false,
+              errorRes: ""
+            },
+            operation: {
+              isError: false,
+              errorRes: ""
+            },
+            sep: {
+              isError: false,
+              errorRes: ""
+            },
+            localTempPath: {
+              isError: false,
+              errorRes: ""
+            },
+            hdfsTempPath: {
+              isError: false,
+              errorRes: ""
+            },
+            portNumber: {
+              isError: false,
+              errorRes: ""
+            },
+            path: {
+              isError: false,
+              errorRes: ""
+            },
+            user: {
+              isError: false,
+              errorRes: ""
+            },
+            password: {
+              isError: false,
+              errorRes: ""
+            },
+            header: {
+              isError: false,
+              errorRes: ""
+            }
+          }
+        },
+        "Cathay Zoo - Teradata": {
+          id: "",
+          kind: "",
+          name: "",
+          uri: "",
+          operation: "",
+          operatorListActiveIndex: 0,
+          databaseName: "",
+          table: "",
+          user: "",
+          password: "",
+          keepSchema: false,
+          errors: {
+            uri: {
+              isError: false,
+              errorRes: ""
+            },
+            operation: {
+              isError: false,
+              errorRes: ""
+            },
+            databaseName: {
+              isError: false,
+              errorRes: ""
+            },
+            table: {
+              isError: false,
+              errorRes: ""
+            },
+            user: {
+              isError: false,
+              errorRes: ""
+            },
+            password: {
+              isError: false,
+              errorRes: ""
+            },
+            keepSchema: {
+              isError: false,
+              errorRes: ""
+            }
+          }
+        }
       },
       sinkProgramTypeCom: markRaw({
         "Hive": Hive,
@@ -952,6 +1313,33 @@ export const useMoleStore = defineStore('mole', {
     setSftpHdfsTempPath(val: string) {
       this.sourceView.sftp.hdfsTempPath = val
     },
+    setHiveJdbcUri(val: string) {
+      this.sourceView.hiveJdbc.uri = val
+    },
+    setHiveJdbcUser(val: string) {
+      this.sourceView.hiveJdbc.user = val
+    },
+    setHiveJdbcPassword(val: string) {
+      this.sourceView.hiveJdbc.password = val
+    },
+    setHiveJdbcKerboeros(val: string) {
+      this.sourceView.hiveJdbc.kerboeros = val
+    },
+    setHiveJdbcQuery(val: string) {
+      this.sourceView.hiveJdbc.query = val
+    },
+    setHiveJdbcColumnName(val: string) {
+      this.sourceView.hiveJdbc.columnName = val
+    },
+    setHiveJdbcPartitionNumber(val: string) {
+      this.sourceView.hiveJdbc.partitionNumber = val
+    },
+    setHiveJdbcWhereClause(val: string) {
+      this.sourceView.hiveJdbc.whereClause = val
+    },
+    setHiveJdbcAllowColumnNull(val: boolean) {
+      this.sourceView.hiveJdbc.allowColumnNull = val
+    },
     setIsOpenItemCreator(val: boolean) {
       this.isItemCreatorOpen = val
     },
@@ -990,70 +1378,8 @@ export const useMoleStore = defineStore('mole', {
     deleteTransformProgramItemAt(target: number) {
       this.transformView.itemManager.removeItemAt(target)
 
-      this.setIsOpenItemCreator(false)
+      this.setIsOpenAlertPopup(false)
       this.setTransformCurActiveProgramItemIdx(-1)
-    },
-    setSinkName(val: string) {
-      this.sinkView.sinkName = val
-      const errors = getValidator("RequiredField").validate(this.sinkView.sinkName)
-      this.sinkView.errors.sinkName.isError = errors.length > 0
-      this.sinkView.errors.sinkName.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
-    },
-    setSinkKind(val: string) {
-      this.sinkView.sinkKind = val
-    },
-    setSinkCurActiveProgramItemIdx(val: number) {
-      this.sinkView.curActiveProgramItemIdx = val
-    },
-    addSinkProgramItem() {
-      for (const [key, value] of Object.entries(this.sinkView.sinkObjectDefaults)) {
-        if (key === this.sinkView.sinkKind) {
-          const item = {
-            id: `<${this.sinkView.sinkKind}> ${this.sinkView.sinkName}`,
-            kind: this.sinkView.sinkKind,
-            name: this.sinkView.sinkName
-          }
-
-          const newTarget = Object.assign({}, value, item)
-          this.sinkView.itemManager.addItemAt(newTarget);
-        }
-      }
-
-      this.setSinkCurActiveProgramItemIdx(this.getSinkCurProgramList.length - 1)
-      this.setSinkName("")
-    },
-    deleteSinkProgramItemAt(target: number) {
-      this.sinkView.itemManager.removeItemAt(target)
-
-      this.setIsOpenItemCreator(false)
-      this.setSinkCurActiveProgramItemIdx(-1)
-    },
-    setHiveJdbcUri(val: string) {
-      this.sourceView.hiveJdbc.uri = val
-    },
-    setHiveJdbcUser(val: string) {
-      this.sourceView.hiveJdbc.user = val
-    },
-    setHiveJdbcPassword(val: string) {
-      this.sourceView.hiveJdbc.password = val
-    },
-    setHiveJdbcKerboeros(val: string) {
-      this.sourceView.hiveJdbc.kerboeros = val
-    },
-    setHiveJdbcQuery(val: string) {
-      this.sourceView.hiveJdbc.query = val
-    },
-    setHiveJdbcColumnName(val: string) {
-      this.sourceView.hiveJdbc.columnName = val
-    },
-    setHiveJdbcPartitionNumber(val: string) {
-      this.sourceView.hiveJdbc.partitionNumber = val
-    },
-    setHiveJdbcWhereClause(val: string) {
-      this.sourceView.hiveJdbc.whereClause = val
-    },
-    setHiveJdbcAllowColumnNull(val: boolean) {
-      this.sourceView.hiveJdbc.allowColumnNull = val
     },
     setComplexConvertFieldName(val: string) {
       this.getTransformCurTargetItem.fieldName = val
@@ -1141,6 +1467,201 @@ export const useMoleStore = defineStore('mole', {
     },
     setExpressionTransformerOperation(val: string) {
       this.getTransformCurTargetItem.operation = val
+    },
+    setSinkName(val: string) {
+      this.sinkView.sinkName = val
+      const errors = getValidator("RequiredField").validate(this.sinkView.sinkName)
+      this.sinkView.errors.sinkName.isError = errors.length > 0
+      this.sinkView.errors.sinkName.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+    },
+    setSinkKind(val: { name: string, index: number }) {
+      this.sinkView.sinkKind = val.name
+    },
+    setSinkCurActiveProgramItemIdx(val: number) {
+      this.sinkView.curActiveProgramItemIdx = val
+    },
+    addSinkProgramItem() {
+      for (const [key, value] of Object.entries(this.sinkView.sinkObjectDefaults)) {
+        if (key === this.sinkView.sinkKind) {
+          const item = {
+            id: `<${this.sinkView.sinkKind}> ${this.sinkView.sinkName}`,
+            kind: this.sinkView.sinkKind,
+            name: this.sinkView.sinkName
+          }
+
+          const newTarget = Object.assign({}, value, item)
+          this.sinkView.itemManager.addItemAt(newTarget);
+        }
+      }
+
+      this.setSinkCurActiveProgramItemIdx(this.getSinkCurProgramList.length - 1)
+      this.setSinkName("")
+    },
+    deleteSinkProgramItemAt(target: number) {
+      this.sinkView.itemManager.removeItemAt(target)
+
+      this.setIsOpenAlertPopup(false)
+      this.setSinkCurActiveProgramItemIdx(-1)
+    },
+    setSinkHiveDatabase(val: string) {
+      this.getSinkCurTargetItem.databaseName = val
+    },
+    setSinkHiveOperation(val: { name: string, index: number }) {
+      this.setSinkHiveOperationListActiveIndex(val.index)
+      this.getSinkCurTargetItem.operation = val.name
+    },
+    setSinkHiveOperationListActiveIndex(val: number) {
+      this.getSinkCurTargetItem.operatorListActiveIndex = val
+    },
+    setSinkHiveTableName(val: string) {
+      this.getSinkCurTargetItem.tableName = val
+    },
+    setSinkHivePartition(val: string) {
+      this.getSinkCurTargetItem.partition = val
+    },
+    setSinkHivePartitionSize(val: string) {
+      this.getSinkCurTargetItem.partitionSize = val
+    },
+    setSinkHiveDateCast(val: boolean) {
+      this.getSinkCurTargetItem.dateCast = val
+    },
+    setSinkHiveTimeCast(val: boolean) {
+      this.getSinkCurTargetItem.timeCast = val
+    },
+    setSinkHiveDecimalCast(val: boolean) {
+      this.getSinkCurTargetItem.decimalCast = val
+    },
+    setSinkCsvPath(val: string) {
+      this.getSinkCurTargetItem.path = val
+    },
+    setSinkCsvOperation(val: { name: string, index: number }) {
+      this.setSinkCsvOperationListActiveIndex(val.index)
+      this.getSinkCurTargetItem.operation = val.name
+    },
+    setSinkCsvOperationListActiveIndex(val: number) {
+      this.getSinkCurTargetItem.operatorListActiveIndex = val
+    },
+    setSinkCsvPartitionSize(val: string) {
+      this.getSinkCurTargetItem.partitionSize = val
+    },
+    setSinkCsvHeader(val: boolean) {
+      this.getSinkCurTargetItem.header = val
+    },
+    setSinkCsvStep(val: string) {
+      this.getSinkCurTargetItem.step = val
+    },
+    setSinkMySqlUri(val: string) {
+      this.getSinkCurTargetItem.uri = val
+    },
+    setSinkMySqlOperation(val: { name: string, index: number }) {
+      this.setSinkSinkMySqlOperationListActiveIndex(val.index)
+      this.getSinkCurTargetItem.operation = val.name
+    },
+    setSinkSinkMySqlOperationListActiveIndex(val: number) {
+      this.getSinkCurTargetItem.operatorListActiveIndex = val
+    },
+    setSinkMySqlDatabaseName(val: string) {
+      this.getSinkCurTargetItem.databaseName = val
+    },
+    setSinkMySqlTable(val: string) {
+      this.getSinkCurTargetItem.table = val
+    },
+    setSinkMySqlUserName(val: string) {
+      this.getSinkCurTargetItem.userName = val
+    },
+    setSinkMySqlPassword(val: string) {
+      this.getSinkCurTargetItem.password = val
+    },
+    setSinkOracleUri(val: string) {
+      this.getSinkCurTargetItem.uri = val
+    },
+    setSinkOracleOperation(val: { name: string, index: number }) {
+      this.setSinkOracleOperationListActiveIndex(val.index)
+      this.getSinkCurTargetItem.operation = val.name
+    },
+    setSinkOracleOperationListActiveIndex(val: number) {
+      this.getSinkCurTargetItem.operatorListActiveIndex = val
+    },
+    setSinkOracleDatabaseName(val: string) {
+      this.getSinkCurTargetItem.databaseName = val
+    },
+    setSinkOracleTable(val: string) {
+      this.getSinkCurTargetItem.table = val
+    },
+    setSinkOracleUserName(val: string) {
+      this.getSinkCurTargetItem.userName = val
+    },
+    setSinkOraclePassword(val: string) {
+      this.getSinkCurTargetItem.password = val
+    },
+    setSinkMongoDbPath(val: string) {
+      this.getSinkCurTargetItem.path = val
+    },
+    setSinkMongoDbOperation(val: { name: string, index: number }) {
+      this.setSinkMongoDbOperationListActiveIndex(val.index)
+      this.getSinkCurTargetItem.operation = val.name
+    },
+    setSinkMongoDbOperationListActiveIndex(val: number) {
+      this.getSinkCurTargetItem.operatorListActiveIndex = val
+    },
+    setSinkTeradataUri(val: string) {
+      this.getSinkCurTargetItem.uri = val
+    },
+    setSinkTeradataOperation(val: { name: string, index: number }) {
+      this.setSinkTeradataOperationListActiveIndex(val.index)
+      this.getSinkCurTargetItem.operation = val.name
+    },
+    setSinkTeradataOperationListActiveIndex(val: number) {
+      this.getSinkCurTargetItem.operatorListActiveIndex = val
+    },
+    setSinkTeradataDatabaseName(val: string) {
+      this.getSinkCurTargetItem.databaseName = val
+    },
+    setSinkTeradataTable(val: string) {
+      this.getSinkCurTargetItem.table = val
+    },
+    setSinkTeradataUserName(val: string) {
+      this.getSinkCurTargetItem.user = val
+    },
+    setSinkTeradataPassword(val: string) {
+      this.getSinkCurTargetItem.password = val
+    },
+    setSinkTeradataKeepSchema(val: boolean) {
+      this.getSinkCurTargetItem.keepSchema = val
+    },
+    setSinkSftpHost(val: string) {
+      this.getSinkCurTargetItem.host = val
+    },
+    setSinkSftpOperation(val: { name: string, index: number }) {
+      this.setSinkSftpOperationListActiveIndex(val.index)
+      this.getSinkCurTargetItem.operation = val.name
+    },
+    setSinkSftpOperationListActiveIndex(val: number) {
+      this.getSinkCurTargetItem.operatorListActiveIndex = val
+    },
+    setSinkSftpSep(val: string) {
+      this.getSinkCurTargetItem.sep = val
+    },
+    setSinkSftpLocalTempPath(val: string) {
+      this.getSinkCurTargetItem.localTempPath = val
+    },
+    setSinkSftpHdfsTempPath(val: string) {
+      this.getSinkCurTargetItem.hdfsTempPath = val
+    },
+    setSinkSftpPortNumber(val: string) {
+      this.getSinkCurTargetItem.portNumber = val
+    },
+    setSinkSftpPath(val: string) {
+      this.getSinkCurTargetItem.path = val
+    },
+    setSinkSftpUser(val: string) {
+      this.getSinkCurTargetItem.user = val
+    },
+    setSinkSftpPassword(val: string) {
+      this.getSinkCurTargetItem.password = val
+    },
+    setSinkSftpHeader(val: boolean) {
+      this.getSinkCurTargetItem.header = val
     },
     async uploadUserFile(files: any): Promise<boolean> {
       return false
