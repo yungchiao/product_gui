@@ -12,7 +12,7 @@
 
 # ====================== tumblebug config ======================
 
-from tumblebug.feature_selection import FeatureSelectionModel, FeatureSelectionRunner
+from tumblebug.feature_selection import FeatureSelectionModel, FeatureSelectionRunner, models
 from tumblebug.feature_selection.config import (
     AlgorithmConfig,
     FeatureSelectionRunnerConfig,
@@ -74,27 +74,34 @@ custom_spark_conf={
     "spark.dynamicAllocation.enabled": {{spark_env_resource_dynamical_allocation}},
     "spark.dynamicAllocation.maxExecutors" : "{{ spark_env_num_executors }}"
 }
+
 runner = FeatureSelectionRunner(feature_selection_config=feature_selection_runner_config, spark_config=custom_spark_conf)
 
 # execute
 feature_selection_model = runner.fit()
 
-# print the result (test only)
-feature_selection_model.tb_complete_result.dict()
+
+# 2. 儲存特徵篩選結果
+models.save(model=feature_selection_model, output_path="{{ model_output_path }}")
+
+# or 在當前路徑自動建立儲存結果目錄
+# models.save(model=feature_selection_model)
+
+# 3. 讀取特徵篩選結果
+feature_selection_model = models.load(model_dir_path="{{ model_output_path }}")
+
+# (TEST ONLY) print the result 
+# feature_selection_model.tb_complete_result.dict()
 
 # ====================== key table config ======================
-from tumblebug.feature_selection.config import KeyTableConfig
+# from tumblebug.feature_selection.config import KeyTableConfig
 from tumblebug.feature_selection.constants import FCBFLevel
 
-key_table_config = KeyTableConfig(
-    full_table_name="{{ key_table_full_table_name }}", target_id_column_names={{ key_table_target_id_column_names }}, time_column_name="{{ key_table_time_column_name }}"
-)
+features_df = feature_selection_model.transfrom(key_table_name="{{ key_table_full_table_name }}", level=FCBFLevel.FIRST, n=30)
 
-# FCBFLevel.FIRST = "first"
-df = feature_selection_model.transform(key_table_config, level=FCBFLevel.FIRST)
 
-# print the result (test only)
-df.show()
+# (TEST ONLY) print the result
+# features_df.show()
 
 
 # ================= end of geneated code =================

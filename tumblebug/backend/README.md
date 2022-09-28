@@ -58,6 +58,13 @@ DEPLOYMENT_MODE=standalone \
 
 - 啟動 server 時，`gunicorn`拋出找不到 module - `ModuleNotFound` 錯誤: 用 python module 命令 --- `python3 -m gunicorn` 的方式啟動
 
+## Windows
+
+需要安裝 `waitress`
+
+啟動
+`waitress-serve --host 127.0.0.1 --port 4400 tb_entrypoint:app`
+
 
 ### 測試
 
