@@ -19,6 +19,7 @@
       @focus="isFocus = true"
       @input="emitResult"
       :placeholder="placeholder"
+      :spellcheck="isSpellcheckEnabled"
     >
   </div>
   <div class="text-alert text-xs mt-0.5" v-if="isError">
@@ -51,6 +52,10 @@ const props = defineProps({
   isEnabled: {
     type: Boolean,
     default: true
+  },
+  isSpellcheckEnabled:{  // 因為我們輸入的文字大多是系統設定，不應限制文法 -  https://gitlab.com/cathay-lab-ui-team/product-gui/-/issues/194 
+    type: Boolean,
+    default: false
   }
 })
 

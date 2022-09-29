@@ -16,6 +16,7 @@
       @focus="isFocus = true"
       @input="emitResult"
       :placeholder="placeholder"
+      :spellcheck="isSpellcheckEnabled"
     ></textarea>
   </div>
 
@@ -49,6 +50,10 @@ const props = defineProps({
   isEnabled: {
     type: Boolean,
     default: true
+  },
+  isSpellcheckEnabled:{
+    type: Boolean,
+    default: false // 因為我們輸入的文字大多是系統設定，不應限制文法 -  https://gitlab.com/cathay-lab-ui-team/product-gui/-/issues/194 
   }
 })
 const emits = defineEmits(["valueCommit", "changed", "isError"])
