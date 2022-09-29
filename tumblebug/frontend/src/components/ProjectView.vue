@@ -7,18 +7,21 @@
         <p class="font-normal	text-sm text-gray-500">歡迎使用 Tumblebug UI! 透過 UI 可以輕鬆直覺地產生程式碼，供您下載/貼上，省下您撰寫程式碼的時間</p>
       </div>
       <div class="w-full relative pr-4 mb-4">
-        <p class="font-normal text-gray-700 text-sm pb-1"><Required/> 您的專案名稱</p>
+        <p class="font-bold text-gray-700 text-l pb-1">
+          <Required /> 您的專案名稱
+        </p>
 
         <input type="text" v-model="tumblebug.projectName" @input="onNameChange"
-          class="max-w-lg pl-2 h-10 outline-none border border-gray-400 text-left w-full focus:ring-product-500 focus:border-product-500 sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+          class="max-w-lg pl-2 h-10 outline-none border border-2 border-gray-400 
+          text-left w-full focus:ring-product-500 focus:border-product-500 sm:max-w-xs sm:text-l border-gray-300 rounded-md"
           :class="{ 'border-red-500': tumblebug.errors.projectName.isError }" placeholder="專案名稱" />
         <div class="text-alert text-xs mt-0.5" v-if="tumblebug.errors.projectName.isError">
           <p class="w-full">此欄位必填。請輸入英文、中文、數字、底線符號(_)、連結符號(-)，長度限制3~100</p>
         </div>
 
       </div>
-      <div class="">
-        <p class="font-normal text-gray-700 text-sm pb-1">上傳之前建立的 Python 原始碼</p>
+      <div class="pt-8">
+        <p class="font-normal text-gray-700 text-sm pb-1">或上傳之前建立的 Python 原始碼 (*.py)</p>
 
 
         <div class="mt-1">
@@ -54,13 +57,12 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted } from 'vue';
 
-import { useTumblebugStore } from '../store';
-import { PhotographIcon } from '@heroicons/vue/outline'
-import { SingleFileUpload } from '../../../../common/frontend/src/components'
-import { computed, ref } from '@vue/reactivity';
+import { PhotographIcon } from '@heroicons/vue/outline';
+import { ref } from '@vue/reactivity';
+import { SingleFileUpload } from '../../../../common/frontend/src/components';
 import LoadingIndicator from '../../../../common/frontend/src/components/LoadingIndicator.vue';
+import { useTumblebugStore } from '../store';
 import Required from './Required.vue';
 
 const tumblebug = useTumblebugStore()
@@ -93,8 +95,7 @@ const onFileInput = async (newFile: any, oldFile: any) => {
 
   if (newFile) {
     isUploading.value = true;
-    await tumblebug.uploadUserFile([newFile]);
-    isUploading.value = false;
+    await handleFileUpload(newFile);
     isUploading.value = false;
 
   }
@@ -104,6 +105,22 @@ const onFileInput = async (newFile: any, oldFile: any) => {
 
 const onFileFilter = () => {
 
+}
+
+const handleFileUpload = async (fd: unknown) => {
+  try {
+
+    tumblebug.displayNotification(false);
+    const isOK = await tumblebug.uploadUserFile(fd);
+    if (isOK) {
+      tumblebug.displayNotification(true, "normal", "檔案已經成功載入", true, 3000);
+    } else {
+      tumblebug.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true, 5000)
+    }
+
+  } catch (e: any) {
+    tumblebug.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true)
+  }
 }
 
 
@@ -136,20 +153,7 @@ const onDrop = async (e: Event) => {
     if (files.length > 1) {
       console.warn("We only accpet only file. Only the first file will upload.");
     }
-    try{
-
-      const isOK = await tumblebug.uploadUserFile(fd);
-      if(isOK){
-        
-      }else{
-
-      }
-
-    }catch(e:any){
-
-    }
-
-    
+    await handleFileUpload(fd);
   }
 
   isUploading.value = false;
@@ -160,4 +164,5 @@ const onDrop = async (e: Event) => {
 </script>
 
 <style scoped>
+
 </style>
