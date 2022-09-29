@@ -118,6 +118,6 @@ watch(curActiveProgramItemIdx, (newNum, oldNum) => {
   if (newNum !== oldNum && newNum !== -1) {
     alertPopupDescription.value = `即將要刪除 ${getCurDeleteTarget.value}`
   }
-})
+}, { immediate: true })
 
 </script>

@@ -26,6 +26,17 @@ import {
   Teradata
 } from '../components/sinkType'
 
+import {
+  AllowRange,
+  AllowValues,
+  DisallowValues,
+  IOCount,
+  StringVerifier,
+  TimerVerifier,
+  Unique,
+  ValueVerifier
+} from '../components/checkerType'
+
 import ItemManager from '../components/common/ItemManager'
 
 type StartView = WithVaildationErrors<{
@@ -127,7 +138,6 @@ type FilterAggregate = {
 type TrimerCutType = {
   name: "All" | "Right" | "Left"
 }
-
 
 export type TransformComplexConvert = WithVaildationErrors<{
   fieldName: string,
@@ -357,6 +367,50 @@ type SinkView = {
   errors: { sinkName: ErrorDetail }
 }
 
+type CheckerProgramType = {
+  name:
+    "IOCount" | "Value Verifier" |
+    "Allow Values" | "Disallow Values" |
+    "Unique" | "Allow Range" |
+    "Timer Verifier" | "String Verifier"
+}
+
+type CheckerProgramTypeCom = {
+  "AllowRange": typeof AllowRange,
+  "AllowValues": typeof AllowValues,
+  "DisallowValues": typeof DisallowValues,
+  "IOCount": typeof IOCount,
+  "StringVerifier": typeof StringVerifier,
+  "TimerVerifier": typeof TimerVerifier,
+  "Unique": typeof Unique,
+  "ValueVerifier": typeof ValueVerifier
+}
+
+type CheckerItems = Required<Item>
+type CheckerTypeMap = {}
+
+type CheckerViewCommon = {
+  checkerProgramTypes: Array<CheckerProgramType>,
+  checkerProgramTypeCom: CheckerProgramTypeCom,
+  checkerObjectDefaults: CheckerTypeMap
+}
+
+type TransformCheckerView = {
+  itemManager: ItemManager<CheckerItems>,
+  curActiveProgramItemIdx: number,
+  checkerName: string,
+  checkerKind: string,
+  errors: { checkerName: ErrorDetail }
+}
+
+type SinkCheckerView = {
+  itemManager: ItemManager<CheckerItems>,
+  curActiveProgramItemIdx: number,
+  checkerName: string,
+  checkerKind: string,
+  errors: { checkerName: ErrorDetail }
+}
+
 type Mole = {
   tabList: Readonly<Array<string>>,
   transformOperatorList: Readonly<Array<FilterOperator>>,
@@ -368,7 +422,10 @@ type Mole = {
   startView: StartView,
   sourceView: SourceView,
   transformView: TransformView,
-  sinkView: SinkView
+  sinkView: SinkView,
+  transformCheckerView: TransformCheckerView,
+  sinkCheckerView: SinkCheckerView,
+  checkerViewCommon: CheckerViewCommon
 }
 
 export const useMoleStore = defineStore('mole', {
@@ -376,9 +433,9 @@ export const useMoleStore = defineStore('mole', {
     tabList: [
       "Start",
       "Source",
-      "Source Checker<br /><選填>",
-      "Transform",
       "Transform Checker<br /><選填>",
+      "Transform",
+      "Sink Checker<br /><選填>",
       "Sink",
       "Postwork<br /><選填>",
       "Export"
@@ -1226,6 +1283,62 @@ export const useMoleStore = defineStore('mole', {
         "CathayZoo-SFTP": SFTP,
         "CathayZoo-Teradata": Teradata
       })
+    },
+    checkerViewCommon: {
+      checkerObjectDefaults: {
+        "IOCount": {},
+        "Value Verifier": {},
+        "Allow Values": {},
+        "Disallow Values": {},
+        "Unique": {},
+        "Allow Range": {},
+        "Timer Verifier": {},
+        "String Verifier": {}
+      },
+      checkerProgramTypes: [
+        { name: "IOCount" },
+        { name: "Value Verifier"},
+        { name: "Allow Values" },
+        { name: "Disallow Values" },
+        { name: "Unique"},
+        { name: "Allow Range"},
+        { name: "Timer Verifier" },
+        { name: "String Verifier" }
+      ],
+      checkerProgramTypeCom: markRaw({
+        "AllowRange": AllowRange,
+        "AllowValues": AllowValues,
+        "DisallowValues": DisallowValues,
+        "IOCount": IOCount,
+        "StringVerifier": StringVerifier,
+        "TimerVerifier": TimerVerifier,
+        "Unique": Unique,
+        "ValueVerifier": ValueVerifier
+      })
+    },
+    transformCheckerView: {
+      checkerName: "",
+      checkerKind: "",
+      curActiveProgramItemIdx: -1,
+      itemManager: new ItemManager([]),
+      errors: {
+        checkerName: {
+          isError: false,
+          errorRes: ""
+        }
+      }
+    },
+    sinkCheckerView: {
+      checkerName: "",
+      checkerKind: "",
+      curActiveProgramItemIdx: -1,
+      itemManager: new ItemManager([]),
+      errors: {
+        checkerName: {
+          isError: false,
+          errorRes: ""
+        }
+      }
     }
   }),
   actions: {
@@ -1663,6 +1776,76 @@ export const useMoleStore = defineStore('mole', {
     setSinkSftpHeader(val: boolean) {
       this.getSinkCurTargetItem.header = val
     },
+    setTransformCheckerName(val: string) {
+      this.transformCheckerView.checkerName = val
+      const errors = getValidator("RequiredField").validate(this.transformCheckerView.checkerName)
+      this.transformCheckerView.errors.checkerName.isError = errors.length > 0
+      this.transformCheckerView.errors.checkerName.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+    },
+    setTransformCheckerKind(val: { name: string, index: number }) {
+      this.transformCheckerView.checkerKind = val.name
+    },
+    setTransformCheckerCurActiveProgramItemIdx(val: number) {
+      this.transformCheckerView.curActiveProgramItemIdx = val
+    },
+    addTransformCheckerProgramItem() {
+      for (const [key, value] of Object.entries(this.checkerViewCommon.checkerObjectDefaults)) {
+        if (key === this.transformCheckerView.checkerKind) {
+          const item = {
+            id: `<${this.transformCheckerView.checkerKind}> ${this.transformCheckerView.checkerName}`,
+            kind: this.transformCheckerView.checkerKind,
+            name: this.transformCheckerView.checkerName
+          }
+
+          const newTarget = Object.assign({}, value, item)
+          this.transformCheckerView.itemManager.addItemAt(newTarget);
+        }
+      }
+
+      this.setTransformCheckerCurActiveProgramItemIdx(this.getTransformCheckerCurProgramList.length - 1)
+      this.setTransformCheckerName("")
+    },
+    deleteTransformCheckerProgramItemAt(target: number) {
+      this.transformCheckerView.itemManager.removeItemAt(target)
+
+      this.setIsOpenAlertPopup(false)
+      this.setTransformCheckerCurActiveProgramItemIdx(-1)
+    },
+    setSinkCheckerName(val: string) {
+      this.sinkCheckerView.checkerName = val
+      const errors = getValidator("RequiredField").validate(this.sinkCheckerView.checkerName)
+      this.sinkCheckerView.errors.checkerName.isError = errors.length > 0
+      this.sinkCheckerView.errors.checkerName.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+    },
+    setSinkCheckerKind(val: { name: string, index: number }) {
+      this.sinkCheckerView.checkerKind = val.name
+    },
+    setSinkCheckerCurActiveProgramItemIdx(val: number) {
+      this.sinkCheckerView.curActiveProgramItemIdx = val
+    },
+    addSinkCheckerProgramItem() {
+      for (const [key, value] of Object.entries(this.checkerViewCommon.checkerObjectDefaults)) {
+        if (key === this.sinkCheckerView.checkerKind) {
+          const item = {
+            id: `<${this.sinkCheckerView.checkerKind}> ${this.sinkCheckerView.checkerName}`,
+            kind: this.sinkCheckerView.checkerKind,
+            name: this.sinkCheckerView.checkerName
+          }
+
+          const newTarget = Object.assign({}, value, item)
+          this.sinkCheckerView.itemManager.addItemAt(newTarget);
+        }
+      }
+
+      this.setSinkCheckerCurActiveProgramItemIdx(this.getSinkCheckerCurProgramList.length - 1)
+      this.setSinkCheckerName("")
+    },
+    deleteSinkCheckerProgramItemAt(target: number) {
+      this.sinkCheckerView.itemManager.removeItemAt(target)
+
+      this.setIsOpenAlertPopup(false)
+      this.setSinkCheckerCurActiveProgramItemIdx(-1)
+    },
     async uploadUserFile(files: any): Promise<boolean> {
       return false
       // try {
@@ -1701,7 +1884,8 @@ export const useMoleStore = defineStore('mole', {
     },
     getTransformTypeCom(): any {
       for (const [key, value] of Object.entries(this.transformView.transformProgramTypeCom)) {
-        if (key === this.getTransformCurTypeComName) return value
+        if (key === this.getTransformCurTypeComName)
+          return value
       }
     },
     getTransformCurTargetItem(): TransformItems {
@@ -1722,7 +1906,8 @@ export const useMoleStore = defineStore('mole', {
     },
     getSinkTypeCom(): any {
       for (const [key, value] of Object.entries(this.sinkView.sinkProgramTypeCom)) {
-        if (key === this.getSinkCurTypeComName) return value
+        if (key === this.getSinkCurTypeComName)
+          return value
       }
     },
     getSinkCurTargetItem(): SinkItems {
@@ -1730,6 +1915,50 @@ export const useMoleStore = defineStore('mole', {
     },
     getSinkCurProgramList(): Array<SinkItems> {
       return this.sinkView.itemManager?.items as Array<SinkItems>
-    }
+    },
+    // transformChecker
+    hasSelectedTransformCheckerProgramItem(): boolean {
+      return this.getTransformCheckerCurProgramList.length > 0 && this.transformCheckerView.curActiveProgramItemIdx !== -1
+    },
+    getTransformCheckerCurTypeComName(): string {
+      if (this.getTransformCheckerCurProgramList.length < 1)
+        return ""
+
+      return this.getTransformCheckerCurTargetItem?.kind.split(" ").join("")
+    },
+    getTransformCheckerTypeCom(): any {
+      for (const [key, value] of Object.entries(this.checkerViewCommon.checkerProgramTypeCom)) {
+        if (key === this.getTransformCheckerCurTypeComName)
+          return value
+      }
+    },
+    getTransformCheckerCurTargetItem(): CheckerItems {
+      return this.transformCheckerView.itemManager.getItemAt(this.transformCheckerView.curActiveProgramItemIdx) as CheckerItems
+    },
+    getTransformCheckerCurProgramList(): Array<CheckerItems> {
+      return this.transformCheckerView.itemManager?.items as Array<CheckerItems>
+    },
+    // sinkChecker
+    hasSelectedSinkCheckerProgramItem(): boolean {
+      return this.getSinkCheckerCurProgramList.length > 0 && this.sinkCheckerView.curActiveProgramItemIdx !== -1
+    },
+    getSinkCheckerCurTypeComName(): string {
+      if (this.getSinkCheckerCurProgramList.length < 1)
+        return ""
+
+      return this.getSinkCheckerCurTargetItem?.kind.split(" ").join("")
+    },
+    getSinkCheckerTypeCom(): any {
+      for (const [key, value] of Object.entries(this.checkerViewCommon.checkerProgramTypeCom)) {
+        if (key === this.getSinkCheckerCurTypeComName)
+          return value
+      }
+    },
+    getSinkCheckerCurTargetItem(): CheckerItems {
+      return this.sinkCheckerView.itemManager.getItemAt(this.sinkCheckerView.curActiveProgramItemIdx) as CheckerItems
+    },
+    getSinkCheckerCurProgramList(): Array<CheckerItems> {
+      return this.sinkCheckerView.itemManager?.items as Array<CheckerItems>
+    },
   }
 })
