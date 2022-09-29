@@ -123,20 +123,31 @@ class LabelFieldNameValidator implements Validator {
   }
 }
 
-class DatabaseNameValidator implements Validator {
+class DatabaseNameSearchValidator implements Validator {
   public validate(val: any): Array<ErrorDetail> {
     const verifyPattern1 = /^(([a-z0-9_#$]+(\.?)[a-z0-9_#$]+( *,)|(,* ))*)([a-z0-9_#$]+(\.?)[a-z0-9_#$]+)$/gi
     const hasError = !verifyPattern1.test(val)
     const len = val.length
 
     if (hasError && len > 0) {
-      return [{ isError: true, errorRes: "資料庫名稱不合理" }];
+      return [{ isError: true, errorRes: "搜尋資料庫名稱不合理" }];
     }
     return PASS();
   }
 }
 
+class DatabaseNameOutputValidator implements Validator {
+  public validate(val: any): Array<ErrorDetail> {
+    const verifyPattern1 = /^([a-z0-9_#$]+)$/gi
+    const hasError = !verifyPattern1.test(val)
+    const len = val.length
 
+    if (hasError && len > 0) {
+      return [{ isError: true, errorRes: "輸出資料庫名稱不合理" }];
+    }
+    return PASS();
+  }
+}
 
 class TableListValidator implements Validator {
   public validate(val: any): Array<ErrorDetail> {
@@ -364,8 +375,9 @@ const getValidator = (name: string, args: any = null): Validator => {
     case "LabelFieldName":
       return new LabelFieldNameValidator()
     case "FeatureDatabase":
+      return new DatabaseNameSearchValidator()
     case "DatabaseName":
-      return new DatabaseNameValidator()
+      return new DatabaseNameOutputValidator()
     case "FeatureIncluded":
     case "FeatureExcluded":
     case "ReferenceTables":
