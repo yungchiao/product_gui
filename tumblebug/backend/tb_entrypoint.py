@@ -17,9 +17,9 @@ config.local_template_folder = os.path.join(
 
 app = create_tb_app(config=config)
 
-
-@app.route("/", defaults={"path": ""})
-@app.route("/<path:path>")
+@app.route("/", defaults={'path': ""})
+@app.route("/main/<path:path>")  # workaround  - https://gitlab.com/cathay-lab-ui-team/product-gui/-/issues/137
+@app.route("/login/<path:path>") # workaround - due to the routes defined from base_app. the catch_all not work for every path.
 def catch_all(path):
     """For SPA, we'll route all path to static website.
     See: https://flask.palletsprojects.com/en/2.1.x/patterns/singlepageapplications/
