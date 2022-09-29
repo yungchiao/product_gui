@@ -847,7 +847,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
           spark_env_num_executors: this.viewData.sparkExecutors,
           spark_env_master_url: this.viewData.sparkMasterUrl,
           profiling_use_profile_table: this.viewData.profilingIsEnabled,
-          profiling_reference_profile_tables: "",
+          profiling_reference_profile_tables: this.viewData.profilingRefTables,
           profiling_table_prefix: this.viewData.profilingTablePrefix,
           profiling_collect_new_profiles: this.viewData.profilingIsCollectinNewProfiles,
           profiling_output_profile_db: this.viewData.profilingOutputDbName,
