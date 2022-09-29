@@ -243,10 +243,10 @@ const alertPopupTitle = ref<string>("")
 const alertPopupDescription = ref<string>("")
 
 const alertPopupConfirm = (val: string) => {
-  if (val === 'confirm') isOpenAlertPopup.value = false
+  isOpenAlertPopup.value = false
 }
 const alertPopupCancel = (val: string) => {
-  if (val === 'cancel') isOpenAlertPopup.value = false
+  isOpenAlertPopup.value = false
 }
 
 watch(getGenerateFailRes, (val) => {
