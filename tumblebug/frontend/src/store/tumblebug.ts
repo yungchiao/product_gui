@@ -5,6 +5,8 @@ import { useRouter, Router } from 'vue-router'
 import getValidator, { type NumberRange } from '../../../../common/frontend/src/validator'
 import { type ErrorDetail } from '../../../../common/frontend/src/validator';
 
+let _notificationCloseTimeoutId:number = NaN;
+
 type ViewData = {
   // spark
   sparkDynamicalAllocation: boolean,
@@ -110,7 +112,10 @@ type Tumblebug = {
   viewData: ViewData,
   errors: Errors,
   isBackwardEnabled: boolean,
-  isForwardEnabled: boolean
+  isForwardEnabled: boolean,
+  isNotificationVisible: boolean,
+  notificationMessage: string,
+  notificationType: "normal" | "alert"
 }
 
 export const useTumblebugStore = defineStore('tumblebug', {
@@ -320,7 +325,10 @@ export const useTumblebugStore = defineStore('tumblebug', {
     },
 
     isBackwardEnabled: true,
-    isForwardEnabled: true
+    isForwardEnabled: true,
+    isNotificationVisible: false,
+    notificationMessage: "",
+    notificationType: "normal"
   }),
 
   actions: {
@@ -880,6 +888,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
         console.log("error", e)
       }
     },
+
     async getDownloadFile(id: string) {
       try {
         const res = await axios.get(`v1/tumblebug/code_snippet/download/${id}`, {
@@ -914,7 +923,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
         const res = await axios.post(`v1/tumblebug/code_snippet/upload`, files, {
           headers: { 'Content-Type': 'multipart/form-data' },
           timeout: 120 * 1000
-        })
+        });
 
         if (res.data.result == 'ok') {
           console.log('OK. upload completed');
@@ -936,7 +945,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
     },
 
     /**
-     * 
+     * sets the display data from remote data
      * @param kv 
      */
     setAllViewData(kv: { [k: string]: any }): void {
@@ -1029,6 +1038,42 @@ export const useTumblebugStore = defineStore('tumblebug', {
       this.setSparkRamDriver(this.viewData.sparkRamDriver);
       this.setSparkRamExecutor(this.viewData.sparkRamExecutor);
 
+    },
+
+    /**
+     * 
+     * displays a  visual notification on the screen. it can close itself in a few seconds.
+     * 
+     * @param show 顯示還是隱藏
+     * @param type 訊息的類型
+     * @param messaeg 要顯示的訊息內文
+     * @param isAutoClose 是否要自動關閉訊息
+     * @param timeoutInMilliseconds 如果要自動關閉, 等待的時間長度 (milliseconds)
+     * 
+     */
+    displayNotification(show:boolean, type: "normal" | "alert" = "normal",
+      message:string = "", isAutoClose:boolean = false, timeoutInMilliseconds:number = 10000 ):void{
+      if(this.isNotificationVisible == show){
+        return;
+      }
+
+      if(!show && !isNaN(_notificationCloseTimeoutId)){
+        window.clearTimeout(_notificationCloseTimeoutId)
+      }
+
+      if(!isAutoClose && !isNaN(_notificationCloseTimeoutId)){
+        window.clearTimeout(_notificationCloseTimeoutId)
+      }
+      
+      this.isNotificationVisible = show;
+      this.notificationMessage = message;
+      this.notificationType = type;
+
+      if(isAutoClose && show){
+        _notificationCloseTimeoutId = window.setTimeout(() => {
+          this.isNotificationVisible = false;
+        }, timeoutInMilliseconds);
+      }
     }
 
   },

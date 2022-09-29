@@ -20,6 +20,7 @@ import Verify from './Verify.vue'
 import ProgressTab from './ProgressTab.vue'
 import ForwardBackwardButtonGroup from './ForwardBackwardButtonGroup.vue'
 import SingleFileUpload from './SingleFileUpload.vue'
+import SimpleNotification from './SimpleNotification.vue'
 
 export {
   Buttons,
@@ -43,5 +44,6 @@ export {
   Verify,
   ProgressTab,
   ForwardBackwardButtonGroup,
-  SingleFileUpload
+  SingleFileUpload,
+  SimpleNotification
 }

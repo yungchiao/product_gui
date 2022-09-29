@@ -29,7 +29,7 @@
             <div class="col-span-1">
 
               <ProgressTab :progressTabList="tumblebug.tabList" :selectedIndex="tumblebug.curTabIdx"
-                :progressStep="tumblebug.curUserStep" @changStep="verifyCurStepTab" @changeTab="verifyIsChangeCurTab" />
+                :progressStep="tumblebug.curUserStep"/>
             </div>
             <div>
               <!-- spacing  -->
@@ -118,41 +118,38 @@
         <div class="border-t border-gray-200 py-8 text-sm text-gray-500 text-center sm:text-left"></div>
       </div>
     </footer>
+
+    <SimpleNotification 
+      :isShow="isNotificationVisible" 
+      :message="notificationMessage" 
+      :notification-type="notificationType"
+      :onClickClosed="onClickClosed"></SimpleNotification>
   </div>
-  <!-- <Notification :isShow="false" :message="foo" :onClickClosed="onClickClosed"></Notification> -->
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, reactive, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-
+import { storeToRefs } from 'pinia'
+import { computed, onMounted, reactive } from 'vue'
 import { useAuthStore, useTumblebugStore } from '../store'
 
 import {
-  Menu,
-  MenuButton,
-  MenuItem,
-  MenuItems,
-  Popover,
-  PopoverButton,
-  PopoverOverlay,
-  PopoverPanel,
-  TransitionChild,
-  TransitionRoot,
+Popover,
+PopoverButton,
+PopoverOverlay,
+PopoverPanel,
+TransitionChild,
+TransitionRoot
 } from '@headlessui/vue'
 import { MenuIcon, XIcon } from '@heroicons/vue/outline'
-import { UserCircleIcon } from '@heroicons/vue/solid'
-import { ForwardBackwardButtonGroup, ProgressTab } from '../../../../common/frontend/src/components'
-import Notification from './Notification.vue'
+import { ForwardBackwardButtonGroup, ProgressTab, SimpleNotification } from '../../../../common/frontend/src/components'
 
 onMounted(() => {
   // window.onbeforeunload = () => ""
   tumblebug.validateAllViewData();
 })
 
-const foo = ref<string>("message");
-
 const onClickClosed = (e:any):void =>{
+  tumblebug.displayNotification(false)
   
 }
 
@@ -164,13 +161,11 @@ const userNavigation = [
 
 ]
 
-const auth = useAuthStore()
 const tumblebug = useTumblebugStore()
 const errorKeys: Array<string> = reactive([])
 const getErrorKeys = computed(() => tumblebug.errors)
-const getCurTabIdx = computed(() => tumblebug.curTabIdx)
-const getCurUserStep = computed(() => tumblebug.curUserStep)
-const getIsNextStep = computed(() => tumblebug.isNextStep)
+
+const { notificationMessage, notificationType, isNotificationVisible } = storeToRefs(tumblebug)
 
 
 const onClickMenuItem = (item: any) => {
@@ -178,20 +173,9 @@ const onClickMenuItem = (item: any) => {
 }
 
 const tabList = computed(() => tumblebug.tabList)
-const errorTableIndices = computed(() => tumblebug.getErrorTableIndices)
-
-const isLogin = computed(() => auth.isLogin)
-// const selectedIndex = computed(() => tumblebug.curTabIdx)
-const updateCurTabIdx = (val: number) => tumblebug.changeCurTabIdx(val)
 
 const logout = async () => {
-  // TODO: 流程需要修改 
 
-  // await auth.logout()
-  // if (!isLogin.value) {
-  //   tumblebug.changeCurTabIdx(0)
-  //   router.replace({ path: '/login' })
-  // }
 }
 
 const onTriggerViewForward = () => {
@@ -209,7 +193,8 @@ const onTriggerViewForward = () => {
         console.debug(`found error at index of ${i}`);
       }
     })
-    tumblebug.changeIsNextStep(false)
+    tumblebug.displayNotification(true, "alert", "有些欄位資料可能錯誤, 請檢查", true, 3000);
+    tumblebug.changeIsNextStep(false);
     return;
   }
   tumblebug.changeIsNextStep(true)
@@ -234,11 +219,6 @@ const handleErrorKey = () => {
   console.log(`validate errors = ${errorKeys}`);
 }
 
-const verifyIsChangeCurTab = (val: number) => {
-  // if (!getIsNextStep.value) return
-  // tumblebug.changeCurTabIdx(val)
-}
-
 const handleIsNextStep = (isNext: boolean, step: number) => {
   if (isNext) {
     tumblebug.changeIsNextStep(true)
@@ -246,44 +226,7 @@ const handleIsNextStep = (isNext: boolean, step: number) => {
   } else tumblebug.changeIsNextStep(false)
 }
 
-const verifyCurStepTab = (step: number) => {
-  // TODO: 驗證的方式 透過 store 判斷得知
-  // 不要在 view 判斷...
 
-
-  // handleErrorKey()
-
-  // if (errorKeys.length === 0) {
-  //   tumblebug.changeIsNextStep(true)
-  //   tumblebug.changeCurUserStep(step + 1)
-  // } else {
-  //   if (step === 1) {
-  //     const projectErrorPattern = /project[a-z]+/gi
-  //     const isNextStep = errorKeys.every(item => !projectErrorPattern.test(item))
-  //     handleIsNextStep(isNextStep, step)
-  //   }
-  //   if (step === 2) {
-  //     const sparkHanErrorPattern = /spark[a-z]+/gi
-  //     const isNextStep = errorKeys.every(item => !sparkHanErrorPattern.test(item))
-  //     handleIsNextStep(isNextStep, step)
-  //   }
-
-  //   if (step === 3) {
-  //     const labelHasErrorPattern = /label[a-z]+/gi
-  //     const keyHasErrorPattern = /key[a-z]+/gi
-  //     const isNextStep = errorKeys.every(
-  //       item => !labelHasErrorPattern.test(item) && !keyHasErrorPattern.test(item)
-  //     )
-  //     handleIsNextStep(isNextStep, step)
-  //   }
-
-  //   if (step === 4) {
-  //     const featureHasErrorPattern = /feature[a-z]+/gi
-  //     const isNextStep = errorKeys.every(item => !featureHasErrorPattern.test(item))
-  //     handleIsNextStep(isNextStep, step)
-  //   }
-  // }
-}
 
 
 </script>
