@@ -108,6 +108,7 @@ class Keys(Enum):
     SPARK_ENV_NUM_EXECUTORS = "spark_env_num_executors"
     SPARK_ENV_NUM_MAX_DYNAMICAL_EXECUTORS = "spark_env_num_max_dynamical_executors"
     SPARK_ENV_MASTER_URL = "spark_env_master_url"
+    SPARK_ENV_APP_NAME = "spark_env_app_name"
     PROFILING_USE_PROFILE_TABLE = "profiling_use_profile_table"
     PROFILING_COLLECT_NEW_PROFILES = "profiling_collect_new_profiles"
     PROFILING_REFERENCE_PROFILE_TABLES = "profiling_reference_profile_tables"
@@ -505,6 +506,12 @@ def build_parameter_value_map(parsed_map:Dict) -> Dict:
         map[Keys.SPARK_ENV_MASTER_URL.value] = next(g)
     except StopIteration:
         vm["exceptions"].append( f"{Keys.SPARK_ENV_MASTER_URL.value} ")
+    
+    try:
+        g = lookup("spark.app.name", parsed_map)
+        map[Keys.SPARK_ENV_APP_NAME.value] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"{Keys.SPARK_ENV_APP_NAME.value} ")
     
     # ================ Model Output Path ================
     try:
