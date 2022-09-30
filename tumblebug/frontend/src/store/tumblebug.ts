@@ -965,7 +965,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
      */
     setAllViewData(kv: { [k: string]: any }): void {
 
-      this.setProjectName("user_uploaded"); //TODO
+      this.setProjectName(kv["spark_env_app_name"]);
 
       this.setSparkCpuCoreExecutor(kv["spark_env_num_cpu_core_for_executor"]);
       this.setSparkCpuCoreNum(kv["spark_env_num_cpu_core_for_driver"]);
