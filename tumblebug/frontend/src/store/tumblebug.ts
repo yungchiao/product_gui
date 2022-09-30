@@ -673,6 +673,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
       this.viewData.profilingIsEnabled = val;
       this.errors.profilingIsEnabled.isError = false;
       this.errors.profilingIsEnabled.errorRes = "";
+      
       if(!val && !this.viewData.profilingIsCollectinNewProfiles){
         this.errors.profilingIsEnabled.isError = true;
         this.errors.profilingIsEnabled.errorRes = "若不收集現有統計資料，需啟用新的統計資料"

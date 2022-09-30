@@ -2,7 +2,7 @@
 <div class="flex flex-col">
   <div class="mb-16">
     <p class="font-medium leading-6 text-gray-900 text-xl mb-1">資料標籤設定與您的聚合資料表</p>
-    <p class="font-normal text-gray-500	text-sm">根據專案的需求，您需要準備一個具有標籤的資料表，Tumblebug 會根據您的標籤<br />搜尋茫茫資料海和聚合最後的客戶資料</p>
+    <p class="font-normal text-gray-500	text-sm">根據專案的需求，您需要準備一個具有標籤的資料表，Tumblebug 會根據您的標籤<br />搜尋茫茫資料海和聚合最後專案資料</p>
   </div>
 
   <!-- 資料標籤設定 -->
@@ -48,7 +48,7 @@
     <div class="flex items-center w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm mb-0.5"><Required/> 目標 ID 欄位名稱</p>
-        <p class="font-normal text-gray-500	text-sm">蒐集資料需要的 id 欄位名稱，將以此欄位 join 資料，可為一個或多個， 例如：“id_1”, “id_2”。注意 Tumblebug 只會蒐集具有使用者設定 之 id 欄位的資料表
+        <p class="font-normal text-gray-500	text-sm">蒐集資料需要的 id 欄位名稱，將以此欄位 join 資料，可為一個或多個， 例如： id_1, id_2。注意 Tumblebug 只會蒐集具有使用者設定 之 id 欄位的資料表
           用於聚合各種特中資料比的主要鍵之名稱，例如 customer_id 常用於銀行客戶的專案</p>
       </div>
       <Textarea
@@ -129,8 +129,8 @@
 
     <div class="flex items-center w-full">
       <div class="w-1/2">
-        <p class="font-medium text-gray-700	text-sm mb-0.5"><Required/> 完整資料表名稱</p>
-        <p class="font-normal text-gray-500	text-sm">進行特徵產表的目標資料表，須包含 DB 名稱。例如： db1.my_table。可以跟 Label Table 的設定相同</p>
+        <p class="font-medium text-gray-700	text-sm mb-0.5"><Required/> 完整資料表的名稱</p>
+        <p class="font-normal text-gray-500	text-sm">進行特徵產表的目標資料表，須包含 DB 名稱。例如： db1.my_table。可以跟標籤資料表的名稱相同</p>
       </div>
       <Textarea
         :placeholder="keyTableNamePlaceholder"

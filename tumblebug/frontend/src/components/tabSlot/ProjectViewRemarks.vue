@@ -29,17 +29,17 @@ import { LightningBoltIcon, ScaleIcon } from '@heroicons/vue/outline'
 
 const features = [
   {
-    description: '使用 Spark 框架，面對大量的資料也能很好且快速的處理。',
+    description: '使用 Spark 框架，面對大量的資料也能很好且快速的處理',
     icon: LightningBoltIcon,
   },
   {
     description:
-      '面對大量的資料，能在 3 - 8 小時內完成特徵搜尋任務，提供給使用這整理好的特徵資料表。',
+      '面對大量的資料，能在 3 - 8 小時內完成特徵搜尋任務，提供給使用者整理好的特徵資料表',
     icon: LightningBoltIcon,
   },
   {
     description:
-      '面對的新的分析問題，在不確定有用特徵可能存在哪張資料表時，Tumblebug 能協助使用者找到有用特徵進行後續分析建模。',
+      '面對的新的分析問題，在不確定有用特徵可能存在哪張資料表時，Tumblebug 能協助使用者找到有用特徵進行後續分析建模',
     icon: ScaleIcon,
   },
   {
