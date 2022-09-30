@@ -12,8 +12,9 @@
         </p>
 
         <input type="text" v-model="tumblebug.projectName" @input="onNameChange"
-          class="max-w-lg pl-2 h-10 outline-none border border-2 border-gray-400 
-          text-left w-full focus:ring-product-500 focus:border-product-500 sm:max-w-xs sm:text-l border-gray-300 rounded-md"
+          class="max-w-lg pl-2 h-10 outline-none border border-1 border-gray-500 
+          text-left w-full focus:ring-product-500 shadow 
+          focus:border-product-500 sm:max-w-xs sm:text-l border-gray-300 rounded-md"
           :class="{ 'border-red-500': tumblebug.errors.projectName.isError }" placeholder="專案名稱" />
         <div class="text-alert text-xs mt-0.5" v-if="tumblebug.errors.projectName.isError">
           <p class="w-full">此欄位必填。請輸入英文、中文、數字、底線符號(_)、連結符號(-)，長度限制3~100</p>

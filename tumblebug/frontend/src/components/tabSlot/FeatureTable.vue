@@ -8,7 +8,7 @@
   <!-- 彙整 -->
   <div class="mb-6">
     <div>
-      <p class="font-medium leading-6 text-gray-900 text-lg mb-1">統計指標資料表(profiling)</p>
+      <p class="font-medium leading-6 text-gray-900 text-lg mb-1">統計指標資料表(Profiling)</p>
       <p class="font-normal text-gray-500	text-sm">先期分析彙整資料表的統計量，有助於加快 Tumblebug 搜尋速度</p>
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -16,7 +16,7 @@
     <div class="flex items-center w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm">是否採用統計指標資料表</p>
-        <p class="font-normal text-gray-500	text-sm">是否使用已存在的 Profiling table 作為參照，若設定為 True 則使用 他人/自己 過去所計算的 profiling table 資訊，加快 Tumblebug 運 算速度</p>
+        <p class="font-normal text-gray-500	text-sm">是否使用已存在的 Profiling table 作為參照，若啟用，則系統會讀取 他人/自己 過去所計算的 profiling table，因而加快 Tumblebug 運 算速度</p>
       </div>
       <Switcher 
         :defVal="tumblebug.viewData.profilingIsEnabled"
@@ -30,7 +30,7 @@
     <div class="flex items-center w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm"><Required/> 輸出資料庫名稱</p>
-        <p class="font-normal text-gray-500	text-sm">彙整與統計指標輸出的目標資料庫</p>
+        <p class="font-normal text-gray-500	text-sm">指定一個彙整與統計指標輸出的目標資料庫</p>
       </div>
       <Textarea
         :placeholder="outputDbPlaceholder"
@@ -45,7 +45,7 @@
     <div class="flex items-center w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm">資料表前綴</p>
-        <p class="font-normal text-gray-500	text-sm">設定 profiling table 前贅字，會影響 profiling table 搜尋結果<br/>請注意：不建議一般使用者改動</p>
+        <p class="font-normal text-gray-500	text-sm">設定 profiling table 前贅字，會影響 profiling table 搜尋結果<br/><strong>請注意：不建議一般使用者改動</strong></p>
       </div>
       <Textarea 
         :placeholder="tablePrefixPlaceholder"
@@ -74,7 +74,7 @@
 
     <div class="flex items-center w-full">
       <div class="w-1/2">
-        <p class="font-medium text-gray-700	text-sm">每次隨時收集新的統計指標資料</p>
+        <p class="font-medium text-gray-700	text-sm">運算時收集新的統計指標資料</p>
         <p class="font-normal text-gray-500	text-sm">除了現有的統計指標資訊，是否還計算新的資訊，如果要，會花費多一點時間，但會獲得更多資訊</p>
       </div>
       <Switcher 
@@ -89,7 +89,7 @@
     <div class="flex items-center w-full">
       <div class="w-1/2">
         <p class="font-medium text-gray-700	text-sm">可參照的統計指標表</p>
-        <p class="font-normal text-gray-500	text-sm">欲使用的參照表，如為 None 則使用所有具有特定前贅字的 profiling table。例如：‘btmp_cmd.tb_profiling_user1’, ‘btmp_cmd.tb_profiling_user2’，則使用這兩張 profiling 表格</p>
+        <p class="font-normal text-gray-500	text-sm">欲使用的參照表，如為 None 則使用所有具有特定前贅字的 profiling table。例如： btmp_cmd.tb_profiling_user1, btmp_cmd.tb_profiling_user2，則使用這兩張 profiling 表格</p>
       </div>
       <Textarea
         :placeholder="referenceTablesPlaceholder"
@@ -187,7 +187,7 @@
 
     <div class="flex items-center w-full">
       <div class="w-1/2">
-        <p class="font-medium text-gray-700	text-sm">輸出的目錄路徑</p>
+        <p class="font-medium text-gray-700	text-l">輸出的目錄路徑</p>
         <p class="font-normal text-gray-500	text-sm">指定一個給特徵模型物件落地的目錄，可供未來使用。如果不指定，系統會自動產生</p>
       </div>
       <TextInput
@@ -203,7 +203,7 @@
   </div>
 
   <!-- 特徵資料篩選條件 -->
-  <div class="mt-2">
+  <div class="mt-6">
     <div>
       <p class="font-medium text-lg">特徵資料篩選條件</p>
       <p class="font-normal	text-sm">有許多資料特徵的良率不高，我們可以根據一些條件先排除掉</p>

@@ -32,7 +32,7 @@
       <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.sparkCpuCoreNum.isError }">{{ cpuCoreNum }}</p>
     </div>
     <div class="py-5 px-6 flex items-center bg-grey-200">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.sparkRamDriver.isError }">主節點 RAM 數量</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.sparkRamDriver.isError }">主節點 記憶體 大小</p>
       <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.sparkRamDriver.isError }">{{ ramDriver }}</p>
     </div>
     <div class="py-5 px-6 flex items-center duration-300">
@@ -48,7 +48,7 @@
       <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.sparkCpuCoreExecutor.isError }">{{ cpuCoreExecutor }}</p>
     </div>
     <div class="py-5 px-6 flex items-center bg-grey-200">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.sparkRamExecutor.isError }">分散節點 RAM 數量</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.sparkRamExecutor.isError }">分散節點 記憶體 大小</p>
       <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.sparkRamExecutor.isError }">{{ ramExecutor }}</p>
     </div>
   </div>
@@ -62,7 +62,7 @@
       <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.labelTableName.isError }">{{ labelTableName }}</p>
     </div>
     <div class="py-5 px-6 flex items-center duration-300">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.labelColName.isError }">目標 ID 欄位名稱</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.labelColName.isError }">目標 ID 欄位的名稱</p>
       <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.labelColName.isError }">{{ labelIdColName }}</p>
     </div>
     <div class="py-5 px-6 flex items-center bg-grey-200">
@@ -82,7 +82,7 @@
       <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.labelPositiveRate.isError }">{{ labelPositiveRate }}</p>
     </div>
     <div class="py-5 px-6 flex items-center bg-grey-200">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.keyTableName.isError }">keyTable完整資料表名稱</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.keyTableName.isError }">keyTable完整資料表的名稱</p>
       <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.keyTableName.isError }">{{ keyTableName }}</p>
     </div>
   </div>
@@ -149,7 +149,7 @@
   <div class="range rounded-lg shadow">
     <div class="font-medium leading-6 text-gray-900 text-lg py-5 px-6 border-b-2 border-b-gray-200">5.資料彙整</div>
     <div class="py-5 px-6 flex items-center duration-300 bg-grey-200">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.profilingIsEnabled.isError }">使否採用彙整資料表</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.profilingIsEnabled.isError }">是否採用彙整資料表</p>
       <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.profilingIsEnabled.isError }">{{ profilingIsEnabled }}</p>
     </div>
     <div class="py-5 px-6 flex items-center duration-300">
@@ -165,7 +165,7 @@
       <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.profilingOutputTableSuffix.isError }">{{ profilingOutputTableSuffix }}</p>
     </div>
     <div class="py-5 px-6 flex items-center duration-300 bg-grey-200">
-      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.profilingIsCollectinNewProfiles.isError }">每次隨時收集新的彙整資料</p>
+      <p class="w-3/6 text-gray-500 text-sm font-medium" :class="{ 'text-alert': tumblebug.errors.profilingIsCollectinNewProfiles.isError }">運算時收集新的統計指標資料</p>
       <p class="w-3/6 text-gray-900 text-sm font-normal" :class="{ 'text-alert': tumblebug.errors.profilingIsCollectinNewProfiles.isError }">{{ profilingIsCollectinNewProfiles }}</p>
     </div>
     <div class="py-5 px-6 flex items-center duration-300">
