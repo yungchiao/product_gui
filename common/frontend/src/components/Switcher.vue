@@ -4,7 +4,7 @@
   <!-- class="px-3 border-2 border-transparent"
   :class="{ 'border-2 border-alert inline-block': isError }" -->
   <div class="py-1">
-    <div @click="errorEvent">
+    <div>
       <Switch
         v-model="enabled"
         class="
@@ -27,7 +27,7 @@
       </Switch>
     </div>
   </div>
-  <div class="text-alert" v-if="isError">{{ errorMessage }}</div>
+  <div class="text-sm text-red-600" v-if="isError">{{ errorMessage }}</div>
 </div>
 
 </template>
@@ -46,7 +46,15 @@ const emits = defineEmits(["changed"])
 const props = defineProps({
   errorMessage: {
     type: String,
-    default: ""
+    default: "",
+    required: false
+  },
+
+  isError:{
+    type: Boolean,
+    required: false,
+    default: false
+
   },
   isEnabled: {
     type: Boolean,
@@ -58,14 +66,11 @@ const props = defineProps({
   }
 })
 
-const { isEnabled, defVal, errorMessage } = toRefs(props)
+const { isEnabled, defVal, errorMessage, isError } = toRefs(props)
 const enabled = ref<boolean>(false)
-const isError = ref<boolean>(false)
 
 const bindDefVal = () => enabled.value = defVal.value
 bindDefVal()
-
-const errorEvent = () => isError.value = !isEnabled.value
 
 watch(enabled, (val: boolean) => emits("changed", val))
 

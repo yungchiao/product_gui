@@ -21,6 +21,8 @@
       <Switcher 
         :defVal="tumblebug.viewData.profilingIsEnabled"
         @changed="tumblebug.setProfilingIsEnabled"
+        :isError="tumblebug.errors.profilingIsEnabled.isError"
+        :errorMessage="tumblebug.errors.profilingIsEnabled.errorRes"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -77,7 +79,10 @@
       </div>
       <Switcher 
         :defVal="tumblebug.viewData.profilingIsCollectinNewProfiles"
-        @changed="tumblebug.setProfilingIsCollectinNewProfiles" />
+        @changed="tumblebug.setProfilingIsCollectinNewProfiles"
+        :isError="tumblebug.errors.profilingIsCollectinNewProfiles.isError"
+        :errorMessage="tumblebug.errors.profilingIsCollectinNewProfiles.errorRes"
+         />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
