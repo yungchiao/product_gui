@@ -193,7 +193,7 @@ const onTriggerViewForward = () => {
         console.debug(`found error at index of ${i}`);
       }
     })
-    tumblebug.displayNotification(true, "alert", "有些欄位資料可能錯誤, 請檢查", true, 3000);
+    tumblebug.displayNotification(true, "alert", "有些欄位資料輸入錯誤, 請檢查", true, 3000);
     tumblebug.changeIsNextStep(false);
     return;
   }

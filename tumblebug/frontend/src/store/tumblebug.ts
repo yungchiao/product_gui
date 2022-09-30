@@ -671,8 +671,15 @@ export const useTumblebugStore = defineStore('tumblebug', {
 
     setProfilingIsEnabled(val: boolean) {
       this.viewData.profilingIsEnabled = val;
-      this.errors.profilingIsEnabled.isError = false; // always valid
+      this.errors.profilingIsEnabled.isError = false;
       this.errors.profilingIsEnabled.errorRes = "";
+      if(!val && !this.viewData.profilingIsCollectinNewProfiles){
+        this.errors.profilingIsEnabled.isError = true;
+        this.errors.profilingIsEnabled.errorRes = "若不收集現有統計資料，需啟用新的統計資料"
+      }else{
+        this.errors.profilingIsEnabled.isError = false;
+        this.errors.profilingIsEnabled.errorRes = "" 
+      }
     },
     setProfilingRefTables(val: string) {
       this.viewData.profilingRefTables = val;
@@ -689,8 +696,15 @@ export const useTumblebugStore = defineStore('tumblebug', {
     },
     setProfilingIsCollectinNewProfiles(val: boolean) {
       this.viewData.profilingIsCollectinNewProfiles = val;
-      this.errors.profilingIsCollectinNewProfiles.isError = false; // always valid.
+      this.errors.profilingIsCollectinNewProfiles.isError = false;
       this.errors.profilingIsCollectinNewProfiles.errorRes = "";
+      if(!val && !this.viewData.profilingIsEnabled){
+        this.errors.profilingIsEnabled.isError = true;
+        this.errors.profilingIsEnabled.errorRes = "如果不收集現有統計資料，您應該啟用新的統計資料"
+      }else{
+        this.errors.profilingIsEnabled.isError = false;
+        this.errors.profilingIsEnabled.errorRes = "" 
+      }
     },
     setProfilingOutputTableSuffix(val: string) {
       this.viewData.profilingOutputTableSuffix = val;
