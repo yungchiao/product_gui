@@ -47,4 +47,5 @@ COPY ./tumblebug/backend/code_templates ./static/code_templates
 # start gunicorn
 # the default PORT to be listened is 8080 by Cloud Run
 # https://cloud.google.com/run/docs/container-contract#port
-ENTRYPOINT ["/bin/bash","-c","gunicorn -w 3 --bind 0.0.0.0:8080 --access-logfile - entrypoint:app"]
+# set worker to 1 due to there is no persistent session so far(TB1.0). 
+ENTRYPOINT ["/bin/bash","-c","gunicorn -w 1 --bind 0.0.0.0:8080 --access-logfile - entrypoint:app"]
