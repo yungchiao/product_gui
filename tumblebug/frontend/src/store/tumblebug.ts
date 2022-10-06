@@ -474,18 +474,25 @@ export const useTumblebugStore = defineStore('tumblebug', {
     },
     setFeatureIncluded(val: string) {
       this.viewData.featureIncluded = val;
+      let errors = getValidator("FeatureIncluded").validate(val);
+
       const mutualExclusiveValidator = getValidator("MutualExclusiveColumnName");
       const featurErrors = mutualExclusiveValidator.validate({
         dbs: this.viewData.featureDatabase,
         included: this.viewData.featureIncluded,
         excluded: this.viewData.featureExcluded
       })
-      this.errors.featureIncluded.isError = featurErrors.length > 0;
-      this.errors.featureIncluded.errorRes = featurErrors.map((e) => e.errorRes).join(",");
+
+      errors = [...errors, ...featurErrors];
+
+      this.errors.featureIncluded.isError = errors.length > 0;
+      this.errors.featureIncluded.errorRes = errors.map((e) => e.errorRes).join(",");
     },
 
     setFeatureExcluded(val: string) {
       this.viewData.featureExcluded = val;
+      let errors = getValidator("FeatureExcluded").validate(val);
+
       const mutualExclusiveValidator = getValidator("MutualExclusiveColumnName");
       const featurErrors = mutualExclusiveValidator.validate({
         dbs: this.viewData.featureDatabase,
@@ -493,8 +500,10 @@ export const useTumblebugStore = defineStore('tumblebug', {
         excluded: this.viewData.featureExcluded
       })
 
-      this.errors.featureExcluded.isError = featurErrors.length > 0;
-      this.errors.featureExcluded.errorRes = featurErrors.map((e) => e.errorRes).join(",");
+      errors = [...errors, ...featurErrors];
+
+      this.errors.featureExcluded.isError = errors.length > 0;
+      this.errors.featureExcluded.errorRes = errors.map((e) => e.errorRes).join(",");
     },
 
     setModelOutputPath(val: string){

@@ -8,7 +8,7 @@
     :class="textareaClassList"
   >
     <textarea
-      class="resize-none text-gray-500 outline-none bg-transparent box-border"
+      class="resize-none text-gray-500 outline-none bg-transparent box-border break-all"
       :value="defVal"
       cols="40"
       rows="3"

@@ -125,7 +125,7 @@ class LabelFieldNameValidator implements Validator {
 
 class DatabaseNameSearchValidator implements Validator {
   public validate(val: any): Array<ErrorDetail> {
-    const verifyPattern1 = /^(([a-z0-9_#$]+(\.?)[a-z0-9_#$]+( *,)|(,* ))*)([a-z0-9_#$]+(\.?)[a-z0-9_#$]+)$/gi
+    const verifyPattern1 = /^(([a-z0-9_#$]+( *,)|(,* ))*)([a-z0-9_#$]+( *))$/gi
     const hasError = !verifyPattern1.test(val)
     const len = val.length
 
@@ -151,7 +151,7 @@ class DatabaseNameOutputValidator implements Validator {
 
 class TableListValidator implements Validator {
   public validate(val: any): Array<ErrorDetail> {
-    const verifyPattern = /^(([a-z0-9_.]+( *,)|(,* ))*)([a-z0-9_.]+)$/gi
+    const verifyPattern = /^(([a-z0-9_]+(\.?)[a-z0-9_]+( *,)|(,* ))*)([a-z0-9_]+(\.?)[a-z0-9_]+( *))$/gi
     const hasError = !verifyPattern.test(val)
     const len = val.length
 
