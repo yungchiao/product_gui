@@ -142,7 +142,6 @@ import { useTumblebugStore } from '../../store'
 const tumblebug = useTumblebugStore()
 
 const dynamicalAllocationErrorMessage = ref<string>("Switcher error")
-const dynamicalAllocationIsEnabled = ref<boolean>(true)
 
 const cpuCoreNumMin = ref<number>(1)
 const cpuCoreNumMax = ref<number>(255)

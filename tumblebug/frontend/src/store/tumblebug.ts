@@ -139,32 +139,32 @@ export const useTumblebugStore = defineStore('tumblebug', {
       sparkDynamicalAllocation: true,
       sparkCpuCoreNum: 2,
       sparkRamDriver: "16g",
-      sparkMasterUrl: "local",
-      sparkExecutors: 2,
-      sparkCpuCoreExecutor: 1,
-      sparkRamExecutor: "2g",
+      sparkMasterUrl: "yarn",
+      sparkExecutors: 6,
+      sparkCpuCoreExecutor: 5,
+      sparkRamExecutor: "40g",
       // labelTable
       labelTableName: "",
       labelTargetColumnName: "",
       labelTimeColName: "",
       labelFieldName: "label",
-      labelRate: 0.8,
+      labelRate: 0.1,
       labelPositiveRate: 0.5,
       // featureTable
       featureDatabase: "",
       featureIncluded: "",
       featureExcluded: "",
       featureMaxNum: 7,
-      featureDateType: 0.95,
-      featureTimeType: 0.95,
-      featureNumericalType: 0.95,
-      featureBooleanType: 0.95,
-      featureCateogrical: 0.95,
-      featureNumDistinctCount: 100,
-      featureDistinctRate: 0.97,
+      featureDateType: 0.90,
+      featureTimeType: 0.90,
+      featureNumericalType: 0.90,
+      featureBooleanType: 0.90,
+      featureCateogrical: 0.90,
+      featureNumDistinctCount: 50,
+      featureDistinctRate: 0.5,
       modelOutputPath: "",
       // algorithm
-      algorithmMinSu: 0.1,
+      algorithmMinSu: 0.01,
       // profiling
       profilingIsEnabled: true,
       profilingRefTables: "",
@@ -458,7 +458,13 @@ export const useTumblebugStore = defineStore('tumblebug', {
       this.viewData.featureDatabase = val;
       let errors = getValidator("FeatureDatabase").validate(val).concat(
         getValidator("RequiredField").validate(val)
-      )
+      );
+
+      if(errors.length > 0 ){
+        this.errors.featureDatabase.isError = errors.length > 0;
+        this.errors.featureDatabase.errorRes = errors.map((e) => e.errorRes).join(",");
+        return;
+      }
 
       const mutualExclusiveValidator = getValidator("MutualExclusiveColumnName");
       const featurErrors = mutualExclusiveValidator.validate({
@@ -467,40 +473,66 @@ export const useTumblebugStore = defineStore('tumblebug', {
         excluded: this.viewData.featureExcluded
       })
 
-      errors = [...errors, ...featurErrors];
+      const errorsDb = featurErrors.length > 0 ? featurErrors[0] : null;
 
-      this.errors.featureDatabase.isError = errors.length > 0;
-      this.errors.featureDatabase.errorRes = errors.map((e) => e.errorRes).join(",");
+      this.errors.featureDatabase.isError = errorsDb!.isError;
+      this.errors.featureDatabase.errorRes = errorsDb!.errorRes;
+
+      // 以 database 的設定為主要參考，其他 table 欄位都要更新
+      this.setFeatureIncluded(this.viewData.featureIncluded);
+      this.setFeatureExcluded(this.viewData.featureExcluded);
     },
     setFeatureIncluded(val: string) {
       this.viewData.featureIncluded = val;
       let errors = getValidator("FeatureIncluded").validate(val);
 
+      if(errors.length > 0 ){
+        // 為了讓錯誤訊息少一點, 所以先 return
+        this.errors.featureIncluded.isError = errors.length > 0;
+        this.errors.featureIncluded.errorRes = errors.map((e) => e.errorRes).join(",");
+        return;
+      }
+
       const mutualExclusiveValidator = getValidator("MutualExclusiveColumnName");
-      const featurErrors = mutualExclusiveValidator.validate({
+      const featureErrors = mutualExclusiveValidator.validate({
         dbs: this.viewData.featureDatabase,
         included: this.viewData.featureIncluded,
         excluded: this.viewData.featureExcluded
       })
 
-      errors = [...errors, ...featurErrors];
+      const errorsIncludedTables = featureErrors.length > 0 ? featureErrors[1] : null;
+      if(errorsIncludedTables?.isError){
+        errors.push(errorsIncludedTables);
+      }
 
       this.errors.featureIncluded.isError = errors.length > 0;
       this.errors.featureIncluded.errorRes = errors.map((e) => e.errorRes).join(",");
+
+      // excluded table 的驗證結果需要更新 
+      this.setFeatureExcluded(this.viewData.featureExcluded);
     },
 
     setFeatureExcluded(val: string) {
       this.viewData.featureExcluded = val;
       let errors = getValidator("FeatureExcluded").validate(val);
+      if(errors.length > 0){
+        // 為了讓錯誤訊息少一點, 所以先 return
+        this.errors.featureExcluded.isError = errors.length > 0;  
+        this.errors.featureExcluded.errorRes = errors.map((e) => e.errorRes).join(",");
+        return;
+      }
 
       const mutualExclusiveValidator = getValidator("MutualExclusiveColumnName");
-      const featurErrors = mutualExclusiveValidator.validate({
+      const featureErrors = mutualExclusiveValidator.validate({
         dbs: this.viewData.featureDatabase,
         included: this.viewData.featureIncluded,
         excluded: this.viewData.featureExcluded
       })
 
-      errors = [...errors, ...featurErrors];
+      const errorsExclued = featureErrors.length > 0 ? featureErrors[2] : null;
+      if(errorsExclued?.isError){
+        errors.push(errorsExclued);
+      }
 
       this.errors.featureExcluded.isError = errors.length > 0;
       this.errors.featureExcluded.errorRes = errors.map((e) => e.errorRes).join(",");
@@ -554,7 +586,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
     },
     setFeatureNumDistinctCount(val: number) {
       this.viewData.featureNumDistinctCount = val;
-      const errors = getValidator("NumberRange", { min: 1, max: 255 }).validate(val);
+      const errors = getValidator("NumberRange", { min: 2, max: 100 }).validate(val);
       this.errors.featureCategoricalDistinctCount.isError = errors.length > 0;
       this.errors.featureCategoricalDistinctCount.errorRes = errors.map((e) => e.errorRes).join(",");
     },

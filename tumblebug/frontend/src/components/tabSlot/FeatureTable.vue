@@ -121,7 +121,7 @@
         :defVal="tumblebug.viewData.featureDatabase"
         :isError="tumblebug.errors.featureDatabase.isError"
         :errorMessage="tumblebug.errors.featureDatabase.errorRes"
-        @changed="tumblebug.setFeatureDatabase"
+        @valueCommit="tumblebug.setFeatureDatabase"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -138,7 +138,7 @@
         :defVal="tumblebug.viewData.featureIncluded"
         :isError="tumblebug.errors.featureIncluded.isError"
         :errorMessage="tumblebug.errors.featureIncluded.errorRes"
-        @changed="tumblebug.setFeatureIncluded"
+        @valueCommit="tumblebug.setFeatureIncluded"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -154,7 +154,7 @@
         :defVal="tumblebug.viewData.featureExcluded"
         :isError="tumblebug.errors.featureExcluded.isError"
         :errorMessage="tumblebug.errors.featureExcluded.errorRes"
-        @changed="tumblebug.setFeatureExcluded"
+        @valueCommit="tumblebug.setFeatureExcluded"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -407,11 +407,11 @@ const categoricalTypeMin = ref<number>(0.01)
 const categoricalTypeMax = ref<number>(1)
 const categoricalTypeStep = ref<number>(0.01)
 
-const numDistinctTypeMin = ref<number>(1)
-const numDistinctTypeMax = ref<number>(255)
+const numDistinctTypeMin = ref<number>(2)
+const numDistinctTypeMax = ref<number>(100)
 const numDistinctTypeStep = ref<number>(1)
 
-const disinctTypeMin = ref<number>(0.01)
+const disinctTypeMin = ref<number>(0)
 const disinctTypeMax = ref<number>(1)
 const disinctTypeStep = ref<number>(0.01)
 
