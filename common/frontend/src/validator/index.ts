@@ -151,7 +151,7 @@ class DatabaseNameOutputValidator implements Validator {
 
 class TableListValidator implements Validator {
   public validate(val: any): Array<ErrorDetail> {
-    const verifyPattern = /^(([a-z0-9_]+(\.?)[a-z0-9_]+( *,)|(,* ))*)([a-z0-9_]+(\.?)[a-z0-9_]+( *))$/gi
+    const verifyPattern = /^(([a-z0-9_]+\.[a-z0-9_]+( *,)|(,* ))*)([a-z0-9_]+\.[a-z0-9_]+( *))$/gi
     const hasError = !verifyPattern.test(val)
     const len = val.length
 
@@ -310,40 +310,77 @@ class MutualExclusiveColumnsValidator implements Validator {
     const errors: ErrorDetail[] = PASS();
 
     type dbnames = string;
-    type columns = string;
+    type tables = string;
     type Scope = {
       dbs: dbnames,
-      included: columns,
-      excluded: columns
+      included: tables,
+      excluded: tables
     }
 
     const scope = val as Scope;
     const databases = scope.dbs.trim().split(",").map((v) => v.trim());
-    const includedCol = scope.included.length > 0 ? scope.included.trim().split(",") : [];
-    const excluedCol = scope.excluded.length > 0 ? scope.excluded.trim().split(",") : [];
+    const includedTables = scope.included.length > 0 ? scope.included.trim().split(",") : [];
+    const excluedTables = scope.excluded.length > 0 ? scope.excluded.trim().split(",") : [];
 
-    if (includedCol.length == 0 && excluedCol.length == 0) {
-      return PASS();
+    console.log(`validating scope ${scope.dbs} | ${scope.included} | ${scope.excluded}`)
+    let errorsDb: ErrorDetail = {isError: false, errorRes: ""};
+    let errorsIncludedTables: ErrorDetail = {isError: false, errorRes: ""};
+    let errorsExcludedTables: ErrorDetail = {isError: false, errorRes: ""};
+
+    if (includedTables.length == 0 && excluedTables.length == 0) {
+      return [errorsDb, errorsIncludedTables, errorsExcludedTables];
     }
 
-    [...includedCol, ...excluedCol].forEach((v) => {
+    
+    let unknownDbs: string[] = [];
+    includedTables.forEach((v) => {
       const dbName = v.trim().split(".")[0];
-      console.log('checking ', dbName);
+      console.log('checking1 ', dbName);
       if (dbName && !databases.includes(dbName)) {
-        errors.push({ isError: true, errorRes: `資料庫: ${dbName} 沒有在搜尋範圍內` })
+        
+        // errors.push({ isError: true, errorRes: `資料庫: ${dbName} 沒有在搜尋範圍內` })
+        unknownDbs.push(dbName)
       }
     });
 
-    const includedDBs = includedCol.map((v) => v.trim().split(".")[0]);
-    const excludedDBs = excluedCol.map((v) => v.trim().split(".")[0]);
+    if( unknownDbs.length > 0 ){
+      errorsIncludedTables.isError = true;
+      errorsIncludedTables.errorRes = `資料庫: ${unknownDbs.join(",")} 沒有在搜尋範圍內`
+    }
 
+    unknownDbs = [];
+    excluedTables.forEach((v) => {
+      const dbName = v.trim().split(".")[0];
+      console.log('checking2 ', dbName);
+      if (dbName && !databases.includes(dbName)) {
+        console.log('.... dbname', dbName, databases)
+        // errors.push({ isError: true, errorRes: `資料庫: ${dbName} 沒有在搜尋範圍內` })
+        unknownDbs.push(dbName);
+      }
+    });
+
+    if( unknownDbs.length > 0 ){
+      errorsExcludedTables.isError = true;
+      errorsExcludedTables.errorRes = `資料庫: ${unknownDbs.join(",")} 沒有在搜尋範圍內`
+    }
+
+    const includedDBs = includedTables.map((v) => v.trim().split(".")[0]);
+    const excludedDBs = excluedTables.map((v) => v.trim().split(".")[0]);
+
+    let invalidExcluedDbs:string[] = [];
     excludedDBs.forEach((v) => {
       if (v.length > 0 && includedDBs.includes(v)) {
-        errors.push({ isError: true, errorRes: `資料庫 ${v} 不應該同時出現在搜尋與排除範圍` })
+        // errorsExcludedTables = { isError: true, errorRes: `資料庫 ${v} 不應該同時出現在搜尋與排除範圍` }
+        invalidExcluedDbs.push(v);
       }
     });
 
-    return errors;
+    if(invalidExcluedDbs.length > 0){
+      errorsExcludedTables.isError = true;
+      errorsExcludedTables.errorRes += `資料庫 ${invalidExcluedDbs.join(",")} 不應該同時出現在搜尋與排除範圍`
+    }
+
+    return [errorsDb, errorsIncludedTables, errorsExcludedTables];
   }
 }
 

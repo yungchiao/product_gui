@@ -14,7 +14,7 @@
       rows="3"
       @blur="isFocus = false"
       @focus="isFocus = true"
-      @input="emitResult"
+      @input="onInput"
       :placeholder="placeholder"
       :spellcheck="isSpellcheckEnabled"
     ></textarea>
@@ -65,16 +65,10 @@ if(!defVal){
 
 const isFocus = ref<boolean>(false)  // Why? inline-styles 應該可以解決. 不太需要這個 flag
 
-const emitResult = (event:Event) => {
+const onInput = (event:Event) => {
   const text = (event.target as HTMLInputElement).value;
   emits("valueCommit", text);
-  if(text === defVal.value){
-    return;
-  }
-  //console.debug(`current=${defVal.value}  change to => ${text}`)
-  
-  // NOTE: 驗證的執行由外部 store 或 元件去驅動. 元件只要 bind & 顯示驗證(ErrorDetail)的結果就好
-  
+  // FIXME 這裡應該比較 text 和 local property 是否相同. 如果是才 return
   emits('changed', text)
 }
 
