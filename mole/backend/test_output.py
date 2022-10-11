@@ -14,6 +14,6 @@ def toJson(path_to_src:str, path_to_dest:str):
 
 
 if __name__ == "__main__":
-    toHocon("example.json", "foobar.conf")
-    toJson("foobar.conf", "example_2.json")
+    toHocon("_temp4dab.json", "foobar.conf")
+    # toJson("foobar.conf", "example_2.json")
 

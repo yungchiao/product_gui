@@ -12,6 +12,7 @@ static_dir = os.path.join(os.path.abspath(os.path.dirname(__file__)), "static")
 config.static_folder = static_dir
 
 app = create_mole_app(config=config)
+app.instance_path = os.path.join( os.path.abspath(os.path.dirname(__file__)), "instance")
 
 @app.route("/", defaults={"path": ""})
 @app.route("/<path:path>")

@@ -15,6 +15,7 @@ from api.model import ensure_request_content
 from flask import g, Blueprint, Request, current_app, session, request, send_file
 from werkzeug.utils import secure_filename
 from code_generator.code_parse import lookup, parse_generated_code
+from shlex import quote
 
 
 bp = Blueprint("mole_code_gen", __name__)
@@ -91,6 +92,7 @@ def generate():
     # append timestamp
     source["mole"]["generatedTimestamp"] = datetime.now().isoformat()
     src = json.dumps(source)
+    logger.info(f"current app instance path = {current_app.instance_path}")
     logger.info("incoming params to generate: \n" + src)
 
     uid = secrets.token_hex()[:4]
@@ -105,18 +107,20 @@ def generate():
 # FIXME: shoudl be stored in static dir of Flask
 EXT_JAR_LOCATION = r'json-hocon.jar'
 TEMP_JSON_FILE = r"_temp"
-TEMP_HOCON_FILE = r"_temp_"
+TEMP_HOCON_FILE = r"_temp"
 
 
 def convert_to_hocon(rawJson: str) -> str:
-    source_file = f"{TEMP_JSON_FILE}_{secrets.token_hex()[:4]}.json"
-    dest_file = f"{TEMP_HOCON_FILE}_{secrets.token_hex()[:4]}.conf"
+    source_file = os.path.join(current_app.instance_path, f"{TEMP_JSON_FILE}_{secrets.token_hex()[:4]}.json")
+    dest_file = os.path.join(current_app.instance_path, f"{TEMP_HOCON_FILE}_{secrets.token_hex()[:4]}.conf")
     with open(source_file, mode="w+") as f:
         f.write(rawJson)
         f.flush()
         f.close()
 
-    toHocon(source_file, dest_file)
+    with open(dest_file, mode="w+") as f2:
+        toHocon(source_file, dest_file)
+        f2.close()
 
     with open(dest_file, mode="r") as r:
         hocon_text = r.read()
@@ -156,8 +160,11 @@ def convert_to_json(rawHocon: str) -> str:
 
 def toFormat(format: str, path_to_src: str, path_to_dest: str):
     """utility function to convert JSON to Hocon or Hocon to Json files."""
-    command = f"java -cp {EXT_JAR_LOCATION} net.shiue.HoconJsonConverter {format} {path_to_src} {path_to_dest}"
-    cp = subprocess.run(command, check=False, shell=False)
+    jar_path = os.path.join(current_app.instance_path, EXT_JAR_LOCATION)
+    command = f"java -cp {quote(jar_path)} net.shiue.HoconJsonConverter {quote(format)} {quote(path_to_src)} {quote(path_to_dest)}"
+    logger.info(f"executing={command}")
+    # note: I turn on the shell=True, so above string-variables are wrapped with quote()
+    cp = subprocess.run( command , check=False, shell=True) 
 
     if cp.returncode != 0:
         logger.error("failed to convert JSON to HOCON")
