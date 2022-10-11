@@ -4,6 +4,7 @@ import Transform from './Transform.vue'
 import Sink from './Sink.vue'
 import TransformChecker from './TransformChecker.vue'
 import SinkChecker from './SinkChecker.vue'
+import Postwork from './Postwork.vue'
 
 export {
   ProjectView,
@@ -11,5 +12,6 @@ export {
   Transform,
   Sink,
   TransformChecker,
-  SinkChecker
+  SinkChecker,
+  Postwork
 }
