@@ -386,8 +386,83 @@ type CheckerProgramTypeCom = {
   "ValueVerifier": typeof ValueVerifier
 }
 
-type CheckerItems = Required<Item>
-type CheckerTypeMap = {}
+export type CheckerAllowRange = WithVaildationErrors<{
+  column: string,
+  range: string
+}> & Item
+
+export type CheckerAllowValues = WithVaildationErrors<{
+  columns: string,
+  values: string
+}> & Item
+
+export type CheckerDisallowValues = WithVaildationErrors<{
+  columns: string,
+  values: string
+}> & Item
+
+export type CheckerIOCount = WithVaildationErrors<{
+  value: string,
+  compare: string,
+  compareListActiveIndex: number
+}> & Item
+
+export type CheckerStringVerifier = WithVaildationErrors<{
+  column: string,
+  compare: string,
+  compareListActiveIndex: number,
+  string: string,
+  enableRegularExpression: boolean
+}> & Item
+
+export type CheckerTimerVerifier = WithVaildationErrors<{
+  column: string,
+  compare: string,
+  compareListActiveIndex: number,
+  time: string,
+  format: string
+}> & Item
+
+export type CheckerUnique = WithVaildationErrors<{
+  fields: string
+}> & Item
+
+export type CheckerValueVerifier = WithVaildationErrors<{
+  column: string,
+  compare: string,
+  compareListActiveIndex: number,
+  number: string
+}> & Item
+
+type CheckerItems = Required<Item> & Partial<
+  CheckerAllowRange & CheckerAllowValues &
+  CheckerDisallowValues & CheckerIOCount &
+  CheckerStringVerifier & CheckerTimerVerifier &
+  CheckerUnique & CheckerValueVerifier
+>
+
+type CheckerTypeMap = {
+  "Allow Range": CheckerAllowRange,
+  "Allow Values": CheckerAllowValues,
+  "Disallow Values": CheckerDisallowValues,
+  "IOCount": CheckerIOCount,
+  "String Verifier": CheckerStringVerifier,
+  "Timer Verifier": CheckerTimerVerifier,
+  "Unique": CheckerUnique,
+  "Value Verifier": CheckerValueVerifier
+}
+
+type CheckerIoCountCompareType = {
+  name: "=" | ">" | "<" | ">=" | "<=" | "!="
+}
+
+type CheckerCommonCompareType = {
+  name: "=" | ">" | "<" | ">=" | "<=" | "!=" | "include" | "exclude"
+}
+
+type CheckerStringVerifierCompareType = {
+  name: "=" | "!=" | "include" | "exclude"
+}
 
 type CheckerViewCommon = {
   checkerProgramTypes: Array<CheckerProgramType>,
@@ -417,6 +492,9 @@ type Mole = {
   sinkOperatorList: Readonly<Array<OperationType>>
   aggregateList: Readonly<Array<FilterAggregate>>,
   stringCutTypeList: Readonly<Array<TrimerCutType>>,
+  checkerIoCountCompareList: Readonly<Array<CheckerIoCountCompareType>>,
+  checkerCommonCompareList: Readonly<Array<CheckerCommonCompareType>>,
+  checkerStringVerifierCompareList: Readonly<Array<CheckerStringVerifierCompareType>>,
   isItemCreatorOpen: boolean,
   isAlertPopupOpen: boolean,
   startView: StartView,
@@ -463,6 +541,30 @@ export const useMoleStore = defineStore('mole', {
       { name: "All" },
       { name: "Right" },
       { name: "Left" }
+    ],
+    checkerIoCountCompareList: [
+      { name: "=" },
+      { name: ">" },
+      { name: "<" },
+      { name: ">=" },
+      { name: "<=" },
+      { name: "!=" },
+    ],
+    checkerCommonCompareList: [
+      { name: "=" },
+      { name: ">" },
+      { name: "<" },
+      { name: ">=" },
+      { name: "<=" },
+      { name: "!=" },
+      { name: "include" },
+      { name: "exclude" },
+    ],
+    checkerStringVerifierCompareList: [
+      { name: "=" },
+      { name: "!=" },
+      { name: "include" },
+      { name: "exclude" }
     ],
     isItemCreatorOpen: false,
     isAlertPopupOpen: false,
@@ -1286,14 +1388,166 @@ export const useMoleStore = defineStore('mole', {
     },
     checkerViewCommon: {
       checkerObjectDefaults: {
-        "IOCount": {},
-        "Value Verifier": {},
-        "Allow Values": {},
-        "Disallow Values": {},
-        "Unique": {},
-        "Allow Range": {},
-        "Timer Verifier": {},
-        "String Verifier": {}
+        "IOCount": {
+          id: "",
+          kind: "",
+          name: "",
+          value: "",
+          compare: "",
+          compareListActiveIndex: 0,
+          errors: {
+            value: {
+              isError: false,
+              errorRes: ""
+            },
+            compare: {
+              isError: false,
+              errorRes: ""
+            }
+          }
+        },
+        "Value Verifier": {
+          id: "",
+          kind: "",
+          name: "",
+          column: "",
+          compare: "",
+          compareListActiveIndex: 0,
+          number: "",
+          errors: {
+            column: {
+              isError: false,
+              errorRes: ""
+            },
+            compare: {
+              isError: false,
+              errorRes: ""
+            },
+            number: {
+              isError: false,
+              errorRes: ""
+            },
+          }
+        },
+        "Allow Values": {
+          id: "",
+          kind: "",
+          name: "",
+          columns: "",
+          values: "",
+          errors: {
+            columns: {
+              isError: false,
+              errorRes: ""
+            },
+            values: {
+              isError: false,
+              errorRes: ""
+            }
+          }
+        },
+        "Disallow Values": {
+          id: "",
+          kind: "",
+          name: "",
+          columns: "",
+          values: "",
+          errors: {
+            columns: {
+              isError: false,
+              errorRes: ""
+            },
+            values: {
+              isError: false,
+              errorRes: ""
+            }
+          }
+        },
+        "Unique": {
+          id: "",
+          kind: "",
+          name: "",
+          fields: "",
+          errors: {
+            fields: {
+              isError: false,
+              errorRes: ""
+            }
+          }
+        },
+        "Allow Range": {
+          id: "",
+          kind: "",
+          name: "",
+          column: "",
+          range: "",
+          errors: {
+            column: {
+              isError: false,
+              errorRes: ""
+            },
+            range: {
+              isError: false,
+              errorRes: ""
+            }
+          }
+        },
+        "Timer Verifier": {
+          id: "",
+          kind: "",
+          name: "",
+          column: "",
+          compare: "",
+          compareListActiveIndex: 0,
+          time: "",
+          format: "",
+          errors: {
+            column: {
+              isError: false,
+              errorRes: ""
+            },
+            compare: {
+              isError: false,
+              errorRes: ""
+            },
+            time: {
+              isError: false,
+              errorRes: ""
+            },
+            format: {
+              isError: false,
+              errorRes: ""
+            }
+          }
+        },
+        "String Verifier": {
+          id: "",
+          kind: "",
+          name: "",
+          column: "",
+          compare: "",
+          compareListActiveIndex: 0,
+          string: "",
+          enableRegularExpression: true,
+          errors: {
+            column: {
+              isError: false,
+              errorRes: ""
+            },
+            compare: {
+              isError: false,
+              errorRes: ""
+            },
+            string: {
+              isError: false,
+              errorRes: ""
+            },
+            enableRegularExpression: {
+              isError: false,
+              errorRes: ""
+            },
+          }
+        }
       },
       checkerProgramTypes: [
         { name: "IOCount" },
@@ -1846,6 +2100,158 @@ export const useMoleStore = defineStore('mole', {
       this.setIsOpenAlertPopup(false)
       this.setSinkCheckerCurActiveProgramItemIdx(-1)
     },
+    setTransformCheckerIoCountValue(val: string) {
+      this.getTransformCheckerCurTargetItem.value = val
+    },
+    setTransformCheckerIoCountCompare(val: { name: string, index: number }) {
+      this.setTransformCheckerIoCountCompareListActiveIndex(val.index)
+      this.getTransformCheckerCurTargetItem.compare = val.name
+    },
+    setTransformCheckerIoCountCompareListActiveIndex(val: number) {
+      this.getTransformCheckerCurTargetItem.compareListActiveIndex = val
+    },
+    setTransformCheckerValueVerifierColumn(val: string) {
+      this.getTransformCheckerCurTargetItem.column = val
+    },
+    setTransformCheckerValueVerifierCompare(val: { name: string, index: number }) {
+      this.setTransformCheckerValueVerifierCompareListActiveIndex(val.index)
+      this.getTransformCheckerCurTargetItem.compare = val.name
+    },
+    setTransformCheckerValueVerifierCompareListActiveIndex(val: number) {
+      this.getTransformCheckerCurTargetItem.compareListActiveIndex = val
+    },
+    setTransformCheckerValueVerifierNumber(val: string) {
+      this.getTransformCheckerCurTargetItem.number = val
+    },
+    setTransformCheckerAllowValuesColumns(val: string) {
+      this.getTransformCheckerCurTargetItem.columns = val
+    },
+    setTransformCheckerAllowValuesValues(val: string) {
+      this.getTransformCheckerCurTargetItem.values = val
+    },
+    setTransformCheckerDisallowValuesColumns(val: string) {
+      this.getTransformCheckerCurTargetItem.columns = val
+    },
+    setTransformCheckerDisallowValuesValues(val: string) {
+      this.getTransformCheckerCurTargetItem.values = val
+    },
+    setTransformCheckerUniqueFields(val: string) {
+      this.getTransformCheckerCurTargetItem.fields = val
+    },
+    setTransformCheckerAllowRangeColumn(val: string) {
+      this.getTransformCheckerCurTargetItem.column = val
+    },
+    setTransformCheckerAllowRangeRange(val: string) {
+      this.getTransformCheckerCurTargetItem.range = val
+    },
+    setTransformCheckerTimerVerifierColumn(val: string) {
+      this.getTransformCheckerCurTargetItem.column = val
+    },
+    setTransformCheckerTimerVerifierCompare(val: { name: string, index: number }) {
+      this.setTransformCheckerTimerVerifierCompareListActiveIndex(val.index)
+      this.getTransformCheckerCurTargetItem.compare = val.name
+    },
+    setTransformCheckerTimerVerifierCompareListActiveIndex(val: number) {
+      this.getTransformCheckerCurTargetItem.compareListActiveIndex = val
+    },
+    setTransformCheckerTimerVerifierTime(val: string) {
+      this.getTransformCheckerCurTargetItem.time = val
+    },
+    setTransformCheckerTimerVerifierFormat(val: string) {
+      this.getTransformCheckerCurTargetItem.format = val
+    },
+    setTransformCheckerStringVerifierColumn(val: string) {
+      this.getTransformCheckerCurTargetItem.column = val
+    },
+    setTransformCheckerStringVerifierCompare(val: { name: string, index: number }) {
+      this.setTransformCheckerStringVerifierCompareListActiveIndex(val.index)
+      this.getTransformCheckerCurTargetItem.compare = val.name
+    },
+    setTransformCheckerStringVerifierCompareListActiveIndex(val: number) {
+      this.getTransformCheckerCurTargetItem.compareListActiveIndex = val
+    },
+    setTransformCheckerStringVerifierString(val: string) {
+      this.getTransformCheckerCurTargetItem.string = val
+    },
+    setTransformCheckerStringVerifierEnableRegularExpression(val: boolean) {
+      this.getTransformCheckerCurTargetItem.enableRegularExpression = val
+    },
+    setSinkCheckerIoCountValue(val: string) {
+      this.getSinkCheckerCurTargetItem.value = val
+    },
+    setSinkCheckerIoCountCompare(val: { name: string, index: number }) {
+      this.setSinkCheckerIoCountCompareListActiveIndex(val.index)
+      this.getSinkCheckerCurTargetItem.compare = val.name
+    },
+    setSinkCheckerIoCountCompareListActiveIndex(val: number) {
+      this.getSinkCheckerCurTargetItem.compareListActiveIndex = val
+    },
+    setSinkCheckerValueVerifierColumn(val: string) {
+      this.getSinkCheckerCurTargetItem.column = val
+    },
+    setSinkCheckerValueVerifierCompare(val: { name: string, index: number }) {
+      this.setSinkCheckerValueVerifierCompareListActiveIndex(val.index)
+      this.getSinkCheckerCurTargetItem.compare = val.name
+    },
+    setSinkCheckerValueVerifierCompareListActiveIndex(val: number) {
+      this.getSinkCheckerCurTargetItem.compareListActiveIndex = val
+    },
+    setSinkCheckerValueVerifierNumber(val: string) {
+      this.getSinkCheckerCurTargetItem.number = val
+    },
+    setSinkCheckerAllowValuesColumns(val: string) {
+      this.getSinkCheckerCurTargetItem.columns = val
+    },
+    setSinkCheckerAllowValuesValues(val: string) {
+      this.getSinkCheckerCurTargetItem.values = val
+    },
+    setSinkCheckerDisallowValuesColumns(val: string) {
+      this.getSinkCheckerCurTargetItem.columns = val
+    },
+    setSinkCheckerDisallowValuesValues(val: string) {
+      this.getSinkCheckerCurTargetItem.values = val
+    },
+    setSinkCheckerUniqueFields(val: string) {
+      this.getSinkCheckerCurTargetItem.fields = val
+    },
+    setSinkCheckerAllowRangeColumn(val: string) {
+      this.getSinkCheckerCurTargetItem.column = val
+    },
+    setSinkCheckerAllowRangeRange(val: string) {
+      this.getSinkCheckerCurTargetItem.range = val
+    },
+    setSinkCheckerTimerVerifierColumn(val: string) {
+      this.getSinkCheckerCurTargetItem.column = val
+    },
+    setSinkCheckerTimerVerifierCompare(val: { name: string, index: number }) {
+      this.setSinkCheckerTimerVerifierCompareListActiveIndex(val.index)
+      this.getSinkCheckerCurTargetItem.compare = val.name
+    },
+    setSinkCheckerTimerVerifierCompareListActiveIndex(val: number) {
+      this.getSinkCheckerCurTargetItem.compareListActiveIndex = val
+    },
+    setSinkCheckerTimerVerifierTime(val: string) {
+      this.getSinkCheckerCurTargetItem.time = val
+    },
+    setSinkCheckerTimerVerifierFormat(val: string) {
+      this.getSinkCheckerCurTargetItem.format = val
+    },
+    setSinkCheckerStringVerifierColumn(val: string) {
+      this.getSinkCheckerCurTargetItem.column = val
+    },
+    setSinkCheckerStringVerifierCompare(val: { name: string, index: number }) {
+      this.setSinkCheckerStringVerifierCompareListActiveIndex(val.index)
+      this.getSinkCheckerCurTargetItem.compare = val.name
+    },
+    setSinkCheckerStringVerifierCompareListActiveIndex(val: number) {
+      this.getSinkCheckerCurTargetItem.compareListActiveIndex = val
+    },
+    setSinkCheckerStringVerifierString(val: string) {
+      this.getSinkCheckerCurTargetItem.string = val
+    },
+    setSinkCheckerStringVerifierEnableRegularExpression(val: boolean) {
+      this.getSinkCheckerCurTargetItem.enableRegularExpression = val
+    },
     async uploadUserFile(files: any): Promise<boolean> {
       return false
       // try {
@@ -1959,6 +2365,6 @@ export const useMoleStore = defineStore('mole', {
     },
     getSinkCheckerCurProgramList(): Array<CheckerItems> {
       return this.sinkCheckerView.itemManager?.items as Array<CheckerItems>
-    },
+    }
   }
 })

@@ -65,6 +65,7 @@
                 v-if="index === curActiveProgramItemIdx"
                 :is="mole.getTransformCheckerTypeCom"
                 :data="item"
+                :actions="getTargetItemAction"
               />
             </KeepAlive>
           </template>
@@ -84,20 +85,60 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed, reactive } from 'vue'
+import { ref, watch, computed } from 'vue'
 import { ItemEditor, ItemCreator } from '../common'
 import { TextInput, Dropdown, AlertPopup } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
 
-const test = reactive({
-  name: "Ben",
-  age: "33",
-  address: "not found"
-})
-
 const mole = useMoleStore()
 
 mole.setTransformCheckerName("")
+
+const checkerActionsMap = {
+  "AllowRange": {
+    setColumn: mole.setTransformCheckerAllowRangeColumn,
+    setRange: mole.setTransformCheckerAllowRangeRange
+  },
+  "AllowValues": {
+    setColumns: mole.setTransformCheckerAllowValuesColumns,
+    setValues: mole.setTransformCheckerAllowValuesValues
+  },
+  "DisallowValues": {
+    setColumns: mole.setTransformCheckerDisallowValuesColumns,
+    setValues: mole.setTransformCheckerDisallowValuesValues
+  },
+  "IOCount": {
+    setValue: mole.setTransformCheckerIoCountValue,
+    setCompare: mole.setTransformCheckerIoCountCompare
+  },
+  "StringVerifier": {
+    setColumn: mole.setTransformCheckerStringVerifierColumn,
+    setCompare: mole.setTransformCheckerStringVerifierCompare,
+    setString: mole.setTransformCheckerStringVerifierString,
+    setEnableRegularExpression: mole.setTransformCheckerStringVerifierEnableRegularExpression
+  },
+  "TimerVerifier": {
+    setColumn: mole.setTransformCheckerTimerVerifierColumn,
+    setCompare: mole.setTransformCheckerTimerVerifierCompare,
+    setTime: mole.setTransformCheckerTimerVerifierTime,
+    setFormat: mole.setTransformCheckerTimerVerifierFormat
+  },
+  "Unique": {
+    setFields: mole.setTransformCheckerUniqueFields
+  },
+  "ValueVerifier": {
+    setColumn: mole.setTransformCheckerValueVerifierColumn,
+    setCompare: mole.setTransformCheckerValueVerifierCompare,
+    setNumber: mole.setTransformCheckerValueVerifierNumber
+  }
+}
+
+const getTargetItemAction = computed(() => {
+  for (const [key, value] of Object.entries(checkerActionsMap)) {
+    if (key === mole.getTransformCheckerCurTypeComName)
+      return value
+  }
+})
 
 const myCheckerNamePlaceholder = ref<string>("")
 const myCheckerNameIsEnabled = ref<boolean>(true)
