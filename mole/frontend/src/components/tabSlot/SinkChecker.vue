@@ -24,6 +24,7 @@
             <ItemCreator
               :isOpen="mole.isItemCreatorOpen"
               :name="creatorName"
+              :isEnabled="!mole.sinkCheckerView.errors.checkerName.isError"
               @confirm="confirm"
               @cancel="mole.setIsOpenItemCreator(false)"
             >
@@ -64,6 +65,7 @@
                 v-if="index === curActiveProgramItemIdx"
                 :is="mole.getSinkCheckerTypeCom"
                 :data="item"
+                :actions="getTargetItemAction"
               />
             </KeepAlive>
           </template>
@@ -91,6 +93,52 @@ import { useMoleStore } from '../../store'
 const mole = useMoleStore()
 
 mole.setSinkCheckerName("")
+
+const checkerActionsMap = {
+  "AllowRange": {
+    setColumn: mole.setSinkCheckerAllowRangeColumn,
+    setRange: mole.setSinkCheckerAllowRangeRange
+  },
+  "AllowValues": {
+    setColumns: mole.setSinkCheckerAllowValuesColumns,
+    setValues: mole.setSinkCheckerAllowValuesValues
+  },
+  "DisallowValues": {
+    setColumns: mole.setSinkCheckerDisallowValuesColumns,
+    setValues: mole.setSinkCheckerDisallowValuesValues
+  },
+  "IOCount": {
+    setValue: mole.setSinkCheckerIoCountValue,
+    setCompare: mole.setSinkCheckerIoCountCompare
+  },
+  "StringVerifier": {
+    setColumn: mole.setSinkCheckerStringVerifierColumn,
+    setCompare: mole.setSinkCheckerStringVerifierCompare,
+    setString: mole.setSinkCheckerStringVerifierString,
+    setEnableRegularExpression: mole.setSinkCheckerStringVerifierEnableRegularExpression
+  },
+  "TimerVerifier": {
+    setColumn: mole.setSinkCheckerTimerVerifierColumn,
+    setCompare: mole.setSinkCheckerTimerVerifierCompare,
+    setTime: mole.setSinkCheckerTimerVerifierTime,
+    setFormat: mole.setSinkCheckerTimerVerifierFormat
+  },
+  "Unique": {
+    setFields: mole.setSinkCheckerUniqueFields
+  },
+  "ValueVerifier": {
+    setColumn: mole.setSinkCheckerValueVerifierColumn,
+    setCompare: mole.setSinkCheckerValueVerifierCompare,
+    setNumber: mole.setSinkCheckerValueVerifierNumber
+  }
+}
+
+const getTargetItemAction = computed(() => {
+  for (const [key, value] of Object.entries(checkerActionsMap)) {
+    if (key === mole.getSinkCheckerCurTypeComName)
+      return value
+  }
+})
 
 const myCheckerNamePlaceholder = ref<string>("")
 const myCheckerNameIsEnabled = ref<boolean>(true)
