@@ -37,6 +37,8 @@ import {
   ValueVerifier
 } from '../components/checkerType'
 
+import { LogPrinter } from '../components/postworkType'
+
 import ItemManager from '../components/common/ItemManager'
 
 type StartView = WithVaildationErrors<{
@@ -486,6 +488,33 @@ type SinkCheckerView = {
   errors: { checkerName: ErrorDetail }
 }
 
+type PostworkItems = Required<Item> & Partial<PostworkLogPrinter>
+
+export type PostworkLogPrinter = WithVaildationErrors<{}> & Item
+
+type PostworkProgramType = {
+  name: "Log Printer"
+}
+
+type PostworkTypeMap = {
+  "Log Printer": PostworkLogPrinter
+}
+
+type PostworkTypeCom = {
+  "LogPrinter": typeof LogPrinter
+}
+
+type PostworkView = {
+  itemManager: ItemManager<PostworkItems>,
+  postworkProgramTypes: Array<PostworkProgramType>,
+  postworkProgramTypeCom: PostworkTypeCom,
+  postworkObjectDefaults: PostworkTypeMap,
+  curActiveProgramItemIdx: number,
+  postworkName: string,
+  postworkKind: string,
+  errors: { postworkName: ErrorDetail }
+}
+
 type Mole = {
   tabList: Readonly<Array<string>>,
   transformOperatorList: Readonly<Array<FilterOperator>>,
@@ -503,7 +532,8 @@ type Mole = {
   sinkView: SinkView,
   transformCheckerView: TransformCheckerView,
   sinkCheckerView: SinkCheckerView,
-  checkerViewCommon: CheckerViewCommon
+  checkerViewCommon: CheckerViewCommon,
+  postworkView: PostworkView
 }
 
 export const useMoleStore = defineStore('mole', {
@@ -1593,6 +1623,32 @@ export const useMoleStore = defineStore('mole', {
           errorRes: ""
         }
       }
+    },
+    postworkView: {
+      postworkName: "",
+      postworkKind: "",
+      curActiveProgramItemIdx: 0,
+      itemManager: new ItemManager([]),
+      postworkProgramTypes: [
+        { name: "Log Printer" }
+      ],
+      postworkObjectDefaults: {
+        "Log Printer": {
+          id: "",
+          kind: "",
+          name: "",
+          errors: {}
+        }
+      },
+      errors: {
+        postworkName: {
+          isError: false,
+          errorRes: ""
+        }
+      },
+      postworkProgramTypeCom: markRaw({
+        "LogPrinter": LogPrinter
+      })
     }
   }),
   actions: {
@@ -2252,6 +2308,41 @@ export const useMoleStore = defineStore('mole', {
     setSinkCheckerStringVerifierEnableRegularExpression(val: boolean) {
       this.getSinkCheckerCurTargetItem.enableRegularExpression = val
     },
+    setPostworkName(val: string) {
+      this.postworkView.postworkName = val
+      const errors = getValidator("RequiredField").validate(this.postworkView.postworkName)
+      this.postworkView.errors.postworkName.isError = errors.length > 0
+      this.postworkView.errors.postworkName.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+    },
+    setPostworkKind(val: { name: string, index: number }) {
+      this.postworkView.postworkKind = val.name
+    },
+    setPostworkCurActiveProgramItemIdx(val: number) {
+      this.postworkView.curActiveProgramItemIdx = val
+    },
+    addPostworkProgramItem() {
+      for (const [key, value] of Object.entries(this.postworkView.postworkObjectDefaults)) {
+        if (key === this.postworkView.postworkKind) {
+          const item = {
+            id: `<${this.postworkView.postworkKind}> ${this.postworkView.postworkName}`,
+            kind: this.postworkView.postworkKind,
+            name: this.postworkView.postworkName
+          }
+
+          const newTarget = Object.assign({}, value, item)
+          this.postworkView.itemManager.addItemAt(newTarget);
+        }
+      }
+
+      this.setPostworkCurActiveProgramItemIdx(this.getPostworkCurProgramList.length - 1)
+      this.setPostworkName("")
+    },
+    deletePostworkProgramItemAt(target: number) {
+      this.postworkView.itemManager.removeItemAt(target)
+
+      this.setIsOpenAlertPopup(false)
+      this.setPostworkCurActiveProgramItemIdx(-1)
+    },
     async uploadUserFile(files: any): Promise<boolean> {
       return false
       // try {
@@ -2365,6 +2456,28 @@ export const useMoleStore = defineStore('mole', {
     },
     getSinkCheckerCurProgramList(): Array<CheckerItems> {
       return this.sinkCheckerView.itemManager?.items as Array<CheckerItems>
+    },
+    // postwork
+    hasSelectedPostworkProgramItem(): boolean {
+      return this.getPostworkCurProgramList.length > 0 && this.postworkView.curActiveProgramItemIdx !== -1
+    },
+    getPostworkCurTypeComName(): string {
+      if (this.getPostworkCurProgramList.length < 1)
+        return ""
+
+      return this.getPostworkCurTargetItem?.kind.split(" ").join("")
+    },
+    getPostworkTypeCom(): any {
+      for (const [key, value] of Object.entries(this.postworkView.postworkProgramTypeCom)) {
+        if (key === this.getPostworkCurTypeComName)
+          return value
+      }
+    },
+    getPostworkCurTargetItem(): PostworkItems {
+      return this.postworkView.itemManager.getItemAt(this.postworkView.curActiveProgramItemIdx) as PostworkItems
+    },
+    getPostworkCurProgramList(): Array<PostworkItems> {
+      return this.postworkView.itemManager?.items as Array<PostworkItems>
     }
   }
 })
