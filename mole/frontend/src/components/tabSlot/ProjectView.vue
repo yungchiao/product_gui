@@ -99,7 +99,7 @@ const onDragOver = () => {
 const onDragLeave = () => {
   isDragging.value = false
 }
-const onDrop = (e: Event) => {
+const onDrop = async (e: Event) => {
   isDragging.value = false
   const files = (e as DragEvent).dataTransfer?.files
 
@@ -113,6 +113,9 @@ const onDrop = (e: Event) => {
     if (files.length > 1) {
       console.warn("We only accept only file. Only the first file will upload.")
     }
+
+    await mole.uploadUserFile(files[0])
+
   }
 }
 const onFileInput = async (newFile: any, oldFile: any) => {
@@ -131,7 +134,7 @@ const onFileInput = async (newFile: any, oldFile: any) => {
 
   if (newFile) {
     isUploading.value = true
-    await mole.uploadUserFile([newFile])
+    await mole.uploadUserFile(newFile)
     isUploading.value = false
   }
 
@@ -139,5 +142,22 @@ const onFileInput = async (newFile: any, oldFile: any) => {
 }
 const onFileFilter = () => {}
 const onTriggerUpload = (): void => {}
+
+// TODO: 加上 notification UI ; 比照 tumblebug 作法
+const handleFileUpload = async (fd: unknown) => {
+  try {
+
+    // mole.displayNotification(false);
+    const isOK = await mole.uploadUserFile(fd);
+    if (isOK) {
+      // mole.displayNotification(true, "normal", "檔案已經成功載入", true, 3000);
+    } else {
+      // mole.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true, 5000)
+    }
+
+  } catch (e: any) {
+    // mole.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true)
+  }
+}
 
 </script>

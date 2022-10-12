@@ -2344,27 +2344,27 @@ export const useMoleStore = defineStore('mole', {
       this.setPostworkCurActiveProgramItemIdx(-1)
     },
     async uploadUserFile(files: any): Promise<boolean> {
-      return false
-      // try {
-      //   console.log(`try to upload ${files}`)
-      //   const res = await axios.post(``, files, {
-      //     headers: { 'Content-Type': 'multipart/form-data' },
-      //     timeout: 120 * 1000
-      //   })
+      try {
+        console.log(`try to upload ${files}`)
+        const res = await axios.post(`v1/mole/code_snippet/upload`, files, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+          timeout: 120 * 1000
+        })
 
-      //   if (res.data.result === 'ok') {
-      //     console.log("OK, upload completed")
-      //     const params = res.data.params
-      //     this.setAllViewData(params)
-      //     return true
-      //   } else {
-      //     console.log("upload failed...", res.data.reason)
-      //   }
-      // } catch (e) {
-      //   console.log("error", e)
-      //   // rethrows, let the UI handle.
-      //   throw e;
-      // }
+        if (res.data.result === 'ok') {
+          console.log("OK, upload completed")
+          const params = res.data.params
+          console.log("returned data", params);
+          // this.setAllViewData(params)
+          return true
+        } else {
+          console.log("upload failed...", res.data.reason)
+        }
+      } catch (e) {
+        console.log("error", e)
+        // rethrows, let the UI handle.
+        throw e;
+      }
     },
     setAllViewData(): void { }
   },
