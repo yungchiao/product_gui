@@ -14,9 +14,9 @@ from api.config import Config
 from api.model import ensure_request_content
 from flask import g, Blueprint, Request, current_app, session, request, send_file
 from werkzeug.utils import secure_filename
-from code_generator.code_parse import lookup, parse_generated_code
 from shlex import quote
 
+ALLOWED_EXTENSIONS = {'txt', 'conf'}
 
 bp = Blueprint("mole_code_gen", __name__)
 logger = logging.getLogger(__name__)
@@ -136,17 +136,19 @@ def convert_to_hocon(rawJson: str) -> str:
 
 
 def convert_to_json(rawHocon: str) -> str:
-    source_file = f"{TEMP_HOCON_FILE}_{secrets.token_hex()[:4]}.conf"
-    dest_file = f"{TEMP_JSON_FILE}_{secrets.token_hex()[:4]}.json"
+    source_file = os.path.join(current_app.instance_path, f"{TEMP_JSON_FILE}_{secrets.token_hex()[:4]}.conf")
+    dest_file = os.path.join(current_app.instance_path, f"{TEMP_HOCON_FILE}_{secrets.token_hex()[:4]}.json")
     with open(source_file, mode="w+") as f:
         f.write(rawHocon)
         f.flush()
         f.close()
 
-    toHocon(source_file, dest_file)
+    with open(dest_file, mode="w+") as f2:
+        toJson(source_file, dest_file)
+        f2.close()
 
     with open(dest_file, mode="r") as r:
-        hocon_text = r.read()
+        json_text = r.read()
         r.close()
 
     try:
@@ -155,7 +157,7 @@ def convert_to_json(rawHocon: str) -> str:
     except:
         logger.error("failed to remove temp files")
 
-    return hocon_text
+    return json_text
 
 
 def toFormat(format: str, path_to_src: str, path_to_dest: str):
@@ -179,5 +181,52 @@ def toHocon(path_to_src: str, path_to_dest: str):
 
 
 def toJson(path_to_src: str, path_to_dest: str):
-    """convert a JSON file to a HOCON file."""
+    """convert a HOCON file to a JSON file."""
     return toFormat("JSON", path_to_src, path_to_dest)
+
+
+def allowed_file_name(name:str) -> bool:
+    """simple validates the file name uploaded by user."""
+    return "." in name and name.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+
+
+@bp.route("/code_snippet/upload", methods=["POST"])
+def upload_code_snippet():
+    """User uploads a file and system returns the parameter name and value in it.
+    If there are any errors, they will be recored and return.
+    """
+    upload = None
+
+    if "file" in request.files:
+        upload = request.files['file']  # client's upload process should have key 'file'
+        if upload.filename == "":
+            return {"result": "error", "reason": "no file selected"}
+    
+    if upload is None:
+        return {"result": "error", "reason": "no file uploaded"}
+
+    fn = secure_filename(upload.filename)
+    if fn == "":
+        return {"result": "error", "reason": "file name is not valid"}
+
+    if not allowed_file_name(fn):
+        return {"result": "error", "reason": "file name is not allowed"}
+
+    if upload.content_length >= 10 * 1000 * 1000:  # not reliable due to content_length usualy not avaliable.
+        return {"result": "error", "reason": "file is too large"}
+
+    text = upload.read()
+    print(f"incoming file content(may be byte) \n{text}")
+
+    try:
+        result = convert_to_json(text.decode('utf-8'))
+    except (UnicodeDecodeError, AttributeError):
+        result = convert_to_json(str(text, "utf-8"))
+    except:
+        logger.error(msg="failed to convert to json ",stack_info=True)
+        return {"result": "error", "reason": "the file is not valid or not supported format"}
+
+
+    return {"result": "ok", "params": result}  
+
+

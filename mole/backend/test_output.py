@@ -1,6 +1,6 @@
 import subprocess
 
-EXT_JAR_LOCATION = "json-hocon.jar"
+EXT_JAR_LOCATION = "./instance/json-hocon.jar"
 
 def toHocon(path_to_src:str, path_to_dest:str):
   """convert a JSON file to a HOCON file."""
