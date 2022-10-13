@@ -24,7 +24,7 @@
       <span class="text-red-600 mr-1">(必填)</span>Operator
     </p>
     <Dropdown
-      :list="mole.operatorList"
+      :list="mole.transformOperatorList"
       :selectedIndex="operatorListActiveIndex"
       @changed="mole.setFilterOperator"
     />

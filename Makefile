@@ -42,6 +42,9 @@ docker-build-gui-playground:
 docker-build-gui-tumblebug:
 	docker build . -f ci/Dockerfile-ui-tumblebug -t ${IMG_ID_TUMBLEBUG}:${TAG}
 
+docker-build-gui-mole:
+	docker build . -f ci/Dockerfile-ui-mole -t ${IMG_ID_MOLE}:${TAG}
+
 docker-run-gui-tumblebug:
 	docker run -p 8080:8080 ${IMG_ID_TUMBLEBUG}:${TAG}
 
@@ -61,6 +64,8 @@ docker-push-gui-playground:
 docker-push-gui-tumblebug:
 	docker push ${IMG_ID_TUMBLEBUG}:${TAG}
 
+docker-push-gui-mole:
+	docker push ${IMG_ID_MOLE}:${TAG}
 
 # ============  Deploy and run on AWS with App Runner  ============ 
 # Visit AWS AppRunner doc: https://docs.aws.amazon.com/apprunner/latest/dg/manage-deploy.html for more info

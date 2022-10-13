@@ -1,11 +1,10 @@
 {
-  "name": "frontend",
+  "name": "mole-frontend",
   "private": true,
   "version": "0.0.0",
-  "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc --noEmit && vite build",
+    "build": "vue-tsc --noEmit && vite build --mode=$modeName",
     "preview": "vite preview"
   },
   "dependencies": {

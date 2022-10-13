@@ -1,0 +1,62 @@
+# --- Build the backend lab production API  ---
+FROM python:3.7-slim-buster AS backend-common-wheel
+
+# 這裡應要 build backend common api 產出 wheel file
+WORKDIR /src
+
+COPY ./common/backend ./
+# RUN pip3 install -r requirements.txt
+RUN pip3 install build
+RUN python3 -m build
+# ==>  {WORKDIR}/dist 
+
+
+# # --- Build the frontend ---
+FROM node:18-buster-slim as frontend
+
+WORKDIR /src
+COPY ./common/frontend/ ./common/frontend
+COPY ./mole/frontend/ ./mole/frontend
+# install vue, vite AND project file
+# NOTE: we should maintain the source project structures to ensure module lookup path is correct.
+RUN cd ./common/frontend; npm install
+RUN cd ./common/frontend; npm run build
+RUN cd ./mole/frontend; npm install
+RUN cd ./mole/frontend; npm run build production
+
+# ------ Java Runtime - we're using `java cp ...` behind the API so JRE is required here.
+
+FROM eclipse-temurin:11
+
+# ------ Built Flask and deploy frontend build into Flask static website ---------
+FROM python:3.7-slim-buster as web-server
+
+# copy the JRE distribution to this layer
+# see https://hub.docker.com/_/eclipse-temurin
+ENV JAVA_HOME=/opt/java/openjdk
+COPY --from=eclipse-temurin:11 $JAVA_HOME $JAVA_HOME
+ENV PATH="${JAVA_HOME}/bin:${PATH}"
+
+
+WORKDIR /src
+# copy commons and install it
+COPY --from=backend-common-wheel /src ./common
+RUN cd ./common; pip3 install .
+
+# build product backend
+COPY ./mole/backend ./api
+RUN cd ./api; pip3 install -r requirements.txt
+RUN cd ./api; pip3 install . 
+COPY ./mole/backend/mole_entrypoint.py .
+
+
+# deploy frontend build into webserver
+COPY --from=frontend src/mole/frontend/dist ./static
+# deploy the Java package into instance dir for API to call with subprocesses.
+COPY ./mole/backend/instance ./instance
+
+# start gunicorn
+# the default PORT to be listened is 8080 by Cloud Run
+# https://cloud.google.com/run/docs/container-contract#port
+# set worker to 1 due to there is no persistent session so far(TB1.0). 
+ENTRYPOINT ["/bin/bash","-c","gunicorn -w 1 --bind 0.0.0.0:8080 --access-logfile - mole_entrypoint:app"]

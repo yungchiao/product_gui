@@ -10,8 +10,8 @@
             class="w-full"
             :config="projectNameConfig"
             :defVal="mole.startView.projectName"
-            :isError="mole.startView.errors.projectName.isError"
-            :errorMessage="mole.startView.errors.projectName.errorRes"
+            :isError="mole.startView.errors.projectName?.isError"
+            :errorMessage="mole.startView.errors.projectName?.errorRes"
             @changed="mole.setProjectName"
           />
         </div>
