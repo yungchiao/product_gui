@@ -40,6 +40,7 @@ import {
 import { LogPrinter } from '../components/postworkType'
 
 import ItemManager from '../components/common/ItemManager'
+import { RESOLVE_FILTER } from '@vue/compiler-core'
 
 type StartView = WithVaildationErrors<{
   projectName: string,
@@ -2356,9 +2357,10 @@ export const useMoleStore = defineStore('mole', {
           const params = res.data.params
           console.log("returned data", params);
           // this.setAllViewData(params)
-          return true
+          return true;
         } else {
           console.log("upload failed...", res.data.reason)
+          return false;
         }
       } catch (e) {
         console.log("error", e)
