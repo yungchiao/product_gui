@@ -3,12 +3,12 @@
   <div
     class="
       border border-gray-300 rounded
-      px-2 py-1 duration-150
+      px-2 py-1 duration-150 w-full
       inline-block shadow-sm"
     :class="textareaClassList"
   >
     <textarea
-      class="resize-none text-gray-500 outline-none bg-transparent box-border break-all"
+      class="resize-none text-gray-500 outline-none bg-transparent box-border w-full break-all"
       :value="defVal"
       cols="40"
       rows="3"
@@ -20,7 +20,7 @@
     ></textarea>
   </div>
 
-  <div class="text-alert text-xs mt-0.5" v-if="isError">
+  <div class="text-alert text-xs mt-0.5 break-all" v-if="isError">
     <p>{{ errorMessage }}</p>
   </div>
 </div>

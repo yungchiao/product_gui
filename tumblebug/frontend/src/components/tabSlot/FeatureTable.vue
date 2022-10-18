@@ -33,6 +33,7 @@
         <p class="font-normal text-gray-500	text-sm">指定一個彙整與統計指標輸出的目標資料庫</p>
       </div>
       <Textarea
+        class="w-1/2"
         :placeholder="outputDbPlaceholder"
         :defVal="tumblebug.viewData.profilingOutputDbName"
         :isError="tumblebug.errors.profilingOutputDbName.isError"
@@ -47,7 +48,8 @@
         <p class="font-medium text-gray-700	text-sm">資料表前綴</p>
         <p class="font-normal text-gray-500	text-sm">設定 profiling table 前贅字，會影響 profiling table 搜尋結果<br/><strong>請注意：不建議一般使用者改動</strong></p>
       </div>
-      <Textarea 
+      <Textarea
+        class="w-1/2"
         :placeholder="tablePrefixPlaceholder"
         :defVal="tumblebug.viewData.profilingTablePrefix" 
         :isError="tumblebug.errors.profilingTablePrefix.isError"
@@ -63,6 +65,7 @@
         <p class="font-normal text-gray-500	text-sm">統計指標資料表名稱的後綴</p>
       </div>
       <Textarea
+        class="w-1/2"
         :placeholder="tableSuffixPlaceholder"
         :defVal="tumblebug.viewData.profilingOutputTableSuffix"
         :isError="tumblebug.errors.profilingOutputTableSuffix.isError"
@@ -82,7 +85,7 @@
         @changed="tumblebug.setProfilingIsCollectinNewProfiles"
         :isError="tumblebug.errors.profilingIsCollectinNewProfiles.isError"
         :errorMessage="tumblebug.errors.profilingIsCollectinNewProfiles.errorRes"
-         />
+      />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
@@ -92,6 +95,7 @@
         <p class="font-normal text-gray-500	text-sm">欲使用的參照表，如為 None 則使用所有具有特定前贅字的 profiling table。例如： btmp_cmd.tb_profiling_user1, btmp_cmd.tb_profiling_user2，則使用這兩張 profiling 表格</p>
       </div>
       <Textarea
+        class="w-1/2"
         :placeholder="referenceTablesPlaceholder"
         :defVal="tumblebug.viewData.profilingRefTables"
         :isError="tumblebug.errors.profilingRefTables.isError"
@@ -115,7 +119,7 @@
         <p class="font-normal text-gray-500	text-sm">欲搜尋之資料庫 (DB) 列表，Tumblebug 只針對填入的資料庫進行搜尋</p>
       </div>
       <Textarea
-        class="mb-4"
+        class="mb-4 w-1/2"
         :placeholder="databasePlaceholder"
         :isEnabled="databaseIsEnabled"
         :defVal="tumblebug.viewData.featureDatabase"
@@ -132,7 +136,7 @@
         <p class="font-normal text-gray-500	text-sm">欲搜尋之資料表列表，應包含 db_name, table_name。若有設定，則只搜 尋指定資料表。反之，不寫的話，則使用所有可用之資料表</p>
       </div>
       <Textarea
-        class="mb-4"
+        class="mb-4 w-1/2"
         :placeholder="includedPlaceholder"
         :isEnabled="includedIsEnabled"
         :defVal="tumblebug.viewData.featureIncluded"
@@ -149,6 +153,7 @@
         <p class="font-normal text-gray-500	text-sm">欲排除之資料表列表，應包含 db_name, table_name。若有設定，則不搜 尋指定資料表，節省計算時間</p>
       </div>
       <Textarea
+        class="w-1/2"
         :placeholder="excludedPlaceholder"
         :isEnabled="excludedIsEnabled"
         :defVal="tumblebug.viewData.featureExcluded"

@@ -19,6 +19,7 @@
         <p class="font-normal text-gray-500	text-sm">環境中資料表的全名，需要包含資料庫的名字</p>
       </div>
       <Textarea
+        class="w-1/2"
         :placeholder="featureTableNamePlaceholder"
         :isEnabled="isFeatureTableNameEnabled"
         :defVal="tumblebug.viewData.labelTableName"
@@ -35,6 +36,7 @@
         <p class="font-normal text-gray-500	text-sm">目標資料集的標籤欄位，例如：”label”。欄位應只有 0 或 1 數值</p>
       </div>
       <Textarea
+        class="w-1/2"
         :placeholder="featureLabelColNamePlaceholder"
         :isEnabled="isFeatureLabelColNameEnabled"
         :defVal="tumblebug.viewData.labelFieldName"
@@ -52,6 +54,7 @@
           用於聚合各種特中資料比的主要鍵之名稱，例如 customer_id 常用於銀行客戶的專案</p>
       </div>
       <Textarea
+        class="w-1/2"
         :placeholder="featureColNamePlaceholder"
         :isEnabled="isFeatureColNameEnabled"
         :defVal="tumblebug.viewData.labelTargetColumnName"
@@ -68,6 +71,7 @@
         <p class="font-normal text-gray-500	text-sm">目標資料集標註時間區間 (partition) 的欄位名稱。例如：”yyyymm”</p>
       </div>
       <Textarea
+        class="w-1/2"
         :placeholder="featureTimeColNamePlaceholder"
         :isEnabled="isFeatureTimeColNameEnabled"
         :defVal="tumblebug.viewData.labelTimeColName"
@@ -133,6 +137,7 @@
         <p class="font-normal text-gray-500	text-sm">進行特徵產表的目標資料表，須包含 DB 名稱。例如： db1.my_table。可以跟標籤資料表的名稱相同</p>
       </div>
       <Textarea
+        class="w-1/2"
         :placeholder="keyTableNamePlaceholder"
         :isEnabled="isKeyTableNameEnabled"
         :defVal="tumblebug.viewData.keyTableName"
