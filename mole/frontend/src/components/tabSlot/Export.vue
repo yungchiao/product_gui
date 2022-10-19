@@ -70,7 +70,7 @@
         </div>
         <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-        <template v-for="(items, type) in mole.getExportViewSettingsResult">
+        <template v-for="(items, type) in (mole.getExportViewSettingsResult as any)">
           <div v-if="String(type) === 'Sink' && items.length === 0">
             <div class="flex">
               <div
@@ -101,11 +101,11 @@
               <div class="flex flex-col w-2/3">
                 <template v-for="(value, name) in item">
                   <div
-                    v-if="isShowStr(name)"
+                    v-if="isShowStr(String(name))"
                     class="flex text-sm font-normal mb-10 last-of-type:mb-0"
-                    :class="isError(item.errorKeys, name) ? 'text-alert' : 'text-product-900'"
+                    :class="isError(item.errorKeys, String(name)) ? 'text-alert' : 'text-product-900'"
                   >
-                    <p v-if="isError(item.errorKeys, name)">(必填)</p>
+                    <p v-if="isError(item.errorKeys, String(name))">(必填)</p>
                     <p>{{ handleExportString(String(name)) }}: {{ value }}</p>
                   </div>
                 </template>
