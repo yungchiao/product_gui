@@ -69,7 +69,7 @@
         </div>
         <div v-else class="flex flex-col items-center justify-center">
           <div>
-            <p class="text-lg font-medium text-product-900 mb-2">此程序沒有其他設定</p>
+            <p class="text-lg font-medium text-product-900 mb-2">您目前沒有選擇任何的Postwork...</p>
             <p class="text-sm font-normal text-product-500">(more details)</p>
           </div>
         </div>

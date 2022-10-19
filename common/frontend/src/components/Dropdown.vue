@@ -5,7 +5,7 @@
       <ListboxButton
         class="
           border p-2 pr-5 rounded text-sm font-medium
-          w-full relative cursor-default shadow-sm"
+          w-full relative cursor-default shadow-sm text-left"
         :class="[open ? 'bd-primary': 'bd-black']"
       >
         <span :class="['customDropdownArrow', open ? 'open': '']"></span>
@@ -87,7 +87,7 @@ bindDefVal()
 const selectedTarget = ref(list.value[defValIndex.value])
 
 watch(selectedTarget, (val) => {
-  const targetIndex = list.value.findIndex((item: any) => item.name === val.name)
+  const targetIndex = list.value.findIndex((item: { name: string }) => item.name === val.name)
 
   if (val) emits("changed", { name: val.name, index: targetIndex })
 }, { deep: true, immediate: true })

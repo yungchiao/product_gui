@@ -1,11 +1,12 @@
 <template>
+<div>
   <div>
-    <div>
-      <p class="text-lg font-medium text-product-900">SFTP 連線資訊</p>
-      <p class="text-sm font-normal text-product-500">透過 SFTP 機制從 File server 存取檔案並將其轉換成 DataFrame，支援以下檔案格式：</p>
-    </div>
-    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
-  
+    <p class="text-lg font-medium text-product-900">SFTP 連線資訊</p>
+    <p class="text-sm font-normal text-product-500">透過 SFTP 機制從 File server 存取檔案並將其轉換成 DataFrame，支援以下檔案格式：</p>
+  </div>
+  <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+  <div class="h-[26rem] overflow-auto">
     <div class="flex items-center">
       <p class="text-sm font-medium text-product-700 w-1/3">
         <span class="text-red-600 mr-1">(必填)</span>Host
@@ -152,8 +153,8 @@
       />
     </div>
   </div>
-  
-  </template>
+</div>
+</template>
   
 <script setup lang="ts">
 import { ref } from 'vue'

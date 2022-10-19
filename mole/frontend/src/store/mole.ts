@@ -67,58 +67,79 @@ type JdbcDatabase = {
   name: "MySQL" | "Oracle" | "Teradata" | "SQL Server"
 }
 
+type SourceHdfs = WithVaildationErrors<{
+  type: string,
+  format: string,
+  formatListActiveIndex: number,
+  path: string,
+  sep: string,
+  schema: string,
+  header: boolean,
+  inferSchema: boolean,
+  mode: string,
+  modeListActiveIndex: number
+}>
+
+type SourceHive = WithVaildationErrors<{
+  type: string,
+  query: string
+}>
+
+type SourceMongoDb = WithVaildationErrors<{
+  type: string,
+  path: string
+}>
+
+type SourceJdbc = WithVaildationErrors<{
+  type: string,
+  database: string,
+  databaseListActiveIndex: number,
+  uri: string,
+  user: string,
+  password: string,
+  query: string,
+}>
+
+type SourceSftp = WithVaildationErrors<{
+  type: string,
+  host: string,
+  port: string,
+  user: string,
+  password: string,
+  format: string,
+  inferSchema: boolean,
+  header: boolean,
+  sep: string,
+  sourcePath: string,
+  localTempPath: string,
+  hdfsTempPath: string,
+}>
+
+type SourceHiveJdbc = WithVaildationErrors<{
+  type: string,
+  uri: string,
+  user: string,
+  password: string,
+  kerboeros: string,
+  query: string,
+  columnName: string,
+  partitionNumber: string,
+  whereClause: string,
+  allowColumnNull: boolean,
+}>
+
+type SourceItems = Partial<SourceHdfs & SourceHive & SourceMongoDb & SourceJdbc & SourceSftp & SourceHiveJdbc>
+
 type SourceView = {
   sourceList: Readonly<Array<SourceType>>,
+  sourceListActiveIndex: number,
   curSourceListType: string,
-  hdfs: WithVaildationErrors<{
-    formatList: Readonly<Array<HdfsFormat>>,
-    format: string,
-    path: string,
-    sep: string,
-    schema: string,
-    header: boolean,
-    inferSchema: boolean,
-    modeList: Readonly<Array<HdfsMode>>,
-    mode: string,
-  }>,
-  hive: WithVaildationErrors<{
-    query: string,
-  }>,
-  mongoDb: WithVaildationErrors<{
-    path: string,
-  }>,
-  jdbc: WithVaildationErrors<{
-    databaseList: Readonly<Array<JdbcDatabase>>,
-    database: string,
-    uri: string,
-    user: string,
-    password: string,
-    query: string,
-  }>,
-  sftp: WithVaildationErrors<{
-    host: string,
-    port: string,
-    user: string,
-    password: string,
-    format: string,
-    inferSchema: boolean,
-    header: boolean,
-    sep: string,
-    sourcePath: string,
-    localTempPath: string,
-    hdfsTempPath: string,
-  }>,
-  hiveJdbc: WithVaildationErrors<{
-    uri: string,
-    user: string,
-    password: string,
-    kerboeros: string,
-    query: string,
-    columnName: string,
-    partitionNumber: string,
-    whereClause: string,
-    allowColumnNull: boolean,
-  }>
+  hdfs: SourceHdfs,
+  hive: SourceHive,
+  mongoDb: SourceMongoDb,
+  jdbc: SourceJdbc,
+  sftp: SourceSftp,
+  hiveJdbc: SourceHiveJdbc
 }
 
 type TransformProgramType = {
@@ -324,7 +345,7 @@ export type SinkTeradata = WithVaildationErrors<{
   operation: string,
   databaseName: string,
   table: string,
-  user: string,
+  userName: string,
   password: string,
   keepSchema: boolean
   operatorListActiveIndex: number
@@ -516,8 +537,20 @@ type PostworkView = {
   errors: { postworkName: ErrorDetail }
 }
 
+export type SettingResult = TransformItems & SinkItems & CheckerItems & PostworkItems
+
 type Mole = {
+  generateCodeFailRes: {
+    title : string,
+    content: string
+  },
+  isGenerateCodeSuccess: boolean,
+  sourceCode: string,
+  sourceCodeId: string,
   tabList: Readonly<Array<string>>,
+  formatList: Readonly<Array<HdfsFormat>>,
+  modeList: Readonly<Array<HdfsMode>>,
+  databaseList: Readonly<Array<JdbcDatabase>>,
   transformOperatorList: Readonly<Array<FilterOperator>>,
   sinkOperatorList: Readonly<Array<OperationType>>
   aggregateList: Readonly<Array<FilterAggregate>>,
@@ -539,6 +572,13 @@ type Mole = {
 
 export const useMoleStore = defineStore('mole', {
   state: (): Mole => ({
+    generateCodeFailRes: {
+      title: "",
+      content: ""
+    },
+    isGenerateCodeSuccess: false,
+    sourceCode: "",
+    sourceCodeId: "",
     tabList: [
       "Start",
       "Source",
@@ -548,6 +588,24 @@ export const useMoleStore = defineStore('mole', {
       "Sink",
       "Postwork<br /><選填>",
       "Export"
+    ],
+    formatList: [
+      { name: "CSV" },
+      { name: "JSON" },
+      { name: "PARQUET" },
+      { name: "ORC" },
+      { name: "TEXT" }
+    ],
+    modeList: [
+      { name: "PERMISSIVE" },
+      { name: "DROPMALFORMED" },
+      { name: "FAILFAST" }
+    ],
+    databaseList: [
+      { name: "MySQL" },
+      { name: "Oracle" },
+      { name: "Teradata" },
+      { name: "SQL Server" }
     ],
     transformOperatorList: [
       { name: "大於" },
@@ -660,26 +718,18 @@ export const useMoleStore = defineStore('mole', {
           }
         }
       ],
-      hdfs: {
+      sourceListActiveIndex: 0,
+      "hdfs": {
+        type: "HDFS_SOURCE_Plugin",
         format: "",
+        formatListActiveIndex: 0,
         path: "",
         sep: "",
         schema: "",
         header: false,
         inferSchema: false,
         mode: "",
-        formatList: [
-          { name: "CSV" },
-          { name: "JSON" },
-          { name: "PARQUET" },
-          { name: "ORC" },
-          { name: "TEXT" }
-        ],
-        modeList: [
-          { name: "PERMISSIVE" },
-          { name: "DROPMALFORMED" },
-          { name: "FAILFAST" }
-        ],
+        modeListActiveIndex: 0,
         errors: {
           format: {
             isError: false,
@@ -711,7 +761,8 @@ export const useMoleStore = defineStore('mole', {
           }
         }
       },
-      hive: {
+      "hive": {
+        type: "HIVE_SOURCE_Plugin",
         query: "",
         errors: {
           query: {
@@ -720,7 +771,8 @@ export const useMoleStore = defineStore('mole', {
           }
         }
       },
-      mongoDb: {
+      "mongoDb": {
+        type: "MONGODB_SOURCE_Plugin",
         path: "",
         errors: {
           path: {
@@ -729,18 +781,14 @@ export const useMoleStore = defineStore('mole', {
           }
         }
       },
-      jdbc: {
+      "jdbc": {
+        type: "JDBC_SOURCE_Plugin",
         database: "",
+        databaseListActiveIndex: 0,
         uri: "",
         user: "",
         password: "",
         query: "",
-        databaseList: [
-          { name: "MySQL" },
-          { name: "Oracle" },
-          { name: "Teradata" },
-          { name: "SQL Server" }
-        ],
         errors: {
           database: {
             isError: false,
@@ -764,7 +812,8 @@ export const useMoleStore = defineStore('mole', {
           },
         }
       },
-      sftp: {
+      "sftp": {
+        type: "SFTP_SOURCE_Plugin",
         host: "",
         port: "",
         user: "",
@@ -823,7 +872,8 @@ export const useMoleStore = defineStore('mole', {
           },
         }
       },
-      hiveJdbc: {
+      "hiveJdbc": {
+        type: "HIVEJDBC_SOURCE_Plugin",
         uri: "",
         user: "",
         password: "",
@@ -1372,7 +1422,7 @@ export const useMoleStore = defineStore('mole', {
           operatorListActiveIndex: 0,
           databaseName: "",
           table: "",
-          user: "",
+          userName: "",
           password: "",
           keepSchema: false,
           errors: {
@@ -1392,7 +1442,7 @@ export const useMoleStore = defineStore('mole', {
               isError: false,
               errorRes: ""
             },
-            user: {
+            userName: {
               isError: false,
               errorRes: ""
             },
@@ -1659,14 +1709,25 @@ export const useMoleStore = defineStore('mole', {
       this.startView.errors.projectName!.isError = errors.length > 0;
       this.startView.errors.projectName!.errorRes = errors.map((v, i, _) => v.errorRes).join(",");
     },
-    setSourceListType(val: string) {
-      this.sourceView.curSourceListType = val
+    setSourceListType(val: { name: string, index: number }) {
+      this.setSourceListActiveTypeIndex(val.index)
+      this.sourceView.curSourceListType = val.name
     },
-    setHdfsFormat(val: string) {
-      this.sourceView.hdfs.format = val
+    setSourceListActiveTypeIndex(val: number) {
+      this.sourceView.sourceListActiveIndex = val
+    },
+    setHdfsFormat(val: { name: string, index: number }) {
+      this.setHdfsFormatListActiveIndex(val.index)
+      this.sourceView.hdfs.format = val.name
+    },
+    setHdfsFormatListActiveIndex(val: number) {
+      this.sourceView.hdfs.formatListActiveIndex = val
     },
     setHdfsPath(val: string) {
       this.sourceView.hdfs.path = val
+      const errors = getValidator("RequiredField").validate(this.sourceView.hdfs.path)
+      this.sourceView.hdfs.errors.path!.isError = errors.length > 0
+      this.sourceView.hdfs.errors.path!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setHdfsSep(val: string) {
       this.sourceView.hdfs.sep = val
@@ -1680,44 +1741,85 @@ export const useMoleStore = defineStore('mole', {
     setHdfsInferSchema(val: boolean) {
       this.sourceView.hdfs.inferSchema = val
     },
-    setHdfsMode(val: string) {
-      this.sourceView.hdfs.mode = val
+    setHdfsMode(val: { name: string, index: number }) {
+      this.setHdfsModeListActiveIndex(val.index)
+      this.sourceView.hdfs.mode = val.name
+    },
+    setHdfsModeListActiveIndex(val: number) {
+      this.sourceView.hdfs.modeListActiveIndex = val
     },
     setHiveQuery(val: string) {
       this.sourceView.hive.query = val
+      const errors = getValidator("RequiredField").validate(this.sourceView.hive.query)
+      this.sourceView.hive.errors.query!.isError = errors.length > 0
+      this.sourceView.hive.errors.query!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setMongoDbPath(val: string) {
       this.sourceView.mongoDb.path = val
+      const errors = getValidator("RequiredField").validate(this.sourceView.mongoDb.path)
+      this.sourceView.mongoDb.errors.path!.isError = errors.length > 0
+      this.sourceView.mongoDb.errors.path!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
-    setJdbcDatabase(val: string) {
-      this.sourceView.jdbc.database = val
+    setJdbcDatabase(val: { name: string, index: number }) {
+      this.setJdbcDatabaseListActiveIndex(val.index)
+      this.sourceView.jdbc.database = val.name
+    },
+    setJdbcDatabaseListActiveIndex(val: number) {
+      this.sourceView.jdbc.databaseListActiveIndex = val
     },
     setJdbcUri(val: string) {
       this.sourceView.jdbc.uri = val
+      const errors = getValidator("RequiredField").validate(this.sourceView.jdbc.uri)
+      this.sourceView.jdbc.errors.uri!.isError = errors.length > 0
+      this.sourceView.jdbc.errors.uri!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setJdbcUser(val: string) {
       this.sourceView.jdbc.user = val
+      const errors = getValidator("RequiredField").validate(this.sourceView.jdbc.user)
+      this.sourceView.jdbc.errors.user!.isError = errors.length > 0
+      this.sourceView.jdbc.errors.user!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setJdbcPassword(val: string) {
       this.sourceView.jdbc.password = val
+      const errors = getValidator("RequiredField").validate(this.sourceView.jdbc.password)
+      this.sourceView.jdbc.errors.password!.isError = errors.length > 0
+      this.sourceView.jdbc.errors.password!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setJdbcQuery(val: string) {
       this.sourceView.jdbc.query = val
+      const errors = getValidator("RequiredField").validate(this.sourceView.jdbc.query)
+      this.sourceView.jdbc.errors.query!.isError = errors.length > 0
+      this.sourceView.jdbc.errors.query!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setSftpHost(val: string) {
       this.sourceView.sftp.host = val
+      const errors = getValidator("RequiredField").validate(this.sourceView.sftp.host)
+      this.sourceView.sftp.errors.host!.isError = errors.length > 0
+      this.sourceView.sftp.errors.host!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setSftpPort(val: string) {
       this.sourceView.sftp.port = val
+      const errors = getValidator("RequiredField").validate(this.sourceView.sftp.port)
+      this.sourceView.sftp.errors.port!.isError = errors.length > 0
+      this.sourceView.sftp.errors.port!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setSftpUser(val: string) {
       this.sourceView.sftp.user = val
+      const errors = getValidator("RequiredField").validate(this.sourceView.sftp.user)
+      this.sourceView.sftp.errors.user!.isError = errors.length > 0
+      this.sourceView.sftp.errors.user!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setSftpPassword(val: string) {
       this.sourceView.sftp.password = val
+      const errors = getValidator("RequiredField").validate(this.sourceView.sftp.password)
+      this.sourceView.sftp.errors.password!.isError = errors.length > 0
+      this.sourceView.sftp.errors.password!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setSftpFormat(val: string) {
       this.sourceView.sftp.format = val
+      const errors = getValidator("RequiredField").validate(this.sourceView.sftp.format)
+      this.sourceView.sftp.errors.format!.isError = errors.length > 0
+      this.sourceView.sftp.errors.format!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setSftpInferSchema(val: boolean) {
       this.sourceView.sftp.inferSchema = val
@@ -1739,6 +1841,9 @@ export const useMoleStore = defineStore('mole', {
     },
     setHiveJdbcUri(val: string) {
       this.sourceView.hiveJdbc.uri = val
+      const errors = getValidator("RequiredField").validate(this.sourceView.hiveJdbc.uri)
+      this.sourceView.hiveJdbc.errors.uri!.isError = errors.length > 0
+      this.sourceView.hiveJdbc.errors.uri!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setHiveJdbcUser(val: string) {
       this.sourceView.hiveJdbc.user = val
@@ -1751,15 +1856,27 @@ export const useMoleStore = defineStore('mole', {
     },
     setHiveJdbcQuery(val: string) {
       this.sourceView.hiveJdbc.query = val
+      const errors = getValidator("RequiredField").validate(this.sourceView.hiveJdbc.query)
+      this.sourceView.hiveJdbc.errors.query!.isError = errors.length > 0
+      this.sourceView.hiveJdbc.errors.query!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setHiveJdbcColumnName(val: string) {
       this.sourceView.hiveJdbc.columnName = val
+      const errors = getValidator("RequiredField").validate(this.sourceView.hiveJdbc.columnName)
+      this.sourceView.hiveJdbc.errors.columnName!.isError = errors.length > 0
+      this.sourceView.hiveJdbc.errors.columnName!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setHiveJdbcPartitionNumber(val: string) {
       this.sourceView.hiveJdbc.partitionNumber = val
+      const errors = getValidator("RequiredField").validate(this.sourceView.hiveJdbc.partitionNumber)
+      this.sourceView.hiveJdbc.errors.partitionNumber!.isError = errors.length > 0
+      this.sourceView.hiveJdbc.errors.partitionNumber!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setHiveJdbcWhereClause(val: string) {
       this.sourceView.hiveJdbc.whereClause = val
+      const errors = getValidator("RequiredField").validate(this.sourceView.hiveJdbc.whereClause)
+      this.sourceView.hiveJdbc.errors.whereClause!.isError = errors.length > 0
+      this.sourceView.hiveJdbc.errors.whereClause!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setHiveJdbcAllowColumnNull(val: boolean) {
       this.sourceView.hiveJdbc.allowColumnNull = val
@@ -1786,17 +1903,18 @@ export const useMoleStore = defineStore('mole', {
       for (const [key, value] of Object.entries(this.transformView.transformObjectDefaults)) {
         if (key === this.transformView.transformKind) {
           const item = {
-            id: `<${this.transformView.transformKind}> ${this.transformView.transformName}`,
+            id: `<${this.transformView.transformKind}> - ${this.transformView.transformName}`,
             kind: this.transformView.transformKind,
             name: this.transformView.transformName
           }
 
-          const newTarget = Object.assign({}, value, item)
+          const newTarget = JSON.parse(JSON.stringify(Object.assign({}, value, item)))
           this.transformView.itemManager.addItemAt(newTarget);
         }
       }
 
       this.setTransformCurActiveProgramItemIdx(this.getTransformCurProgramList.length - 1)
+      this.setTransformErrors(this.getTransformCurTargetItem)
       this.setTransformName("")
     },
     deleteTransformProgramItemAt(target: number) {
@@ -1805,29 +1923,50 @@ export const useMoleStore = defineStore('mole', {
       this.setIsOpenAlertPopup(false)
       this.setTransformCurActiveProgramItemIdx(-1)
     },
-    setComplexConvertFieldName(val: string) {
+    setComplexConvertFieldName(val: string | undefined) {
       this.getTransformCurTargetItem.fieldName = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.fieldName)
+      this.getTransformCurTargetItem.errors!.fieldName!.isError = errors.length > 0
+      this.getTransformCurTargetItem.errors!.fieldName!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
-    setComplexConvertFieldType(val: string) {
+    setComplexConvertFieldType(val: string | undefined) {
       this.getTransformCurTargetItem.fieldType = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.fieldType)
+      this.getTransformCurTargetItem.errors!.fieldType!.isError = errors.length > 0
+      this.getTransformCurTargetItem.errors!.fieldType!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setComplexConvertSourceCols(val: string) {
       this.getTransformCurTargetItem.sourceCols = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.sourceCols)
+      this.getTransformCurTargetItem.errors!.sourceCols!.isError = errors.length > 0
+      this.getTransformCurTargetItem.errors!.sourceCols!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setComplexConvertDropSource(val: boolean) {
       this.getTransformCurTargetItem.dropSource = val
     },
     setDropName(val: string) {
       this.getTransformCurTargetItem.dropName = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.dropName)
+      this.getTransformCurTargetItem.errors!.dropName!.isError = errors.length > 0
+      this.getTransformCurTargetItem.errors!.dropName!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setFieldConverterFrom(val: string) {
       this.getTransformCurTargetItem.from = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.from)
+      this.getTransformCurTargetItem.errors!.from!.isError = errors.length > 0
+      this.getTransformCurTargetItem.errors!.from!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setFieldConverterTo(val: string) {
       this.getTransformCurTargetItem.to = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.to)
+      this.getTransformCurTargetItem.errors!.to!.isError = errors.length > 0
+      this.getTransformCurTargetItem.errors!.to!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setFilterFieldName(val: string) {
       this.getTransformCurTargetItem.fieldName = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.fieldName)
+      this.getTransformCurTargetItem.errors!.fieldName!.isError = errors.length > 0
+      this.getTransformCurTargetItem.errors!.fieldName!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setFilterOperator(val: { name: string, index: number }) {
       this.setFilterOperatorListActiveIndex(val.index)
@@ -1838,9 +1977,15 @@ export const useMoleStore = defineStore('mole', {
     },
     setFilterValue(val: string) {
       this.getTransformCurTargetItem.value = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.value)
+      this.getTransformCurTargetItem.errors!.value!.isError = errors.length > 0
+      this.getTransformCurTargetItem.errors!.value!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setGroupKey(val: string) {
       this.getTransformCurTargetItem.key = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.key)
+      this.getTransformCurTargetItem.errors!.key!.isError = errors.length > 0
+      this.getTransformCurTargetItem.errors!.key!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setGroupAggregate(val: { name: string, index: number }) {
       this.setGroupAggregateListActiveIndex(val.index)
@@ -1851,33 +1996,63 @@ export const useMoleStore = defineStore('mole', {
     },
     setGroupAggregateFields(val: string) {
       this.getTransformCurTargetItem.aggregateFields = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.aggregateFields)
+      this.getTransformCurTargetItem.errors!.aggregateFields!.isError = errors.length > 0
+      this.getTransformCurTargetItem.errors!.aggregateFields!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setKeyGeneratorKeyField(val: string) {
       this.getTransformCurTargetItem.keyField = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.keyField)
+      this.getTransformCurTargetItem.errors!.keyField!.isError = errors.length > 0
+      this.getTransformCurTargetItem.errors!.keyField!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setKeyGeneratorKeyName(val: string) {
       this.getTransformCurTargetItem.keyName = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.keyName)
+      this.getTransformCurTargetItem.errors!.keyName!.isError = errors.length > 0
+      this.getTransformCurTargetItem.errors!.keyName!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setQueryExecutorSourceViewName(val: string) {
       this.getTransformCurTargetItem.sourceViewName = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.sourceViewName)
+      this.getTransformCurTargetItem.errors!.sourceViewName!.isError = errors.length > 0
+      this.getTransformCurTargetItem.errors!.sourceViewName!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setQueryExecutorTempViews(val: string) {
       this.getTransformCurTargetItem.tempViews = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.tempViews)
+      this.getTransformCurTargetItem.errors!.tempViews!.isError = errors.length > 0
+      this.getTransformCurTargetItem.errors!.tempViews!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setQueryExecutorQuery(val: string) {
       this.getTransformCurTargetItem.query = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.query)
+      this.getTransformCurTargetItem.errors!.query!.isError = errors.length > 0
+      this.getTransformCurTargetItem.errors!.query!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setTimeFormatterField(val: string) {
       this.getTransformCurTargetItem.field = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.field)
+      this.getTransformCurTargetItem.errors!.field!.isError = errors.length > 0
+      this.getTransformCurTargetItem.errors!.field!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setTimeFormatterFormat(val: string) {
       this.getTransformCurTargetItem.format = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.format)
+      this.getTransformCurTargetItem.errors!.format!.isError = errors.length > 0
+      this.getTransformCurTargetItem.errors!.format!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setTimeFormatterOutputName(val: string) {
       this.getTransformCurTargetItem.outputName = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.outputName)
+      this.getTransformCurTargetItem.errors!.outputName!.isError = errors.length > 0
+      this.getTransformCurTargetItem.errors!.outputName!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setTrimerStringCol(val: string) {
       this.getTransformCurTargetItem.stringCol = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.stringCol)
+      this.getTransformCurTargetItem.errors!.stringCol!.isError = errors.length > 0
+      this.getTransformCurTargetItem.errors!.stringCol!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setTrimmerStringCutType(val: { name: string, index: number }) {
       this.setTrimmerStringCutTypeActiveIndex(val.index)
@@ -1888,9 +2063,15 @@ export const useMoleStore = defineStore('mole', {
     },
     setExpressionTransformerColName(val: string) {
       this.getTransformCurTargetItem.colName = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.colName)
+      this.getTransformCurTargetItem.errors!.colName!.isError = errors.length > 0
+      this.getTransformCurTargetItem.errors!.colName!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setExpressionTransformerOperation(val: string) {
       this.getTransformCurTargetItem.operation = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.operation)
+      this.getTransformCurTargetItem.errors!.operation!.isError = errors.length > 0
+      this.getTransformCurTargetItem.errors!.operation!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setSinkName(val: string) {
       this.sinkView.sinkName = val
@@ -1908,17 +2089,18 @@ export const useMoleStore = defineStore('mole', {
       for (const [key, value] of Object.entries(this.sinkView.sinkObjectDefaults)) {
         if (key === this.sinkView.sinkKind) {
           const item = {
-            id: `<${this.sinkView.sinkKind}> ${this.sinkView.sinkName}`,
+            id: `<${this.sinkView.sinkKind}> - ${this.sinkView.sinkName}`,
             kind: this.sinkView.sinkKind,
             name: this.sinkView.sinkName
           }
 
-          const newTarget = Object.assign({}, value, item)
+          const newTarget = JSON.parse(JSON.stringify(Object.assign({}, value, item)))
           this.sinkView.itemManager.addItemAt(newTarget);
         }
       }
 
       this.setSinkCurActiveProgramItemIdx(this.getSinkCurProgramList.length - 1)
+      this.setSinkErrors(this.getSinkCurTargetItem)
       this.setSinkName("")
     },
     deleteSinkProgramItemAt(target: number) {
@@ -1927,8 +2109,11 @@ export const useMoleStore = defineStore('mole', {
       this.setIsOpenAlertPopup(false)
       this.setSinkCurActiveProgramItemIdx(-1)
     },
-    setSinkHiveDatabase(val: string) {
+    setSinkHiveDatabaseName(val: string) {
       this.getSinkCurTargetItem.databaseName = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.databaseName)
+      this.getSinkCurTargetItem.errors!.databaseName!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.databaseName!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkHiveOperation(val: { name: string, index: number }) {
       this.setSinkHiveOperationListActiveIndex(val.index)
@@ -1939,6 +2124,9 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkHiveTableName(val: string) {
       this.getSinkCurTargetItem.tableName = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.tableName)
+      this.getSinkCurTargetItem.errors!.tableName!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.tableName!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkHivePartition(val: string) {
       this.getSinkCurTargetItem.partition = val
@@ -1957,6 +2145,9 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkCsvPath(val: string) {
       this.getSinkCurTargetItem.path = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.path)
+      this.getSinkCurTargetItem.errors!.path!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.path!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkCsvOperation(val: { name: string, index: number }) {
       this.setSinkCsvOperationListActiveIndex(val.index)
@@ -1967,6 +2158,9 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkCsvPartitionSize(val: string) {
       this.getSinkCurTargetItem.partitionSize = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.partitionSize)
+      this.getSinkCurTargetItem.errors!.partitionSize!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.partitionSize!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkCsvHeader(val: boolean) {
       this.getSinkCurTargetItem.header = val
@@ -1976,6 +2170,9 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkMySqlUri(val: string) {
       this.getSinkCurTargetItem.uri = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.uri)
+      this.getSinkCurTargetItem.errors!.uri!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.uri!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkMySqlOperation(val: { name: string, index: number }) {
       this.setSinkSinkMySqlOperationListActiveIndex(val.index)
@@ -1986,18 +2183,33 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkMySqlDatabaseName(val: string) {
       this.getSinkCurTargetItem.databaseName = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.databaseName)
+      this.getSinkCurTargetItem.errors!.databaseName!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.databaseName!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkMySqlTable(val: string) {
       this.getSinkCurTargetItem.table = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.table)
+      this.getSinkCurTargetItem.errors!.table!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.table!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkMySqlUserName(val: string) {
       this.getSinkCurTargetItem.userName = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.userName)
+      this.getSinkCurTargetItem.errors!.userName!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.userName!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkMySqlPassword(val: string) {
       this.getSinkCurTargetItem.password = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.password)
+      this.getSinkCurTargetItem.errors!.password!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.password!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkOracleUri(val: string) {
       this.getSinkCurTargetItem.uri = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.uri)
+      this.getSinkCurTargetItem.errors!.uri!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.uri!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkOracleOperation(val: { name: string, index: number }) {
       this.setSinkOracleOperationListActiveIndex(val.index)
@@ -2008,18 +2220,33 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkOracleDatabaseName(val: string) {
       this.getSinkCurTargetItem.databaseName = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.databaseName)
+      this.getSinkCurTargetItem.errors!.databaseName!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.databaseName!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkOracleTable(val: string) {
       this.getSinkCurTargetItem.table = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.table)
+      this.getSinkCurTargetItem.errors!.table!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.table!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkOracleUserName(val: string) {
       this.getSinkCurTargetItem.userName = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.userName)
+      this.getSinkCurTargetItem.errors!.userName!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.userName!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkOraclePassword(val: string) {
       this.getSinkCurTargetItem.password = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.password)
+      this.getSinkCurTargetItem.errors!.password!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.password!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkMongoDbPath(val: string) {
       this.getSinkCurTargetItem.path = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.path)
+      this.getSinkCurTargetItem.errors!.path!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.path!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkMongoDbOperation(val: { name: string, index: number }) {
       this.setSinkMongoDbOperationListActiveIndex(val.index)
@@ -2030,6 +2257,9 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkTeradataUri(val: string) {
       this.getSinkCurTargetItem.uri = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.uri)
+      this.getSinkCurTargetItem.errors!.uri!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.uri!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkTeradataOperation(val: { name: string, index: number }) {
       this.setSinkTeradataOperationListActiveIndex(val.index)
@@ -2040,21 +2270,36 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkTeradataDatabaseName(val: string) {
       this.getSinkCurTargetItem.databaseName = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.databaseName)
+      this.getSinkCurTargetItem.errors!.databaseName!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.databaseName!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkTeradataTable(val: string) {
       this.getSinkCurTargetItem.table = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.table)
+      this.getSinkCurTargetItem.errors!.table!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.table!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkTeradataUserName(val: string) {
-      this.getSinkCurTargetItem.user = val
+      this.getSinkCurTargetItem.userName = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.userName)
+      this.getSinkCurTargetItem.errors!.userName!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.userName!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkTeradataPassword(val: string) {
       this.getSinkCurTargetItem.password = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.password)
+      this.getSinkCurTargetItem.errors!.password!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.password!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkTeradataKeepSchema(val: boolean) {
       this.getSinkCurTargetItem.keepSchema = val
     },
     setSinkSftpHost(val: string) {
       this.getSinkCurTargetItem.host = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.host)
+      this.getSinkCurTargetItem.errors!.host!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.host!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkSftpOperation(val: { name: string, index: number }) {
       this.setSinkSftpOperationListActiveIndex(val.index)
@@ -2074,15 +2319,27 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkSftpPortNumber(val: string) {
       this.getSinkCurTargetItem.portNumber = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.portNumber)
+      this.getSinkCurTargetItem.errors!.portNumber!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.portNumber!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkSftpPath(val: string) {
       this.getSinkCurTargetItem.path = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.path)
+      this.getSinkCurTargetItem.errors!.path!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.path!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkSftpUser(val: string) {
       this.getSinkCurTargetItem.user = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.user)
+      this.getSinkCurTargetItem.errors!.user!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.user!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkSftpPassword(val: string) {
       this.getSinkCurTargetItem.password = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.password)
+      this.getSinkCurTargetItem.errors!.password!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.password!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkSftpHeader(val: boolean) {
       this.getSinkCurTargetItem.header = val
@@ -2103,17 +2360,18 @@ export const useMoleStore = defineStore('mole', {
       for (const [key, value] of Object.entries(this.checkerViewCommon.checkerObjectDefaults)) {
         if (key === this.transformCheckerView.checkerKind) {
           const item = {
-            id: `<${this.transformCheckerView.checkerKind}> ${this.transformCheckerView.checkerName}`,
+            id: `<${this.transformCheckerView.checkerKind}> - ${this.transformCheckerView.checkerName}`,
             kind: this.transformCheckerView.checkerKind,
             name: this.transformCheckerView.checkerName
           }
 
-          const newTarget = Object.assign({}, value, item)
+          const newTarget = JSON.parse(JSON.stringify(Object.assign({}, value, item)))
           this.transformCheckerView.itemManager.addItemAt(newTarget);
         }
       }
 
       this.setTransformCheckerCurActiveProgramItemIdx(this.getTransformCheckerCurProgramList.length - 1)
+      this.setTransformCheckerErrors(this.getTransformCheckerCurTargetItem)
       this.setTransformCheckerName("")
     },
     deleteTransformCheckerProgramItemAt(target: number) {
@@ -2138,17 +2396,18 @@ export const useMoleStore = defineStore('mole', {
       for (const [key, value] of Object.entries(this.checkerViewCommon.checkerObjectDefaults)) {
         if (key === this.sinkCheckerView.checkerKind) {
           const item = {
-            id: `<${this.sinkCheckerView.checkerKind}> ${this.sinkCheckerView.checkerName}`,
+            id: `<${this.sinkCheckerView.checkerKind}> - ${this.sinkCheckerView.checkerName}`,
             kind: this.sinkCheckerView.checkerKind,
             name: this.sinkCheckerView.checkerName
           }
 
-          const newTarget = Object.assign({}, value, item)
+          const newTarget = JSON.parse(JSON.stringify(Object.assign({}, value, item)))
           this.sinkCheckerView.itemManager.addItemAt(newTarget);
         }
       }
 
       this.setSinkCheckerCurActiveProgramItemIdx(this.getSinkCheckerCurProgramList.length - 1)
+      this.setSinkCheckerErrors(this.getSinkCheckerCurTargetItem)
       this.setSinkCheckerName("")
     },
     deleteSinkCheckerProgramItemAt(target: number) {
@@ -2159,6 +2418,9 @@ export const useMoleStore = defineStore('mole', {
     },
     setTransformCheckerIoCountValue(val: string) {
       this.getTransformCheckerCurTargetItem.value = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.value)
+      this.getTransformCheckerCurTargetItem.errors!.value!.isError = errors.length > 0
+      this.getTransformCheckerCurTargetItem.errors!.value!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setTransformCheckerIoCountCompare(val: { name: string, index: number }) {
       this.setTransformCheckerIoCountCompareListActiveIndex(val.index)
@@ -2169,6 +2431,9 @@ export const useMoleStore = defineStore('mole', {
     },
     setTransformCheckerValueVerifierColumn(val: string) {
       this.getTransformCheckerCurTargetItem.column = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.column)
+      this.getTransformCheckerCurTargetItem.errors!.column!.isError = errors.length > 0
+      this.getTransformCheckerCurTargetItem.errors!.column!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setTransformCheckerValueVerifierCompare(val: { name: string, index: number }) {
       this.setTransformCheckerValueVerifierCompareListActiveIndex(val.index)
@@ -2179,30 +2444,57 @@ export const useMoleStore = defineStore('mole', {
     },
     setTransformCheckerValueVerifierNumber(val: string) {
       this.getTransformCheckerCurTargetItem.number = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.number)
+      this.getTransformCheckerCurTargetItem.errors!.number!.isError = errors.length > 0
+      this.getTransformCheckerCurTargetItem.errors!.number!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setTransformCheckerAllowValuesColumns(val: string) {
       this.getTransformCheckerCurTargetItem.columns = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.columns)
+      this.getTransformCheckerCurTargetItem.errors!.columns!.isError = errors.length > 0
+      this.getTransformCheckerCurTargetItem.errors!.columns!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setTransformCheckerAllowValuesValues(val: string) {
       this.getTransformCheckerCurTargetItem.values = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.values)
+      this.getTransformCheckerCurTargetItem.errors!.values!.isError = errors.length > 0
+      this.getTransformCheckerCurTargetItem.errors!.values!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setTransformCheckerDisallowValuesColumns(val: string) {
       this.getTransformCheckerCurTargetItem.columns = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.columns)
+      this.getTransformCheckerCurTargetItem.errors!.columns!.isError = errors.length > 0
+      this.getTransformCheckerCurTargetItem.errors!.columns!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setTransformCheckerDisallowValuesValues(val: string) {
       this.getTransformCheckerCurTargetItem.values = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.values)
+      this.getTransformCheckerCurTargetItem.errors!.values!.isError = errors.length > 0
+      this.getTransformCheckerCurTargetItem.errors!.values!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setTransformCheckerUniqueFields(val: string) {
       this.getTransformCheckerCurTargetItem.fields = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.fields)
+      this.getTransformCheckerCurTargetItem.errors!.fields!.isError = errors.length > 0
+      this.getTransformCheckerCurTargetItem.errors!.fields!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setTransformCheckerAllowRangeColumn(val: string) {
       this.getTransformCheckerCurTargetItem.column = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.column)
+      this.getTransformCheckerCurTargetItem.errors!.column!.isError = errors.length > 0
+      this.getTransformCheckerCurTargetItem.errors!.column!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setTransformCheckerAllowRangeRange(val: string) {
       this.getTransformCheckerCurTargetItem.range = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.range)
+      this.getTransformCheckerCurTargetItem.errors!.range!.isError = errors.length > 0
+      this.getTransformCheckerCurTargetItem.errors!.range!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setTransformCheckerTimerVerifierColumn(val: string) {
       this.getTransformCheckerCurTargetItem.column = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.column)
+      this.getTransformCheckerCurTargetItem.errors!.column!.isError = errors.length > 0
+      this.getTransformCheckerCurTargetItem.errors!.column!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setTransformCheckerTimerVerifierCompare(val: { name: string, index: number }) {
       this.setTransformCheckerTimerVerifierCompareListActiveIndex(val.index)
@@ -2213,12 +2505,21 @@ export const useMoleStore = defineStore('mole', {
     },
     setTransformCheckerTimerVerifierTime(val: string) {
       this.getTransformCheckerCurTargetItem.time = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.time)
+      this.getTransformCheckerCurTargetItem.errors!.time!.isError = errors.length > 0
+      this.getTransformCheckerCurTargetItem.errors!.time!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setTransformCheckerTimerVerifierFormat(val: string) {
       this.getTransformCheckerCurTargetItem.format = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.format)
+      this.getTransformCheckerCurTargetItem.errors!.format!.isError = errors.length > 0
+      this.getTransformCheckerCurTargetItem.errors!.format!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setTransformCheckerStringVerifierColumn(val: string) {
       this.getTransformCheckerCurTargetItem.column = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.column)
+      this.getTransformCheckerCurTargetItem.errors!.column!.isError = errors.length > 0
+      this.getTransformCheckerCurTargetItem.errors!.column!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setTransformCheckerStringVerifierCompare(val: { name: string, index: number }) {
       this.setTransformCheckerStringVerifierCompareListActiveIndex(val.index)
@@ -2229,12 +2530,18 @@ export const useMoleStore = defineStore('mole', {
     },
     setTransformCheckerStringVerifierString(val: string) {
       this.getTransformCheckerCurTargetItem.string = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.string)
+      this.getTransformCheckerCurTargetItem.errors!.string!.isError = errors.length > 0
+      this.getTransformCheckerCurTargetItem.errors!.string!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setTransformCheckerStringVerifierEnableRegularExpression(val: boolean) {
       this.getTransformCheckerCurTargetItem.enableRegularExpression = val
     },
     setSinkCheckerIoCountValue(val: string) {
       this.getSinkCheckerCurTargetItem.value = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.value)
+      this.getSinkCheckerCurTargetItem.errors!.value!.isError = errors.length > 0
+      this.getSinkCheckerCurTargetItem.errors!.value!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkCheckerIoCountCompare(val: { name: string, index: number }) {
       this.setSinkCheckerIoCountCompareListActiveIndex(val.index)
@@ -2245,6 +2552,9 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkCheckerValueVerifierColumn(val: string) {
       this.getSinkCheckerCurTargetItem.column = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.column)
+      this.getSinkCheckerCurTargetItem.errors!.column!.isError = errors.length > 0
+      this.getSinkCheckerCurTargetItem.errors!.column!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkCheckerValueVerifierCompare(val: { name: string, index: number }) {
       this.setSinkCheckerValueVerifierCompareListActiveIndex(val.index)
@@ -2255,30 +2565,57 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkCheckerValueVerifierNumber(val: string) {
       this.getSinkCheckerCurTargetItem.number = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.number)
+      this.getSinkCheckerCurTargetItem.errors!.number!.isError = errors.length > 0
+      this.getSinkCheckerCurTargetItem.errors!.number!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkCheckerAllowValuesColumns(val: string) {
       this.getSinkCheckerCurTargetItem.columns = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.columns)
+      this.getSinkCheckerCurTargetItem.errors!.columns!.isError = errors.length > 0
+      this.getSinkCheckerCurTargetItem.errors!.columns!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkCheckerAllowValuesValues(val: string) {
       this.getSinkCheckerCurTargetItem.values = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.values)
+      this.getSinkCheckerCurTargetItem.errors!.values!.isError = errors.length > 0
+      this.getSinkCheckerCurTargetItem.errors!.values!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkCheckerDisallowValuesColumns(val: string) {
       this.getSinkCheckerCurTargetItem.columns = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.columns)
+      this.getSinkCheckerCurTargetItem.errors!.columns!.isError = errors.length > 0
+      this.getSinkCheckerCurTargetItem.errors!.columns!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkCheckerDisallowValuesValues(val: string) {
       this.getSinkCheckerCurTargetItem.values = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.values)
+      this.getSinkCheckerCurTargetItem.errors!.values!.isError = errors.length > 0
+      this.getSinkCheckerCurTargetItem.errors!.values!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkCheckerUniqueFields(val: string) {
       this.getSinkCheckerCurTargetItem.fields = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.fields)
+      this.getSinkCheckerCurTargetItem.errors!.fields!.isError = errors.length > 0
+      this.getSinkCheckerCurTargetItem.errors!.fields!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkCheckerAllowRangeColumn(val: string) {
       this.getSinkCheckerCurTargetItem.column = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.column)
+      this.getSinkCheckerCurTargetItem.errors!.column!.isError = errors.length > 0
+      this.getSinkCheckerCurTargetItem.errors!.column!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkCheckerAllowRangeRange(val: string) {
       this.getSinkCheckerCurTargetItem.range = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.range)
+      this.getSinkCheckerCurTargetItem.errors!.range!.isError = errors.length > 0
+      this.getSinkCheckerCurTargetItem.errors!.range!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkCheckerTimerVerifierColumn(val: string) {
       this.getSinkCheckerCurTargetItem.column = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.column)
+      this.getSinkCheckerCurTargetItem.errors!.column!.isError = errors.length > 0
+      this.getSinkCheckerCurTargetItem.errors!.column!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkCheckerTimerVerifierCompare(val: { name: string, index: number }) {
       this.setSinkCheckerTimerVerifierCompareListActiveIndex(val.index)
@@ -2289,12 +2626,21 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkCheckerTimerVerifierTime(val: string) {
       this.getSinkCheckerCurTargetItem.time = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.time)
+      this.getSinkCheckerCurTargetItem.errors!.time!.isError = errors.length > 0
+      this.getSinkCheckerCurTargetItem.errors!.time!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkCheckerTimerVerifierFormat(val: string) {
       this.getSinkCheckerCurTargetItem.format = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.format)
+      this.getSinkCheckerCurTargetItem.errors!.format!.isError = errors.length > 0
+      this.getSinkCheckerCurTargetItem.errors!.format!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkCheckerStringVerifierColumn(val: string) {
       this.getSinkCheckerCurTargetItem.column = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.column)
+      this.getSinkCheckerCurTargetItem.errors!.column!.isError = errors.length > 0
+      this.getSinkCheckerCurTargetItem.errors!.column!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkCheckerStringVerifierCompare(val: { name: string, index: number }) {
       this.setSinkCheckerStringVerifierCompareListActiveIndex(val.index)
@@ -2305,6 +2651,9 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkCheckerStringVerifierString(val: string) {
       this.getSinkCheckerCurTargetItem.string = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.string)
+      this.getSinkCheckerCurTargetItem.errors!.string!.isError = errors.length > 0
+      this.getSinkCheckerCurTargetItem.errors!.string!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkCheckerStringVerifierEnableRegularExpression(val: boolean) {
       this.getSinkCheckerCurTargetItem.enableRegularExpression = val
@@ -2325,12 +2674,12 @@ export const useMoleStore = defineStore('mole', {
       for (const [key, value] of Object.entries(this.postworkView.postworkObjectDefaults)) {
         if (key === this.postworkView.postworkKind) {
           const item = {
-            id: `<${this.postworkView.postworkKind}> ${this.postworkView.postworkName}`,
+            id: `<${this.postworkView.postworkKind}> - ${this.postworkView.postworkName}`,
             kind: this.postworkView.postworkKind,
             name: this.postworkView.postworkName
           }
 
-          const newTarget = Object.assign({}, value, item)
+          const newTarget = JSON.parse(JSON.stringify(Object.assign({}, value, item)))
           this.postworkView.itemManager.addItemAt(newTarget);
         }
       }
@@ -2344,20 +2693,265 @@ export const useMoleStore = defineStore('mole', {
       this.setIsOpenAlertPopup(false)
       this.setPostworkCurActiveProgramItemIdx(-1)
     },
+    setTransformCheckerErrors(target: CheckerItems) {
+      const validateMap = {
+        "IOCount": {
+          setValue: this.setTransformCheckerIoCountValue
+        },
+        "Value Verifier": {
+          setColumn: this.setTransformCheckerValueVerifierColumn,
+          setNumber: this.setTransformCheckerValueVerifierNumber
+        },
+        "Allow Values": {
+          setColumns: this.setTransformCheckerAllowValuesColumns,
+          setValues: this.setTransformCheckerAllowValuesValues
+        },
+        "Disallow Values": {
+          setColumns: this.setTransformCheckerDisallowValuesColumns,
+          setValues: this.setTransformCheckerDisallowValuesValues
+        },
+        "Unique": {
+          setFields: this.setTransformCheckerUniqueFields
+        },
+        "Allow Range": {
+          setColumn: this.setTransformCheckerAllowRangeColumn,
+          setRange: this.setTransformCheckerAllowRangeRange
+        },
+        "Timer Verifier": {
+          setColumn: this.setTransformCheckerTimerVerifierColumn,
+          setTime: this.setTransformCheckerTimerVerifierTime,
+          setFormat: this.setTransformCheckerTimerVerifierFormat
+        },
+        "String Verifier": {
+          setColumn: this.setTransformCheckerStringVerifierColumn,
+          setString: this.setTransformCheckerStringVerifierString
+        }
+      }
+
+      this.setErrors(target, validateMap)
+    },
+    setSinkCheckerErrors(target: CheckerItems) {
+      const validateMap = {
+        "IOCount": {
+          setValue: this.setSinkCheckerIoCountValue
+        },
+        "Value Verifier": {
+          setColumn: this.setSinkCheckerValueVerifierColumn,
+          setNumber: this.setSinkCheckerValueVerifierNumber
+        },
+        "Allow Values": {
+          setColumns: this.setSinkCheckerAllowValuesColumns,
+          setValues: this.setSinkCheckerAllowValuesValues
+        },
+        "Disallow Values": {
+          setColumns: this.setSinkCheckerDisallowValuesColumns,
+          setValues: this.setSinkCheckerDisallowValuesValues
+        },
+        "Unique": {
+          setFields: this.setSinkCheckerUniqueFields
+        },
+        "Allow Range": {
+          setColumn: this.setSinkCheckerAllowRangeColumn,
+          setRange: this.setSinkCheckerAllowRangeRange
+        },
+        "Timer Verifier": {
+          setColumn: this.setSinkCheckerTimerVerifierColumn,
+          setTime: this.setSinkCheckerTimerVerifierTime,
+          setFormat: this.setSinkCheckerTimerVerifierFormat
+        },
+        "String Verifier": {
+          setColumn: this.setSinkCheckerStringVerifierColumn,
+          setString: this.setSinkCheckerStringVerifierString
+        }
+      }
+
+      this.setErrors(target, validateMap)
+    },
+    setTransformErrors(target: TransformItems) {
+      const validateMap = {
+        "Complex Convert": {
+          setFieldName: this.setComplexConvertFieldName,
+          setFieldType: this.setComplexConvertFieldType,
+          setSourceCols: this.setComplexConvertSourceCols
+        },
+        "Drop": {
+          setDropName: this.setDropName
+        },
+        "Field Converter": {
+          setFrom: this.setFieldConverterFrom,
+          setTo: this.setFieldConverterTo
+        },
+        "Filter": {
+          setFieldName: this.setFilterFieldName,
+          setValue: this.setFilterValue
+        },
+        "Group": {
+          setKey: this.setGroupKey,
+          setAggregateFields: this.setGroupAggregateFields
+        },
+        "Key Generator": {
+          setKeyField: this.setKeyGeneratorKeyField,
+          setKeyName: this.setKeyGeneratorKeyName
+        },
+        "Query Executor": {
+          setSourceViewName: this.setQueryExecutorSourceViewName,
+          setTempViews: this.setQueryExecutorTempViews,
+          setQuery: this.setQueryExecutorQuery
+        },
+        "Time Formatter": {
+          setField: this.setTimeFormatterField,
+          setFormat: this.setTimeFormatterFormat,
+          setOutputName: this.setTimeFormatterOutputName
+        },
+        "Trimmer": {
+          setStringCol: this.setTrimerStringCol
+        },
+        "CathayZoo Expression": {
+          setColName: this.setExpressionTransformerColName,
+          setOperation: this.setExpressionTransformerOperation
+        },
+      }
+
+      this.setErrors(target, validateMap)
+    },
+    setSinkErrors(target: SinkItems) {
+      const validateMap = {
+        "Hive": {
+          setDatabaseName: this.setSinkHiveDatabaseName,
+          setTableName: this.setSinkHiveTableName
+        },
+        "CSV": {
+          setPath: this.setSinkCsvPath,
+          setPartitionSize: this.setSinkCsvPartitionSize
+        },
+        "MongoDB": {
+          setPath: this.setSinkMongoDbPath
+        },
+        "MySQL": {
+          setUri: this.setSinkMySqlUri,
+          setDatabaseName: this.setSinkMySqlDatabaseName,
+          setTable: this.setSinkMySqlTable,
+          setUserName: this.setSinkMySqlUserName,
+          setPassword: this.setSinkMySqlPassword
+        },
+        "Oracle": {
+          setUri: this.setSinkOracleUri,
+          setDatabaseName: this.setSinkOracleDatabaseName,
+          setTable: this.setSinkOracleTable,
+          setUserName: this.setSinkOracleUserName,
+          setPassword: this.setSinkOraclePassword
+        },
+        "Cathay Zoo - SFTP": {
+          setHost: this.setSinkSftpHost,
+          setPortNumber: this.setSinkSftpPortNumber,
+          setPath: this.setSinkSftpPath,
+          setUser: this.setSinkSftpUser,
+          setPassword: this.setSinkSftpPassword
+        },
+        "Cathay Zoo - Teradata": {
+          setUri: this.setSinkTeradataUri,
+          setDatabaseName: this.setSinkTeradataDatabaseName,
+          setTable: this.setSinkTeradataTable,
+          setUserName: this.setSinkTeradataUserName,
+          setPassword: this.setSinkTeradataPassword
+        }
+      }
+
+      this.setErrors(target, validateMap)
+    },
+    setErrors(
+      target: TransformItems | SinkItems | CheckerItems,
+      validateMap: { [kind: string]: { [actionName: string]: Function } }
+    ) {
+      for (const [kind, actions] of Object.entries(validateMap)) {
+        if (kind === target?.kind) {
+          for (const [actionName, action] of Object.entries(actions)) {
+            for (const [key, val] of Object.entries(target)) {
+              const handleActionName = (val: string) => val.charAt("set".length).toLowerCase().concat(val.slice("set".length + 1))
+              if (key === handleActionName(actionName)) action(val as string)
+            }
+          }
+        }
+      }
+    },
+    async generateCode() {
+      // colllect all data
+      try {
+        const params = {
+          params: {
+            postWork: this.getPostworkResult,
+            source: this.getSourceResult,
+            transform: {
+              flow: this.getTransformResult,
+              preStart: {
+                checkStatements: this.getTransformCheckerResult
+              }
+            },
+            sink: {
+              destinations: this.getSinkResult,
+              preStart: {
+                checkStatements: this.getSinkCheckerResult
+              }
+            }
+          }
+        }
+
+        const payload = {
+          product: {
+            name: "mole",
+            version: "1"
+          },
+          action: "code generation",
+          params: params
+        }
+
+        const res = await axios.post("v1/mole/code_snippet", payload)
+
+        if (res.data.result === "ok") {
+          this.sourceCode = res.data.code
+          this.sourceCodeId = res.data.snippet_id
+          this.isGenerateCodeSuccess = true
+        } else throw new Error(res.data.reason)
+      } catch(e) {
+        this.generateCodeFailRes.title = "設定錯誤"
+        this.generateCodeFailRes.content = "我們檢查到有些欄位似乎不合理，請檢查看看"
+        this.isGenerateCodeSuccess = false
+        console.log("error", e)
+      }
+    },
+    async getDownloadFile(id: string) {
+      try {
+        const res = await axios.get(`v1/mole/code_snippet/download/${id}`, {
+          responseType: "blob"
+        })
+
+        if (res.data.result !== "failed") {
+          let url = window.URL.createObjectURL(new Blob([res.data]))
+          let link = document.createElement("a")
+          link.style.display = "none"
+          link.href = url
+          link.setAttribute("download", `mole_code_${this.startView.projectName}_${this.sourceCodeId}.conf`)
+
+          document.body.appendChild(link)
+          link.click()
+        } else throw new Error(res.data.reason)
+      } catch(e) {
+        console.log("error", e)
+      }
+    },
     async uploadUserFile(files: any): Promise<boolean> {
       try {
         console.log(`try to upload ${files}`)
-        const res = await axios.post(`v1/mole/code_snippet/upload`, files, {
-          headers: { 'Content-Type': 'multipart/form-data' },
-          timeout: 120 * 1000
+        const res = await axios.post("v1/mole/code_snippet/upload", files, {
+          timeout: 120 * 1000,
+          headers: { 'Content-Type': 'multipart/form-data' }
         })
 
         if (res.data.result === 'ok') {
           console.log("OK, upload completed")
-          const params = res.data.params
-          console.log("returned data", params);
-          // this.setAllViewData(params)
-          return true;
+          const params = JSON.parse(res.data.params).mole.params
+          this.setUploadAllViewData(params)
+          return true
         } else {
           console.log("upload failed...", res.data.reason)
           return false;
@@ -2368,7 +2962,407 @@ export const useMoleStore = defineStore('mole', {
         throw e;
       }
     },
-    setAllViewData(): void { }
+    setSourceViewData() {
+      this.setHdfsPath(this.sourceView.hdfs.path)
+      this.setHiveQuery(this.sourceView.hive.query)
+      this.setMongoDbPath(this.sourceView.mongoDb.path)
+      this.setJdbcUri(this.sourceView.jdbc.uri)
+      this.setJdbcUser(this.sourceView.jdbc.user)
+      this.setJdbcPassword(this.sourceView.jdbc.password)
+      this.setJdbcQuery(this.sourceView.jdbc.query)
+      this.setSftpHost(this.sourceView.sftp.host)
+      this.setSftpPort(this.sourceView.sftp.port)
+      this.setSftpUser(this.sourceView.sftp.user)
+      this.setSftpPassword(this.sourceView.sftp.password)
+      this.setSftpFormat(this.sourceView.sftp.format)
+      this.setHiveJdbcUri(this.sourceView.hiveJdbc.uri)
+      this.setHiveJdbcQuery(this.sourceView.hiveJdbc.query)
+      this.setHiveJdbcColumnName(this.sourceView.hiveJdbc.columnName)
+      this.setHiveJdbcPartitionNumber(this.sourceView.hiveJdbc.partitionNumber)
+      this.setHiveJdbcWhereClause(this.sourceView.hiveJdbc.whereClause)
+    },
+    setUploadSourceData(item: SourceItems) {
+      let target: any = {} as SourceItems
+
+      const getSourceTypeNameAry = this.sourceView.sourceList.map(item => {
+        const strAry = item.name.toUpperCase().split(" ")
+        let newName = ""
+        if (strAry.length > 1) {
+          newName = strAry[0].concat(strAry[1])
+        } else newName = strAry[0]
+
+        return newName
+      })
+
+      const { type } = item as any
+      const targetType = type.split("_")[0]
+
+      const getSourceListTargetIndex = getSourceTypeNameAry.findIndex(item => item === targetType)
+
+      for (const [key, val] of Object.entries(this.sourceView)) {
+        const { type } = val as SourceItems
+        if (type === item.type) target = this.sourceView[key as keyof SourceView]
+      }
+
+      for (const item of Object.values(target.errors as object)) {
+        item.isError = false
+      }
+
+      if (targetType === "HDFS") {
+        const formatDropdownIndex = this.formatList.findIndex(listItem => listItem.name === item.format)
+        this.setHdfsFormatListActiveIndex(formatDropdownIndex)
+
+        const modeDropdownIndex = this.modeList.findIndex(listItem => listItem.name === item.mode)
+        this.setHdfsModeListActiveIndex(modeDropdownIndex)
+      }
+
+      if (targetType === "JDBC") {
+        const databaseDropdownIndex = this.databaseList.findIndex(listItem => listItem.name === item.database)
+        this.setJdbcDatabaseListActiveIndex(databaseDropdownIndex)
+      }
+
+      for (const [k, v] of Object.entries(item)) {
+        target[k] = v
+      }
+
+      this.setSourceListActiveTypeIndex(getSourceListTargetIndex)
+    },
+    setUploadItemCount(item: { [key: string]: string }, count: number) {
+      Object.assign(item, { "id": `<${item.kind}> - Item${count}` })
+    },
+    setUploadTransformData(items: Array<TransformItems & { "action": string }>) {
+      if (items.length === 0) return items
+
+      let complexConvertItemCount = 0
+      let dropItemCount = 0
+      let fieldConverterItemCount = 0
+      let filterItemCount = 0
+      let groupItemCount = 0
+      let keyGeneratorItemCount = 0
+      let queryExecutorItemCount = 0
+      let timeFormatterItemCount = 0
+      let trimmerItemCount = 0
+      let cathayZooExpressionItemCount = 0
+
+      items.forEach((item: any) => {
+        const errors: any = {} as ErrorDetail
+        Object.assign(item, { "errors": errors })
+
+        for (const [key, val] of Object.entries(item as TransformItems)) {
+          if (key === "action") {
+            if (val === "Filter") {
+              const operationDropdownIndex = this.transformOperatorList.findIndex(listItem => listItem.name === item.operator)
+              Object.assign(item, { "operatorListActiveIndex": operationDropdownIndex })
+            }
+
+            if (val === "Group") {
+              const aggregateDropdownIndex = this.aggregateList.findIndex(listItem => listItem.name === item.aggregate)
+              Object.assign(item, { "aggregateListActiveIndex": aggregateDropdownIndex })
+            }
+
+            if (val === "Trimmer") {
+              const stringCutTypeDropdownIndex = this.stringCutTypeList.findIndex(listItem => listItem.name === item.stringCutType)
+              Object.assign(item, { "stringCutTypeListActiveIndex": stringCutTypeDropdownIndex })
+            }
+
+            delete Object.assign(item, { "kind": val })[key]
+          }
+
+          if (key !== "action") {
+            errors[key as string] = {
+              isError: false,
+              errorRes: ""
+            }
+          }
+        }
+
+        switch(item.kind) {
+          case "Complex Convert":
+            this.setUploadItemCount(item, ++complexConvertItemCount)
+            break
+          case "Drop":
+            this.setUploadItemCount(item, ++dropItemCount)
+            break
+          case "Field Converter":
+            this.setUploadItemCount(item, ++fieldConverterItemCount)
+            break
+          case "Filter":
+            this.setUploadItemCount(item, ++filterItemCount)
+            break
+          case "Group":
+            this.setUploadItemCount(item, ++groupItemCount)
+            break
+          case "Key Generator":
+            this.setUploadItemCount(item, ++keyGeneratorItemCount)
+            break
+          case "Query Executor":
+            this.setUploadItemCount(item, ++queryExecutorItemCount)
+            break
+          case "Time Formatter":
+            this.setUploadItemCount(item, ++timeFormatterItemCount)
+            break
+          case "Trimmer":
+            this.setUploadItemCount(item, ++trimmerItemCount)
+            break
+          case "CathayZoo Expression":
+            this.setUploadItemCount(item, ++cathayZooExpressionItemCount)
+            break
+          default:
+            break
+        }
+
+        this.transformView.itemManager.addItemAt(item)
+        // console.log("transform items", this.transformView.itemManager.items)
+      })
+    },
+    setUploadSinkData(items: Array<SinkItems>) {
+      if (items.length === 0) return items
+
+      let hiveItemCount = 0
+      let csvItemCount = 0
+      let mongoDbItemCount = 0
+      let mySqlItemCount = 0
+      let oracleItemCount = 0
+      let sftpItemCount = 0
+      let teradataItemCount = 0
+
+      items.forEach((item: any) => {
+        const errors: any = {} as ErrorDetail
+        Object.assign(item, { "errors": errors })
+
+        const operationDropdownIndex = this.sinkOperatorList.findIndex(listItem => listItem.name === item.operation)
+        Object.assign(item, { "operatorListActiveIndex": operationDropdownIndex })
+
+        for (const [key, val] of Object.entries(item as SinkItems)) {
+          if (key === "type") {
+            delete Object.assign(item, { "kind": val })[key]
+          }
+
+          if (key !== "type") {
+            errors[key as string] = {
+              isError: false,
+              errorRes: ""
+            }
+          }
+        }
+
+        switch(item.kind) {
+          case "Hive":
+            this.setUploadItemCount(item, ++hiveItemCount)
+            break
+          case "CSV":
+            this.setUploadItemCount(item, ++csvItemCount)
+            break
+          case "MongoDB":
+            this.setUploadItemCount(item, ++mongoDbItemCount)
+            break
+          case "MySQL":
+            this.setUploadItemCount(item, ++mySqlItemCount)
+            break
+          case "Oracle":
+            this.setUploadItemCount(item, ++oracleItemCount)
+            break
+          case "Cathay Zoo - SFTP":
+            this.setUploadItemCount(item, ++sftpItemCount)
+            break
+          case "Cathay Zoo - Teradata":
+            this.setUploadItemCount(item, ++teradataItemCount)
+            break
+          default:
+            break
+        }
+
+        this.sinkView.itemManager.addItemAt(item)
+        // console.log("sink items", this.sinkView.itemManager.items)
+      })
+    },
+    setCheckerCompareDropdownIndex(target: CheckerItems, index: number) {
+      Object.assign(target, { "compareListActiveIndex": index })
+    },
+    setUploadTransformCheckerData(items: Array<CheckerItems>) {
+      if (items.length === 0) return items
+
+      let ioItemCount = 0
+      let valueVerifierItemCount = 0
+      let allowValuesItemCount = 0
+      let disallowValuesItemCount = 0
+      let uniqueItemCount = 0
+      let allowRangeItemCount = 0
+      let timerVerifierItemCount = 0
+      let stringVerifierItemCount = 0
+
+      items.forEach((item: any) => {
+        const errors: any = {} as ErrorDetail
+        Object.assign(item, { "errors": errors })
+
+        const ioCountCompareDropdownIndex = this.checkerIoCountCompareList.findIndex(listItem => listItem.name === item.compare)
+        const commonCompareDropdownIndex = this.checkerCommonCompareList.findIndex(listItem => listItem.name === item.compare)
+        const stringVerifierDropdownIndex = this.checkerStringVerifierCompareList.findIndex(listItem => listItem.name === item.compare)
+
+        for (const [key, val] of Object.entries(item as CheckerItems)) {
+          if (key === "type") {
+            if (val === "IOCount") this.setCheckerCompareDropdownIndex(item, ioCountCompareDropdownIndex)
+            if (val === "Value Verifier") this.setCheckerCompareDropdownIndex(item, commonCompareDropdownIndex)
+            if (val === "Timer Verifier") this.setCheckerCompareDropdownIndex(item, commonCompareDropdownIndex)
+            if (val === "String Verifier") this.setCheckerCompareDropdownIndex(item, stringVerifierDropdownIndex)
+
+            delete Object.assign(item, { "kind": val })[key]
+          }
+
+          if (key !== "type") {
+            errors[key as string] = {
+              isError: false,
+              errorRes: ""
+            }
+          }
+        }
+
+        switch(item.kind) {
+          case "IOCount":
+            this.setUploadItemCount(item, ++ioItemCount)
+            break
+          case "Value Verifier":
+            this.setUploadItemCount(item, ++valueVerifierItemCount)
+            break
+          case "Allow Values":
+            this.setUploadItemCount(item, ++allowValuesItemCount)
+            break
+          case "Disallow Values":
+            this.setUploadItemCount(item, ++disallowValuesItemCount)
+            break
+          case "Unique":
+            this.setUploadItemCount(item, ++uniqueItemCount)
+            break
+          case "Allow Range":
+            this.setUploadItemCount(item, ++allowRangeItemCount)
+            break
+          case "Timer Verifier":
+            this.setUploadItemCount(item, ++timerVerifierItemCount)
+            break
+          case "String Verifier":
+            this.setUploadItemCount(item, ++stringVerifierItemCount)
+            break
+          default:
+            break
+        }
+
+        this.transformCheckerView.itemManager.addItemAt(item)
+        // console.log("transformChecker items", this.transformCheckerView.itemManager.items)
+      })
+    },
+    setUploadSinkCheckerData(items: Array<CheckerItems>) {
+      if (items.length === 0) return items
+
+      let ioItemCount = 0
+      let valueVerifierItemCount = 0
+      let allowValuesItemCount = 0
+      let disallowValuesItemCount = 0
+      let uniqueItemCount = 0
+      let allowRangeItemCount = 0
+      let timerVerifierItemCount = 0
+      let stringVerifierItemCount = 0
+
+      items.forEach((item: any) => {
+        const errors: any = {} as ErrorDetail
+        Object.assign(item, { "errors": errors })
+
+        const ioCountCompareDropdownIndex = this.checkerIoCountCompareList.findIndex(listItem => listItem.name === item.compare)
+        const commonCompareDropdownIndex = this.checkerCommonCompareList.findIndex(listItem => listItem.name === item.compare)
+        const stringVerifierDropdownIndex = this.checkerStringVerifierCompareList.findIndex(listItem => listItem.name === item.compare)
+
+        for (const [key, val] of Object.entries(item as CheckerItems)) {
+          if (key === "type") {
+            if (val === "IOCount") this.setCheckerCompareDropdownIndex(item, ioCountCompareDropdownIndex)
+            if (val === "Value Verifier") this.setCheckerCompareDropdownIndex(item, commonCompareDropdownIndex)
+            if (val === "Timer Verifier") this.setCheckerCompareDropdownIndex(item, commonCompareDropdownIndex)
+            if (val === "String Verifier") this.setCheckerCompareDropdownIndex(item, stringVerifierDropdownIndex)
+
+            delete Object.assign(item, { "kind": val })[key]
+          }
+
+          if (key !== "type") {
+            errors[key as string] = {
+              isError: false,
+              errorRes: ""
+            }
+          }
+        }
+
+        switch(item.kind) {
+          case "IOCount":
+            this.setUploadItemCount(item, ++ioItemCount)
+            break
+          case "Value Verifier":
+            this.setUploadItemCount(item, ++valueVerifierItemCount)
+            break
+          case "Allow Values":
+            this.setUploadItemCount(item, ++allowValuesItemCount)
+            break
+          case "Disallow Values":
+            this.setUploadItemCount(item, ++disallowValuesItemCount)
+            break
+          case "Unique":
+            this.setUploadItemCount(item, ++uniqueItemCount)
+            break
+          case "Allow Range":
+            this.setUploadItemCount(item, ++allowRangeItemCount)
+            break
+          case "Timer Verifier":
+            this.setUploadItemCount(item, ++timerVerifierItemCount)
+            break
+          case "String Verifier":
+            this.setUploadItemCount(item, ++stringVerifierItemCount)
+            break
+          default:
+            break
+        }
+
+        this.sinkCheckerView.itemManager.addItemAt(item)
+        // console.log("sinkChecker items", this.sinkCheckerView.itemManager.items)
+      })
+    },
+    setUploadPostworkData(items: Array<PostworkItems>) {
+      if (items.length === 0) return items
+
+      let logPrinterItemCount = 0
+
+      items.forEach((item: any) => {
+        const errors: any = {} as ErrorDetail
+        Object.assign(item, { "errors": errors })
+
+        if (item.type === "Log Printer") {
+          logPrinterItemCount += 1
+          this.setUploadItemCount(item, logPrinterItemCount)
+        }
+
+        for (const [key, val] of Object.entries(item as PostworkItems)) {
+          if (key === "type") {
+            delete Object.assign(item, { "kind": String(val).split(" ").join("") })[key]
+          }
+
+          if (key !== "type") {
+            errors[key as string] = {
+              isError: false,
+              errorRes: ""
+            }
+          }
+        }
+
+        this.postworkView.itemManager.addItemAt(item)
+        // console.log("postworkView items", this.postworkView.itemManager.items)
+      })
+    },
+    setUploadAllViewData(kv: { [k: string]: any }): void {
+      // console.log("params", kv)
+      const { source, transform, sink, postWork } = kv
+
+      this.setUploadSourceData(source)
+      this.setUploadTransformData(transform.flow)
+      this.setUploadTransformCheckerData(transform.preStart.checkStatements)
+      this.setUploadSinkData(sink.destinations)
+      this.setUploadSinkCheckerData(sink.preStart.checkStatements)
+      this.setUploadPostworkData(postWork)
+    }
   },
   getters: {
     // transform
@@ -2379,7 +3373,10 @@ export const useMoleStore = defineStore('mole', {
       if (this.getTransformCurProgramList.length < 1)
         return ""
 
-      return this.getTransformCurTargetItem?.kind.split(" ").join("")
+      const comName = this.getTransformCurTargetItem?.kind
+      const isHasSpace = /\s/gi.test(comName)
+
+      return isHasSpace ? comName.split(" ").join("") : comName
     },
     getTransformTypeCom(): any {
       for (const [key, value] of Object.entries(this.transformView.transformProgramTypeCom)) {
@@ -2401,7 +3398,10 @@ export const useMoleStore = defineStore('mole', {
       if (this.getSinkCurProgramList.length < 1)
         return ""
 
-      return this.getSinkCurTargetItem?.kind.split(" ").join("")
+      const comName = this.getSinkCurTargetItem?.kind
+      const isHasSpace = /\s/gi.test(comName)
+
+      return isHasSpace ? comName.split(" ").join("") : comName
     },
     getSinkTypeCom(): any {
       for (const [key, value] of Object.entries(this.sinkView.sinkProgramTypeCom)) {
@@ -2423,7 +3423,10 @@ export const useMoleStore = defineStore('mole', {
       if (this.getTransformCheckerCurProgramList.length < 1)
         return ""
 
-      return this.getTransformCheckerCurTargetItem?.kind.split(" ").join("")
+      const comName = this.getTransformCheckerCurTargetItem?.kind
+      const isHasSpace = /\s/gi.test(comName)
+
+      return isHasSpace ? comName.split(" ").join("") : comName
     },
     getTransformCheckerTypeCom(): any {
       for (const [key, value] of Object.entries(this.checkerViewCommon.checkerProgramTypeCom)) {
@@ -2445,7 +3448,10 @@ export const useMoleStore = defineStore('mole', {
       if (this.getSinkCheckerCurProgramList.length < 1)
         return ""
 
-      return this.getSinkCheckerCurTargetItem?.kind.split(" ").join("")
+      const comName = this.getSinkCheckerCurTargetItem?.kind
+      const isHasSpace = /\s/gi.test(comName)
+
+      return isHasSpace ? comName.split(" ").join("") : comName
     },
     getSinkCheckerTypeCom(): any {
       for (const [key, value] of Object.entries(this.checkerViewCommon.checkerProgramTypeCom)) {
@@ -2480,6 +3486,183 @@ export const useMoleStore = defineStore('mole', {
     },
     getPostworkCurProgramList(): Array<PostworkItems> {
       return this.postworkView.itemManager?.items as Array<PostworkItems>
+    },
+    // get export and api result
+    getSourceResultItems(state): Array<SourceItems> {
+      const sourceResult: Array<SourceItems> = JSON.parse(JSON.stringify([
+        state.sourceView.hdfs,
+        state.sourceView.hive,
+        state.sourceView.mongoDb,
+        state.sourceView.jdbc,
+        state.sourceView.sftp,
+        state.sourceView.hiveJdbc
+      ]))
+      
+      const hasSourceExcludeKeys = (val: string) => [
+        "formatListActiveIndex",
+        "modeListActiveIndex",
+        "databaseListActiveIndex"
+      ].includes(val)
+
+      sourceResult.forEach((item: any) => {
+        for (const key of Object.keys(item)) {
+          if (hasSourceExcludeKeys(key)) delete item[key]
+        }
+      })
+
+      return sourceResult
+    },
+    getSourceResult(): SourceItems {
+      const targetItem = this.getSourceResultItems[this.sourceView.sourceListActiveIndex]
+      delete targetItem.errors
+
+      return targetItem
+    },
+    getExportViewSourceResult(): SourceItems & { errorKeys: Array<string> } {
+      const sourceResult = JSON.parse(JSON.stringify(this.getSourceResultItems[this.sourceView.sourceListActiveIndex]))
+      const errorKeys = []
+
+      for (const [key, val] of Object.entries(sourceResult)) {
+        if (typeof val === "string" && val.length === 0) {
+          delete Object.assign({}, { [key]: sourceResult[key] = "(無)" })[key]
+        }
+
+        if (key === "errors") {
+          for (const [errorKey, errorKeyVal] of Object.entries(val as object)) {
+            if (errorKeyVal.isError) errorKeys.push(errorKey)
+          }
+          Object.assign(sourceResult, { ["errorKeys"]: errorKeys })
+        }
+      }
+    
+      return sourceResult
+    },
+    getExportViewSettingsResult(): SettingResult & { errorKeys: Array<string> } {
+      const settingsResult = JSON.parse(JSON.stringify({
+        "TransformChecker": this.getTransformCheckerCurProgramList,
+        "Transform": this.getTransformCurProgramList,
+        "SinkChecker": this.getSinkCheckerCurProgramList,
+        "Sink": this.getSinkCurProgramList,
+        "Postwork": this.getPostworkCurProgramList
+      }))
+
+      const settingsExcludeKeys = (val: string) => [
+        "kind", "name",
+        "operatorListActiveIndex",
+        "aggregateListActiveIndex",
+        "curActiveProgramItemIdx",
+        "compareListActiveIndex"
+      ].includes(val)
+
+      for (const items of Object.values(settingsResult as object)) {
+        items.forEach((item: any) => {
+          const errorKeys = []
+
+          for (const [key, val] of Object.entries(item)) {
+            if (settingsExcludeKeys(key)) delete item[key]
+            if (String(val).length === 0) item[key] = "(無)"
+            if (key === "errors") {
+              for (const [errorKey, errorKeyVal] of Object.entries(val as object)) {
+                if (errorKeyVal.isError) errorKeys.push(errorKey)
+              }
+              Object.assign(item, {["errorKeys"]: errorKeys})
+            }
+          }
+        })
+      }
+
+      return settingsResult
+    },
+    getTransformResult(): Array<TransformItems> {
+      const excludeKey = [
+        "id", "name", "errors",
+        "stringCutTypeListActiveIndex",
+        "operatorListActiveIndex",
+        "aggregateListActiveIndex"
+      ]
+
+      const hasExcludeKey = (val: string) => excludeKey.includes(val)
+      const copyResult = JSON.parse(JSON.stringify(this.transformView.itemManager.items))
+      copyResult.forEach((item: { [key in keyof TransformItems as string]: any } ) => {
+        for (const key of Object.keys(item)) {
+          if (hasExcludeKey(key)) delete item[key]
+          if (key === "kind") delete Object.assign(item, { "action": item[key] })[key]
+        }
+      })
+
+      return copyResult
+    },
+    getSinkResult(): Array<SinkItems> {
+      const excludeKey = [
+        "id", "name", "errors",
+        "operatorListActiveIndex"
+      ]
+
+      const hasExcludeKey = (val: string) => excludeKey.includes(val)
+      const copyResult = JSON.parse(JSON.stringify(this.sinkView.itemManager.items))
+      copyResult.forEach((item: { [key in keyof SinkItems as string]: any }) => {
+        for (const key of Object.keys(item)) {
+          if (hasExcludeKey(key)) delete item[key]
+          if (key === "kind") delete Object.assign(item, { "type": item[key] })[key]
+        }
+      })
+
+      return copyResult
+    },
+    getTransformCheckerResult(): Array<CheckerItems> {
+      const excludeKey = [
+        "id", "name", "errors",
+        "compareListActiveIndex"
+      ]
+
+      const hasExcludeKey = (val: string) => excludeKey.includes(val)
+      const copyResult = JSON.parse(JSON.stringify(this.transformCheckerView.itemManager.items))
+      copyResult.forEach((item: { [key in keyof CheckerItems as string]: any }) => {
+        for (const key of Object.keys(item)) {
+          if (hasExcludeKey(key)) delete item[key]
+          if (key === "kind") delete Object.assign(item, { "type": item[key] })[key]
+        }
+      })
+
+      return copyResult
+    },
+    getSinkCheckerResult(): Array<CheckerItems> {
+      const excludeKey = [
+        "id", "name", "errors",
+        "compareListActiveIndex"
+      ]
+
+      const hasExcludeKey = (val: string) => excludeKey.includes(val)
+      const copyResult = JSON.parse(JSON.stringify(this.sinkCheckerView.itemManager.items))
+      copyResult.forEach((item: { [key in keyof CheckerItems as string]: any }) => {
+        for (const key of Object.keys(item)) {
+          if (hasExcludeKey(key)) delete item[key]
+          if (key === "kind") delete Object.assign(item, { "type": item[key] })[key]
+        }
+      })
+
+      return copyResult
+    },
+    getPostworkResult(): Array<PostworkItems> {
+      return this.postworkView.itemManager.items as Array<PostworkItems>
+    },
+    // pass checking
+    canGenerate(): boolean {
+      let settingsIsPass = false
+      const settingsErrorKeys: Array<Array<TransformItems | SinkItems | CheckerItems> & { "errorKeys": Array<string> }> = []
+
+      for (const value of Object.values(this.getExportViewSettingsResult as object)) {
+        value.forEach((item: any) => settingsErrorKeys.push(item.errorKeys))
+      }
+
+      settingsIsPass = settingsErrorKeys.every(item => item.length === 0)
+
+      return (
+        !this.startView.errors?.projectName?.isError &&
+        this.getExportViewSourceResult.errorKeys.length === 0 &&
+        this.getSinkCurProgramList.length > 0 &&
+        settingsIsPass
+      )
     }
   }
 })

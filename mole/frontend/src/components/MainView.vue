@@ -40,7 +40,7 @@
         <template v-if="idx === 4"><SinkChecker /></template>
         <template v-if="idx === 5"><Sink /></template>
         <template v-if="idx === 6"><Postwork /></template>
-        <template v-if="idx === 7"></template>
+        <template v-if="idx === 7"><Export /></template>
       </TabPanel>
     </TabPanels>
   </TabGroup>
@@ -49,6 +49,7 @@
 </template>
   
 <script setup lang="ts">
+import { onMounted } from 'vue'
 import {
   TabGroup,
   TabList,
@@ -63,11 +64,17 @@ import {
   Sink,
   TransformChecker,
   SinkChecker,
-  Postwork
+  Postwork,
+  Export
 } from './tabSlot'
 
 import { useMoleStore } from '../store'
 
 const mole = useMoleStore()
+
+onMounted(() => {
+  mole.setProjectName("")
+  mole.setSourceViewData()
+})
 
 </script>

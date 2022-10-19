@@ -18,7 +18,7 @@
           :defVal="databaseName"
           :isError="errors.databaseName?.isError"
           :errorMessage="errors.databaseName?.errorRes"
-          @changed="mole.setSinkHiveDatabase"
+          @changed="mole.setSinkHiveDatabaseName"
         />
       </div>
 

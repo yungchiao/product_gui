@@ -73,9 +73,9 @@
           class="w-full"
           :placeholder="userPlaceholder"
           :isEnabled="isUserNameEnabled"
-          :defVal="user"
-          :isError="errors.user?.isError"
-          :errorMessage="errors.user?.errorRes"
+          :defVal="userName"
+          :isError="errors.userName?.isError"
+          :errorMessage="errors.userName?.errorRes"
           @changed="mole.setSinkTeradataUserName"
         />
       </div>
@@ -127,7 +127,7 @@ const {
   uri,
   databaseName,
   table,
-  user,
+  userName,
   password,
   keepSchema,
   errors,
