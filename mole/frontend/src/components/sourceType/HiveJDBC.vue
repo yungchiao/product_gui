@@ -9,124 +9,125 @@
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-  <div class="flex items-center">
-    <p class="text-sm font-medium text-product-700 w-1/3">
-      <span class="text-red-600 mr-1">(必填)</span>URI
+  <div class="h-[26rem] overflow-auto">
+    <div class="flex items-center">
+      <p class="text-sm font-medium text-product-700 w-1/3">
+        <span class="text-red-600 mr-1">(必填)</span>URI
+      </p>
+      <TextInput
+        :placeholder="uriPlaceholder"
+        :isEnabled="isUriEnabled"
+        :defVal="mole.sourceView.hiveJdbc.uri"
+        :isError="mole.sourceView.hiveJdbc.errors.uri?.isError"
+        :errorMessage="mole.sourceView.hiveJdbc.errors.uri?.errorRes"
+        @changed="mole.setHiveJdbcUri"
+      />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-center">
+      <p class="text-sm font-medium text-product-700 w-1/3">User</p>
+      <TextInput
+        :placeholder="userPlaceholder"
+        :isEnabled="isUserEnabled"
+        :defVal="mole.sourceView.hiveJdbc.user"
+        :isError="mole.sourceView.hiveJdbc.errors.user?.isError"
+        :errorMessage="mole.sourceView.hiveJdbc.errors.user?.errorRes"
+        @changed="mole.setHiveJdbcUser"
+      />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-center">
+      <p class="text-sm font-medium text-product-700 w-1/3">Password</p>
+      <TextInput
+        :placeholder="passwordPlaceholder"
+        :isEnabled="isPasswordEnabled"
+        :defVal="mole.sourceView.hiveJdbc.password"
+        :isError="mole.sourceView.hiveJdbc.errors.password?.isError"
+        :errorMessage="mole.sourceView.hiveJdbc.errors.password?.errorRes"
+        @changed="mole.setHiveJdbcPassword"
+      />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-start">
+      <p class="text-sm font-medium text-product-700 w-1/3">Kerboeros</p>
+      <Textarea
+        :placeholder="kerboerosPlaceholder"
+        :isEnabled="isKerboerosEnabled"
+        :defVal="mole.sourceView.hiveJdbc.kerboeros"
+        :isError="mole.sourceView.hiveJdbc.errors.kerboeros?.isError"
+        :errorMessage="mole.sourceView.hiveJdbc.errors.kerboeros?.errorRes"
+        @changed="mole.setHiveJdbcKerboeros"
+      />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-start">
+      <p class="text-sm font-medium text-product-700 w-1/3">
+        <span class="text-red-600 mr-1">(必填)</span>Query
+      </p>
+      <Textarea
+        :placeholder="queryPlaceholder"
+        :isEnabled="isQueryEnabled"
+        :defVal="mole.sourceView.hiveJdbc.query"
+        :isError="mole.sourceView.hiveJdbc.errors.query?.isError"
+        :errorMessage="mole.sourceView.hiveJdbc.errors.query?.errorRes"
+        @changed="mole.setHiveJdbcQuery"
+      />
+    </div>
+    <div class="h-0.5 w-full mt-5 mb-2 bg-grey-200"></div>
+
+    <p class="text-sm font-medium text-product-700 w-1/3 mb-10">
+      <span class="text-red-600 mr-1">(必填)</span>Partition By
     </p>
-    <TextInput
-      :placeholder="uriPlaceholder"
-      :isEnabled="isUriEnabled"
-      :defVal="mole.sourceView.hiveJdbc.uri"
-      :isError="mole.sourceView.hiveJdbc.errors.uri?.isError"
-      :errorMessage="mole.sourceView.hiveJdbc.errors.uri?.errorRes"
-      @changed="mole.setHiveJdbcUri"
-    />
+
+    <div class="flex items-center mb-5">
+      <p class="text-sm font-medium text-product-700 w-1/3">Column Name</p>
+      <TextInput
+        :placeholder="columnNamePlaceholder"
+        :isEnabled="isColumnNameEnabled"
+        :defVal="mole.sourceView.hiveJdbc.columnName"
+        :isError="mole.sourceView.hiveJdbc.errors.columnName?.isError"
+        :errorMessage="mole.sourceView.hiveJdbc.errors.columnName?.errorRes"
+        @changed="mole.setHiveJdbcColumnName"
+      />
+    </div>
+
+    <div class="flex items-center mb-5">
+      <p class="text-sm font-medium text-product-700 w-1/3">Partition Number</p>
+      <TextInput
+        :placeholder="partitionPlaceholder"
+        :isEnabled="isPartitionNumberEnabled"
+        :defVal="mole.sourceView.hiveJdbc.partitionNumber"
+        :isError="mole.sourceView.hiveJdbc.errors.partitionNumber?.isError"
+        :errorMessage="mole.sourceView.hiveJdbc.errors.partitionNumber?.errorRes"
+        @changed="mole.setHiveJdbcPartitionNumber"
+      />
+    </div>
+
+    <div class="flex items-center mb-5">
+      <p class="text-sm font-medium text-product-700 w-1/3">Where Clause</p>
+      <TextInput
+        :placeholder="whereClausPlaceholder"
+        :isEnabled="isWhereClauseEnabled"
+        :defVal="mole.sourceView.hiveJdbc.whereClause"
+        :isError="mole.sourceView.hiveJdbc.errors.whereClause?.isError"
+        :errorMessage="mole.sourceView.hiveJdbc.errors.whereClause?.errorRes"
+        @changed="mole.setHiveJdbcWhereClause"
+      />
+    </div>
+
+    <div class="flex items-center">
+      <p class="text-sm font-medium text-product-700 w-1/3">Allow Column Null</p>
+      <Switcher
+        :defVal="mole.sourceView.hiveJdbc.allowColumnNull"
+        :isEnabled="isAllowColumnNullEnabled"
+        @changed="mole.setHiveJdbcAllowColumnNull"
+      />
+    </div>
   </div>
-  <div class="h-0.5 w-full my-5 bg-grey-200"></div>
-
-  <div class="flex items-center">
-    <p class="text-sm font-medium text-product-700 w-1/3">User</p>
-    <TextInput
-      :placeholder="userPlaceholder"
-      :isEnabled="isUserEnabled"
-      :defVal="mole.sourceView.hiveJdbc.user"
-      :isError="mole.sourceView.hiveJdbc.errors.user?.isError"
-      :errorMessage="mole.sourceView.hiveJdbc.errors.user?.errorRes"
-      @changed="mole.setHiveJdbcUser"
-    />
-  </div>
-  <div class="h-0.5 w-full my-5 bg-grey-200"></div>
-
-  <div class="flex items-center">
-    <p class="text-sm font-medium text-product-700 w-1/3">Password</p>
-    <TextInput
-      :placeholder="passwordPlaceholder"
-      :isEnabled="isPasswordEnabled"
-      :defVal="mole.sourceView.hiveJdbc.password"
-      :isError="mole.sourceView.hiveJdbc.errors.password?.isError"
-      :errorMessage="mole.sourceView.hiveJdbc.errors.password?.errorRes"
-      @changed="mole.setHiveJdbcPassword"
-    />
-  </div>
-  <div class="h-0.5 w-full my-5 bg-grey-200"></div>
-
-  <div class="flex items-center">
-    <p class="text-sm font-medium text-product-700 w-1/3">Kerboeros</p>
-    <Textarea
-      :placeholder="kerboerosPlaceholder"
-      :isEnabled="isKerboerosEnabled"
-      :defVal="mole.sourceView.hiveJdbc.kerboeros"
-      :isError="mole.sourceView.hiveJdbc.errors.kerboeros?.isError"
-      :errorMessage="mole.sourceView.hiveJdbc.errors.kerboeros?.errorRes"
-      @changed="mole.setHiveJdbcKerboeros"
-    />
-  </div>
-  <div class="h-0.5 w-full my-5 bg-grey-200"></div>
-
-  <div class="flex items-center">
-    <p class="text-sm font-medium text-product-700 w-1/3">
-      <span class="text-red-600 mr-1">(必填)</span>Query
-    </p>
-    <Textarea
-      :placeholder="queryPlaceholder"
-      :isEnabled="isQueryEnabled"
-      :defVal="mole.sourceView.hiveJdbc.query"
-      :isError="mole.sourceView.hiveJdbc.errors.query?.isError"
-      :errorMessage="mole.sourceView.hiveJdbc.errors.query?.errorRes"
-      @changed="mole.setHiveJdbcQuery"
-    />
-  </div>
-  <div class="h-0.5 w-full mt-5 mb-2 bg-grey-200"></div>
-
-  <p class="text-sm font-medium text-product-700 w-1/3 mb-10">
-    <span class="text-red-600 mr-1">(必填)</span>Partition By
-  </p>
-
-  <div class="flex items-center mb-5">
-    <p class="text-sm font-medium text-product-700 w-1/3">Column Name</p>
-    <TextInput
-      :placeholder="columnNamePlaceholder"
-      :isEnabled="isColumnNameEnabled"
-      :defVal="mole.sourceView.hiveJdbc.columnName"
-      :isError="mole.sourceView.hiveJdbc.errors.columnName?.isError"
-      :errorMessage="mole.sourceView.hiveJdbc.errors.columnName?.errorRes"
-      @changed="mole.setHiveJdbcColumnName"
-    />
-  </div>
-
-  <div class="flex items-center mb-5">
-    <p class="text-sm font-medium text-product-700 w-1/3">Partition Number</p>
-    <TextInput
-      :placeholder="partitionPlaceholder"
-      :isEnabled="isPartitionNumberEnabled"
-      :defVal="mole.sourceView.hiveJdbc.partitionNumber"
-      :isError="mole.sourceView.hiveJdbc.errors.partitionNumber?.isError"
-      :errorMessage="mole.sourceView.hiveJdbc.errors.partitionNumber?.errorRes"
-      @changed="mole.setHiveJdbcPartitionNumber"
-    />
-  </div>
-
-  <div class="flex items-center mb-5">
-    <p class="text-sm font-medium text-product-700 w-1/3">Where Clause</p>
-    <TextInput
-      :placeholder="whereClausPlaceholder"
-      :isEnabled="isWhereClauseEnabled"
-      :defVal="mole.sourceView.hiveJdbc.whereClause"
-      :isError="mole.sourceView.hiveJdbc.errors.whereClause?.isError"
-      :errorMessage="mole.sourceView.hiveJdbc.errors.whereClause?.errorRes"
-      @changed="mole.setHiveJdbcWhereClause"
-    />
-  </div>
-
-  <div class="flex items-center">
-    <p class="text-sm font-medium text-product-700 w-1/3">Allow Column Null</p>
-    <Switcher
-      :defVal="mole.sourceView.hiveJdbc.allowColumnNull"
-      :isEnabled="isAllowColumnNullEnabled"
-      @changed="mole.setHiveJdbcAllowColumnNull"
-    />
-  </div>
-
 </div>
 </template>
 

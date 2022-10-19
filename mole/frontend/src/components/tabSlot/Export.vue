@@ -1,0 +1,178 @@
+<template>
+<AlertPopup
+  :title="alertPopup.title"
+  :description="alertPopup.content"
+  :isOpen="isOpenAlertPopup"
+  @confirm="alertPopupConfirm"
+  @cancel="alertPopupCancel"
+/>
+
+<Code :isOpen="isOpenCodeResult" @isOpen="closeDailog" />
+
+<div>
+  <p class="text-3xl font-bold text-product-300 mb-10">輸出 Mole DSL</p>
+  <div class="bg-white pt-14 pb-6 px-14 rounded-lg flex flex-col">
+    <div>
+      <div class="flex justify-between items-start">
+        <div>
+          <p class="text-lg font-medium text-product-900 mb-1">您的 ETL 流程</p>
+          <p class="text-sm font-normal text-product-500">ETL Details</p>
+        </div>
+        <button
+          class="
+            text-base shadow-sm
+            py-3 px-10 rounded"
+          :class="[mole.canGenerate ? 'bg-productForm-600 text-white' : 'bg-disabled text-enabled pointer-events-none']"
+          @click="genertate"
+        >輸出 Mole DSL</button>
+      </div>
+      <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+      <div class="overflow-scroll h-[28rem]">
+        <div class="flex">
+          <div
+            class="text-sm w-1/3 flex"
+            :class="[mole.startView.errors?.projectName?.isError ? 'text-alert' : 'text-emerald-600']"
+          >
+            <ExclamationTriangleIcon v-if="mole.startView.errors?.projectName?.isError" class="text-alert w-5 h-5 mr-1" />
+            <CheckIcon v-else class="w-6 h-5" />
+            <p>ProjectName</p>
+          </div>
+          <p v-if="mole.startView.errors?.projectName?.isError">{{ mole.startView.errors?.projectName?.errorRes }}</p>
+          <p v-else>{{ mole.startView.projectName }}</p>
+        </div>
+        <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+        <div class="flex">
+          <div
+            class="text-sm w-1/3 flex"
+            :class="[mole.getExportViewSourceResult.errorKeys.length !== 0 ? 'text-alert' : 'text-emerald-600']"
+          >
+            <CheckIcon v-if="mole.getExportViewSourceResult.errorKeys.length === 0" class="w-6 h-5" />
+            <ExclamationTriangleIcon v-else class="text-alert w-5 h-5 mr-1" />
+            <p>Source</p>
+          </div>
+          <div class="flex flex-col w-2/3">
+            <p class="mb-9 text-lg font-semibold text-product-900">{{ getCurSourceTypeName }}</p>
+            <div>
+              <template v-for="(value, name) in mole.getExportViewSourceResult">
+                <div
+                  v-if="name !== 'errors' && name !== 'errorKeys'"
+                  class="flex text-sm font-normal mb-9"
+                  :class="[isError(mole.getExportViewSourceResult?.errorKeys, name) ? 'text-alert' : 'text-product-900']"
+                >
+                  <p v-if="isError(mole.getExportViewSourceResult?.errorKeys, name)">(必填)</p>
+                  <p>{{ handleExportString(String(name)) }}: {{ value }}</p>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+        <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+        <template v-for="(items, type) in mole.getExportViewSettingsResult">
+          <div v-if="String(type) === 'Sink' && items.length === 0">
+            <div class="flex">
+              <div
+                class="text-sm w-1/3 flex text-alert"
+              >
+                <ExclamationTriangleIcon class="text-alert w-5 h-5 mr-1" />
+                <p>{{ type }}</p>
+              </div>
+
+              <div class="flex flex-col w-2/3">
+                請至少新增一個Sink
+              </div>
+            </div>
+            <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+          </div>
+
+          <div v-else class="flex flex-col" v-for="item in items">
+            <div class="flex">
+              <div
+                class="text-sm w-1/3 flex"
+                :class="[item.errorKeys.length !== 0 ? 'text-alert' : 'text-emerald-600']"
+              >
+                <CheckIcon v-if="item.errorKeys.length === 0" class="w-6 h-5" />
+                <ExclamationTriangleIcon v-else class="text-alert w-5 h-5 mr-1" />
+                <p>{{ type + item.id }}</p>
+              </div>
+
+              <div class="flex flex-col w-2/3">
+                <template v-for="(value, name) in item">
+                  <div
+                    v-if="isShowStr(name)"
+                    class="flex text-sm font-normal mb-10 last-of-type:mb-0"
+                    :class="isError(item.errorKeys, name) ? 'text-alert' : 'text-product-900'"
+                  >
+                    <p v-if="isError(item.errorKeys, name)">(必填)</p>
+                    <p>{{ handleExportString(String(name)) }}: {{ value }}</p>
+                  </div>
+                </template>
+              </div>
+            </div>
+            <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+          </div>
+        </template>
+
+        <div class="flex">
+          <p class="text-sm text-product-500 w-1/3">Note</p>
+          <p class="text-sm text-product-900">這個區塊說明: 如何使用 Mole 和 DSL 檔案</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+</template>
+
+<script setup lang="ts">
+import { computed, reactive, ref, toRefs, watch } from 'vue'
+import { useMoleStore } from '../../store'
+import { AlertPopup } from '../../../../../common/frontend/src/components'
+import Code from '../Code.vue'
+import { CheckIcon } from '@heroicons/vue/24/solid'
+import { ExclamationTriangleIcon } from '@heroicons/vue/24/solid'
+
+const mole = useMoleStore()
+
+/** handleExportString: 將顯示種類中的資料欄位名稱(keyName)的開頭轉為大寫 **/
+const handleExportString = (val: string) => val.charAt(0).toUpperCase().concat(val.slice(1))
+
+/** isShowStr: 確認種類中的資料欄位名稱(keyName)是否在顯示的項目中(排除項目為id、name、以及以error為開頭的任何keyName) **/
+const isShowStr = (name: string) => name !== 'id' && name !== 'name' && !/index|error[a-z]+/gi.test(name)
+
+/** isError: 確認該資料欄位名稱是否沒有錯誤 **/
+const isError = (errorKeys: Array<string>, targetKey: string) => errorKeys.includes(targetKey)
+
+const getCurSourceTypeName = computed(() => mole.sourceView.sourceList[mole.sourceView.sourceListActiveIndex].name)
+
+const getGenerateCodeFailRes = computed(() => mole.generateCodeFailRes)
+const { title, content } = toRefs(getGenerateCodeFailRes.value)
+
+const alertPopup = reactive({
+  title: "",
+  content: ""
+})
+
+const isOpenAlertPopup = ref<boolean>(false)
+const isOpenCodeResult = ref<boolean>(false)
+
+const closeDailog = (val: boolean) => isOpenCodeResult.value = val
+const alertPopupConfirm = () => { isOpenAlertPopup.value = false }
+const alertPopupCancel = () => { isOpenAlertPopup.value = false }
+
+watch(getGenerateCodeFailRes, (val) => {
+  if (val) {
+    alertPopup.title = title.value
+    alertPopup.content = content.value
+  }
+}, { deep: true, immediate: true })
+
+const genertate = async () => {
+  await mole.generateCode()
+  isOpenCodeResult.value = mole.isGenerateCodeSuccess
+  isOpenAlertPopup.value = !mole.isGenerateCodeSuccess
+}
+
+</script>

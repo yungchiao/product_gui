@@ -1,7 +1,7 @@
 <template>
 <div>
   <p class="text-3xl font-bold text-product-300 mb-10">設定資料來源</p>
-  <div class="bg-white py-14 px-14 rounded-lg">
+  <div class="bg-white py-14 px-14 rounded-lg box-content h-[33rem] overflow-auto">
     <div class="grid grid-cols-1 gap-4 items-start lg:grid-cols-3 lg:gap-32">
       <div class="grid grid-cols-1 lg:col-span-1">
         <p class="text-lg font-medium text-product-700 mb-7">選擇來源資料</p>
@@ -24,7 +24,7 @@
             <ListboxOptions
               class="
                 ring-1 ring-black ring-opacity-5 shadow-lg
-                overflow-auto rounded text-base w-full"
+                overflow-auto rounded text-base w-full max-h-[26rem]"
             >
               <ListboxOption
                 v-slot="{ active, selected }"
@@ -58,7 +58,7 @@
           </transition>
         </Listbox>
       </div>
-      <div class="grid grid-cols-1 lg:col-span-2 h-full">
+      <div class="grid grid-cols-1 lg:col-span-2 overflow-auto">
         <component :is="getDynamicCom"></component>
       </div>
     </div>
@@ -81,11 +81,16 @@ import { useMoleStore } from '../../store'
 import { HDFS, Hive, MongoDB, JDBC, SFTP, HiveJDBC } from '../sourceType'
 
 const mole = useMoleStore()
-const selectedTarget = ref(mole.sourceView.sourceList[0])
+const defValIndex = ref<number>(0)
+defValIndex.value = mole.sourceView.sourceListActiveIndex
+
+const selectedTarget = ref(mole.sourceView.sourceList[defValIndex.value])
 const getCurSourceListType = computed(() => mole.sourceView.curSourceListType)
 
 watch(selectedTarget, (val) => {
-  if (val) mole.setSourceListType(val.name)
+  const targetIndex = mole.sourceView.sourceList.findIndex((item: { name: string }) => item.name === val.name)
+
+  if (val) mole.setSourceListType({ name: val.name, index: targetIndex })
 }, { immediate: true, deep: true })
 
 const dynamicComList = {

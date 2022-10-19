@@ -6,77 +6,80 @@
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-  <div class="flex items-center">
-    <p class="text-sm font-medium text-product-700 w-1/3">
-      <span class="text-red-600 mr-1">(必填)</span>Database
-    </p>
-    <Dropdown
-      :list="mole.sourceView.jdbc.databaseList"
-      :isEnabled="isDatabaseEnabled"
-      @changed="mole.setJdbcDatabase"
-    />
-  </div>
-  <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+  <div class="h-[26rem] overflow-auto">
+    <div class="flex items-center">
+      <p class="text-sm font-medium text-product-700 w-1/3">
+        <span class="text-red-600 mr-1">(必填)</span>Database
+      </p>
+      <Dropdown
+        :list="mole.databaseList"
+        :isEnabled="isDatabaseEnabled"
+        :selectedIndex="mole.sourceView.jdbc.databaseListActiveIndex"
+        @changed="mole.setJdbcDatabase"
+      />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-  <div class="flex items-center">
-    <p class="text-sm font-medium text-product-700 w-1/3">
-      <span class="text-red-600 mr-1">(必填)</span>URI
-    </p>
-    <TextInput
-      :placeholder="uriPlaceholder"
-      :isEnabled="isUriEnabled"
-      :defVal="mole.sourceView.jdbc.uri"
-      :isError="mole.sourceView.jdbc.errors.uri?.isError"
-      :errorMessage="mole.sourceView.jdbc.errors.uri?.errorRes"
-      @changed="mole.setJdbcUri"
-    />
-  </div>
-  <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+    <div class="flex items-center">
+      <p class="text-sm font-medium text-product-700 w-1/3">
+        <span class="text-red-600 mr-1">(必填)</span>URI
+      </p>
+      <TextInput
+        :placeholder="uriPlaceholder"
+        :isEnabled="isUriEnabled"
+        :defVal="mole.sourceView.jdbc.uri"
+        :isError="mole.sourceView.jdbc.errors.uri?.isError"
+        :errorMessage="mole.sourceView.jdbc.errors.uri?.errorRes"
+        @changed="mole.setJdbcUri"
+      />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-  <div class="flex items-center">
-    <p class="text-sm font-medium text-product-700 w-1/3">
-      <span class="text-red-600 mr-1">(必填)</span>User
-    </p>
-    <TextInput
-      :placeholder="userPlaceholder"
-      :isEnabled="isUserEnabled"
-      :defVal="mole.sourceView.jdbc.user"
-      :isError="mole.sourceView.jdbc.errors.user?.isError"
-      :errorMessage="mole.sourceView.jdbc.errors.user?.errorRes"
-      @changed="mole.setJdbcUser"
-    />
-  </div>
-  <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+    <div class="flex items-center">
+      <p class="text-sm font-medium text-product-700 w-1/3">
+        <span class="text-red-600 mr-1">(必填)</span>User
+      </p>
+      <TextInput
+        :placeholder="userPlaceholder"
+        :isEnabled="isUserEnabled"
+        :defVal="mole.sourceView.jdbc.user"
+        :isError="mole.sourceView.jdbc.errors.user?.isError"
+        :errorMessage="mole.sourceView.jdbc.errors.user?.errorRes"
+        @changed="mole.setJdbcUser"
+      />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-  <div class="flex items-center">
-    <p class="text-sm font-medium text-product-700 w-1/3">
-      <span class="text-red-600 mr-1">(必填)</span>Password
-    </p>
-    <TextInput
-      :placeholder="passwordPlaceholder"
-      :isEnabled="isPasswordEnabled"
-      :defVal="mole.sourceView.jdbc.password"
-      :isError="mole.sourceView.jdbc.errors.password?.isError"
-      :errorMessage="mole.sourceView.jdbc.errors.password?.errorRes"
-      @changed="mole.setJdbcPassword"
-    />
-  </div>
-  <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+    <div class="flex items-center">
+      <p class="text-sm font-medium text-product-700 w-1/3">
+        <span class="text-red-600 mr-1">(必填)</span>Password
+      </p>
+      <TextInput
+        :placeholder="passwordPlaceholder"
+        :isEnabled="isPasswordEnabled"
+        :defVal="mole.sourceView.jdbc.password"
+        :isError="mole.sourceView.jdbc.errors.password?.isError"
+        :errorMessage="mole.sourceView.jdbc.errors.password?.errorRes"
+        @changed="mole.setJdbcPassword"
+      />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-  <div class="flex items-center">
-    <p class="text-sm font-medium text-product-700 w-1/3">
-      <span class="text-red-600 mr-1">(必填)</span>Query
-    </p>
-    <Textarea
-      :placeholder="queryPlaceholder"
-      :isEnabled="isQueryEnabled"
-      :defVal="mole.sourceView.jdbc.query"
-      :isError="mole.sourceView.jdbc.errors.query?.isError"
-      :errorMessage="mole.sourceView.jdbc.errors.query?.errorRes"
-      @changed="mole.setJdbcQuery"
-    />
+    <div class="flex items-start">
+      <p class="text-sm font-medium text-product-700 w-1/3">
+        <span class="text-red-600 mr-1">(必填)</span>Query
+      </p>
+      <Textarea
+        :placeholder="queryPlaceholder"
+        :isEnabled="isQueryEnabled"
+        :defVal="mole.sourceView.jdbc.query"
+        :isError="mole.sourceView.jdbc.errors.query?.isError"
+        :errorMessage="mole.sourceView.jdbc.errors.query?.errorRes"
+        @changed="mole.setJdbcQuery"
+      />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
   </div>
-  <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 </div>
 </template>
 
