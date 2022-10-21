@@ -2878,20 +2878,18 @@ export const useMoleStore = defineStore('mole', {
       // colllect all data
       try {
         const params = {
-          params: {
-            postWork: this.getPostworkResult,
-            source: this.getSourceResult,
-            transform: {
-              flow: this.getTransformResult,
-              preStart: {
-                checkStatements: this.getTransformCheckerResult
-              }
-            },
-            sink: {
-              destinations: this.getSinkResult,
-              preStart: {
-                checkStatements: this.getSinkCheckerResult
-              }
+          postWork: this.getPostworkResult,
+          source: this.getSourceResult,
+          transform: {
+            flow: this.getTransformResult,
+            preStart: {
+              checkStatements: this.getTransformCheckerResult
+            }
+          },
+          sink: {
+            destinations: this.getSinkResult,
+            preStart: {
+              checkStatements: this.getSinkCheckerResult
             }
           }
         }
@@ -2949,7 +2947,7 @@ export const useMoleStore = defineStore('mole', {
 
         if (res.data.result === 'ok') {
           console.log("OK, upload completed")
-          const params = JSON.parse(res.data.params).mole.params
+          const params = JSON.parse(res.data.params).mole
           this.setUploadAllViewData(params)
           return true
         } else {
