@@ -13,22 +13,25 @@
   <p class="text-3xl font-bold text-product-300 mb-10">輸出 Mole DSL</p>
   <div class="bg-white pt-14 pb-6 px-14 rounded-lg flex flex-col">
     <div>
-      <div class="flex justify-between items-start">
-        <div>
-          <p class="text-lg font-medium text-product-900 mb-1">您的 ETL 流程</p>
-          <p class="text-sm font-normal text-product-500">ETL Details</p>
+      <div class="flex flex-col">
+        <slot name="forwardBackwardButtonGroup"></slot>
+        <div class="flex justify-between items-start">
+          <div>
+            <p class="text-lg font-medium text-product-900 mb-1">您的 ETL 流程</p>
+            <p class="text-sm font-normal text-product-500">ETL Details</p>
+          </div>
+          <button
+            class="
+              text-base shadow-sm
+              py-3 px-10 rounded"
+            :class="[mole.canGenerate ? 'bg-productForm-600 text-white' : 'bg-disabled text-enabled pointer-events-none']"
+            @click="genertate"
+          >輸出 Mole DSL</button>
         </div>
-        <button
-          class="
-            text-base shadow-sm
-            py-3 px-10 rounded"
-          :class="[mole.canGenerate ? 'bg-productForm-600 text-white' : 'bg-disabled text-enabled pointer-events-none']"
-          @click="genertate"
-        >輸出 Mole DSL</button>
       </div>
       <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-      <div class="overflow-scroll h-[28rem]">
+      <div class="overflow-scroll h-[25rem]">
         <div class="flex">
           <div
             class="text-sm w-1/3 flex"

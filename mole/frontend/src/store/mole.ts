@@ -548,6 +548,7 @@ type Mole = {
   sourceCode: string,
   sourceCodeId: string,
   tabList: Readonly<Array<string>>,
+  tabSelectedIndex: number,
   formatList: Readonly<Array<HdfsFormat>>,
   modeList: Readonly<Array<HdfsMode>>,
   databaseList: Readonly<Array<JdbcDatabase>>,
@@ -579,6 +580,7 @@ export const useMoleStore = defineStore('mole', {
     isGenerateCodeSuccess: false,
     sourceCode: "",
     sourceCodeId: "",
+    tabSelectedIndex: 0,
     tabList: [
       "Start",
       "Source",
@@ -1703,6 +1705,21 @@ export const useMoleStore = defineStore('mole', {
     }
   }),
   actions: {
+    tabBackwardTriggered() {
+      if (this.tabSelectedIndex === 0)
+        return
+
+      this.tabSelectedIndex--
+    },
+    tabFowardTriggered() {
+      if (this.tabSelectedIndex >= this.tabList.length - 1)
+        return
+
+      this.tabSelectedIndex++
+    },
+    updateTabIndex(val: number) {
+      this.tabSelectedIndex = val
+    },
     setProjectName(name: string) {
       this.startView.projectName = name;
       const errors = getValidator("ProjectName").validate(this.startView.projectName);
