@@ -1,6 +1,9 @@
 <template>
 <div>
-  <TabGroup>
+  <TabGroup
+    :selectedIndex="mole.tabSelectedIndex"
+    @change="mole.updateTabIndex"
+  >
     <header class="
       flex justify-start flex-col
       items-start pb-52 pt-4
@@ -33,14 +36,117 @@
 
     <TabPanels class="max-w-7xl mx-auto -mt-52">
       <TabPanel v-for="(_, idx) in mole.tabList">
-        <template v-if="idx === 0"><ProjectView /></template>
-        <template v-if="idx === 1"><Source /></template>
-        <template v-if="idx === 2"><TransformChecker /></template>
-        <template v-if="idx === 3"><Transform /></template>
-        <template v-if="idx === 4"><SinkChecker /></template>
-        <template v-if="idx === 5"><Sink /></template>
-        <template v-if="idx === 6"><Postwork /></template>
-        <template v-if="idx === 7"><Export /></template>
+        <template v-if="idx === 0">
+          <ProjectView>
+            <template #forwardBackwardButtonGroup>
+              <ForwardBackwardButtonGroup
+                class="absolute right-0"
+                :isBackwardEnabled="true"
+                :isForwardEnabled="true"
+                @backwardTriggered="mole.tabBackwardTriggered"
+                @fowardTriggered="mole.tabFowardTriggered"
+              />
+            </template>
+          </ProjectView>
+        </template>
+
+        <template v-if="idx === 1">
+          <Source>
+            <template #forwardBackwardButtonGroup>
+              <ForwardBackwardButtonGroup
+                class="absolute right-0"
+                :isBackwardEnabled="true"
+                :isForwardEnabled="true"
+                @backwardTriggered="mole.tabBackwardTriggered"
+                @fowardTriggered="mole.tabFowardTriggered"
+              />
+            </template>
+          </Source>
+        </template>
+
+        <template v-if="idx === 2">
+          <TransformChecker>
+            <template #forwardBackwardButtonGroup>
+              <ForwardBackwardButtonGroup
+                class="absolute right-0"
+                :isBackwardEnabled="true"
+                :isForwardEnabled="true"
+                @backwardTriggered="mole.tabBackwardTriggered"
+                @fowardTriggered="mole.tabFowardTriggered"
+              />
+            </template>
+          </TransformChecker>
+        </template>
+
+        <template v-if="idx === 3">
+          <Transform>
+            <template #forwardBackwardButtonGroup>
+              <ForwardBackwardButtonGroup
+                class="absolute right-0"
+                :isBackwardEnabled="true"
+                :isForwardEnabled="true"
+                @backwardTriggered="mole.tabBackwardTriggered"
+                @fowardTriggered="mole.tabFowardTriggered"
+              />
+            </template>
+          </Transform>
+        </template>
+
+        <template v-if="idx === 4">
+          <SinkChecker>
+            <template #forwardBackwardButtonGroup>
+              <ForwardBackwardButtonGroup
+                class="absolute right-0"
+                :isBackwardEnabled="true"
+                :isForwardEnabled="true"
+                @backwardTriggered="mole.tabBackwardTriggered"
+                @fowardTriggered="mole.tabFowardTriggered"
+              />
+            </template>
+          </SinkChecker>
+        </template>
+
+        <template v-if="idx === 5">
+          <Sink>
+            <template #forwardBackwardButtonGroup>
+              <ForwardBackwardButtonGroup
+                class="absolute right-0"
+                :isBackwardEnabled="true"
+                :isForwardEnabled="true"
+                @backwardTriggered="mole.tabBackwardTriggered"
+                @fowardTriggered="mole.tabFowardTriggered"
+              />
+            </template>
+          </Sink>
+        </template>
+
+        <template v-if="idx === 6">
+          <Postwork>
+            <template #forwardBackwardButtonGroup>
+              <ForwardBackwardButtonGroup
+                class="absolute right-0"
+                :isBackwardEnabled="true"
+                :isForwardEnabled="true"
+                @backwardTriggered="mole.tabBackwardTriggered"
+                @fowardTriggered="mole.tabFowardTriggered"
+              />
+            </template>
+          </Postwork>
+        </template>
+
+        <template v-if="idx === 7">
+          <Export>
+            <template #forwardBackwardButtonGroup>
+              <ForwardBackwardButtonGroup
+                class="self-end mb-4"
+                :isBackwardEnabled="true"
+                :isForwardEnabled="true"
+                @backwardTriggered="mole.tabBackwardTriggered"
+                @fowardTriggered="mole.tabFowardTriggered"
+              />
+            </template>
+          </Export>
+        </template>
       </TabPanel>
     </TabPanels>
   </TabGroup>
@@ -57,6 +163,7 @@ import {
   TabPanels,
   TabPanel
 } from '@headlessui/vue'
+
 import {
   ProjectView,
   Source,
@@ -67,6 +174,8 @@ import {
   Postwork,
   Export
 } from './tabSlot'
+
+import { ForwardBackwardButtonGroup } from '../../../../common/frontend/src/components'
 
 import { useMoleStore } from '../store'
 

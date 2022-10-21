@@ -58,7 +58,8 @@
           </transition>
         </Listbox>
       </div>
-      <div class="grid grid-cols-1 lg:col-span-2 overflow-auto">
+      <div class="grid grid-cols-1 lg:col-span-2 overflow-auto relative">
+        <slot name="forwardBackwardButtonGroup"></slot>
         <component :is="getDynamicCom"></component>
       </div>
     </div>

@@ -52,7 +52,8 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 h-full border-b border-b-product-200">
+      <div class="grid grid-cols-1 h-full border-b border-b-product-200 relative">
+        <slot name="forwardBackwardButtonGroup"></slot>
         <p class="text-lg font-medium text-product-900">為什麼使用 Mole</p>
         <p class="text-sm font-normal text-product-500">
           隨著資訊和數據量爆發的年代，每天都有數以萬計的資料不斷生成。為了因應資料大量的產生，巨量資料的處理已成為熱門的議題。

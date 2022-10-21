@@ -55,7 +55,8 @@
         </ItemEditor>
       </div>
 
-      <div class="grid grid-cols-1 lg:col-span-2 h-full">
+      <div class="grid grid-cols-1 lg:col-span-2 h-full relative">
+        <slot name="forwardBackwardButtonGroup"></slot>
         <div v-if="mole.hasSelectedSinkProgramItem">
           <template v-for="(item, index) in mole.getSinkCurProgramList">
             <KeepAlive>
