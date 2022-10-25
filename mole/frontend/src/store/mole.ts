@@ -40,7 +40,6 @@ import {
 import { LogPrinter } from '../components/postworkType'
 
 import ItemManager from '../components/common/ItemManager'
-import { RESOLVE_FILTER } from '@vue/compiler-core'
 
 type StartView = WithVaildationErrors<{
   projectName: string,
@@ -143,12 +142,21 @@ type SourceView = {
 }
 
 type TransformProgramType = {
+  // this is for displaying
   name:
-  "Complex Convert" | "Drop" |
-  "Field Converter" | "Filter" |
-  "Group" | "Key Generator" |
-  "Query Executor" | "Time Formatter" |
-  "Trimmer" | "CathayZoo Expression"
+    "Complex Convert" | "Drop" |
+    "Field Converter" | "Filter" |
+    "Group" | "Key Generator" |
+    "Query Executor" | "Time Formatter" |
+    "Trimmer" | "CathayZoo Expression",
+
+  // this is for the API usage
+  actionId: // see mole internal doc 
+    "Complex" | "Drop" |
+    "Rename" | "Filtering" |
+    "GroupBy" | "KeyGenerating" |
+    "Query" | "Time" |
+    "Triming" | "EXPR_TRANSFORM_Plugin",
 }
 
 type FilterOperator = {
@@ -228,7 +236,7 @@ export type TransformExpressionTransformer = WithVaildationErrors<{
 type Item = {
   id: string,
   kind: string,
-  name: string
+  name: string,
 }
 
 
@@ -584,6 +592,7 @@ type Mole = {
 
 export const useMoleStore = defineStore('mole', {
   state: (): Mole => ({
+    // #region defaults 
     generateCodeFailRes: {
       title: "",
       content: ""
@@ -703,6 +712,8 @@ export const useMoleStore = defineStore('mole', {
         }
       }
     },
+    // #endregion
+    // #region source view 
     sourceView: {
       curSourceListType: "",
       sourceList: [
@@ -960,22 +971,25 @@ export const useMoleStore = defineStore('mole', {
         }
       }
     },
+    // #endregion
+
+    // #region transform view
     transformView: {
       transformName: "",
       transformKind: "",
       curActiveProgramItemIdx: -1,
       itemManager: new ItemManager([]),
       transformProgramTypes: [
-        { name: "Complex Convert" },
-        { name: "Drop" },
-        { name: "Field Converter" },
-        { name: "Filter" },
-        { name: "Group" },
-        { name: "Key Generator" },
-        { name: "Query Executor" },
-        { name: "Time Formatter" },
-        { name: "Trimmer" },
-        { name: "CathayZoo Expression" }
+        { name: "Complex Convert", actionId: "Complex" },
+        { name: "Drop", actionId: "Drop" },
+        { name: "Field Converter", actionId: "Rename" },
+        { name: "Filter", actionId: "Filtering" },
+        { name: "Group", actionId: "GroupBy" },
+        { name: "Key Generator", actionId: "KeyGenerating" },
+        { name: "Query Executor", actionId: "Query" },
+        { name: "Time Formatter", actionId: "Time" },
+        { name: "Trimmer", actionId: "Triming" },
+        { name: "CathayZoo Expression", actionId: "EXPR_TRANSFORM_Plugin" }
       ],
       errors: {
         transformName: {
@@ -1196,6 +1210,8 @@ export const useMoleStore = defineStore('mole', {
         "Trimmer": Trimmer
       })
     },
+    //#endregion
+
     sinkView: {
       sinkName: "",
       sinkKind: "",
@@ -1952,15 +1968,21 @@ export const useMoleStore = defineStore('mole', {
       this.transformView.transformKind = val.name
     },
     addTransformProgramItem() {
+      
       for (const [key, value] of Object.entries(this.transformView.transformObjectDefaults)) {
         if (key === this.transformView.transformKind) {
           const item = {
             id: `<${this.transformView.transformKind}> - ${this.transformView.transformName}`,
             kind: this.transformView.transformKind,
-            name: this.transformView.transformName
+            name: this.transformView.transformName,
+            // `action` 是 API 專用 action 屬性，UI 不會用到, 但交換資料時都要用到
+            // refer to  https://gitlab.com/cathay-lab-ui-team/product-gui/-/issues/218
+            action: this.transformView.transformProgramTypes.find( item => item.name == this.transformView.transformKind )?.actionId
           }
-
-          const newTarget = JSON.parse(JSON.stringify(Object.assign({}, value, item)))
+          if(!item.action){
+            throw new Error("action can not be null.")
+          }
+          const newTarget = JSON.parse(JSON.stringify(Object.assign({}, value, item))) as TransformItems
           this.transformView.itemManager.addItemAt(newTarget);
         }
       }
@@ -3081,7 +3103,8 @@ export const useMoleStore = defineStore('mole', {
       Object.assign(item, { "id": `<${item.kind}> - Item${count}` })
     },
     setUploadTransformData(items: Array<TransformItems & { "action": string }>) {
-      if (items.length === 0) return items
+      if (items.length === 0) 
+        return items
 
       let complexConvertItemCount = 0
       let dropItemCount = 0
@@ -3098,26 +3121,27 @@ export const useMoleStore = defineStore('mole', {
         const errors: any = {} as ErrorDetail
         Object.assign(item, { "errors": errors })
 
+        type ActionId = TransformProgramType["actionId"]
         for (const [key, val] of Object.entries(item as TransformItems)) {
           if (key === "action") {
-            if (val === "Filter") {
+            let action:ActionId = val as ActionId
+            if (action === "Filtering") {
               const operationDropdownIndex = this.transformOperatorList.findIndex(listItem => listItem.name === item.operator)
               Object.assign(item, { "operatorListActiveIndex": operationDropdownIndex })
             }
 
-            if (val === "Group") {
+            if (action === "GroupBy") {
               const aggregateDropdownIndex = this.aggregateList.findIndex(listItem => listItem.name === item.aggregate)
               Object.assign(item, { "aggregateListActiveIndex": aggregateDropdownIndex })
             }
 
-            if (val === "Trimmer") {
+            if (action === "Triming") {
               const stringCutTypeDropdownIndex = this.stringCutTypeList.findIndex(listItem => listItem.name === item.stringCutType)
               Object.assign(item, { "stringCutTypeListActiveIndex": stringCutTypeDropdownIndex })
             }
 
-            delete Object.assign(item, { "kind": val })[key]
           }
-
+          // build error details
           if (key !== "action") {
             errors[key as string] = {
               isError: false,
@@ -3126,38 +3150,36 @@ export const useMoleStore = defineStore('mole', {
           }
         }
 
-        switch(item.kind) {
-          case "Complex Convert":
+        switch(item.action as ActionId) {
+          case "Complex":
             this.setUploadItemCount(item, ++complexConvertItemCount)
             break
           case "Drop":
             this.setUploadItemCount(item, ++dropItemCount)
             break
-          case "Field Converter":
+          case "Rename":
             this.setUploadItemCount(item, ++fieldConverterItemCount)
             break
-          case "Filter":
+          case "Filtering":
             this.setUploadItemCount(item, ++filterItemCount)
             break
-          case "Group":
+          case "GroupBy":
             this.setUploadItemCount(item, ++groupItemCount)
             break
-          case "Key Generator":
+          case "KeyGenerating":
             this.setUploadItemCount(item, ++keyGeneratorItemCount)
             break
-          case "Query Executor":
+          case "Query":
             this.setUploadItemCount(item, ++queryExecutorItemCount)
             break
-          case "Time Formatter":
+          case "Time":
             this.setUploadItemCount(item, ++timeFormatterItemCount)
             break
-          case "Trimmer":
+          case "Triming":
             this.setUploadItemCount(item, ++trimmerItemCount)
             break
-          case "CathayZoo Expression":
+          case "EXPR_TRANSFORM_Plugin":
             this.setUploadItemCount(item, ++cathayZooExpressionItemCount)
-            break
-          default:
             break
         }
 
@@ -3633,10 +3655,11 @@ export const useMoleStore = defineStore('mole', {
 
       const hasExcludeKey = (val: string) => excludeKey.includes(val)
       const copyResult = JSON.parse(JSON.stringify(this.transformView.itemManager.items))
+      console.debug(copyResult);
       copyResult.forEach((item: { [key in keyof TransformItems as string]: any } ) => {
         for (const key of Object.keys(item)) {
-          if (hasExcludeKey(key)) delete item[key]
-          if (key === "kind") delete Object.assign(item, { "action": item[key] })[key]
+          if (hasExcludeKey(key)) 
+            delete item[key]
         }
       })
 
