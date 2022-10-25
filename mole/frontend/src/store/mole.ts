@@ -539,6 +539,17 @@ type PostworkView = {
 
 export type SettingResult = TransformItems & SinkItems & CheckerItems & PostworkItems
 
+type TabItem = {
+  id:
+    "start" | "source" | "transformChecker" |
+    "transform" | "sinkChecker" | "sink" |
+    "postwork" | "export",
+  name:
+    "Start" | "Source" | "Transform Checker<br /><選填>" |
+    "Transform" | "Sink Checker<br /><選填>" |
+    "Sink" | "Postwork<br /><選填>" | "Export"
+}
+
 type Mole = {
   generateCodeFailRes: {
     title : string,
@@ -547,7 +558,7 @@ type Mole = {
   isGenerateCodeSuccess: boolean,
   sourceCode: string,
   sourceCodeId: string,
-  tabList: Readonly<Array<string>>,
+  tabList: Readonly<Array<TabItem>>,
   tabSelectedIndex: number,
   formatList: Readonly<Array<HdfsFormat>>,
   modeList: Readonly<Array<HdfsMode>>,
@@ -582,14 +593,38 @@ export const useMoleStore = defineStore('mole', {
     sourceCodeId: "",
     tabSelectedIndex: 0,
     tabList: [
-      "Start",
-      "Source",
-      "Transform Checker<br /><選填>",
-      "Transform",
-      "Sink Checker<br /><選填>",
-      "Sink",
-      "Postwork<br /><選填>",
-      "Export"
+      {
+        id: "start",
+        name: "Start"
+      },
+      {
+        id: "source",
+        name: "Source"
+      },
+      {
+        id: "transformChecker",
+        name: "Transform Checker<br /><選填>",
+      },
+      {
+        id: "transform",
+        name: "Transform"
+      },
+      {
+        id: "sinkChecker",
+        name: "Sink Checker<br /><選填>"
+      },
+      {
+        id: "sink",
+        name: "Sink"
+      },
+      {
+        id: "postwork",
+        name: "Postwork<br /><選填>"
+      },
+      {
+        id: "export",
+        name: "Export"
+      }
     ],
     formatList: [
       { name: "CSV" },
@@ -3678,6 +3713,74 @@ export const useMoleStore = defineStore('mole', {
         this.getSinkCurProgramList.length > 0 &&
         settingsIsPass
       )
+    },
+    // get tab has error
+    hasErrorsInSourceTab(): boolean {
+      const errorKeys = []
+
+      for (const [key, val] of Object.entries(
+        this.getSourceResultItems[this.sourceView.sourceListActiveIndex].errors as object)
+      ) {
+        if (val.isError) errorKeys.push(key)
+      }
+    
+      return errorKeys.length > 0
+    },
+    hasErrorsInTransformCheckerTab(): boolean {
+      const errorKeys = []
+
+      this.transformCheckerView.itemManager.items?.forEach(item => {
+        for (const [key, val] of Object.entries(item.errors as object)) {
+          if (val.isError) errorKeys.push(key)
+        }
+      })
+
+      return errorKeys.length > 0
+    },
+    hasErrorsInTransformTab(): boolean {
+      const errorKeys = []
+
+      this.transformView.itemManager.items?.forEach(item => {
+        for (const [key, val] of Object.entries(item.errors as object)) {
+          if (val.isError) errorKeys.push(key)
+        }
+      })
+
+      return errorKeys.length > 0
+    },
+    hasErrorsInSinkCheckerTab(): boolean {
+      const errorKeys = []
+
+      this.sinkCheckerView.itemManager.items?.forEach(item => {
+        for (const [key, val] of Object.entries(item.errors as object)) {
+          if (val.isError) errorKeys.push(key)
+        }
+      })
+
+      return errorKeys.length > 0
+    },
+    hasErrorsInSinkTab(): boolean {
+      const errorKeys = []
+
+      this.sinkView.itemManager.items?.forEach(item => {
+        for (const [key, val] of Object.entries(item.errors as object)) {
+          if (val.isError) errorKeys.push(key)
+        }
+      })
+
+      return errorKeys.length > 0 || this.getSinkCurProgramList.length === 0
+    },
+    hasErrorsInExportTab(): boolean {
+      const allTabsErrorState = [
+        this.hasErrorsInSourceTab,
+        this.hasErrorsInTransformCheckerTab,
+        this.hasErrorsInTransformTab,
+        this.hasErrorsInSinkCheckerTab,
+        this.hasErrorsInSinkTab,
+        this.getSinkCurProgramList.length === 0
+      ]
+
+      return allTabsErrorState.some(item => item)
     }
   }
 })

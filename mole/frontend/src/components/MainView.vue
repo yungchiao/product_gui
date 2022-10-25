@@ -20,16 +20,21 @@
           v-slot="{ selected }"
           as="template"
           v-for="tab in mole.tabList"
-          :key="tab"
+          :key="tab.id"
         >
           <button
-            v-html="tab"
             class="
               outline-none leading-4 text-white mr-4
               last-of-type:mr-0 text-sm font-medium
-              py-2 px-3 rounded-md"
+              py-2 px-3 rounded-md flex"
             :class="[selected ? 'bg-red-700' : '']"
-          ></button>
+          >
+            <ExclamationCircleIcon
+              v-if="isShowErrorIcon(tab.id)"
+              class="text-red-300 w-5 h-5"
+            />
+            <p class="leading-snug" v-html="tab.name"></p>
+          </button>
         </Tab>
       </TabList>
     </header>
@@ -178,8 +183,32 @@ import {
 import { ForwardBackwardButtonGroup } from '../../../../common/frontend/src/components'
 
 import { useMoleStore } from '../store'
+import { ExclamationCircleIcon } from '@heroicons/vue/24/solid'
 
 const mole = useMoleStore()
+
+const isShowErrorIcon = (id: string) => {
+  switch(id) {
+    case "start":
+      return mole.startView.errors.projectName?.isError
+    case "source":
+      return mole.hasErrorsInSourceTab
+    case "transformChecker":
+      return mole.hasErrorsInTransformCheckerTab
+    case "transform":
+      return mole.hasErrorsInTransformTab
+    case "sinkChecker":
+      return mole.hasErrorsInSinkCheckerTab
+    case "sink":
+      return mole.hasErrorsInSinkTab
+    case "postwork":
+      break
+    case "export":
+      return mole.hasErrorsInExportTab
+    default:
+      break
+  }
+}
 
 onMounted(() => {
   mole.setProjectName("")
