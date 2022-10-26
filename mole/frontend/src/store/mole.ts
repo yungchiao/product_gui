@@ -307,7 +307,7 @@ export type SinkHive = WithVaildationErrors<{
   operatorListActiveIndex: number,
   table: string,
   partitionBy: string,
-  partitionSize: string,
+  partitionSize: number,  // https://gitlab.com/cathay-lab-ui-team/product-gui/-/issues/220
   dateCast: boolean,
   timeCast: boolean,
   decimalCast: boolean,
@@ -317,7 +317,7 @@ export type SinkCsv = WithVaildationErrors<{
   path: string,
   operation: string,
   operatorListActiveIndex: number,
-  partitionSize: string,
+  partitionSize: number, // https://gitlab.com/cathay-lab-ui-team/product-gui/-/issues/220
   header: boolean,
   step: string,
 }> & Item
@@ -1242,7 +1242,7 @@ export const useMoleStore = defineStore('mole', {
           operatorListActiveIndex: 0,
           table: "",
           partitionBy: "",
-          partitionSize: "",
+          partitionSize: 1,
           dateCast: false,
           timeCast: false,
           decimalCast: false,
@@ -1288,7 +1288,7 @@ export const useMoleStore = defineStore('mole', {
           path: "",
           operation: "",
           operatorListActiveIndex: 0,
-          partitionSize: "",
+          partitionSize: 1,
           header: false,
           step: "",
           errors: {
@@ -2205,8 +2205,10 @@ export const useMoleStore = defineStore('mole', {
     setSinkHivePartition(val: string) {
       this.getSinkCurTargetItem.partitionBy = val
     },
-    setSinkHivePartitionSize(val: string) {
-      this.getSinkCurTargetItem.partitionSize = val
+    setSinkHivePartitionSize(val: any) {
+      // https://gitlab.com/cathay-lab-ui-team/product-gui/-/issues/220
+      // 確保最後產出的 JSON 格式會保留數字的型態
+      this.getSinkCurTargetItem.partitionSize = Number.parseInt( val )
     },
     setSinkHiveDateCast(val: boolean) {
       this.getSinkCurTargetItem.dateCast = val
@@ -2230,8 +2232,10 @@ export const useMoleStore = defineStore('mole', {
     setSinkCsvOperationListActiveIndex(val: number) {
       this.getSinkCurTargetItem.operatorListActiveIndex = val
     },
-    setSinkCsvPartitionSize(val: string) {
-      this.getSinkCurTargetItem.partitionSize = val
+    setSinkCsvPartitionSize(val: any) {
+      // https://gitlab.com/cathay-lab-ui-team/product-gui/-/issues/220
+      // 確保最後產出的 JSON 格式會保留數字的型態
+      this.getSinkCurTargetItem.partitionSize = Number.parseInt(val)
       const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.partitionSize)
       this.getSinkCurTargetItem.errors!.partitionSize!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.partitionSize!.errorRes = errors.map((v, i, _) => v.errorRes).join("")

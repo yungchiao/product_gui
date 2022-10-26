@@ -64,14 +64,16 @@
 
       <div class="flex flex-col items-start mb-4">
         <p class="text-sm font-medium text-product-700 w-1/3 mb-1">Partition Size</p>
-        <TextInput
+        <NumberInput
           class="w-full"
-          :placeholder="partitionSizePlaceholder"
           :isEnabled="isPartitionSizeEnabled"
           :defVal="partitionSize"
           :isError="errors.partitionSize?.isError"
           :errorMessage="errors.partitionSize?.errorRes"
           @changed="mole.setSinkHivePartitionSize"
+          :step="1"
+          :min="1"
+          :max="100"
         />
       </div>
 
@@ -108,7 +110,7 @@
 
 <script setup lang="ts">
 import { ref, toRefs, PropType } from 'vue'
-import { TextInput, Dropdown, Switcher } from '../../../../../common/frontend/src/components'
+import { TextInput, Dropdown, Switcher, NumberInput } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
 import type { SinkHive } from '../../store/mole'
 
@@ -136,7 +138,7 @@ const {
 const databasePlaceholder = ref<string>("")
 const tableNamePlaceholder = ref<string>("")
 const partitionPlaceholder = ref<string>("")
-const partitionSizePlaceholder = ref<string>("")
+const partitionSizePlaceholder = ref<number>(1)
 
 const isDatabaseEnabled = ref<boolean>(true)
 const isTableNameEnabled = ref<boolean>(true)
