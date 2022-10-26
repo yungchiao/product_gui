@@ -62,7 +62,7 @@ type HdfsMode = {
   name: "PERMISSIVE" | "DROPMALFORMED" | "FAILFAST"
 }
 
-type JdbcDatabase = {
+type JdbcDatabaseType = {
   name: "MySQL" | "Oracle" | "Teradata" | "SQL Server"
 }
 
@@ -91,6 +91,7 @@ type SourceMongoDb = WithVaildationErrors<{
 
 type SourceJdbc = WithVaildationErrors<{
   type: string,
+  databaseType: string,
   database: string,
   databaseListActiveIndex: number,
   uri: string,
@@ -570,7 +571,7 @@ type Mole = {
   tabSelectedIndex: number,
   formatList: Readonly<Array<HdfsFormat>>,
   modeList: Readonly<Array<HdfsMode>>,
-  databaseList: Readonly<Array<JdbcDatabase>>,
+  databaseList: Readonly<Array<JdbcDatabaseType>>,
   transformOperatorList: Readonly<Array<FilterOperator>>,
   sinkOperatorList: Readonly<Array<OperationType>>
   aggregateList: Readonly<Array<FilterAggregate>>,
@@ -768,7 +769,7 @@ export const useMoleStore = defineStore('mole', {
       ],
       sourceListActiveIndex: 0,
       "hdfs": {
-        type: "HDFS_SOURCE_Plugin",
+        type: "HDFS",
         format: "",
         formatListActiveIndex: 0,
         path: "",
@@ -810,7 +811,7 @@ export const useMoleStore = defineStore('mole', {
         }
       },
       "hive": {
-        type: "HIVE_SOURCE_Plugin",
+        type: "HIVE",
         query: "",
         errors: {
           query: {
@@ -831,6 +832,7 @@ export const useMoleStore = defineStore('mole', {
       },
       "jdbc": {
         type: "JDBC_SOURCE_Plugin",
+        databaseType: "",
         database: "",
         databaseListActiveIndex: 0,
         uri: "",
@@ -838,6 +840,10 @@ export const useMoleStore = defineStore('mole', {
         password: "",
         query: "",
         errors: {
+          databaseType: {
+            isError: false,
+            errorRes: ""
+          },
           database: {
             isError: false,
             errorRes: ""
@@ -1828,12 +1834,18 @@ export const useMoleStore = defineStore('mole', {
       this.sourceView.mongoDb.errors.path!.isError = errors.length > 0
       this.sourceView.mongoDb.errors.path!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
-    setJdbcDatabase(val: { name: string, index: number }) {
+    setJdbcDatabaseType(val: { name: string, index: number }) {
       this.setJdbcDatabaseListActiveIndex(val.index)
-      this.sourceView.jdbc.database = val.name
+      this.sourceView.jdbc.databaseType = val.name
     },
     setJdbcDatabaseListActiveIndex(val: number) {
       this.sourceView.jdbc.databaseListActiveIndex = val
+    },
+    setJdbcDatabase(val: string) {
+      this.sourceView.jdbc.database = val
+      const errors = getValidator("RequiredField").validate(this.sourceView.jdbc.database)
+      this.sourceView.jdbc.errors.database!.isError = errors.length > 0
+      this.sourceView.jdbc.errors.database!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setJdbcUri(val: string) {
       this.sourceView.jdbc.uri = val
@@ -3043,6 +3055,7 @@ export const useMoleStore = defineStore('mole', {
       this.setHdfsPath(this.sourceView.hdfs.path)
       this.setHiveQuery(this.sourceView.hive.query)
       this.setMongoDbPath(this.sourceView.mongoDb.path)
+      this.setJdbcDatabase(this.sourceView.jdbc.database)
       this.setJdbcUri(this.sourceView.jdbc.uri)
       this.setJdbcUser(this.sourceView.jdbc.user)
       this.setJdbcPassword(this.sourceView.jdbc.password)
@@ -3073,15 +3086,25 @@ export const useMoleStore = defineStore('mole', {
 
       const { type } = item as any
       const targetType = type.split("_")[0]
+      let getSourceListTargetIndex
+      const hasJdbcType = (target: string) => ["MYSQL", "ORACLE", "TERADATA", "SQLSERVER"].includes(target)
 
-      const getSourceListTargetIndex = getSourceTypeNameAry.findIndex(item => item === targetType)
+      if (hasJdbcType(targetType)) {
+        getSourceListTargetIndex = getSourceTypeNameAry.findIndex(item => item === "JDBC")
+        target = this.sourceView["jdbc"]
 
-      for (const [key, val] of Object.entries(this.sourceView)) {
-        const { type } = val as SourceItems
-        if (type === item.type) target = this.sourceView[key as keyof SourceView]
+        const databaseDropdownIndex = this.databaseList.findIndex(listItem => listItem.name.split(" ").join("").toUpperCase() === targetType)
+        this.setJdbcDatabaseListActiveIndex(databaseDropdownIndex)
+      } else {
+        getSourceListTargetIndex = getSourceTypeNameAry.findIndex(item => item === targetType)
+
+        for (const [key, val] of Object.entries(this.sourceView)) {
+          const { type } = val as SourceItems
+          if (type === item.type) target = this.sourceView[key as keyof SourceView]
+        }
       }
 
-      for (const item of Object.values(target.errors as object)) {
+      for (const item of Object.values(target?.errors as object)) {
         item.isError = false
       }
 
@@ -3091,11 +3114,6 @@ export const useMoleStore = defineStore('mole', {
 
         const modeDropdownIndex = this.modeList.findIndex(listItem => listItem.name === item.mode)
         this.setHdfsModeListActiveIndex(modeDropdownIndex)
-      }
-
-      if (targetType === "JDBC") {
-        const databaseDropdownIndex = this.databaseList.findIndex(listItem => listItem.name === item.database)
-        this.setJdbcDatabaseListActiveIndex(databaseDropdownIndex)
       }
 
       for (const [k, v] of Object.entries(item)) {
@@ -3589,8 +3607,29 @@ export const useMoleStore = defineStore('mole', {
 
       return sourceResult
     },
+    getSourceJdbcDatabaseTypes(): Array<String> {
+      return [
+        "MYSQL_SOURCE_Plugin",
+        "ORACLE_SOURCE_Plugin",
+        "TERADATA_SOURCE_Plugin",
+        "SQLSERVER_SOURCE_Plugin"
+      ]
+    },
     getSourceResult(): SourceItems {
-      const targetItem = this.getSourceResultItems[this.sourceView.sourceListActiveIndex]
+      const targetItem = JSON.parse(JSON.stringify(this.getSourceResultItems[this.sourceView.sourceListActiveIndex]))
+
+      if (
+        targetItem.type === "JDBC_SOURCE_Plugin" ||
+        this.getSourceJdbcDatabaseTypes.includes(targetItem.type)
+      ) {
+        /** export檔案時更新type並加上後綴，如果是upload檔案則直接使用upload data type **/
+        if (targetItem.databaseType?.length !== 0) {
+          targetItem.type = `${targetItem.databaseType?.split(" ").join("").toUpperCase()}_SOURCE_Plugin`
+        }
+
+        delete targetItem.databaseType
+      }
+
       delete targetItem.errors
 
       return targetItem
@@ -3599,8 +3638,20 @@ export const useMoleStore = defineStore('mole', {
       const sourceResult = JSON.parse(JSON.stringify(this.getSourceResultItems[this.sourceView.sourceListActiveIndex]))
       const errorKeys = []
 
+      if (this.getSourceJdbcDatabaseTypes.includes(sourceResult.type)) {
+        /** 使用upload上傳檔案且沒有重新選擇databaseType的狀態下使用上傳值為view值 **/
+        if (sourceResult.databaseType?.length === 0) {
+          const uploadValue = this.databaseList.find(
+            item =>
+              item.name.split(" ").join("").toUpperCase() === sourceResult.type.split("_")[0]
+          )
+
+          sourceResult.databaseType = uploadValue?.name
+        }
+      }
+
       for (const [key, val] of Object.entries(sourceResult)) {
-        if (typeof val === "string" && val.length === 0) {
+        if (typeof val === "string" && val.length === 0 && key !== "type") {
           delete Object.assign({}, { [key]: sourceResult[key] = "(無)" })[key]
         }
 
