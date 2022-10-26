@@ -9,12 +9,27 @@
   <div class="h-[26rem] overflow-auto">
     <div class="flex items-center">
       <p class="text-sm font-medium text-product-700 w-1/3">
-        <span class="text-red-600 mr-1">(必填)</span>Database
+        <span class="text-red-600 mr-1">(必填)</span>Type
       </p>
       <Dropdown
         :list="mole.databaseList"
-        :isEnabled="isDatabaseEnabled"
+        :isEnabled="isTypeEnabled"
         :selectedIndex="mole.sourceView.jdbc.databaseListActiveIndex"
+        @changed="mole.setJdbcDatabaseType"
+      />
+    </div>
+    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+    <div class="flex items-center">
+      <p class="text-sm font-medium text-product-700 w-1/3">
+        <span class="text-red-600 mr-1">(必填)</span>Database
+      </p>
+      <TextInput
+        :placeholder="databasePlaceholder"
+        :isEnabled="isDatabaseEnabled"
+        :defVal="mole.sourceView.jdbc.database"
+        :isError="mole.sourceView.jdbc.errors.database?.isError"
+        :errorMessage="mole.sourceView.jdbc.errors.database?.errorRes"
         @changed="mole.setJdbcDatabase"
       />
     </div>
@@ -90,11 +105,13 @@ import { useMoleStore } from '../../store'
 
 const mole = useMoleStore()
 
+const databasePlaceholder = ref<string>("")
 const uriPlaceholder = ref<string>("")
 const userPlaceholder = ref<string>("")
 const passwordPlaceholder = ref<string>("")
 const queryPlaceholder = ref<string>("")
 
+const isTypeEnabled = ref<boolean>(true)
 const isDatabaseEnabled = ref<boolean>(true)
 const isUriEnabled = ref<boolean>(true)
 const isUserEnabled = ref<boolean>(true)

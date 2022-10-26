@@ -49,9 +49,9 @@
         <div class="flex">
           <div
             class="text-sm w-1/3 flex"
-            :class="[mole.getExportViewSourceResult.errorKeys.length !== 0 ? 'text-alert' : 'text-emerald-600']"
+            :class="[mole.getExportViewSourceResult.errorKeys?.length !== 0 ? 'text-alert' : 'text-emerald-600']"
           >
-            <CheckIcon v-if="mole.getExportViewSourceResult.errorKeys.length === 0" class="w-6 h-5" />
+            <CheckIcon v-if="mole.getExportViewSourceResult.errorKeys?.length === 0" class="w-6 h-5" />
             <ExclamationTriangleIcon v-else class="text-alert w-5 h-5 mr-1" />
             <p>Source</p>
           </div>
@@ -60,7 +60,7 @@
             <div>
               <template v-for="(value, name) in mole.getExportViewSourceResult">
                 <div
-                  v-if="name !== 'errors' && name !== 'errorKeys'"
+                  v-if="name !== 'errors' && name !== 'errorKeys' && name !== 'type'"
                   class="flex text-sm font-normal mb-9"
                   :class="[isError(mole.getExportViewSourceResult?.errorKeys, name) ? 'text-alert' : 'text-product-900']"
                 >
@@ -146,7 +146,7 @@ const handleExportString = (val: string) => val.charAt(0).toUpperCase().concat(v
 const isShowStr = (name: string) => name !== 'id' && name !== 'name' && !/index|error[a-z]+/gi.test(name)
 
 /** isError: 確認該資料欄位名稱是否沒有錯誤 **/
-const isError = (errorKeys: Array<string>, targetKey: string) => errorKeys.includes(targetKey)
+const isError = (errorKeys: Array<string>, targetKey: string) => errorKeys?.includes(targetKey)
 
 const getCurSourceTypeName = computed(() => mole.sourceView.sourceList[mole.sourceView.sourceListActiveIndex].name)
 
