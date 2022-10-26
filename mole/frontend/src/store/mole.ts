@@ -2952,6 +2952,7 @@ export const useMoleStore = defineStore('mole', {
       // colllect all data
       try {
         const params = {
+          uiProjectName: this.startView.projectName,
           postWork: this.getPostworkResult,
           source: this.getSourceResult,
           transform: {
@@ -3426,8 +3427,8 @@ export const useMoleStore = defineStore('mole', {
     },
     setUploadAllViewData(kv: { [k: string]: any }): void {
       // console.log("params", kv)
-      const { source, transform, sink, postWork } = kv
-
+      const { source, transform, sink, postWork, uiProjectName } = kv
+      this.setProjectName(uiProjectName)
       this.setUploadSourceData(source)
       this.setUploadTransformData(transform.flow)
       this.setUploadTransformCheckerData(transform.preStart.checkStatements)
