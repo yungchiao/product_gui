@@ -302,11 +302,11 @@ type OperationType = {
 }
 
 export type SinkHive = WithVaildationErrors<{
-  databaseName: string,
+  database: string,
   operation: string,
   operatorListActiveIndex: number,
-  tableName: string,
-  partition: string,
+  table: string,
+  partitionBy: string,
   partitionSize: string,
   dateCast: boolean,
   timeCast: boolean,
@@ -326,7 +326,7 @@ export type SinkMySql = WithVaildationErrors<{
   uri: string,
   operation: string,
   operatorListActiveIndex: number,
-  databaseName: string,
+  database: string,
   table: string,
   userName: string,
   password: string,
@@ -336,7 +336,7 @@ export type SinkOracle = WithVaildationErrors<{
   uri: string,
   operation: string,
   operatorListActiveIndex: number,
-  databaseName: string,
+  database: string,
   table: string,
   userName: string,
   password: string,
@@ -351,7 +351,7 @@ export type SinkMongoDb = WithVaildationErrors<{
 export type SinkTeradata = WithVaildationErrors<{
   uri: string,
   operation: string,
-  databaseName: string,
+  database: string,
   table: string,
   userName: string,
   password: string,
@@ -1237,17 +1237,17 @@ export const useMoleStore = defineStore('mole', {
           id: "",
           kind: "",
           name: "",
-          databaseName: "",
+          database: "",
           operation: "",
           operatorListActiveIndex: 0,
-          tableName: "",
-          partition: "",
+          table: "",
+          partitionBy: "",
           partitionSize: "",
           dateCast: false,
           timeCast: false,
           decimalCast: false,
           errors: {
-            databaseName: {
+            database: {
               isError: false,
               errorRes: ""
             },
@@ -1255,11 +1255,11 @@ export const useMoleStore = defineStore('mole', {
               isError: false,
               errorRes: ""
             },
-            tableName: {
+            table: {
               isError: false,
               errorRes: ""
             },
-            partition: {
+            partitionBy: {
               isError: false,
               errorRes: ""
             },
@@ -1339,7 +1339,7 @@ export const useMoleStore = defineStore('mole', {
           uri: "",
           operation: "",
           operatorListActiveIndex: 0,
-          databaseName: "",
+          database: "",
           table: "",
           userName: "",
           password: "",
@@ -1352,7 +1352,7 @@ export const useMoleStore = defineStore('mole', {
               isError: false,
               errorRes: ""
             },
-            databaseName: {
+            database: {
               isError: false,
               errorRes: ""
             },
@@ -1377,7 +1377,7 @@ export const useMoleStore = defineStore('mole', {
           uri: "",
           operation: "",
           operatorListActiveIndex: 0,
-          databaseName: "",
+          database: "",
           table: "",
           userName: "",
           password: "",
@@ -1390,7 +1390,7 @@ export const useMoleStore = defineStore('mole', {
               isError: false,
               errorRes: ""
             },
-            databaseName: {
+            database: {
               isError: false,
               errorRes: ""
             },
@@ -1473,7 +1473,7 @@ export const useMoleStore = defineStore('mole', {
           uri: "",
           operation: "",
           operatorListActiveIndex: 0,
-          databaseName: "",
+          database: "",
           table: "",
           userName: "",
           password: "",
@@ -1487,7 +1487,7 @@ export const useMoleStore = defineStore('mole', {
               isError: false,
               errorRes: ""
             },
-            databaseName: {
+            database: {
               isError: false,
               errorRes: ""
             },
@@ -2184,10 +2184,10 @@ export const useMoleStore = defineStore('mole', {
       this.setSinkCurActiveProgramItemIdx(-1)
     },
     setSinkHiveDatabaseName(val: string) {
-      this.getSinkCurTargetItem.databaseName = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.databaseName)
-      this.getSinkCurTargetItem.errors!.databaseName!.isError = errors.length > 0
-      this.getSinkCurTargetItem.errors!.databaseName!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
+      this.getSinkCurTargetItem.database = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.database)
+      this.getSinkCurTargetItem.errors!.database!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.database!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkHiveOperation(val: { name: string, index: number }) {
       this.setSinkHiveOperationListActiveIndex(val.index)
@@ -2197,13 +2197,13 @@ export const useMoleStore = defineStore('mole', {
       this.getSinkCurTargetItem.operatorListActiveIndex = val
     },
     setSinkHiveTableName(val: string) {
-      this.getSinkCurTargetItem.tableName = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.tableName)
-      this.getSinkCurTargetItem.errors!.tableName!.isError = errors.length > 0
-      this.getSinkCurTargetItem.errors!.tableName!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
+      this.getSinkCurTargetItem.table = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.table)
+      this.getSinkCurTargetItem.errors!.table!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.table!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkHivePartition(val: string) {
-      this.getSinkCurTargetItem.partition = val
+      this.getSinkCurTargetItem.partitionBy = val
     },
     setSinkHivePartitionSize(val: string) {
       this.getSinkCurTargetItem.partitionSize = val
@@ -2256,10 +2256,10 @@ export const useMoleStore = defineStore('mole', {
       this.getSinkCurTargetItem.operatorListActiveIndex = val
     },
     setSinkMySqlDatabaseName(val: string) {
-      this.getSinkCurTargetItem.databaseName = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.databaseName)
-      this.getSinkCurTargetItem.errors!.databaseName!.isError = errors.length > 0
-      this.getSinkCurTargetItem.errors!.databaseName!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
+      this.getSinkCurTargetItem.database = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.database)
+      this.getSinkCurTargetItem.errors!.database!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.database!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkMySqlTable(val: string) {
       this.getSinkCurTargetItem.table = val
@@ -2293,10 +2293,10 @@ export const useMoleStore = defineStore('mole', {
       this.getSinkCurTargetItem.operatorListActiveIndex = val
     },
     setSinkOracleDatabaseName(val: string) {
-      this.getSinkCurTargetItem.databaseName = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.databaseName)
-      this.getSinkCurTargetItem.errors!.databaseName!.isError = errors.length > 0
-      this.getSinkCurTargetItem.errors!.databaseName!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
+      this.getSinkCurTargetItem.database = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.database)
+      this.getSinkCurTargetItem.errors!.database!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.database!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkOracleTable(val: string) {
       this.getSinkCurTargetItem.table = val
@@ -2343,10 +2343,10 @@ export const useMoleStore = defineStore('mole', {
       this.getSinkCurTargetItem.operatorListActiveIndex = val
     },
     setSinkTeradataDatabaseName(val: string) {
-      this.getSinkCurTargetItem.databaseName = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.databaseName)
-      this.getSinkCurTargetItem.errors!.databaseName!.isError = errors.length > 0
-      this.getSinkCurTargetItem.errors!.databaseName!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
+      this.getSinkCurTargetItem.database = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.database)
+      this.getSinkCurTargetItem.errors!.database!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.database!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkTeradataTable(val: string) {
       this.getSinkCurTargetItem.table = val
@@ -3655,7 +3655,7 @@ export const useMoleStore = defineStore('mole', {
 
       const hasExcludeKey = (val: string) => excludeKey.includes(val)
       const copyResult = JSON.parse(JSON.stringify(this.transformView.itemManager.items))
-      console.debug(copyResult);
+      // console.debug(copyResult);
       copyResult.forEach((item: { [key in keyof TransformItems as string]: any } ) => {
         for (const key of Object.keys(item)) {
           if (hasExcludeKey(key)) 
@@ -3675,8 +3675,10 @@ export const useMoleStore = defineStore('mole', {
       const copyResult = JSON.parse(JSON.stringify(this.sinkView.itemManager.items))
       copyResult.forEach((item: { [key in keyof SinkItems as string]: any }) => {
         for (const key of Object.keys(item)) {
-          if (hasExcludeKey(key)) delete item[key]
-          if (key === "kind") delete Object.assign(item, { "type": item[key] })[key]
+          if (hasExcludeKey(key)) 
+            delete item[key]
+          if (key === "kind") 
+            delete Object.assign(item, { "type": item[key] })[key]
         }
       })
 

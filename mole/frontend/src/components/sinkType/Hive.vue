@@ -15,9 +15,9 @@
           class="w-full"
           :placeholder="databasePlaceholder"
           :isEnabled="isDatabaseEnabled"
-          :defVal="databaseName"
-          :isError="errors.databaseName?.isError"
-          :errorMessage="errors.databaseName?.errorRes"
+          :defVal="database"
+          :isError="errors.database?.isError"
+          :errorMessage="errors.database?.errorRes"
           @changed="mole.setSinkHiveDatabaseName"
         />
       </div>
@@ -42,9 +42,9 @@
           class="w-full"
           :placeholder="tableNamePlaceholder"
           :isEnabled="isTableNameEnabled"
-          :defVal="tableName"
-          :isError="errors.tableName?.isError"
-          :errorMessage="errors.tableName?.errorRes"
+          :defVal="table"
+          :isError="errors.table?.isError"
+          :errorMessage="errors.table?.errorRes"
           @changed="mole.setSinkHiveTableName"
         />
       </div>
@@ -55,9 +55,9 @@
           class="w-full"
           :placeholder="partitionPlaceholder"
           :isEnabled="isPartitionEnabled"
-          :defVal="partition"
-          :isError="errors.partition?.isError"
-          :errorMessage="errors.partition?.errorRes"
+          :defVal="partitionBy"
+          :isError="errors.partitionBy?.isError"
+          :errorMessage="errors.partitionBy?.errorRes"
           @changed="mole.setSinkHivePartition"
         />
       </div>
@@ -122,9 +122,9 @@ const props = defineProps({
 })
 
 const {
-  databaseName,
-  tableName,
-  partition,
+  database,
+  table,
+  partitionBy,
   partitionSize,
   dateCast,
   timeCast,
