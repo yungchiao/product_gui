@@ -43,9 +43,9 @@
           class="w-full"
           :placeholder="databaseNamePlaceholder"
           :isEnabled="isDatabaseNameEnabled"
-          :defVal="databaseName"
-          :isError="errors.databaseName?.isError"
-          :errorMessage="errors.databaseName?.errorRes"
+          :defVal="database"
+          :isError="errors.database?.isError"
+          :errorMessage="errors.database?.errorRes"
           @changed="mole.setSinkMySqlDatabaseName"
         />
       </div>
@@ -116,7 +116,7 @@ const props = defineProps({
 
 const {
   uri,
-  databaseName,
+  database,
   table,
   userName,
   password,
