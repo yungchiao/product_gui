@@ -38,14 +38,16 @@
         <p class="whitespace-nowrap text-sm font-medium text-product-700 w-1/3 mb-1">
           <span class="text-red-600 mr-1">(必填)</span>Partition Size
         </p>
-        <TextInput
+        <NumberInput
           class="w-full"
-          :placeholder="partitionPlaceholder"
           :isEnabled="isPartitionSizeEnabled"
           :defVal="partitionSize"
           :isError="errors.partitionSize?.isError"
           :errorMessage="errors.partitionSize?.errorRes"
           @changed="mole.setSinkCsvPartitionSize"
+          :step="1"
+          :min="1"
+          :max="100"
         />
       </div>
 
@@ -77,7 +79,7 @@
 
 <script setup lang="ts">
 import { ref, toRefs, PropType } from 'vue'
-import { TextInput, Dropdown, Switcher } from '../../../../../common/frontend/src/components'
+import { TextInput, Dropdown, Switcher, NumberInput } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
 import type { SinkCsv } from '../../store/mole'
 
@@ -100,7 +102,7 @@ const {
 } = toRefs(props.data)
 
 const pathPlaceholder = ref<string>("")
-const partitionPlaceholder = ref<string>("")
+const partitionSizePlaceholder = ref<number>(1)
 const stepPlaceholder = ref<string>("")
 
 const isPathEnabled = ref<boolean>(true)
