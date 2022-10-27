@@ -117,18 +117,44 @@ type SourceSftp = WithVaildationErrors<{
   hdfsTempPath: string,
 }>
 
-type SourceHiveJdbc = WithVaildationErrors<{
+type SourceHiveJdbc = {
   type: string,
   uri: string,
-  user: string,
-  password: string,
-  kerboeros: string,
+  database: string,
+  authenticationMode: "simple" | "kerberos",
+  authentication: {
+    simple: {
+      username: string,
+      password: string
+    },
+    kerberos: {
+      principal: string
+    }
+  },
   query: string,
   columnName: string,
   partitionNumber: string,
   whereClause: string,
   allowColumnNull: boolean,
-}>
+  errors: {
+    uri: ErrorDetail,
+    database: ErrorDetail,
+    query: ErrorDetail,
+    columnName: ErrorDetail,
+    partitionNumber: ErrorDetail,
+    whereClause: ErrorDetail,
+    allowColumnNull: ErrorDetail,
+    authentication: {
+      simple: {
+        username: ErrorDetail,
+        password: ErrorDetail
+      },
+      kerberos: {
+        principal: ErrorDetail
+      }
+    }
+  }
+}
 
 type SourceItems = Partial<SourceHdfs & SourceHive & SourceMongoDb & SourceJdbc & SourceSftp & SourceHiveJdbc>
 
@@ -572,7 +598,6 @@ type Mole = {
   isNotificationVisible: boolean,
   notificationMessage: string,
   notificationType: "normal" | "alert",
-  tabList: Readonly<Array<string>>,
   tabList: Readonly<Array<TabItem>>,
   tabSelectedIndex: number,
   formatList: Readonly<Array<HdfsFormat>>,
@@ -771,8 +796,8 @@ export const useMoleStore = defineStore('mole', {
           name: "Hive JDBC Source",
           introduction: {
             name: "JDBC 之支援資料庫",
-            des1: "說明",
-            des2: "說明"
+            des1: "Cathay Zoo 專用",
+            des2: "支援兩種認證方式"
           }
         }
       ],
@@ -938,9 +963,17 @@ export const useMoleStore = defineStore('mole', {
       "hiveJdbc": {
         type: "HIVEJDBC_SOURCE_Plugin",
         uri: "",
-        user: "",
-        password: "",
-        kerboeros: "",
+        database: "",
+        authenticationMode: "simple",
+        authentication: {
+          simple: {
+            username: "",
+            password: ""
+          },
+          kerberos: {
+            principal: ""
+          }
+        },
         query: "",
         columnName: "",
         partitionNumber: "",
@@ -951,17 +984,27 @@ export const useMoleStore = defineStore('mole', {
             isError: false,
             errorRes: ""
           },
-          user: {
+          database: {
             isError: false,
             errorRes: ""
           },
-          password: {
-            isError: false,
-            errorRes: ""
-          },
-          kerboeros: {
-            isError: false,
-            errorRes: ""
+          authentication: {
+            simple: {
+              username: {
+                isError: false,
+                errorRes: ""
+              },
+              password: {
+                isError: false,
+                errorRes: ""
+              },
+            },
+            kerberos: {
+              principal: {
+                isError: false,
+                errorRes: ""
+              },
+            }
           },
           query: {
             isError: false,
@@ -1934,14 +1977,29 @@ export const useMoleStore = defineStore('mole', {
       this.sourceView.hiveJdbc.errors.uri!.isError = errors.length > 0
       this.sourceView.hiveJdbc.errors.uri!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
-    setHiveJdbcUser(val: string) {
-      this.sourceView.hiveJdbc.user = val
+    setHiveJdbcDatabase(val: string) {
+      this.sourceView.hiveJdbc.database = val
+      const errors = getValidator("RequiredField").validate(this.sourceView.hiveJdbc.database)
+      this.sourceView.hiveJdbc.errors.database!.isError = errors.length > 0
+      this.sourceView.hiveJdbc.errors.database!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
-    setHiveJdbcPassword(val: string) {
-      this.sourceView.hiveJdbc.password = val
+    setHiveJdbcAuthenticationUsername(val: string) {
+      this.sourceView.hiveJdbc.authentication.simple.username = val
+      const errors = getValidator("RequiredField").validate(this.sourceView.hiveJdbc.authentication.simple.username)
+      this.sourceView.hiveJdbc.errors.authentication.simple.username.isError = errors.length > 0
+      this.sourceView.hiveJdbc.errors.authentication.simple.username.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
-    setHiveJdbcKerboeros(val: string) {
-      this.sourceView.hiveJdbc.kerboeros = val
+    setHiveJdbcAuthenticationPassword(val: string) {
+      this.sourceView.hiveJdbc.authentication.simple.password = val
+      const errors = getValidator("RequiredField").validate(this.sourceView.hiveJdbc.authentication.simple.password)
+      this.sourceView.hiveJdbc.errors.authentication.simple.password.isError = errors.length > 0
+      this.sourceView.hiveJdbc.errors.authentication.simple.password.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+    },
+    setHiveJdbcAuthenticationPrincipal(val: string) {
+      this.sourceView.hiveJdbc.authentication.kerberos.principal = val
+      const errors = getValidator("RequiredField").validate(this.sourceView.hiveJdbc.authentication.kerberos.principal)
+      this.sourceView.hiveJdbc.errors.authentication.kerberos.principal.isError = errors.length > 0
+      this.sourceView.hiveJdbc.errors.authentication.kerberos.principal.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setHiveJdbcQuery(val: string) {
       this.sourceView.hiveJdbc.query = val
@@ -3075,12 +3133,16 @@ export const useMoleStore = defineStore('mole', {
       this.setSftpPassword(this.sourceView.sftp.password)
       this.setSftpFormat(this.sourceView.sftp.format)
       this.setHiveJdbcUri(this.sourceView.hiveJdbc.uri)
+      this.setHiveJdbcDatabase(this.sourceView.hiveJdbc.database)
+      this.setHiveJdbcAuthenticationUsername(this.sourceView.hiveJdbc.authentication.simple.username)
+      this.setHiveJdbcAuthenticationPassword(this.sourceView.hiveJdbc.authentication.simple.password)
+      this.setHiveJdbcAuthenticationPrincipal(this.sourceView.hiveJdbc.authentication.kerberos.principal)
       this.setHiveJdbcQuery(this.sourceView.hiveJdbc.query)
       this.setHiveJdbcColumnName(this.sourceView.hiveJdbc.columnName)
       this.setHiveJdbcPartitionNumber(this.sourceView.hiveJdbc.partitionNumber)
       this.setHiveJdbcWhereClause(this.sourceView.hiveJdbc.whereClause)
     },
-    setUploadSourceData(item: SourceItems) {
+    setUploadSourceData(uploadItem: SourceItems) {
       let target: any = {} as SourceItems
 
       const getSourceTypeNameAry = this.sourceView.sourceList.map(item => {
@@ -3093,43 +3155,75 @@ export const useMoleStore = defineStore('mole', {
         return newName
       })
 
-      const { type } = item as any
+      const { type } = uploadItem as any
       const targetType = type.split("_")[0]
-      let getSourceListTargetIndex
+      let sourceListTargetIndex: number = 0
+
       const hasJdbcType = (target: string) => ["MYSQL", "ORACLE", "TERADATA", "SQLSERVER"].includes(target)
 
       if (hasJdbcType(targetType)) {
-        getSourceListTargetIndex = getSourceTypeNameAry.findIndex(item => item === "JDBC")
+        sourceListTargetIndex = getSourceTypeNameAry.findIndex(item => item === "JDBC")
         target = this.sourceView["jdbc"]
 
-        const databaseDropdownIndex = this.databaseList.findIndex(listItem => listItem.name.split(" ").join("").toUpperCase() === targetType)
+        const databaseDropdownIndex = this.databaseList.findIndex(listItem => listItem.name === uploadItem.database)
         this.setJdbcDatabaseListActiveIndex(databaseDropdownIndex)
       } else {
-        getSourceListTargetIndex = getSourceTypeNameAry.findIndex(item => item === targetType)
-
         for (const [key, val] of Object.entries(this.sourceView)) {
           const { type } = val as SourceItems
-          if (type === item.type) target = this.sourceView[key as keyof SourceView]
+          if (type === uploadItem.type) target = this.sourceView[key as keyof SourceView]
+        }
+
+        sourceListTargetIndex = getSourceTypeNameAry.findIndex(item => item === targetType)
+      }
+
+      for (const [key, val] of Object.entries(target.errors as object)) {
+        val.isError = false
+
+        /** 處理HiveJDBC的authentication下被選中mode中屬性的isError狀態 **/
+        if (key === "authentication") {
+          for (const [authType, value] of Object.entries(val as object)) {
+            const { mode } = uploadItem.authentication as any
+
+            if (mode === authType) {
+              for (const ev of Object.values(value as object)) {
+                ev.isError = false
+              }
+            }
+          }
         }
       }
 
-      for (const item of Object.values(target?.errors as object)) {
-        item.isError = false
-      }
-
       if (targetType === "HDFS") {
-        const formatDropdownIndex = this.formatList.findIndex(listItem => listItem.name === item.format)
+        const formatDropdownIndex = this.formatList.findIndex(listItem => listItem.name === uploadItem.format)
         this.setHdfsFormatListActiveIndex(formatDropdownIndex)
 
-        const modeDropdownIndex = this.modeList.findIndex(listItem => listItem.name === item.mode)
+        const modeDropdownIndex = this.modeList.findIndex(listItem => listItem.name === uploadItem.mode)
         this.setHdfsModeListActiveIndex(modeDropdownIndex)
       }
 
-      for (const [k, v] of Object.entries(item)) {
-        target[k] = v
+      if (targetType === "HIVEJDBC") {
+        const { mode } = uploadItem.authentication as any
+        target.authenticationMode = mode
+
+        if (mode === "simple") {
+          const { username, password } = uploadItem.authentication as any
+          target.authentication.simple.username = username
+          target.authentication.simple.password = password
+        }
+
+        if (mode === "kerberos") {
+          const { principal } = uploadItem.authentication as any
+          target.authentication.kerberos.principal = principal
+        }
       }
 
-      this.setSourceListActiveTypeIndex(getSourceListTargetIndex)
+      for (const [k, v] of Object.entries(uploadItem)) {
+        if (k !== "authentication") {
+          target[k] = v
+        }
+      }
+
+      this.setSourceListActiveTypeIndex(sourceListTargetIndex)
     },
     setUploadItemCount(item: { [key: string]: string }, count: number) {
       Object.assign(item, { "id": `<${item.kind}> - Item${count}` })
@@ -3621,19 +3715,26 @@ export const useMoleStore = defineStore('mole', {
     },
     // get export and api result
     getSourceResultItems(state): Array<SourceItems> {
+      const copyHiveJdbc = JSON.parse(JSON.stringify(state.sourceView.hiveJdbc))
+      copyHiveJdbc.authentication = {
+        mode: state.sourceView.hiveJdbc.authenticationMode,
+        ...copyHiveJdbc.authentication[state.sourceView.hiveJdbc.authenticationMode]
+      }
+
       const sourceResult: Array<SourceItems> = JSON.parse(JSON.stringify([
         state.sourceView.hdfs,
         state.sourceView.hive,
         state.sourceView.mongoDb,
         state.sourceView.jdbc,
         state.sourceView.sftp,
-        state.sourceView.hiveJdbc
+        copyHiveJdbc
       ]))
       
       const hasSourceExcludeKeys = (val: string) => [
         "formatListActiveIndex",
         "modeListActiveIndex",
-        "databaseListActiveIndex"
+        "databaseListActiveIndex",
+        "authenticationMode"
       ].includes(val)
 
       sourceResult.forEach((item: any) => {
@@ -3692,10 +3793,31 @@ export const useMoleStore = defineStore('mole', {
           delete Object.assign({}, { [key]: sourceResult[key] = "(無)" })[key]
         }
 
+        /** 處理HiveJDBC的authentication下被選中mode中有空值的欄位 **/
+        if (key === "authentication") {
+          for (const [k, v] of Object.entries(val as object)) {
+            if (k !== "mode" && typeof v === "string" && v.length === 0) {
+              delete Object.assign({}, { [k]: sourceResult["authentication"][k] = "(無)" })[k]
+            }
+          }
+        }
+
         if (key === "errors") {
           for (const [errorKey, errorKeyVal] of Object.entries(val as object)) {
             if (errorKeyVal.isError) errorKeys.push(errorKey)
+
+            /** 處理HiveJDBC的authentication下被選中mode中有錯誤的欄位 **/
+            if (errorKey === "authentication") {
+              for (const [type, val] of Object.entries(errorKeyVal as object)) {
+                if (type === this.sourceView.hiveJdbc.authenticationMode) {
+                  for (const [ek, ev] of Object.entries(val as object)) {
+                    if (ev.isError) errorKeys.push(ek, "authentication")
+                  }
+                }
+              }
+            }
           }
+
           Object.assign(sourceResult, { ["errorKeys"]: errorKeys })
         }
       }
