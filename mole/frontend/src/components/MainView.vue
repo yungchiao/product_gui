@@ -1,4 +1,11 @@
 <template>
+<SimpleNotification
+  :isShow="isNotificationVisible"
+  :message="notificationMessage"
+  :notificationType="notificationType"
+  :onClickClosed="onClickClosed"
+/>
+
 <div>
   <TabGroup
     :selectedIndex="mole.tabSelectedIndex"
@@ -160,6 +167,7 @@
 </template>
   
 <script setup lang="ts">
+import { storeToRefs } from 'pinia'
 import { onMounted } from 'vue'
 import {
   TabGroup,
@@ -180,7 +188,7 @@ import {
   Export
 } from './tabSlot'
 
-import { ForwardBackwardButtonGroup } from '../../../../common/frontend/src/components'
+import { ForwardBackwardButtonGroup, SimpleNotification } from '../../../../common/frontend/src/components'
 
 import { useMoleStore } from '../store'
 import { ExclamationCircleIcon } from '@heroicons/vue/24/solid'
@@ -214,5 +222,9 @@ onMounted(() => {
   mole.setProjectName("")
   mole.setSourceViewData()
 })
+
+const onClickClosed = (e: any): void => mole.displayNotification(false)
+
+const { notificationMessage, notificationType, isNotificationVisible } = storeToRefs(mole)
 
 </script>
