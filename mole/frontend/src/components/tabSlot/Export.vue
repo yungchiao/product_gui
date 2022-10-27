@@ -64,8 +64,24 @@
                   class="flex text-sm font-normal mb-9"
                   :class="[isError(mole.getExportViewSourceResult?.errorKeys, name) ? 'text-alert' : 'text-product-900']"
                 >
-                  <p v-if="isError(mole.getExportViewSourceResult?.errorKeys, name)">(必填)</p>
-                  <p>{{ handleExportString(String(name)) }}: {{ value }}</p>
+                  <p v-if="isError(mole.getExportViewSourceResult?.errorKeys, name) && name !== 'authentication'">(必填)</p>
+                  <div class="flex flex-col" v-if="name === 'authentication'">
+                    <div class="flex">
+                      <p v-if="isError(mole.getExportViewSourceResult?.errorKeys, name)">(必填)</p>
+                      <p class="mr-1 mb-2">{{ handleExportString(name) }}: </p>
+                    </div>
+                    <div
+                      class="flex ml-2" v-for="(v, n) in value"
+                      :class="[isError(mole.getExportViewSourceResult?.errorKeys, String(n)) ? 'text-alert' : 'text-product-900']"
+                    >
+                      <p v-if="isError(mole.getExportViewSourceResult?.errorKeys, String(n))"> - (必填)</p>
+                      <span v-else class="inline-block mr-1">-</span>
+                      <p>{{ n }}: {{ v }}</p>
+                    </div>
+                  </div>
+                  <div v-else>
+                    <p>{{ handleExportString(String(name)) }}: {{ value }}</p>
+                  </div>
                 </div>
               </template>
             </div>

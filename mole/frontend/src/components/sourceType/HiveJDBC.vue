@@ -3,8 +3,9 @@
   <div>
     <p class="text-lg font-medium text-product-900">Hive JDBC 連線資訊</p>
     <p class="text-sm font-normal text-product-500">
-      透過 Hive JDBC 接口讀取 Hive 資料。
-      可解決因為 Sentry 的權限設定，導致 Spark 無法直接讀取 Hive 資料表的問題目前僅支持在spark2.4.0.cloudera上運行
+      透過 Hive JDBC 接口讀取 Hive 資料。<br />
+      可解決因為 Sentry 的權限設定，導致 Spark 無法直接讀取 Hive 資料表的問題目前僅支持在<br />
+      spark2.4.0.cloudera上運行
     </p>
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -26,41 +27,117 @@
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
     <div class="flex items-center">
-      <p class="text-sm font-medium text-product-700 w-1/3">User</p>
+      <p class="text-sm font-medium text-product-700 w-1/3">
+        <span class="text-red-600 mr-1">(必填)</span>Database
+      </p>
       <TextInput
-        :placeholder="userPlaceholder"
-        :isEnabled="isUserEnabled"
-        :defVal="mole.sourceView.hiveJdbc.user"
-        :isError="mole.sourceView.hiveJdbc.errors.user?.isError"
-        :errorMessage="mole.sourceView.hiveJdbc.errors.user?.errorRes"
-        @changed="mole.setHiveJdbcUser"
+        :placeholder="databasePlaceholder"
+        :isEnabled="isDatabaseEnabled"
+        :defVal="mole.sourceView.hiveJdbc.database"
+        :isError="mole.sourceView.hiveJdbc.errors.database?.isError"
+        :errorMessage="mole.sourceView.hiveJdbc.errors.database?.errorRes"
+        @changed="mole.setHiveJdbcDatabase"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-    <div class="flex items-center">
-      <p class="text-sm font-medium text-product-700 w-1/3">Password</p>
-      <TextInput
-        :placeholder="passwordPlaceholder"
-        :isEnabled="isPasswordEnabled"
-        :defVal="mole.sourceView.hiveJdbc.password"
-        :isError="mole.sourceView.hiveJdbc.errors.password?.isError"
-        :errorMessage="mole.sourceView.hiveJdbc.errors.password?.errorRes"
-        @changed="mole.setHiveJdbcPassword"
-      />
-    </div>
-    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+    <div class="flex flex-col">
+      <p class="text-sm font-medium text-product-700 w-1/3 mb-4">
+        <span class="text-red-600 mr-1">(必填)</span>Authentication
+      </p>
+      <div class="w-full">
+        <div class="flex items-start">
+          <div class="flex w-1/3 relative">
+            <input
+              v-model="mole.sourceView.hiveJdbc.authenticationMode"
+              id="simple"
+              name="authentication"
+              value="simple"
+              class="opacity-0 mr-2"
+              type="radio"
+            >
+            <label for="simple" class="text-sm font-medium text-product-700">Simple</label>
+            <div
+              class="
+                flex justify-center items-center
+                pointer-events-none mt-0.5
+                absolute w-4 h-4 rounded-full
+                border border-product-300
+                duration-300
+              "
+              :class="[mole.sourceView.hiveJdbc.authenticationMode === 'simple' ? 'bg-productForm-600 border-productForm-600' : '']"
+            >
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-white"></span>
+            </div>
+          </div>
 
-    <div class="flex items-start">
-      <p class="text-sm font-medium text-product-700 w-1/3">Kerboeros</p>
-      <Textarea
-        :placeholder="kerboerosPlaceholder"
-        :isEnabled="isKerboerosEnabled"
-        :defVal="mole.sourceView.hiveJdbc.kerboeros"
-        :isError="mole.sourceView.hiveJdbc.errors.kerboeros?.isError"
-        :errorMessage="mole.sourceView.hiveJdbc.errors.kerboeros?.errorRes"
-        @changed="mole.setHiveJdbcKerboeros"
-      />
+          <div class="w-3/5">
+            <div class="flex items-center justify-between mb-6">
+              <p class="text-sm font-medium text-product-700">Username</p>
+              <TextInput
+                class="w-full"
+                :placeholder="userPlaceholder"
+                :isEnabled="isUserEnabled"
+                :defVal="mole.sourceView.hiveJdbc.authentication.simple.username"
+                :isError="mole.sourceView.hiveJdbc.errors.authentication.simple.username.isError"
+                :errorMessage="mole.sourceView.hiveJdbc.errors.authentication.simple.username.errorRes"
+                @changed="mole.setHiveJdbcAuthenticationUsername"
+              />
+            </div>
+            <div class="flex items-center justify-between">
+              <p class="text-sm font-medium text-product-700">Password</p>
+              <TextInput
+                class="w-full"
+                :placeholder="passwordPlaceholder"
+                :isEnabled="isPasswordEnabled"
+                :defVal="mole.sourceView.hiveJdbc.authentication.simple.password"
+                :isError="mole.sourceView.hiveJdbc.errors.authentication.simple.password.isError"
+                :errorMessage="mole.sourceView.hiveJdbc.errors.authentication.simple.password.errorRes"
+                @changed="mole.setHiveJdbcAuthenticationPassword"
+              />
+            </div>
+            <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+          </div>
+        </div>
+
+        <div class="flex items-start">
+          <div class="flex w-1/3 relative">
+            <input
+              v-model="mole.sourceView.hiveJdbc.authenticationMode"
+              id="kerberos"
+              name="authentication"
+              value="kerberos"
+              class="mr-2 opacity-0"
+              type="radio"
+            >
+            <label for="kerberos" class="text-sm font-medium text-product-700">Kerberos</label>
+            <div
+              class="
+                flex justify-center items-center
+                pointer-events-none mt-0.5
+                absolute w-4 h-4 rounded-full
+                border border-product-300
+                duration-300
+              "
+              :class="[mole.sourceView.hiveJdbc.authenticationMode === 'kerberos' ? 'bg-productForm-600 border-productForm-600' : '']"
+            >
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-white"></span>
+            </div>
+          </div>
+          <div class="w-3/5 flex justify-between">
+            <p class="text-sm font-medium text-product-700">Principal</p>
+            <Textarea
+              class="w-[70%]"
+              :placeholder="principalPlaceholder"
+              :isEnabled="isPrincipalEnabled"
+              :defVal="mole.sourceView.hiveJdbc.authentication.kerberos.principal"
+              :isError="mole.sourceView.hiveJdbc.errors.authentication.kerberos.principal.isError"
+              :errorMessage="mole.sourceView.hiveJdbc.errors.authentication.kerberos.principal.errorRes"
+              @changed="mole.setHiveJdbcAuthenticationPrincipal"
+            />
+          </div>
+        </div>
+      </div>
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
@@ -143,18 +220,20 @@ import { useMoleStore } from '../../store'
 const mole = useMoleStore()
 
 const uriPlaceholder = ref<string>("")
+const databasePlaceholder = ref<string>("")
 const userPlaceholder = ref<string>("")
 const passwordPlaceholder = ref<string>("")
-const kerboerosPlaceholder = ref<string>("")
+const principalPlaceholder = ref<string>("")
 const queryPlaceholder = ref<string>("")
 const columnNamePlaceholder = ref<string>("")
 const partitionPlaceholder = ref<string>("")
 const whereClausPlaceholder = ref<string>("")
 
 const isUriEnabled = ref<boolean>(true)
+const isDatabaseEnabled = ref<boolean>(true)
 const isUserEnabled = ref<boolean>(true)
 const isPasswordEnabled = ref<boolean>(true)
-const isKerboerosEnabled = ref<boolean>(true)
+const isPrincipalEnabled = ref<boolean>(true)
 const isQueryEnabled = ref<boolean>(true)
 const isColumnNameEnabled = ref<boolean>(true)
 const isPartitionNumberEnabled = ref<boolean>(true)
