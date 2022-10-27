@@ -41,6 +41,8 @@ import { LogPrinter } from '../components/postworkType'
 
 import ItemManager from '../components/common/ItemManager'
 
+let _notificationCloseTimeoutId: number = NaN;
+
 type StartView = WithVaildationErrors<{
   projectName: string,
 }>
@@ -567,6 +569,10 @@ type Mole = {
   isGenerateCodeSuccess: boolean,
   sourceCode: string,
   sourceCodeId: string,
+  isNotificationVisible: boolean,
+  notificationMessage: string,
+  notificationType: "normal" | "alert",
+  tabList: Readonly<Array<string>>,
   tabList: Readonly<Array<TabItem>>,
   tabSelectedIndex: number,
   formatList: Readonly<Array<HdfsFormat>>,
@@ -601,6 +607,9 @@ export const useMoleStore = defineStore('mole', {
     isGenerateCodeSuccess: false,
     sourceCode: "",
     sourceCodeId: "",
+    isNotificationVisible: false,
+    notificationMessage: "",
+    notificationType: "normal",
     tabSelectedIndex: 0,
     tabList: [
       {
@@ -3457,6 +3466,34 @@ export const useMoleStore = defineStore('mole', {
       this.setUploadSinkData(sink.destinations)
       this.setUploadSinkCheckerData(sink.preStart.checkStatements)
       this.setUploadPostworkData(postWork)
+    },
+    displayNotification(
+      show: boolean,
+      type: "normal" | "alert" = "normal",
+      message: string = "",
+      isAutoClose: boolean = false,
+      timeoutInMilliseconds: number = 10000, 
+    ) {
+      if (this.isNotificationVisible === show)
+        return
+      
+      if (!show && !isNaN(_notificationCloseTimeoutId)) {
+        window.clearTimeout(_notificationCloseTimeoutId)
+      }
+
+      if (!isAutoClose && isNaN(_notificationCloseTimeoutId)) {
+        window.clearTimeout(_notificationCloseTimeoutId)
+      }
+
+      this.isNotificationVisible = show
+      this.notificationMessage = message
+      this.notificationType = type
+
+      if (isAutoClose && show) {
+        _notificationCloseTimeoutId = window.setTimeout(() => {
+          this.isNotificationVisible = false
+        }, timeoutInMilliseconds)
+      }
     }
   },
   getters: {

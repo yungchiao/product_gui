@@ -114,11 +114,11 @@ const onDrop = async (e: Event) => {
     if (files.length > 1) {
       console.warn("We only accept only file. Only the first file will upload.")
     }
-
-    await mole.uploadUserFile(files[0])
-
+    await handleFileUpload(fd)
   }
+  isUploading.value = false
 }
+
 const onFileInput = async (newFile: any, oldFile: any) => {
   if (newFile && !oldFile) {
     // add
@@ -135,11 +135,9 @@ const onFileInput = async (newFile: any, oldFile: any) => {
 
   if (newFile) {
     isUploading.value = true
-    await mole.uploadUserFile(newFile)
+    await handleFileUpload(newFile)
     isUploading.value = false
   }
-
-  isUploading.value = false
 }
 const onFileFilter = () => {}
 const onTriggerUpload = (): void => {}
@@ -148,16 +146,16 @@ const onTriggerUpload = (): void => {}
 const handleFileUpload = async (fd: unknown) => {
   try {
 
-    // mole.displayNotification(false);
+    mole.displayNotification(false);
     const isOK = await mole.uploadUserFile(fd);
     if (isOK) {
-      // mole.displayNotification(true, "normal", "檔案已經成功載入", true, 3000);
+      mole.displayNotification(true, "normal", "檔案已經成功載入", true, 3000);
     } else {
-      // mole.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true, 5000)
+      mole.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true, 5000)
     }
 
   } catch (e: any) {
-    // mole.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true)
+    mole.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true)
   }
 }
 
