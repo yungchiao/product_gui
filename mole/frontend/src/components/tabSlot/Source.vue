@@ -14,6 +14,13 @@
           >
             <CheckIcon class="w-5 h-4 mr-3" />
             <span class="block truncate text-sm font-medium">{{ selectedTarget.name }}</span>
+            <span
+              class="
+                absolute right-0 flex justify-center items-center
+                w-[3.5rem] h-full border-l-2 border-l-productForm-600"
+            >
+              <ChevronDownIcon class="w-4 h-4 font-bold" />
+            </span>
           </ListboxButton>
 
           <transition
@@ -77,7 +84,7 @@ import {
   ListboxOption,
 } from '@headlessui/vue'
 
-import { CheckIcon } from '@heroicons/vue/24/solid'
+import { CheckIcon, ChevronDownIcon } from '@heroicons/vue/24/solid'
 import { useMoleStore } from '../../store'
 import { HDFS, Hive, MongoDB, JDBC, SFTP, HiveJDBC } from '../sourceType'
 
