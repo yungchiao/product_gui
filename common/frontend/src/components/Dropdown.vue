@@ -9,7 +9,7 @@
         :class="[open ? 'bd-primary': 'bd-black']"
       >
         <span :class="['customDropdownArrow', open ? 'open': '']"></span>
-        <span class="block truncate">{{ selectedTarget.name }}</span>
+        <span class="block truncate">{{ selectedTarget?.name }}</span>
       </ListboxButton>
 
       <transition
@@ -87,8 +87,7 @@ bindDefVal()
 const selectedTarget = ref(list.value[defValIndex.value])
 
 watch(selectedTarget, (val) => {
-  const targetIndex = list.value.findIndex((item: { name: string }) => item.name === val.name)
-
+  const targetIndex = list.value.findIndex((item: { name: string }) => item.name === val?.name)
   if (val) emits("changed", { name: val.name, index: targetIndex })
 }, { deep: true, immediate: true })
 
