@@ -282,9 +282,11 @@ type TransformTypeMap = {
   "CathayZoo Expression": TransformExpressionTransformer
 }
 
-type TransformItems = Required<Item> & Partial<TransformComplexConvert & TransformFieldConverter & TransformDrop &
-  TransformFilter & TransformGroup & TransformKeyGenerator & TransformQueryExecutor & TransformTimeFormatter
-  & TransformTrimmer & TransformExpressionTransformer>;
+type TransformItems =
+  Required<Item> & Partial<TransformComplexConvert & TransformFieldConverter &
+  TransformDrop & TransformFilter & TransformGroup & TransformKeyGenerator &
+  TransformQueryExecutor & TransformTimeFormatter & TransformTrimmer &
+  TransformExpressionTransformer> & { "action": string };
 
 type TransformView = {
   transformProgramTypes: Readonly<Array<TransformProgramType>>,
@@ -311,9 +313,16 @@ type TransformProgramTypeCom = {
 }
 
 type SinkProgramType = {
+  // this is for displaying
   name:
     "Hive" | "CSV" | "MongoDB" | "MySQL" |
     "Oracle" | "Cathay Zoo - SFTP" | "Cathay Zoo - Teradata"
+
+  // this is for the API usage
+  actionId:
+    "Hive" | "CSV" | "MONGODB_SINK_Plugin" |
+    "MYSQL_SINK_Plugin" | "ORACLE_SINK_Plugin" |
+    "SFTP_SINK_Plugin" | "TERADATA_SINK_Plugin"
 }
 
 type SinkProgramTypeCom = {
@@ -402,10 +411,10 @@ export type SinkSftp = WithVaildationErrors<{
   operatorListActiveIndex: number
 }> & Item
 
-type SinkItems = Required<Item> & Partial<
-  SinkHive & SinkCsv & SinkMySql & SinkOracle &
-  SinkMongoDb & SinkTeradata & SinkSftp
->
+type SinkItems =
+  Required<Item> & Partial<SinkHive & SinkCsv &
+  SinkMySql & SinkOracle & SinkMongoDb &
+  SinkTeradata & SinkSftp> & { "type": string }
 
 type SinkTypeMap = {
   "Hive": SinkHive,
@@ -1276,13 +1285,13 @@ export const useMoleStore = defineStore('mole', {
       curActiveProgramItemIdx: -1,
       itemManager: new ItemManager([]),
       sinkProgramTypes: [
-        { name: "Hive" },
-        { name: "CSV" },
-        { name: "MongoDB" },
-        { name: "MySQL" },
-        { name: "Oracle" },
-        { name: "Cathay Zoo - SFTP" },
-        { name: "Cathay Zoo - Teradata" }
+        { name: "Hive", actionId: "Hive" },
+        { name: "CSV", actionId: "CSV" },
+        { name: "MongoDB", actionId: "MONGODB_SINK_Plugin" },
+        { name: "MySQL", actionId: "MYSQL_SINK_Plugin" },
+        { name: "Oracle", actionId: "ORACLE_SINK_Plugin" },
+        { name: "Cathay Zoo - SFTP", actionId: "SFTP_SINK_Plugin" },
+        { name: "Cathay Zoo - Teradata", actionId: "TERADATA_SINK_Plugin" }
       ],
       errors: {
         sinkName: {
@@ -2047,7 +2056,6 @@ export const useMoleStore = defineStore('mole', {
       this.transformView.transformKind = val.name
     },
     addTransformProgramItem() {
-      
       for (const [key, value] of Object.entries(this.transformView.transformObjectDefaults)) {
         if (key === this.transformView.transformKind) {
           const item = {
@@ -2244,7 +2252,13 @@ export const useMoleStore = defineStore('mole', {
           const item = {
             id: `<${this.sinkView.sinkKind}> - ${this.sinkView.sinkName}`,
             kind: this.sinkView.sinkKind,
-            name: this.sinkView.sinkName
+            name: this.sinkView.sinkName,
+            // 跟transform一樣，`type` 是 API 專用 action 屬性，UI 不會用到, 但交換資料時都要用到
+            type: this.sinkView.sinkProgramTypes.find(item => item.name === this.sinkView.sinkKind)?.actionId
+          }
+
+          if(!item.type){
+            throw new Error("action can not be null.")
           }
 
           const newTarget = JSON.parse(JSON.stringify(Object.assign({}, value, item)))
@@ -2974,8 +2988,8 @@ export const useMoleStore = defineStore('mole', {
     setSinkErrors(target: SinkItems) {
       const validateMap = {
         "Hive": {
-          setDatabaseName: this.setSinkHiveDatabaseName,
-          setTableName: this.setSinkHiveTableName
+          setDatabase: this.setSinkHiveDatabaseName,
+          setTable: this.setSinkHiveTableName
         },
         "CSV": {
           setPath: this.setSinkCsvPath,
@@ -2986,14 +3000,14 @@ export const useMoleStore = defineStore('mole', {
         },
         "MySQL": {
           setUri: this.setSinkMySqlUri,
-          setDatabaseName: this.setSinkMySqlDatabaseName,
+          setDatabase: this.setSinkMySqlDatabaseName,
           setTable: this.setSinkMySqlTable,
           setUserName: this.setSinkMySqlUserName,
           setPassword: this.setSinkMySqlPassword
         },
         "Oracle": {
           setUri: this.setSinkOracleUri,
-          setDatabaseName: this.setSinkOracleDatabaseName,
+          setDatabase: this.setSinkOracleDatabaseName,
           setTable: this.setSinkOracleTable,
           setUserName: this.setSinkOracleUserName,
           setPassword: this.setSinkOraclePassword
@@ -3007,7 +3021,7 @@ export const useMoleStore = defineStore('mole', {
         },
         "Cathay Zoo - Teradata": {
           setUri: this.setSinkTeradataUri,
-          setDatabaseName: this.setSinkTeradataDatabaseName,
+          setDatabase: this.setSinkTeradataDatabaseName,
           setTable: this.setSinkTeradataTable,
           setUserName: this.setSinkTeradataUserName,
           setPassword: this.setSinkTeradataPassword
@@ -3165,7 +3179,10 @@ export const useMoleStore = defineStore('mole', {
         sourceListTargetIndex = getSourceTypeNameAry.findIndex(item => item === "JDBC")
         target = this.sourceView["jdbc"]
 
-        const databaseDropdownIndex = this.databaseList.findIndex(listItem => listItem.name === uploadItem.database)
+        const databaseDropdownIndex = this.databaseList.findIndex(
+          listItem =>
+            listItem.name.split(" ").join("").toUpperCase() === uploadItem.type?.split("_")[0]
+        )
         this.setJdbcDatabaseListActiveIndex(databaseDropdownIndex)
       } else {
         for (const [key, val] of Object.entries(this.sourceView)) {
@@ -3228,7 +3245,19 @@ export const useMoleStore = defineStore('mole', {
     setUploadItemCount(item: { [key: string]: string }, count: number) {
       Object.assign(item, { "id": `<${item.kind}> - Item${count}` })
     },
-    setUploadTransformData(items: Array<TransformItems & { "action": string }>) {
+    setUploadTransformItemCount(item: { [key: string]: string }, count: number) {
+      const getMappingTarget = (val: string) => this.transformView.transformProgramTypes.find(item => item.actionId === val)
+      const target = getMappingTarget(item.action)
+
+      Object.assign(item, { "id": `<${target?.name}> - Item${count}` })
+    },
+    setUploadSinkItemCount(item: { [key: string]: string }, count: number) {
+      const getMappingTarget = (val: string) => this.sinkView.sinkProgramTypes.find(item => item.actionId === val)
+      const target = getMappingTarget(item.type)
+
+      Object.assign(item, { "id": `<${target?.name}> - Item${count}` })
+    },
+    setUploadTransformData(items: Array<TransformItems>) {
       if (items.length === 0) 
         return items
 
@@ -3278,34 +3307,34 @@ export const useMoleStore = defineStore('mole', {
 
         switch(item.action as ActionId) {
           case "Complex":
-            this.setUploadItemCount(item, ++complexConvertItemCount)
+            this.setUploadTransformItemCount(item, ++complexConvertItemCount)
             break
           case "Drop":
-            this.setUploadItemCount(item, ++dropItemCount)
+            this.setUploadTransformItemCount(item, ++dropItemCount)
             break
           case "Rename":
-            this.setUploadItemCount(item, ++fieldConverterItemCount)
+            this.setUploadTransformItemCount(item, ++fieldConverterItemCount)
             break
           case "Filtering":
-            this.setUploadItemCount(item, ++filterItemCount)
+            this.setUploadTransformItemCount(item, ++filterItemCount)
             break
           case "GroupBy":
-            this.setUploadItemCount(item, ++groupItemCount)
+            this.setUploadTransformItemCount(item, ++groupItemCount)
             break
           case "KeyGenerating":
-            this.setUploadItemCount(item, ++keyGeneratorItemCount)
+            this.setUploadTransformItemCount(item, ++keyGeneratorItemCount)
             break
           case "Query":
-            this.setUploadItemCount(item, ++queryExecutorItemCount)
+            this.setUploadTransformItemCount(item, ++queryExecutorItemCount)
             break
           case "Time":
-            this.setUploadItemCount(item, ++timeFormatterItemCount)
+            this.setUploadTransformItemCount(item, ++timeFormatterItemCount)
             break
           case "Triming":
-            this.setUploadItemCount(item, ++trimmerItemCount)
+            this.setUploadTransformItemCount(item, ++trimmerItemCount)
             break
           case "EXPR_TRANSFORM_Plugin":
-            this.setUploadItemCount(item, ++cathayZooExpressionItemCount)
+            this.setUploadTransformItemCount(item, ++cathayZooExpressionItemCount)
             break
         }
 
@@ -3314,7 +3343,8 @@ export const useMoleStore = defineStore('mole', {
       })
     },
     setUploadSinkData(items: Array<SinkItems>) {
-      if (items.length === 0) return items
+      if (items.length === 0)
+        return items
 
       let hiveItemCount = 0
       let csvItemCount = 0
@@ -3331,11 +3361,7 @@ export const useMoleStore = defineStore('mole', {
         const operationDropdownIndex = this.sinkOperatorList.findIndex(listItem => listItem.name === item.operation)
         Object.assign(item, { "operatorListActiveIndex": operationDropdownIndex })
 
-        for (const [key, val] of Object.entries(item as SinkItems)) {
-          if (key === "type") {
-            delete Object.assign(item, { "kind": val })[key]
-          }
-
+        for (const key of Object.keys(item as SinkItems)) {
           if (key !== "type") {
             errors[key as string] = {
               isError: false,
@@ -3344,27 +3370,29 @@ export const useMoleStore = defineStore('mole', {
           }
         }
 
-        switch(item.kind) {
+        type ActionId = SinkProgramType["actionId"]
+
+        switch(item.type as ActionId) {
           case "Hive":
-            this.setUploadItemCount(item, ++hiveItemCount)
+            this.setUploadSinkItemCount(item, ++hiveItemCount)
             break
           case "CSV":
-            this.setUploadItemCount(item, ++csvItemCount)
+            this.setUploadSinkItemCount(item, ++csvItemCount)
             break
-          case "MongoDB":
-            this.setUploadItemCount(item, ++mongoDbItemCount)
+          case "MONGODB_SINK_Plugin":
+            this.setUploadSinkItemCount(item, ++mongoDbItemCount)
             break
-          case "MySQL":
-            this.setUploadItemCount(item, ++mySqlItemCount)
+          case "MYSQL_SINK_Plugin":
+            this.setUploadSinkItemCount(item, ++mySqlItemCount)
             break
-          case "Oracle":
-            this.setUploadItemCount(item, ++oracleItemCount)
+          case "ORACLE_SINK_Plugin":
+            this.setUploadSinkItemCount(item, ++oracleItemCount)
             break
-          case "Cathay Zoo - SFTP":
-            this.setUploadItemCount(item, ++sftpItemCount)
+          case "SFTP_SINK_Plugin":
+            this.setUploadSinkItemCount(item, ++sftpItemCount)
             break
-          case "Cathay Zoo - Teradata":
-            this.setUploadItemCount(item, ++teradataItemCount)
+          case "TERADATA_SINK_Plugin":
+            this.setUploadSinkItemCount(item, ++teradataItemCount)
             break
           default:
             break
@@ -3599,7 +3627,11 @@ export const useMoleStore = defineStore('mole', {
       if (this.getTransformCurProgramList.length < 1)
         return ""
 
-      const comName = this.getTransformCurTargetItem?.kind
+      const target = this.transformView.transformProgramTypes.find(
+        item =>
+          item.actionId === this.getTransformCurTargetItem?.action
+      )
+      const comName = target?.name as string
       const isHasSpace = /\s/gi.test(comName)
 
       return isHasSpace ? comName.split(" ").join("") : comName
@@ -3624,7 +3656,11 @@ export const useMoleStore = defineStore('mole', {
       if (this.getSinkCurProgramList.length < 1)
         return ""
 
-      const comName = this.getSinkCurTargetItem?.kind
+      const target = this.sinkView.sinkProgramTypes.find(
+        item =>
+          item.actionId === this.getSinkCurTargetItem?.type
+      )
+      const comName = target?.name as string
       const isHasSpace = /\s/gi.test(comName)
 
       return isHasSpace ? comName.split(" ").join("") : comName
@@ -3834,7 +3870,7 @@ export const useMoleStore = defineStore('mole', {
       }))
 
       const settingsExcludeKeys = (val: string) => [
-        "kind", "name",
+        "kind", "name", "type", "action",
         "operatorListActiveIndex",
         "aggregateListActiveIndex",
         "curActiveProgramItemIdx",
@@ -3862,7 +3898,7 @@ export const useMoleStore = defineStore('mole', {
     },
     getTransformResult(): Array<TransformItems> {
       const excludeKey = [
-        "id", "name", "errors",
+        "id", "name", "errors", "kind",
         "stringCutTypeListActiveIndex",
         "operatorListActiveIndex",
         "aggregateListActiveIndex"
@@ -3882,7 +3918,7 @@ export const useMoleStore = defineStore('mole', {
     },
     getSinkResult(): Array<SinkItems> {
       const excludeKey = [
-        "id", "name", "errors",
+        "id", "name", "errors", "kind",
         "operatorListActiveIndex"
       ]
 
@@ -3892,8 +3928,6 @@ export const useMoleStore = defineStore('mole', {
         for (const key of Object.keys(item)) {
           if (hasExcludeKey(key)) 
             delete item[key]
-          if (key === "kind") 
-            delete Object.assign(item, { "type": item[key] })[key]
         }
       })
 
