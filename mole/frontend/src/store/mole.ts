@@ -3295,10 +3295,31 @@ export const useMoleStore = defineStore('mole', {
               Object.assign(item, { "stringCutTypeListActiveIndex": stringCutTypeDropdownIndex })
             }
 
+            /** 處理Expression Transformer下的colExprs中的值 **/
+            if (action === "EXPR_TRANSFORM_Plugin") {
+              const { col, expr } = item.colExprs[0]
+              item.colName = col
+              item.operation = expr
+
+              delete item.colExprs
+            }
           }
           // build error details
           if (key !== "action") {
             errors[key as string] = {
+              isError: false,
+              errorRes: ""
+            }
+          }
+
+          /** 建立Expression Transformer下colExprs中屬性的error object **/
+          if (key === "colExprs") {
+            errors.colName = {
+              isError: false,
+              errorRes: ""
+            }
+
+            errors.operation = {
               isError: false,
               errorRes: ""
             }
@@ -3908,6 +3929,14 @@ export const useMoleStore = defineStore('mole', {
       const copyResult = JSON.parse(JSON.stringify(this.transformView.itemManager.items))
       // console.debug(copyResult);
       copyResult.forEach((item: { [key in keyof TransformItems as string]: any } ) => {
+        /** 集中Expression Transformer中colExprs所需要的data **/
+        if (item.action === "EXPR_TRANSFORM_Plugin") {
+          item.colExprs = [{ col: item.colName, expr: item.operation }]
+
+          delete item.colName
+          delete item.operation
+        }
+
         for (const key of Object.keys(item)) {
           if (hasExcludeKey(key)) 
             delete item[key]
