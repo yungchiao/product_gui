@@ -2,12 +2,12 @@
 <div>
   <div class="mb-5">
     <p class="text-lg font-medium text-product-700">Oracle Sink 設定</p>
-    <p class="text-sm font-normal text-product-500">將 dataframe 寫入 hive 的 internal 或 external table</p>
+    <p class="text-sm font-normal text-product-500">將資料寫入 Oracle 資料庫</p>
   </div>
 
   <div class="flex">
     <div class="w-1/2">
-      <div class="flex flex-col items-start mb-4">
+      <div class="flex flex-col items-start mb-6">
         <p class="whitespace-nowrap text-sm font-medium text-product-700 w-1/3 mb-1">
           <span class="text-red-600 mr-1">(必填)</span>URI
         </p>
@@ -29,6 +29,7 @@
         <Dropdown
           :list="mole.sinkOperatorList"
           :selectedIndex="operatorListActiveIndex"
+          :isDisabled="true"
           @changed="mole.setSinkOracleOperation"
         />
       </div>
@@ -124,7 +125,7 @@ const {
   operatorListActiveIndex
 } = toRefs(props.data)
 
-const uriPlaceholder = ref<string>("")
+const uriPlaceholder = ref<string>("oracle.localhost:1521")
 const databaseNamePlaceholder = ref<string>("")
 const tablePlaceholder = ref<string>("")
 const userNamePlaceholder = ref<string>("")
