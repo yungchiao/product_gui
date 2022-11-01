@@ -336,7 +336,11 @@ type SinkProgramTypeCom = {
 }
 
 type OperationType = {
-  name: "Overwrite" | "Append"
+  name: "OVERWRITE" | "APPEND"
+}
+
+type SinkSftpFormatList = {
+  name: "CSV" | "JSON" | "PARQUET"
 }
 
 export type SinkHive = WithVaildationErrors<{
@@ -400,6 +404,7 @@ export type SinkTeradata = WithVaildationErrors<{
 export type SinkSftp = WithVaildationErrors<{
   host: string,
   operation: string,
+  format: string,
   sep: string,
   localTempPath: string,
   hdfsTempPath: string,
@@ -409,6 +414,7 @@ export type SinkSftp = WithVaildationErrors<{
   password: string,
   header: boolean,
   operatorListActiveIndex: number
+  formatListActiveIndex: number,
 }> & Item
 
 type SinkItems =
@@ -610,6 +616,7 @@ type Mole = {
   tabList: Readonly<Array<TabItem>>,
   tabSelectedIndex: number,
   formatList: Readonly<Array<HdfsFormat>>,
+  sinkSftpFormatList: Readonly<Array<SinkSftpFormatList>>
   modeList: Readonly<Array<HdfsMode>>,
   databaseList: Readonly<Array<JdbcDatabaseType>>,
   transformOperatorList: Readonly<Array<FilterOperator>>,
@@ -686,6 +693,11 @@ export const useMoleStore = defineStore('mole', {
       { name: "ORC" },
       { name: "TEXT" }
     ],
+    sinkSftpFormatList: [
+      { name: "CSV" },
+      { name: "JSON" },
+      { name: "PARQUET" }
+    ],
     modeList: [
       { name: "PERMISSIVE" },
       { name: "DROPMALFORMED" },
@@ -706,8 +718,8 @@ export const useMoleStore = defineStore('mole', {
       { name: "不等於" }
     ],
     sinkOperatorList: [
-      { name: "Overwrite" },
-      { name: "Append" }
+      { name: "OVERWRITE" },
+      { name: "APPEND" }
     ],
     aggregateList: [
       { name: "sum" },
@@ -1482,6 +1494,8 @@ export const useMoleStore = defineStore('mole', {
           host: "",
           operation: "",
           operatorListActiveIndex: 0,
+          format: "",
+          formatListActiveIndex: 0,
           sep: "",
           localTempPath: "",
           hdfsTempPath: "",
@@ -2479,6 +2493,13 @@ export const useMoleStore = defineStore('mole', {
     setSinkSftpOperationListActiveIndex(val: number) {
       this.getSinkCurTargetItem.operatorListActiveIndex = val
     },
+    setSinkSftpFormat(val: { name: string, index: number }) {
+      this.setSinkSftpformatListActiveIndex(val.index)
+      this.getSinkCurTargetItem.format = val.name
+    },
+    setSinkSftpformatListActiveIndex(val: number) {
+      this.getSinkCurTargetItem.formatListActiveIndex = val
+    },
     setSinkSftpSep(val: string) {
       this.getSinkCurTargetItem.sep = val
     },
@@ -3382,6 +3403,11 @@ export const useMoleStore = defineStore('mole', {
         const operationDropdownIndex = this.sinkOperatorList.findIndex(listItem => listItem.name === item.operation)
         Object.assign(item, { "operatorListActiveIndex": operationDropdownIndex })
 
+        if (item.type === "SFTP_SINK_Plugin") {
+          const formatDropdownIndex = this.sinkSftpFormatList.findIndex(listItem => listItem.name === item.format)
+          Object.assign(item, { "formatListActiveIndex": formatDropdownIndex })
+        }
+
         for (const key of Object.keys(item as SinkItems)) {
           if (key !== "type") {
             errors[key as string] = {
@@ -3948,7 +3974,8 @@ export const useMoleStore = defineStore('mole', {
     getSinkResult(): Array<SinkItems> {
       const excludeKey = [
         "id", "name", "errors", "kind",
-        "operatorListActiveIndex"
+        "operatorListActiveIndex",
+        "formatListActiveIndex"
       ]
 
       const hasExcludeKey = (val: string) => excludeKey.includes(val)
