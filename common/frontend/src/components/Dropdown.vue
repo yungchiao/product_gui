@@ -1,14 +1,32 @@
 <template>
 <div class="w-40">
-  <Listbox v-model="selectedTarget" v-slot="{ open }">
+  <Listbox
+    v-model="selectedTarget"
+    v-slot="{ open }"
+    :disabled="isDisabled"
+  >
     <div class="relative">
       <ListboxButton
         class="
           border p-2 pr-5 rounded text-sm font-medium
-          w-full relative cursor-default shadow-sm text-left"
-        :class="[open ? 'bd-primary': 'bd-black']"
+          w-full relative shadow-sm text-left"
+        :class="[
+          [open ? 'bd-primary': 'bd-black'],
+          [isDisabled ? 'bg-enabled pointer-events-none border-grey-400 text-gray-500' : 'cursor-default']
+        ]"
       >
-        <span :class="['customDropdownArrow', open ? 'open': '']"></span>
+        <span
+          class="
+            customDropdownArrow
+            absolute top-1/2 w-0 h-0 -translate-y-1/2
+            right-[5%] border-t-8 border-l-4 border-r-4
+            border-l-transparent border-r-transparent border-black
+          "
+          :class="[
+            [open ? 'open': ''],
+            [isDisabled ? 'border-t-gray-500' : 'border-t-black']
+          ]"
+        ></span>
         <span class="block truncate">{{ selectedTarget?.name }}</span>
       </ListboxButton>
 
@@ -76,10 +94,14 @@ const props = defineProps({
   selectedIndex: {
     type: Number,
     default: 0
+  },
+  isDisabled: {
+    type: Boolean,
+    default: false
   }
 })
 
-const { list, selectedIndex } = toRefs(props)
+const { list, selectedIndex, isDisabled } = toRefs(props)
 const defValIndex = ref<number>(0)
 const bindDefVal = () => defValIndex.value = selectedIndex.value
 bindDefVal()
@@ -95,20 +117,12 @@ watch(selectedTarget, (val) => {
 
 <style scoped>
 .customDropdownArrow {
-  right: 5%;
-  border-top: 8px solid #383838;
   transform: translateY(-50%) rotateZ(0deg) translateY(0);
   transition: 0.3s cubic-bezier(0.59, 1.39, 0.37, 1.01);
-  @apply
-    absolute top-1/2 w-0 h-0 border-l-4 border-r-4
-    border-l-transparent border-r-transparent;
 }
 
 .customDropdownArrow.open {
   transform: rotateZ(180deg) translateY(50%);
-  @apply
-    border-t-8 border-l-transparent border-r-transparent
-    border-solid;
 }
 
 </style>
