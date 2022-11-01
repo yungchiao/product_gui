@@ -1558,7 +1558,7 @@ export const useMoleStore = defineStore('mole', {
           table: "",
           userName: "",
           password: "",
-          keepSchema: false,
+          keepSchema: true,
           errors: {
             uri: {
               isError: false,
