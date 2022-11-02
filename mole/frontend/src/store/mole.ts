@@ -361,7 +361,7 @@ export type SinkCsv = WithVaildationErrors<{
   operatorListActiveIndex: number,
   partitionSize: number, // https://gitlab.com/cathay-lab-ui-team/product-gui/-/issues/220
   header: boolean,
-  step: string,
+  sep: string,
 }> & Item
 
 export type SinkMySql = WithVaildationErrors<{
@@ -1369,7 +1369,7 @@ export const useMoleStore = defineStore('mole', {
           operatorListActiveIndex: 0,
           partitionSize: 1,
           header: false,
-          step: "",
+          sep: ",",
           errors: {
             path: {
               isError: false,
@@ -1387,7 +1387,7 @@ export const useMoleStore = defineStore('mole', {
               isError: false,
               errorRes: ""
             },
-            step: {
+            sep: {
               isError: false,
               errorRes: ""
             },
@@ -2350,8 +2350,8 @@ export const useMoleStore = defineStore('mole', {
     setSinkCsvHeader(val: boolean) {
       this.getSinkCurTargetItem.header = val
     },
-    setSinkCsvStep(val: string) {
-      this.getSinkCurTargetItem.step = val
+    setSinkCsvSep(val: string) {
+      this.getSinkCurTargetItem.sep = val
     },
     setSinkMySqlUri(val: string) {
       this.getSinkCurTargetItem.uri = val

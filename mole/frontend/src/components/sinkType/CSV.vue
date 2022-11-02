@@ -7,7 +7,7 @@
 
   <div class="flex">
     <div class="w-1/2">
-      <div class="flex flex-col items-start mb-4">
+      <div class="flex flex-col items-start mb-6">
         <p class="text-sm font-medium text-product-700 w-1/3 mb-1">
           <span class="text-red-600 mr-1">(必填)</span>Path</p>
         <TextInput
@@ -61,15 +61,15 @@
       </div>
 
       <div class="flex flex-col items-start">
-        <p class="text-sm font-medium text-product-700 w-1/3 mb-1">Step</p>
+        <p class="text-sm font-medium text-product-700 w-1/3 mb-1">Sep</p>
         <TextInput
           class="w-full"
-          :placeholder="stepPlaceholder"
-          :isEnabled="isStepEnabled"
-          :defVal="step"
-          :isError="errors.step?.isError"
-          :errorMessage="errors.step?.errorRes"
-          @changed="mole.setSinkCsvStep"
+          :placeholder="sepPlaceholder"
+          :isEnabled="isSepEnabled"
+          :defVal="sep"
+          :isError="errors.sep?.isError"
+          :errorMessage="errors.sep?.errorRes"
+          @changed="mole.setSinkCsvSep"
         />
       </div>
     </div>
@@ -96,18 +96,18 @@ const {
   path,
   partitionSize,
   header,
-  step,
+  sep,
   errors,
   operatorListActiveIndex
 } = toRefs(props.data)
 
 const pathPlaceholder = ref<string>("")
 const partitionSizePlaceholder = ref<number>(1)
-const stepPlaceholder = ref<string>("")
+const sepPlaceholder = ref<string>("")
 
 const isPathEnabled = ref<boolean>(true)
 const isPartitionSizeEnabled = ref<boolean>(true)
 const isHeaderEnabled = ref<boolean>(true)
-const isStepEnabled = ref<boolean>(true)
+const isSepEnabled = ref<boolean>(true)
 
 </script>
