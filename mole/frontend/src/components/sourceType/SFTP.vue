@@ -120,9 +120,9 @@
       <TextInput
         :placeholder="sourcePathPlaceholder"
         :isEnabled="isSourcePathEnabled"
-        :defVal="mole.sourceView.sftp.sep"
-        :isError="mole.sourceView.sftp.errors.sep?.isError"
-        :errorMessage="mole.sourceView.sftp.errors.sep?.errorRes"
+        :defVal="mole.sourceView.sftp.sourcePath"
+        :isError="mole.sourceView.sftp.errors.sourcePath?.isError"
+        :errorMessage="mole.sourceView.sftp.errors.sourcePath?.errorRes"
         @changed="mole.setSftpSourcePath"
       />
     </div>
