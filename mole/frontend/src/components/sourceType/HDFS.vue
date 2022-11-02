@@ -34,18 +34,20 @@
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-    <div class="flex items-center">
-      <p class="text-sm font-medium text-product-700 w-1/3">Sep</p>
-      <TextInput
-        :placeholder="sepPlaceholder"
-        :isEnabled="isSepEnabled"
-        :defVal="mole.sourceView.hdfs.sep"
-        :isError="mole.sourceView.hdfs.errors.sep?.isError"
-        :errorMessage="mole.sourceView.hdfs.errors.sep?.errorRes"
-        @changed="mole.setHdfsSep"
-      />
+    <div :class="[mole.sourceView.hdfs.format === 'CSV' ? 'block' : 'hidden']">
+      <div class="flex items-center">
+        <p class="text-sm font-medium text-product-700 w-1/3">Sep</p>
+        <TextInput
+          :placeholder="sepPlaceholder"
+          :isEnabled="isSepEnabled"
+          :defVal="mole.sourceView.hdfs.sep"
+          :isError="mole.sourceView.hdfs.errors.sep?.isError"
+          :errorMessage="mole.sourceView.hdfs.errors.sep?.errorRes"
+          @changed="mole.setHdfsSep"
+        />
+      </div>
+      <div class="h-0.5 w-full my-5 bg-grey-200"></div>
     </div>
-    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
     <div class="flex items-start">
       <p class="text-sm font-medium text-product-700 w-1/3">Schema</p>
@@ -60,16 +62,18 @@
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-    <div class="flex items-center">
-      <p class="text-sm font-medium text-product-700 w-1/3">Header</p>
-      <Switcher
-        :errorMessage="headerErrorMessage"
-        :isEnabled="isHeaderEnabled"
-        :defVal="mole.sourceView.hdfs.header"
-        @changed="mole.setHdfsHeader"
-      />
+    <div :class="[mole.sourceView.hdfs.format === 'CSV' ? 'block' : 'hidden']">
+      <div class="flex items-center">
+        <p class="text-sm font-medium text-product-700 w-1/3">Header</p>
+        <Switcher
+          :errorMessage="headerErrorMessage"
+          :isEnabled="isHeaderEnabled"
+          :defVal="mole.sourceView.hdfs.header"
+          @changed="mole.setHdfsHeader"
+        />
+      </div>
+      <div class="h-0.5 w-full my-5 bg-grey-200"></div>
     </div>
-    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
     <div class="flex items-center">
       <p class="text-sm font-medium text-product-700 w-1/3">Infer Schema</p>
@@ -82,7 +86,10 @@
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-    <div class="flex items-center">
+    <div
+      class="flex items-center"
+      :class="[['CSV', 'JSON'].includes(mole.sourceView.hdfs.format) ? 'block' : 'hidden']"
+    >
       <p class="text-sm font-medium text-product-700 w-1/3">Mode</p>
       <Dropdown
         :list="mole.modeList"
@@ -109,7 +116,7 @@ const mole = useMoleStore()
 
 const pathPlaceholder = ref<string>("")
 const sepPlaceholder = ref<string>("")
-const schemaPlaceholder = ref<string>("")
+const schemaPlaceholder = ref<string>('[{field_name="col1", field_type="String", nullable=false}, {field_name = "col2", field_type="Integer", nullable=false}]')
 const headerErrorMessage = ref<string>("")
 const inferSchemaErrorMessage = ref<string>("")
 
