@@ -7,7 +7,7 @@
 
   <div class="flex">
     <div class="w-1/2">
-      <div class="flex flex-col items-start mb-4">
+      <div class="flex flex-col items-start mb-6">
         <p class="whitespace-nowrap text-sm font-medium text-product-700 w-1/3 mb-1">
           <span class="text-red-600 mr-1">(必填)</span>Database Name
         </p>
@@ -22,7 +22,7 @@
         />
       </div>
 
-      <div class="flex flex-col items-start">
+      <div class="flex flex-col items-start mb-6">
         <p class="text-sm font-medium text-product-700 w-1/3 mb-1">
           <span class="text-red-600 mr-1">(必填)</span>Operation
         </p>
@@ -30,6 +30,21 @@
           :list="mole.sinkOperatorList"
           :selectedIndex="operatorListActiveIndex"
           @changed="mole.setSinkHiveOperation"
+        />
+      </div>
+
+      <div class="flex flex-col items-start mb-6">
+        <p class="whitespace-nowrap text-sm font-medium text-product-700 w-1/3 mb-1">
+          External Table Path
+        </p>
+        <TextInput
+          class="w-full"
+          :placeholder="externalTablePathPlaceholder"
+          :isEnabled="isExternalTablePathEnabled"
+          :defVal="externalTablePath"
+          :isError="errors.externalTablePath?.isError"
+          :errorMessage="errors.externalTablePath?.errorRes"
+          @changed="mole.setSinkExternalTablePath"
         />
       </div>
     </div>
@@ -73,7 +88,7 @@
           @changed="mole.setSinkHivePartitionSize"
           :step="1"
           :min="1"
-          :max="100"
+          :max="Infinity"
         />
       </div>
 
@@ -125,6 +140,7 @@ const props = defineProps({
 
 const {
   database,
+  externalTablePath,
   table,
   partitionBy,
   partitionSize,
@@ -136,11 +152,12 @@ const {
 } = toRefs(props.data)
 
 const databasePlaceholder = ref<string>("")
+const externalTablePathPlaceholder = ref<string>("HDFS file path")
 const tableNamePlaceholder = ref<string>("")
 const partitionPlaceholder = ref<string>("")
-const partitionSizePlaceholder = ref<number>(1)
 
 const isDatabaseEnabled = ref<boolean>(true)
+const isExternalTablePathEnabled = ref<boolean>(true)
 const isTableNameEnabled = ref<boolean>(true)
 const isPartitionEnabled = ref<boolean>(true)
 const isPartitionSizeEnabled = ref<boolean>(true)

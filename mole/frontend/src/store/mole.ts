@@ -345,6 +345,7 @@ type SinkSftpFormatList = {
 
 export type SinkHive = WithVaildationErrors<{
   database: string,
+  externalTablePath: string,
   operation: string,
   operatorListActiveIndex: number,
   table: string,
@@ -1317,6 +1318,7 @@ export const useMoleStore = defineStore('mole', {
           kind: "",
           name: "",
           database: "",
+          externalTablePath: "",
           operation: "",
           operatorListActiveIndex: 0,
           table: "",
@@ -1327,6 +1329,10 @@ export const useMoleStore = defineStore('mole', {
           decimalCast: false,
           errors: {
             database: {
+              isError: false,
+              errorRes: ""
+            },
+            externalTablePath: {
               isError: false,
               errorRes: ""
             },
@@ -2292,9 +2298,14 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkHiveDatabaseName(val: string) {
       this.getSinkCurTargetItem.database = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.database)
+      const errors = getValidator("DatabaseName").validate(val).concat(
+        getValidator("RequiredField").validate(val)
+      )
       this.getSinkCurTargetItem.errors!.database!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.database!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
+    },
+    setSinkExternalTablePath(val: string) {
+      this.getSinkCurTargetItem.externalTablePath = val
     },
     setSinkHiveOperation(val: { name: string, index: number }) {
       this.setSinkHiveOperationListActiveIndex(val.index)
@@ -2305,17 +2316,23 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkHiveTableName(val: string) {
       this.getSinkCurTargetItem.table = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.table)
+      const errors = getValidator("LabelTableName").validate(val)
       this.getSinkCurTargetItem.errors!.table!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.table!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkHivePartition(val: string) {
       this.getSinkCurTargetItem.partitionBy = val
+      const errors = getValidator("LabelTimeColName").validate(val)
+      this.getSinkCurTargetItem.errors!.partitionBy!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.partitionBy!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkHivePartitionSize(val: any) {
       // https://gitlab.com/cathay-lab-ui-team/product-gui/-/issues/220
       // 確保最後產出的 JSON 格式會保留數字的型態
       this.getSinkCurTargetItem.partitionSize = Number.parseInt( val )
+      const errors = getValidator("NumberRange", { min: 1, max: Infinity }).validate(val)
+      this.getSinkCurTargetItem.errors!.partitionSize!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.partitionSize!.errorRes = errors.map((e) => e.errorRes).join(",")
     },
     setSinkHiveDateCast(val: boolean) {
       this.getSinkCurTargetItem.dateCast = val
