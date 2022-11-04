@@ -4,7 +4,7 @@
     class="
       border border-gray-300 rounded
       px-2 py-1 duration-150 w-full
-      inline-block shadow-sm"
+      inline-block shadow-sm h-full"
     :class="textareaClassList"
   >
     <textarea

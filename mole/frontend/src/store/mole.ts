@@ -2238,7 +2238,7 @@ export const useMoleStore = defineStore('mole', {
     },
     setExpressionTransformerColName(val: string) {
       this.getTransformCurTargetItem.colName = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.colName)
+      const errors = getValidator("KeyTableName").validate(val).concat(getValidator("RequiredField").validate(val))
       this.getTransformCurTargetItem.errors!.colName!.isError = errors.length > 0
       this.getTransformCurTargetItem.errors!.colName!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
