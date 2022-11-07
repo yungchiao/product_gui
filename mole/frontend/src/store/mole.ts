@@ -236,11 +236,30 @@ export type TransformKeyGenerator = WithVaildationErrors<{
   keyName: string,
 }> & Item;
 
-export type TransformQueryExecutor = WithVaildationErrors<{
+type TransformQueryExecutorItem = {
+  name: string,
+  query: string
+}
+
+export type TransformQueryExecutor = {
   sourceViewName: string,
-  tempViews: string,
+  tempViews: Array<TransformQueryExecutorItem>,
   query: string,
-}> & Item;
+  errors: {
+    sourceViewName: ErrorDetail,
+    tempViews: {
+      item1: {
+        name: ErrorDetail,
+        query: ErrorDetail
+      },
+      item2: {
+        name: ErrorDetail,
+        query: ErrorDetail
+      }
+    },
+    query: ErrorDetail
+  }
+} & Item;
 
 export type TransformTimeFormatter = WithVaildationErrors<{
   field: string,
@@ -1201,7 +1220,16 @@ export const useMoleStore = defineStore('mole', {
           kind: "",
           name: "",
           sourceViewName: "",
-          tempViews: "",
+          tempViews: [
+            {
+              name: "",
+              query: ""
+            },
+            {
+              name: "",
+              query: ""
+            }
+          ],
           query: "",
           errors: {
             sourceViewName: {
@@ -1209,8 +1237,26 @@ export const useMoleStore = defineStore('mole', {
               errorRes: ""
             },
             tempViews: {
-              isError: false,
-              errorRes: ""
+              item1: {
+                name: {
+                  isError: false,
+                  errorRes: ""
+                },
+                query: {
+                  isError: false,
+                  errorRes: ""
+                }
+              },
+              item2: {
+                name: {
+                  isError: false,
+                  errorRes: ""
+                },
+                query: {
+                  isError: false,
+                  errorRes: ""
+                }
+              }
             },
             query: {
               isError: false,
@@ -2193,11 +2239,37 @@ export const useMoleStore = defineStore('mole', {
       this.getTransformCurTargetItem.errors!.sourceViewName!.isError = errors.length > 0
       this.getTransformCurTargetItem.errors!.sourceViewName!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
-    setQueryExecutorTempViews(val: string) {
-      this.getTransformCurTargetItem.tempViews = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.tempViews)
-      this.getTransformCurTargetItem.errors!.tempViews!.isError = errors.length > 0
-      this.getTransformCurTargetItem.errors!.tempViews!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+    setQueryExecutorTempViewTableOne(val: string) {
+      if (this.getTransformCurTargetItem.tempViews) {
+        this.getTransformCurTargetItem.tempViews[0].name = val
+        const errors = getValidator("RequiredField").validate(val)
+        this.getTransformCurTargetItem.errors!.tempViews!.item1!.name.isError = errors.length > 0
+        this.getTransformCurTargetItem.errors!.tempViews!.item1!.name.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+      }
+    },
+    setQueryExecutorTempViewQueryOne(val: string) {
+      if (this.getTransformCurTargetItem.tempViews) {
+        this.getTransformCurTargetItem.tempViews[0].query = val
+        const errors = getValidator("RequiredField").validate(val)
+        this.getTransformCurTargetItem.errors!.tempViews!.item1!.query.isError = errors.length > 0
+        this.getTransformCurTargetItem.errors!.tempViews!.item1!.query.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+      }
+    },
+    setQueryExecutorTempViewTableTwo(val: string) {
+      if (this.getTransformCurTargetItem.tempViews) {
+        this.getTransformCurTargetItem.tempViews[1].name = val
+        const errors = getValidator("RequiredField").validate(val)
+        this.getTransformCurTargetItem.errors!.tempViews!.item2!.name.isError = errors.length > 0
+        this.getTransformCurTargetItem.errors!.tempViews!.item2!.name.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+      }
+    },
+    setQueryExecutorTempViewQueryTwo(val: string) {
+      if (this.getTransformCurTargetItem.tempViews) {
+        this.getTransformCurTargetItem.tempViews[1].query = val
+        const errors = getValidator("RequiredField").validate(val)
+        this.getTransformCurTargetItem.errors!.tempViews!.item2!.query.isError = errors.length > 0
+        this.getTransformCurTargetItem.errors!.tempViews!.item2!.query.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+      }
     },
     setQueryExecutorQuery(val: string) {
       this.getTransformCurTargetItem.query = val
@@ -2987,7 +3059,10 @@ export const useMoleStore = defineStore('mole', {
         },
         "Query Executor": {
           setSourceViewName: this.setQueryExecutorSourceViewName,
-          setTempViews: this.setQueryExecutorTempViews,
+          setTempViewsItem1Name: this.setQueryExecutorTempViewTableOne,
+          setTempViewsItem1Query: this.setQueryExecutorTempViewQueryOne,
+          setTempViewsItem2Name: this.setQueryExecutorTempViewTableTwo,
+          setTempViewsItem2Query: this.setQueryExecutorTempViewQueryTwo,
           setQuery: this.setQueryExecutorQuery
         },
         "Time Formatter": {
@@ -3059,8 +3134,29 @@ export const useMoleStore = defineStore('mole', {
         if (kind === target?.kind) {
           for (const [actionName, action] of Object.entries(actions)) {
             for (const [key, val] of Object.entries(target)) {
-              const handleActionName = (val: string) => val.charAt("set".length).toLowerCase().concat(val.slice("set".length + 1))
+              const handleActionName = (val: string) =>
+                val.charAt("set".length).toLowerCase().concat(val.slice("set".length + 1))
+
               if (key === handleActionName(actionName)) action(val as string)
+
+              /** 處理Transform下的Query Executor type的初始error狀態 **/
+              if (key === "tempViews") {
+                if (actionName === "setTempViewsItem1Name") {
+                  action(val[0].name)
+                }
+
+                if (actionName === "setTempViewsItem1Query") {
+                  action(val[0].query)
+                }
+
+                if (actionName === "setTempViewsItem2Name") {
+                  action(val[1].name)
+                }
+
+                if (actionName === "setTempViewsItem2Query") {
+                  action(val[1].query)
+                }
+              }
             }
           }
         }
@@ -3326,7 +3422,7 @@ export const useMoleStore = defineStore('mole', {
             }
           }
           // build error details
-          if (key !== "action") {
+          if (key !== "action" && key !== "tempViews" && key !== "colExprs") {
             errors[key as string] = {
               isError: false,
               errorRes: ""
@@ -3343,6 +3439,32 @@ export const useMoleStore = defineStore('mole', {
             errors.operation = {
               isError: false,
               errorRes: ""
+            }
+          }
+
+          /** 建立Query Executor下的tempViews中屬性的error object **/
+          if (key === "tempViews") {
+            errors[key]= {
+              item1: {  
+                name: {
+                  isError: false,
+                  errorRes: ""
+                },
+                query: {
+                  isError: false,
+                  errorRes: ""
+                }
+              },
+              item2: {
+                name: {
+                  isError: false,
+                  errorRes: ""
+                },
+                query: {
+                  isError: false,
+                  errorRes: ""
+                }
+              }
             }
           }
         }
@@ -3931,8 +4053,30 @@ export const useMoleStore = defineStore('mole', {
           for (const [key, val] of Object.entries(item)) {
             if (settingsExcludeKeys(key)) delete item[key]
             if (String(val).length === 0) item[key] = "(無)"
+
+            /** 處理Transform下的Query Executor type中的tempViews下屬性為空的欄位 **/
+            if (key === "tempViews") {
+              for (const [k, v] of Object.entries(val as object)) {
+                if (v.name.length === 0) item.tempViews[k].name = "(無)"
+                if (v.query.length === 0) item.tempViews[k].query = "(無)"
+              }
+            }
+
             if (key === "errors") {
               for (const [errorKey, errorKeyVal] of Object.entries(val as object)) {
+
+                /** 處理Transform下的Query Executor type中的tempViews下屬性有錯誤的欄位 **/
+                if (errorKey === "tempViews") {
+                  for (const [key, val] of Object.entries(errorKeyVal)) {
+                    for (const [k, v] of Object.entries(val as object)) {
+                      if (v.isError) {
+                        const errorKey = `${key}-${k}`
+                        errorKeys.push(errorKey)
+                      }
+                    }
+                  }
+                }
+
                 if (errorKeyVal.isError) errorKeys.push(errorKey)
               }
               Object.assign(item, {["errorKeys"]: errorKeys})
