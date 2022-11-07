@@ -32,6 +32,7 @@
       <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
       <div class="overflow-scroll h-[25rem]">
+        <!-- ProjectName View -->
         <div class="flex">
           <div
             class="text-sm w-1/3 flex"
@@ -46,6 +47,7 @@
         </div>
         <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
+        <!-- Source Result View -->
         <div class="flex">
           <div
             class="text-sm w-1/3 flex"
@@ -89,6 +91,7 @@
         </div>
         <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
+        <!-- Settings Result View(SinkChecker / Sink / TransformChecker / Transform / Postwork) -->
         <template v-for="(items, type) in (mole.getExportViewSettingsResult as any)">
           <div v-if="String(type) === 'Sink' && items.length === 0">
             <div class="flex">
@@ -124,12 +127,16 @@
                     class="flex text-sm font-normal mb-9 last-of-type:mb-0"
                     :class="isError(item.errorKeys, String(name)) ? 'text-alert' : 'text-product-900'"
                   >
+                    <!-- keyName of tempViews view(Transform Query Executor type) -->
                     <div class="flex flex-col" v-if="String(name) === 'tempViews'">
                       <div
                         class="flex"
-                        :class="[isTempViewsError(item.errorKeys) ? 'text-alert' : 'text-product-900']"
+                        :class="[
+                          hasMultipleError(item.errorKeys, ['item1-name', 'item1-query', 'item2-name', 'item2-query'])
+                            ? 'text-alert' : 'text-product-900'
+                        ]"
                       >
-                        <p v-if="isTempViewsError(item.errorKeys)">(必填)</p>
+                        <p v-if="hasMultipleError(item.errorKeys, ['item1-name', 'item1-query', 'item2-name', 'item2-query'])">(必填)</p>
                         <p class="mb-2">{{ handleExportString(String(name)) }}: </p>
                       </div>
 
@@ -147,6 +154,31 @@
                       </div>
                     </div>
 
+                    <!-- keyName of source_cols view(Transform Complex Convert type) -->
+                    <div v-else-if="String(name) === 'source_cols'">
+                      <div
+                        class="flex"
+                        :class="[hasMultipleError(item.errorKeys, ['source_col', 'new_col']) ? 'text-alert' : 'text-product-900']"
+                      >
+                        <p v-if="hasMultipleError(item.errorKeys, ['source_col', 'new_col'])">(必填)</p>
+                        <p class="mb-2">{{ handleExportString(String(name)) }}: </p>
+                      </div>
+                      <div class="ml-2">
+                        <p
+                          :class="[
+                            isError(item.errorKeys, 'source_col')
+                              ? 'text-alert' : 'text-product-900'
+                          ]"
+                        >- Source Column Name: {{ value[0].source_col }}</p>
+                        <p
+                          :class="[
+                            isError(item.errorKeys, 'new_col')
+                              ? 'text-alert' : 'text-product-900']
+                        ">- New Column Name: {{ value[0].new_col }}</p>
+                      </div>
+                    </div>
+
+                    <!-- others keyName view -->
                     <div class="flex" v-else>
                       <p v-if="isError(item.errorKeys, String(name))">(必填)</p>
                       <p>{{ handleExportString(String(name)) }}: {{ value }}</p>
@@ -187,12 +219,11 @@ const handleExportString = (val: string) => val.charAt(0).toUpperCase().concat(v
 /** isShowStr: 確認種類中的資料欄位名稱(keyName)是否在顯示的項目中(排除項目為id、name、以及以error為開頭的任何keyName) **/
 const isShowStr = (name: string) => name !== 'id' && name !== 'name' && !/index|error[a-z]+/gi.test(name)
 
-/** isError: 確認該資料欄位名稱是否沒有錯誤 **/
+/** isError: 確認單一key資料欄位名稱是否沒有錯誤 **/
 const isError = (errorKeys: Array<string>, targetKey: string) => errorKeys?.includes(targetKey)
 
-/** isTempViewsError: 確認Transform中Query Executor type下的tempViews下item中的屬性是否沒有錯誤 **/
-const isTempViewsError = (errorKeys: Array<string>) => {
-  const targets = ["item1-name", "item1-query", "item2-name", "item2-query"]
+/** hasMultipleError: 確認複數資料欄位是否沒有錯誤 **/
+const hasMultipleError = (errorKeys: Array<string>, targets: Array<string>) => {
   return targets.some(item => errorKeys.some(target => item === target))
 }
 
