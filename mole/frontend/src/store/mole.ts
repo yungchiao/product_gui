@@ -200,12 +200,28 @@ type TrimerCutType = {
   name: "All" | "Right" | "Left"
 }
 
-export type TransformComplexConvert = WithVaildationErrors<{
-  fieldName: string,
-  fieldType: string
-  sourceCols: string,
-  dropSource: boolean,
-}> & Item;
+type ComplexConvertFieldType = {
+  name: "map" | "struct"
+}
+
+export type TransformComplexConvert = {
+  field_name: string,
+  field_type: string,
+  fieldListActiveIndex: number,
+  source_cols: [
+    { new_col: string, source_col: string }
+  ],
+  drop_source: boolean,
+  errors: {
+    field_name: ErrorDetail,
+    field_type: ErrorDetail,
+    source_cols: {
+      new_col: ErrorDetail,
+      source_col: ErrorDetail
+    },
+    drop_source: ErrorDetail
+  }
+} & Item;
 
 
 export type TransformDrop = WithVaildationErrors<{
@@ -636,6 +652,7 @@ type Mole = {
   tabList: Readonly<Array<TabItem>>,
   tabSelectedIndex: number,
   formatList: Readonly<Array<HdfsFormat>>,
+  fieldList: Readonly<Array<ComplexConvertFieldType>>,
   sinkSftpFormatList: Readonly<Array<SinkSftpFormatList>>
   modeList: Readonly<Array<HdfsMode>>,
   databaseList: Readonly<Array<JdbcDatabaseType>>,
@@ -712,6 +729,10 @@ export const useMoleStore = defineStore('mole', {
       { name: "PARQUET" },
       { name: "ORC" },
       { name: "TEXT" }
+    ],
+    fieldList: [
+      { name: "map" },
+      { name: "struct"}
     ],
     sinkSftpFormatList: [
       { name: "CSV" },
@@ -1101,24 +1122,36 @@ export const useMoleStore = defineStore('mole', {
           id: "",
           kind: "",
           name: "",
-          fieldName: "",
-          fieldType: "",
-          sourceCols: "",
-          dropSource: false,
+          fieldListActiveIndex: 0,
+          field_name: "",
+          field_type: "",
+          source_cols: [
+            {
+              new_col: "",
+              source_col: ""
+            }
+          ],
+          drop_source: false,
           errors: {
-            fieldName: {
+            field_name: {
               isError: false,
               errorRes: ""
             },
-            fieldType: {
+            field_type: {
               isError: false,
               errorRes: ""
             },
-            sourceCols: {
-              isError: false,
-              errorRes: ""
+            source_cols: {
+              new_col: {
+                isError: false,
+                errorRes: ""
+              },
+              source_col: {
+                isError: false,
+                errorRes: ""
+              }
             },
-            dropSource: {
+            drop_source: {
               isError: false,
               errorRes: ""
             }
@@ -2150,26 +2183,37 @@ export const useMoleStore = defineStore('mole', {
       this.setIsOpenAlertPopup(false)
       this.setTransformCurActiveProgramItemIdx(-1)
     },
-    setComplexConvertFieldName(val: string | undefined) {
-      this.getTransformCurTargetItem.fieldName = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.fieldName)
-      this.getTransformCurTargetItem.errors!.fieldName!.isError = errors.length > 0
-      this.getTransformCurTargetItem.errors!.fieldName!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+    setComplexConvertFieldName(val: string) {
+      this.getTransformCurTargetItem.field_name = val
+      const errors = getValidator("RequiredField").validate(val)
+      this.getTransformCurTargetItem.errors!.field_name!.isError = errors.length > 0
+      this.getTransformCurTargetItem.errors!.field_name!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
-    setComplexConvertFieldType(val: string | undefined) {
-      this.getTransformCurTargetItem.fieldType = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.fieldType)
-      this.getTransformCurTargetItem.errors!.fieldType!.isError = errors.length > 0
-      this.getTransformCurTargetItem.errors!.fieldType!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+    setComplexConvertFieldType(val: { name: string, index: number }) {
+      this.setComplexConvertFieldListActiveIndex(val.index)
+      this.getTransformCurTargetItem.field_type = val.name;
     },
-    setComplexConvertSourceCols(val: string) {
-      this.getTransformCurTargetItem.sourceCols = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.sourceCols)
-      this.getTransformCurTargetItem.errors!.sourceCols!.isError = errors.length > 0
-      this.getTransformCurTargetItem.errors!.sourceCols!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+    setComplexConvertFieldListActiveIndex(val: number) {
+      this.getTransformCurTargetItem.fieldListActiveIndex = val
+    },
+    setComplexConvertSourceColumnName(val: string) {
+      if (this.getTransformCurTargetItem.source_cols) {
+        this.getTransformCurTargetItem.source_cols[0].source_col = val
+        const errors = getValidator("RequiredField").validate(val)
+        this.getTransformCurTargetItem.errors!.source_cols!.source_col!.isError = errors.length > 0
+        this.getTransformCurTargetItem.errors!.source_cols!.source_col.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+      }
+    },
+    setComplexConvertSourceNewColumnName(val: string) {
+      if (this.getTransformCurTargetItem.source_cols) {
+        this.getTransformCurTargetItem.source_cols[0].new_col = val
+        const errors = getValidator("RequiredField").validate(val)
+        this.getTransformCurTargetItem.errors!.source_cols!.new_col!.isError = errors.length > 0
+        this.getTransformCurTargetItem.errors!.source_cols!.new_col.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+      }
     },
     setComplexConvertDropSource(val: boolean) {
-      this.getTransformCurTargetItem.dropSource = val
+      this.getTransformCurTargetItem.drop_source = val
     },
     setDropName(val: string) {
       this.getTransformCurTargetItem.dropName = val
@@ -3051,9 +3095,10 @@ export const useMoleStore = defineStore('mole', {
     setTransformErrors(target: TransformItems) {
       const validateMap = {
         "Complex Convert": {
-          setFieldName: this.setComplexConvertFieldName,
-          setFieldType: this.setComplexConvertFieldType,
-          setSourceCols: this.setComplexConvertSourceCols
+          setField_name: this.setComplexConvertFieldName,
+          setField_type: this.setComplexConvertFieldType,
+          setSource_col: this.setComplexConvertSourceColumnName,
+          setNew_col: this.setComplexConvertSourceNewColumnName
         },
         "Drop": {
           setDropName: this.setDropName
@@ -3155,6 +3200,17 @@ export const useMoleStore = defineStore('mole', {
                 val.charAt("set".length).toLowerCase().concat(val.slice("set".length + 1))
 
               if (key === handleActionName(actionName)) action(val as string)
+
+              /** **/
+              if (key === "source_cols") {
+                for (const v of Object.values(val)) {
+                  for (const [tk, tv] of Object.entries(v as object)) {
+                    if (tk === handleActionName(actionName)) {
+                      action(tv as string)
+                    }
+                  }
+                }
+              }
 
               /** 處理Transform下的Query Executor type的初始error狀態 **/
               if (key === "tempViews") {
@@ -3414,6 +3470,11 @@ export const useMoleStore = defineStore('mole', {
         for (const [key, val] of Object.entries(item as TransformItems)) {
           if (key === "action") {
             let action:ActionId = val as ActionId
+            if (action === "Complex") {
+              const fieldTypeDropdownIndex = this.fieldList.findIndex(listItem => listItem.name === item.field_type)
+              Object.assign(item, { "fieldListActiveIndex": fieldTypeDropdownIndex })
+            }
+
             if (action === "Filtering") {
               const operationDropdownIndex = this.transformOperatorList.findIndex(listItem => listItem.name === item.operator)
               Object.assign(item, { "operatorListActiveIndex": operationDropdownIndex })
@@ -3439,13 +3500,17 @@ export const useMoleStore = defineStore('mole', {
             }
           }
           // build error details
-          if (key !== "action" && key !== "tempViews" && key !== "colExprs") {
+          const hasExcludeKeys = (key: string) => ["action", "tempViews", "colExprs", "source_cols"].includes(key)
+
+          /** 建立單一屬性的error object **/
+          if (!hasExcludeKeys(key)) {
             errors[key as string] = {
               isError: false,
               errorRes: ""
             }
           }
 
+          /****--- 以下都是建立特殊巢狀對象的error object ---****/ 
           /** 建立Expression Transformer下colExprs中屬性的error object **/
           if (key === "colExprs") {
             errors.colName = {
@@ -3484,6 +3549,21 @@ export const useMoleStore = defineStore('mole', {
               }
             }
           }
+
+          /** 建立Complex Convert下的source_cols中屬性的error object **/
+          if (key === "source_cols") {
+            errors[key] = {
+              source_col: {
+                isError: false,
+                errorRes: ""
+              },
+              new_col: {
+                isError: false,
+                errorRes: ""
+              }
+            }
+          }
+          
         }
 
         switch(item.action as ActionId) {
@@ -4079,8 +4159,22 @@ export const useMoleStore = defineStore('mole', {
               }
             }
 
+            /** 處理Transform下的Complex Convert type中的source_cols下屬性為空的欄位 **/
+            if (key === "source_cols") {
+              for (const [k, v] of Object.entries(val as object)) {
+                if (v.source_col.length === 0) item.source_cols[k].source_col = "(無)"
+                if (v.new_col.length === 0) item.source_cols[k].new_col = "(無)"
+              }
+            }
+
             if (key === "errors") {
               for (const [errorKey, errorKeyVal] of Object.entries(val as object)) {
+                /** 處理Transform下的Complex Convert type中的source_cols下屬性有錯誤的欄位 **/
+                if (errorKey === "source_cols") {
+                  for (const [k, v] of Object.entries(errorKeyVal as object)) {
+                    if (v.isError) errorKeys.push(k)
+                  }
+                }
 
                 /** 處理Transform下的Query Executor type中的tempViews下屬性有錯誤的欄位 **/
                 if (errorKey === "tempViews") {
@@ -4096,6 +4190,7 @@ export const useMoleStore = defineStore('mole', {
 
                 if (errorKeyVal.isError) errorKeys.push(errorKey)
               }
+
               Object.assign(item, {["errorKeys"]: errorKeys})
             }
           }
@@ -4109,7 +4204,8 @@ export const useMoleStore = defineStore('mole', {
         "id", "name", "errors", "kind",
         "stringCutTypeListActiveIndex",
         "operatorListActiveIndex",
-        "aggregateListActiveIndex"
+        "aggregateListActiveIndex",
+        "fieldListActiveIndex"
       ]
 
       const hasExcludeKey = (val: string) => excludeKey.includes(val)
@@ -4233,6 +4329,13 @@ export const useMoleStore = defineStore('mole', {
 
       this.transformView.itemManager.items?.forEach(item => {
         for (const [key, val] of Object.entries(item.errors as object)) {
+          /**  **/
+          if (key === "source_cols") {
+            for (const [k, v] of Object.entries(val as object)) {
+              if (v.isError) errorKeys.push(k)
+            }
+          }
+
           if (val.isError) errorKeys.push(key)
         }
       })
