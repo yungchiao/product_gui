@@ -61,7 +61,7 @@
               <template v-for="(value, name) in mole.getExportViewSourceResult">
                 <div
                   v-if="name !== 'errors' && name !== 'errorKeys' && name !== 'type'"
-                  class="flex text-sm font-normal mb-9"
+                  class="flex text-sm font-normal mb-9 last-of-type:mb-0"
                   :class="[isError(mole.getExportViewSourceResult?.errorKeys, name) ? 'text-alert' : 'text-product-900']"
                 >
                   <p v-if="isError(mole.getExportViewSourceResult?.errorKeys, name) && name !== 'authentication'">(必填)</p>
@@ -121,11 +121,37 @@
                 <template v-for="(value, name) in item">
                   <div
                     v-if="isShowStr(String(name))"
-                    class="flex text-sm font-normal mb-10 last-of-type:mb-0"
+                    class="flex text-sm font-normal mb-9 last-of-type:mb-0"
                     :class="isError(item.errorKeys, String(name)) ? 'text-alert' : 'text-product-900'"
                   >
-                    <p v-if="isError(item.errorKeys, String(name))">(必填)</p>
-                    <p>{{ handleExportString(String(name)) }}: {{ value }}</p>
+                    <div class="flex flex-col" v-if="String(name) === 'tempViews'">
+                      <div
+                        class="flex"
+                        :class="[isTempViewsError(item.errorKeys) ? 'text-alert' : 'text-product-900']"
+                      >
+                        <p v-if="isTempViewsError(item.errorKeys)">(必填)</p>
+                        <p class="mb-2">{{ handleExportString(String(name)) }}: </p>
+                      </div>
+
+                      <div class="flex flex-col ml-2">
+                        <div class="flex flex-col">
+                          <div class="first-of-type:mb-2" v-for="(viewItem, idx) in value">
+                            <p
+                              :class="[item.errorKeys?.includes(`item${idx + 1}-name`) ? 'text-alert' : 'text-product-900']"
+                            >{{ `- Temp View Table ${idx + 1}: ${viewItem.name}` }}</p>
+                            <p
+                              :class="[item.errorKeys?.includes(`item${idx + 1}-query`) ? 'text-alert' : 'text-product-900']"
+                            >{{ `- Hive SQL Query ${idx + 1}: ${viewItem.query}` }}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="flex" v-else>
+                      <p v-if="isError(item.errorKeys, String(name))">(必填)</p>
+                      <p>{{ handleExportString(String(name)) }}: {{ value }}</p>
+                    </div>
+
                   </div>
                 </template>
               </div>
@@ -163,6 +189,12 @@ const isShowStr = (name: string) => name !== 'id' && name !== 'name' && !/index|
 
 /** isError: 確認該資料欄位名稱是否沒有錯誤 **/
 const isError = (errorKeys: Array<string>, targetKey: string) => errorKeys?.includes(targetKey)
+
+/** isTempViewsError: 確認Transform中Query Executor type下的tempViews下item中的屬性是否沒有錯誤 **/
+const isTempViewsError = (errorKeys: Array<string>) => {
+  const targets = ["item1-name", "item1-query", "item2-name", "item2-query"]
+  return targets.some(item => errorKeys.some(target => item === target))
+}
 
 const getCurSourceTypeName = computed(() => mole.sourceView.sourceList[mole.sourceView.sourceListActiveIndex].name)
 
