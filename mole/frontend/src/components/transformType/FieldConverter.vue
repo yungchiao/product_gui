@@ -6,8 +6,9 @@
   </div>
 
   <div class="flex flex-col items-start mb-9">
-    <p class="text-sm font-medium text-product-700 w-1/3 mb-1">
-      <span class="text-red-600 mr-1">(必填)</span>From
+    <p class="text-sm font-medium text-product-700 w-full mb-1">
+      <span class="text-red-600 mr-1 mb-1 inline-block">(必填)</span>From
+      <p>指定需要被更改的 column 名稱。可以輸入多個 cloumn，需透過 “,” 做分隔</p>
     </p>
     <TextInput
       :placeholder="fromPlaceholder"
@@ -15,13 +16,14 @@
       :defVal="from"
       :isError="errors.from?.isError"
       :errorMessage="errors.from?.errorRes"
-      @changed="mole.setFieldConverterFrom"
+      @changed="setFieldConverterFrom"
     />
   </div>
 
   <div class="flex flex-col items-start">
-    <p class="text-sm font-medium text-product-700 w-1/3 mb-1">
-      <span class="text-red-600 mr-1">(必填)</span>To
+    <p class="text-sm font-medium text-product-700 w-full mb-1">
+      <span class="text-red-600 mr-1 mb-1 inline-block">(必填)</span>To
+      <p>指定修改後的 column 名稱。可以輸入多個 cloumn，需透過 “,” 做分隔</p>
     </p>
     <TextInput
       :placeholder="toPlaceholder"
@@ -29,7 +31,7 @@
       :defVal="to"
       :isError="errors.to?.isError"
       :errorMessage="errors.to?.errorRes"
-      @changed="mole.setFieldConverterTo"
+      @changed="setFieldConverterTo"
     />
   </div>
 </div>
@@ -52,8 +54,18 @@ const props = defineProps({
 
 const { from, to, errors } = toRefs(props.data)
 
-const fromPlaceholder = ref<string>("")
-const toPlaceholder = ref<string>("")
+const setFieldConverterFrom = (val: string) => {
+  mole.setFieldConverterFrom(val)
+  mole.setFieldConverterTo(to.value)
+}
+
+const setFieldConverterTo = (val: string) => {
+  mole.setFieldConverterTo(val)
+  mole.setFieldConverterFrom(from.value)
+}
+
+const fromPlaceholder = ref<string>("old_colname1,old_colname2,….")
+const toPlaceholder = ref<string>("new_colname1,new_colname2,…")
 
 const isFromEnabled = ref<boolean>(true)
 const isToEnabled = ref<boolean>(true)

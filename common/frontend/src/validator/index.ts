@@ -384,6 +384,16 @@ class MutualExclusiveColumnsValidator implements Validator {
   }
 }
 
+class MultipleValuesLenValidator implements Validator {
+  public validate(o: any): Array<ErrorDetail> {
+    const { val, compareVal } = o
+    if (val !== compareVal) {
+      return [{ isError: true, errorRes: "欄位內容數量不一致" }]
+    }
+    return PASS()
+  }
+}
+
 class MultipleDataColValidator implements Validator {
   public validate(val: any): Array<ErrorDetail> {
     const verifyPattern = /^(([a-z0-9_]+( *,)|(,* ))*)([a-z0-9_]+( *))$/gi
@@ -444,6 +454,8 @@ const getValidator = (name: string, args: any = null): Validator => {
       return new ProjectNameValidator();
     case "MutualExclusiveColumnName":
       return new MutualExclusiveColumnsValidator();
+    case "CompareValueLenIsSame":
+      return new MultipleValuesLenValidator()
     case "MultipleDataCol":
       return new MultipleDataColValidator()
 
