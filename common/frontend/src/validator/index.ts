@@ -384,6 +384,19 @@ class MutualExclusiveColumnsValidator implements Validator {
   }
 }
 
+class MultipleDataColValidator implements Validator {
+  public validate(val: any): Array<ErrorDetail> {
+    const verifyPattern = /^(([a-z0-9_]+( *,)|(,* ))*)([a-z0-9_]+( *))$/gi
+    const hasError = !verifyPattern.test(val)
+    const len = val.length
+
+    if (hasError && len > 0) {
+      return [{ isError: true, errorRes: "資料表欄位不合理" }]
+    }
+    return PASS()
+  }
+}
+
 
 /**
  * Factory method. Gets the validator instance.
@@ -431,6 +444,8 @@ const getValidator = (name: string, args: any = null): Validator => {
       return new ProjectNameValidator();
     case "MutualExclusiveColumnName":
       return new MutualExclusiveColumnsValidator();
+    case "MultipleDataCol":
+      return new MultipleDataColValidator()
 
   }
   throw new Error(`validator not found for ${name}`);
