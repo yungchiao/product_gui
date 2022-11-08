@@ -1100,16 +1100,16 @@ export const useMoleStore = defineStore('mole', {
       curActiveProgramItemIdx: -1,
       itemManager: new ItemManager([]),
       transformProgramTypes: [
+        { name: "CathayZoo Expression", actionId: "EXPR_TRANSFORM_Plugin" },
+        { name: "Query Executor", actionId: "Query" },
         { name: "Complex Convert", actionId: "Complex" },
         { name: "Drop", actionId: "Drop" },
         { name: "Field Converter", actionId: "Rename" },
         { name: "Filter", actionId: "Filtering" },
         { name: "Group", actionId: "GroupBy" },
         { name: "Key Generator", actionId: "KeyGenerating" },
-        { name: "Query Executor", actionId: "Query" },
         { name: "Time Formatter", actionId: "Time" },
-        { name: "Trimmer", actionId: "Triming" },
-        { name: "CathayZoo Expression", actionId: "EXPR_TRANSFORM_Plugin" }
+        { name: "Trimmer", actionId: "Triming" }
       ],
       errors: {
         transformName: {
