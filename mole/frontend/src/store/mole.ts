@@ -2255,7 +2255,7 @@ export const useMoleStore = defineStore('mole', {
     },
     setGroupKey(val: string) {
       this.getTransformCurTargetItem.key = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.key)
+      const errors = getValidator("MultipleDataCol").validate(val).concat(getValidator("RequiredField").validate(val))
       this.getTransformCurTargetItem.errors!.key!.isError = errors.length > 0
       this.getTransformCurTargetItem.errors!.key!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
@@ -2268,7 +2268,7 @@ export const useMoleStore = defineStore('mole', {
     },
     setGroupAggregateFields(val: string) {
       this.getTransformCurTargetItem.aggregateFields = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.aggregateFields)
+      const errors = getValidator("MultipleDataCol").validate(val).concat(getValidator("RequiredField").validate(val))
       this.getTransformCurTargetItem.errors!.aggregateFields!.isError = errors.length > 0
       this.getTransformCurTargetItem.errors!.aggregateFields!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },

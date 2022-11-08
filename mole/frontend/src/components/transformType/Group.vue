@@ -6,10 +6,12 @@
   </div>
 
   <div class="flex flex-col items-start mb-9">
-    <p class="text-sm font-medium text-product-700 w-1/3 mb-1">
-      <span class="text-red-600 mr-1">(必填)</span>Key
+    <p class="text-sm font-medium text-product-700 w-full mb-1">
+      <span class="text-red-600 mr-1 inline-block mb-1">(必填)</span>Key
+      <p class="text-product-500 font-normal">指定群組化的欄位，可以輸入多個 cloumn，需透過 “,” 做分隔</p>
     </p>
     <TextInput
+      class="w-3/5"
       :placeholder="keyPlaceholder"
       :isEnabled="isKeyEnabled"
       :defVal="key"
@@ -31,10 +33,12 @@
   </div>
 
   <div class="flex flex-col items-start">
-    <p class="text-sm font-medium text-product-700 w-1/3 mb-1">
-      <span class="text-red-600 mr-1">(必填)</span>Aggregate Fields
+    <p class="text-sm font-medium text-product-700 w-full mb-1">
+      <span class="text-red-600 mr-1 inline-block mb-1">(必填)</span>Aggregate Fields
+      <p class="text-product-500 font-normal">指定欄位做聚合操作，可以輸入多個 cloumn，需透過 “,” 做分隔</p>
     </p>
     <TextInput
+      class="w-3/5"
       :placeholder="aggregateFieldsPlaceholder"
       :isEnabled="isAggregateFieldsEnabled"
       :defVal="aggregateFields"
@@ -69,8 +73,8 @@ const {
   errors
 } = toRefs(props.data)
 
-const keyPlaceholder = ref<string>("")
-const aggregateFieldsPlaceholder = ref<string>("")
+const keyPlaceholder = ref<string>("old_colname1,old_colname2,….")
+const aggregateFieldsPlaceholder = ref<string>("new_colname1,new_colname2,…")
 
 const isKeyEnabled = ref<boolean>(true)
 const isAggregateFieldsEnabled = ref<boolean>(true)
