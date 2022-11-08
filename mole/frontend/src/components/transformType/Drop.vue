@@ -6,10 +6,12 @@
   </div>
 
   <div class="flex flex-col items-start">
-    <p class="text-sm font-medium text-product-700 w-1/3 mb-1">
-      <span class="text-red-600 mr-1">(必填)</span>欄位名稱
+    <p class="text-sm font-medium text-product-700 w-full mb-1">
+      <span class="text-red-600 mr-1 inline-block mb-1">(必填)</span>欄位名稱
+      <p class="text-product-500 font-normal">若要同時刪除多個 column，可以輸入多個 cloumn，並透過 “,” 做分隔。</p>
     </p>
     <TextInput
+      class="w-3/5"
       :placeholder="dropNamePlaceholder"
       :isEnabled="isDropNameEnabled"
       :defVal="dropName"
@@ -39,7 +41,7 @@ const props = defineProps({
 
 const { dropName, errors } = toRefs(props.data)
 
-const dropNamePlaceholder = ref<string>("")
+const dropNamePlaceholder = ref<string>("calname, calname....")
 const isDropNameEnabled = ref<boolean>(true)
 
 </script>

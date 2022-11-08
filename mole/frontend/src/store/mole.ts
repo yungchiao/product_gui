@@ -2217,7 +2217,8 @@ export const useMoleStore = defineStore('mole', {
     },
     setDropName(val: string) {
       this.getTransformCurTargetItem.dropName = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.dropName)
+      const errors = getValidator("MultipleDataCol")
+        .validate(val).concat(getValidator("RequiredField").validate(val))
       this.getTransformCurTargetItem.errors!.dropName!.isError = errors.length > 0
       this.getTransformCurTargetItem.errors!.dropName!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
