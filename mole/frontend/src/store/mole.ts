@@ -189,7 +189,7 @@ type TransformProgramType = {
 }
 
 type FilterOperator = {
-  name: "大於" | "小於" | "大於等於" | "小於等於" | "等於" | "不等於"
+  name: ">" | "<" | ">=" | "<=" | "==" | "!="
 }
 
 type FilterAggregate = {
@@ -751,12 +751,12 @@ export const useMoleStore = defineStore('mole', {
       { name: "SQL Server" }
     ],
     transformOperatorList: [
-      { name: "大於" },
-      { name: "小於" },
-      { name: "大於等於" },
-      { name: "小於等於" },
-      { name: "等於" },
-      { name: "不等於" }
+      { name: ">" },
+      { name: "<" },
+      { name: ">=" },
+      { name: "<=" },
+      { name: "==" },
+      { name: "!=" }
     ],
     sinkOperatorList: [
       { name: "OVERWRITE" },
@@ -3477,7 +3477,15 @@ export const useMoleStore = defineStore('mole', {
             }
 
             if (action === "Filtering") {
-              const operationDropdownIndex = this.transformOperatorList.findIndex(listItem => listItem.name === item.operator)
+              let operationDropdownIndex: number = 0
+
+              if (item.operator === "==" || item.operator === "!=") {
+                const filterList = this.transformOperatorList.filter(item => item.name === "==" || item.name === "!=")
+                operationDropdownIndex = filterList.findIndex(listItem => listItem.name === item.operator)
+              } else {
+                operationDropdownIndex = this.transformOperatorList.findIndex(listItem => listItem.name === item.operator)
+              }
+
               Object.assign(item, { "operatorListActiveIndex": operationDropdownIndex })
             }
 

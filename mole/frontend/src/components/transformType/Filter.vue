@@ -10,6 +10,7 @@
       <span class="text-red-600 mr-1">(必填)</span>Field Name
     </p>
     <TextInput
+      class="w-3/5"
       :placeholder="fieldNamePlaceholder"
       :isEnabled="isFieldNameEnabled"
       :defVal="fieldName"
@@ -24,7 +25,14 @@
       <span class="text-red-600 mr-1">(必填)</span>Operator
     </p>
     <Dropdown
+      v-if="hasNumber"
       :list="mole.transformOperatorList"
+      :selectedIndex="operatorListActiveIndex"
+      @changed="mole.setFilterOperator"
+    />
+    <Dropdown
+      v-else
+      :list="getFilterOperatorList"
       :selectedIndex="operatorListActiveIndex"
       @changed="mole.setFilterOperator"
     />
@@ -35,6 +43,7 @@
       <span class="text-red-600 mr-1">(必填)</span>Value
     </p>
     <TextInput
+      class="w-3/5"
       :placeholder="valuePlaceholder"
       :isEnabled="isValueEnabled"
       :defVal="value"
@@ -48,7 +57,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, toRefs, PropType } from 'vue'
+import { ref, toRefs, PropType, computed } from 'vue'
 import { TextInput, Dropdown } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
 import type { TransformFilter } from '../../store/mole'
@@ -69,8 +78,14 @@ const {
   errors
 } = toRefs(props.data)
 
-const fieldNamePlaceholder = ref<string>("")
-const valuePlaceholder = ref<string>("")
+const getFilterOperatorList = computed(() => {
+  return mole.transformOperatorList.filter(item => item.name === "!=" || item.name === "==" )
+})
+
+const hasNumber = computed(() => /^[0-9]+$/g.test(value.value))
+
+const fieldNamePlaceholder = ref<string>("columnName")
+const valuePlaceholder = ref<string>("int, float, string")
 
 const isFieldNameEnabled = ref<boolean>(true)
 const isValueEnabled = ref<boolean>(true)

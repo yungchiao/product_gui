@@ -71,7 +71,8 @@ import {
   ref,
   toRefs,
   watch,
-  PropType
+  PropType,
+  computed
 } from "vue"
 
 import {
@@ -102,11 +103,12 @@ const props = defineProps({
 })
 
 const { list, selectedIndex, isDisabled } = toRefs(props)
-const defValIndex = ref<number>(0)
-const bindDefVal = () => defValIndex.value = selectedIndex.value
-bindDefVal()
 
-const selectedTarget = ref(list.value[defValIndex.value])
+const getCurIndex = computed(() =>
+  selectedIndex.value + 1 > list.value.length ? 0 : selectedIndex.value
+)
+
+const selectedTarget = ref(list.value[getCurIndex.value])
 
 watch(selectedTarget, (val) => {
   const targetIndex = list.value.findIndex((item: { name: string }) => item.name === val?.name)
