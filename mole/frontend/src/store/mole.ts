@@ -2224,15 +2224,47 @@ export const useMoleStore = defineStore('mole', {
     },
     setFieldConverterFrom(val: string) {
       this.getTransformCurTargetItem.from = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.from)
-      this.getTransformCurTargetItem.errors!.from!.isError = errors.length > 0
-      this.getTransformCurTargetItem.errors!.from!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+
+      const getStrToAryLen = (val: string) => {
+        const strToStrAry = val.split(",")
+        const hasSpacePattern = /^[\s]*$/
+
+        return strToStrAry.filter(item => item.length > 0 && !hasSpacePattern.test(item)).length
+      }
+      const valLen = getStrToAryLen(val)
+      const compareValLen = getStrToAryLen(this.getTransformCurTargetItem.to as string)
+
+      const errors = getValidator("RequiredField").validate(val)
+        ?.concat(getValidator("MultipleDataCol").validate(val))
+        ?.concat(getValidator("CompareValueLenIsSame").validate({
+          "val": valLen,
+          "compareVal": compareValLen
+        }))
+
+      this.getTransformCurTargetItem.errors!.from!.isError = errors?.length > 0
+      this.getTransformCurTargetItem.errors!.from!.errorRes = errors?.map((v, i, _) => v?.errorRes).join(",")
     },
     setFieldConverterTo(val: string) {
       this.getTransformCurTargetItem.to = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.to)
-      this.getTransformCurTargetItem.errors!.to!.isError = errors.length > 0
-      this.getTransformCurTargetItem.errors!.to!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+
+      const getStrToAryLen = (val: string) => {
+        const strToStrAry = val.split(",")
+        const hasSpacePattern = /^[\s]*$/
+
+        return strToStrAry.filter(item => item.length > 0 && !hasSpacePattern.test(item)).length
+      }
+      const valLen = getStrToAryLen(val)
+      const compareValLen = getStrToAryLen(this.getTransformCurTargetItem.from as string)
+
+      const errors = getValidator("RequiredField").validate(val)
+        ?.concat(getValidator("MultipleDataCol").validate(val))
+        ?.concat(getValidator("CompareValueLenIsSame").validate({
+          "val": valLen,
+          "compareVal": compareValLen
+        }))
+
+      this.getTransformCurTargetItem.errors!.to!.isError = errors?.length > 0
+      this.getTransformCurTargetItem.errors!.to!.errorRes = errors?.map((v, i, _) => v?.errorRes).join(",")
     },
     setFilterFieldName(val: string) {
       this.getTransformCurTargetItem.fieldName = val
