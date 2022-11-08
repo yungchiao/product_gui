@@ -11,9 +11,12 @@
             :config="projectNameConfig"
             :defVal="mole.startView.projectName"
             :isError="mole.startView.errors.projectName?.isError"
-            :errorMessage="mole.startView.errors.projectName?.errorRes"
             @changed="mole.setProjectName"
           />
+          <p
+            v-if="mole.startView.errors.projectName?.isError"
+            class="text-alert text-xs mt-0.5"
+          >此欄位必填。請輸入英文、中文、數字、底線符號(_)、連結符號(-)，長度限制3~100</p>
         </div>
         <div>
           <p class="mb-1 text-sm font-medium text-product-700">或者，上傳之前的檔案</p>
