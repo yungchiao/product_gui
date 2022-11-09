@@ -407,6 +407,19 @@ class MultipleDataColValidator implements Validator {
   }
 }
 
+class FieldsDataCutColValidator implements Validator {
+  public validate(val: any): Array<ErrorDetail> {
+    const verifyPattern = /^(([a-z0-9_]+( *,)|(,* ))*)([a-z0-9_]+( *))$|^([*]{1})$/gi
+    const hasError = !verifyPattern.test(val)
+    const len = val.length
+
+    if (hasError && len > 0) {
+      return [{ isError: true, errorRes: "修剪欄位不合理" }]
+    }
+    return PASS()
+  }
+}
+
 
 /**
  * Factory method. Gets the validator instance.
@@ -458,6 +471,8 @@ const getValidator = (name: string, args: any = null): Validator => {
       return new MultipleValuesLenValidator()
     case "MultipleDataCol":
       return new MultipleDataColValidator()
+    case "FieldsDataCutCol":
+      return new FieldsDataCutColValidator()
 
   }
   throw new Error(`validator not found for ${name}`);
