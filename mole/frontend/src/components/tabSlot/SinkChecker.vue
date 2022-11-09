@@ -47,7 +47,7 @@
                   <p class="text-sm font-medium text-gray-700 mb-2">類別</p>
                   <Dropdown
                     class="text-left w-full"
-                    :list="mole.checkerViewCommon.checkerProgramTypes"
+                    :list="getCheckerProgramTypes"
                     @changed="mole.setSinkCheckerKind"
                   />
                 </div>
@@ -94,6 +94,10 @@ import { useMoleStore } from '../../store'
 const mole = useMoleStore()
 
 mole.setSinkCheckerName("")
+
+const getCheckerProgramTypes = computed(() => {
+  return mole.checkerViewCommon.checkerProgramTypes.filter(item => item.name !== "String Verifier")
+})
 
 const checkerActionsMap = {
   "AllowRange": {
