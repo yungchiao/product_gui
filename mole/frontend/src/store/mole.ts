@@ -7,7 +7,7 @@ import {
   CathayZooExpression,
   ComplexConvert,
   Drop,
-  Trimmer,
+  Trimer,
   FieldConverter,
   Filter,
   Group,
@@ -177,7 +177,7 @@ type TransformProgramType = {
     "Field Converter" | "Filter" |
     "Group" | "Key Generator" |
     "Query Executor" | "Time Formatter" |
-    "Trimmer" | "CathayZoo Expression",
+    "Trimer" | "CathayZoo Expression",
 
   // this is for the API usage
   actionId: // see mole internal doc 
@@ -197,7 +197,7 @@ type FilterAggregate = {
 }
 
 type TrimerCutType = {
-  name: "All" | "Right" | "Left"
+  name: "all" | "right" | "left"
 }
 
 type ComplexConvertFieldType = {
@@ -283,7 +283,7 @@ export type TransformTimeFormatter = WithVaildationErrors<{
   outputName: string,
 }> & Item;
 
-export type TransformTrimmer = WithVaildationErrors<{
+export type TransformTrimer = WithVaildationErrors<{
   stringCol: string,
   stringCutType: string,
   stringCutTypeListActiveIndex: number,
@@ -313,14 +313,14 @@ type TransformTypeMap = {
   "Key Generator": TransformKeyGenerator,
   "Query Executor": TransformQueryExecutor,
   "Time Formatter": TransformTimeFormatter,
-  "Trimmer": TransformTrimmer,
+  "Trimer": TransformTrimer,
   "CathayZoo Expression": TransformExpressionTransformer
 }
 
 type TransformItems =
   Required<Item> & Partial<TransformComplexConvert & TransformFieldConverter &
   TransformDrop & TransformFilter & TransformGroup & TransformKeyGenerator &
-  TransformQueryExecutor & TransformTimeFormatter & TransformTrimmer &
+  TransformQueryExecutor & TransformTimeFormatter & TransformTrimer &
   TransformExpressionTransformer> & { "action": string };
 
 type TransformView = {
@@ -344,7 +344,7 @@ type TransformProgramTypeCom = {
   "KeyGenerator": typeof KeyGenerator,
   "QueryExecutor": typeof QueryExecutor,
   "TimeFormatter": typeof TimeFormatter,
-  "Trimmer": typeof Trimmer
+  "Trimer": typeof Trimer
 }
 
 type SinkProgramType = {
@@ -770,9 +770,9 @@ export const useMoleStore = defineStore('mole', {
       { name: "avg" }
     ],
     stringCutTypeList: [
-      { name: "All" },
-      { name: "Right" },
-      { name: "Left" }
+      { name: "all" },
+      { name: "right" },
+      { name: "left" }
     ],
     checkerIoCountCompareList: [
       { name: "=" },
@@ -1109,7 +1109,7 @@ export const useMoleStore = defineStore('mole', {
         { name: "Group", actionId: "GroupBy" },
         { name: "Key Generator", actionId: "KeyGenerating" },
         { name: "Time Formatter", actionId: "Time" },
-        { name: "Trimmer", actionId: "Triming" }
+        { name: "Trimer", actionId: "Triming" }
       ],
       errors: {
         transformName: {
@@ -1320,7 +1320,7 @@ export const useMoleStore = defineStore('mole', {
             },
           }
         },
-        "Trimmer": {
+        "Trimer": {
           id: "",
           kind: "",
           name: "",
@@ -1366,7 +1366,7 @@ export const useMoleStore = defineStore('mole', {
         "KeyGenerator": KeyGenerator,
         "QueryExecutor": QueryExecutor,
         "TimeFormatter": TimeFormatter,
-        "Trimmer": Trimmer
+        "Trimer": Trimer
       })
     },
     //#endregion
@@ -2380,15 +2380,15 @@ export const useMoleStore = defineStore('mole', {
     },
     setTrimerStringCol(val: string) {
       this.getTransformCurTargetItem.stringCol = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.stringCol)
+      const errors = getValidator("FieldsDataCutCol").validate(val).concat(getValidator("RequiredField").validate(val))
       this.getTransformCurTargetItem.errors!.stringCol!.isError = errors.length > 0
       this.getTransformCurTargetItem.errors!.stringCol!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
-    setTrimmerStringCutType(val: { name: string, index: number }) {
-      this.setTrimmerStringCutTypeActiveIndex(val.index)
+    setTrimerStringCutType(val: { name: string, index: number }) {
+      this.setTrimerStringCutTypeActiveIndex(val.index)
       this.getTransformCurTargetItem.stringCutType = val.name
     },
-    setTrimmerStringCutTypeActiveIndex(val: number) {
+    setTrimerStringCutTypeActiveIndex(val: number) {
       this.getTransformCurTargetItem.stringCutTypeListActiveIndex = val
     },
     setExpressionTransformerColName(val: string) {
@@ -3165,7 +3165,7 @@ export const useMoleStore = defineStore('mole', {
           setFormat: this.setTimeFormatterFormat,
           setOutputName: this.setTimeFormatterOutputName
         },
-        "Trimmer": {
+        "Trimer": {
           setStringCol: this.setTrimerStringCol
         },
         "CathayZoo Expression": {
@@ -3492,7 +3492,7 @@ export const useMoleStore = defineStore('mole', {
       let keyGeneratorItemCount = 0
       let queryExecutorItemCount = 0
       let timeFormatterItemCount = 0
-      let trimmerItemCount = 0
+      let trimerItemCount = 0
       let cathayZooExpressionItemCount = 0
 
       items.forEach((item: any) => {
@@ -3633,7 +3633,7 @@ export const useMoleStore = defineStore('mole', {
             this.setUploadTransformItemCount(item, ++timeFormatterItemCount)
             break
           case "Triming":
-            this.setUploadTransformItemCount(item, ++trimmerItemCount)
+            this.setUploadTransformItemCount(item, ++trimerItemCount)
             break
           case "EXPR_TRANSFORM_Plugin":
             this.setUploadTransformItemCount(item, ++cathayZooExpressionItemCount)

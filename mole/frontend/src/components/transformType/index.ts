@@ -7,7 +7,7 @@ import Group from './Group.vue'
 import KeyGenerator from './KeyGenerator.vue'
 import QueryExecutor from './QueryExecutor.vue'
 import TimeFormatter from './TimeFormatter.vue'
-import Trimmer from './Trimmer.vue'
+import Trimer from './Trimer.vue'
 
 export {
   CathayZooExpression,
@@ -19,5 +19,5 @@ export {
   KeyGenerator,
   QueryExecutor,
   TimeFormatter,
-  Trimmer
+  Trimer
 }
