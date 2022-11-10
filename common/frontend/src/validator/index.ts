@@ -440,7 +440,7 @@ const getValidator = (name: string, args: any = null): Validator => {
     case "CpuCoreNumber":
     case "NumExecutors":
     case "NumberRange":
-      return new CommonNumberRangeValidator(args as NumberRange);
+      return new CommonNumberRangeValidator(args as { range: NumberRange, isAcceptEmpty: boolean });
     case "SparkRamDriver":
     case "SparkRamExecutor":
       return new SparkRamDriverValidator()
