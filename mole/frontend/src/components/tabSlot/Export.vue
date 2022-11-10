@@ -66,7 +66,8 @@
                   class="flex text-sm font-normal mb-9 last-of-type:mb-0"
                   :class="[isError(mole.getExportViewSourceResult?.errorKeys, name) ? 'text-alert' : 'text-product-900']"
                 >
-                  <p v-if="isError(mole.getExportViewSourceResult?.errorKeys, name) && name !== 'authentication'">(必填)</p>
+                  <p v-if="isError(mole.getExportViewSourceResult?.errorKeys, name) && name !== 'authentication' && name !== 'partitionBy'">(必填)</p>
+                  <!-- keyName of authentication view(Source HiveJDBC type) -->
                   <div class="flex flex-col" v-if="name === 'authentication'">
                     <div class="flex">
                       <p v-if="isError(mole.getExportViewSourceResult?.errorKeys, name)">(必填)</p>
@@ -81,6 +82,27 @@
                       <p>{{ n }}: {{ v }}</p>
                     </div>
                   </div>
+                  <!-- keyName of partitionBy view(Source HiveJDBC type) -->
+                  <div class="flex flex-col" v-else-if="name === 'partitionBy'">
+                    <div class="flex">
+                      <p v-if="isError(mole.getExportViewSourceResult?.errorKeys, name)">(必填)</p>
+                      <p class="mr-1 mb-2">{{ handleExportString(name) }}: </p>
+                    </div>
+                    <div
+                      v-for="(v, n) in value"
+                      class="flex ml-2"
+                      :class="[isError(mole.getExportViewSourceResult?.errorKeys, String(n)) ? 'text-alert' : 'text-product-900']"
+                    >
+                      <p v-if="isError(mole.getExportViewSourceResult?.errorKeys, String(n))"> - (必填)</p>
+                      <span v-else class="inline-block mr-1">-</span>
+                      <p>
+                        <template v-if="n !== 'allowColNull'">{{ n }}: </template>
+                        <template v-else>allowColumnNull: </template>
+                        {{ v }}
+                      </p>
+                    </div>
+                  </div>
+                  <!-- others keyName view -->
                   <div v-else>
                     <p>{{ handleExportString(String(name)) }}: {{ value }}</p>
                   </div>
