@@ -156,18 +156,27 @@
     </div>
     <div class="h-0.5 w-full mt-5 mb-2 bg-grey-200"></div>
 
-    <p class="text-sm font-medium text-product-700 w-1/3 mb-10">
-      <span class="text-red-600 mr-1">(必填)</span>Partition By
-    </p>
+    <div class="flex items-start">
+      <p class="text-sm font-medium text-product-700 w-1/3 mb-7">
+        Enable Partition (Partition By)
+      </p>
+      <Switcher
+        :defVal="mole.sourceView.hiveJdbc.isPartitionEnabled"
+        :isEnabled="isPartitionEnabled"
+        @changed="mole.setHiveJdbcPartitionBy"
+      />
+    </div>
 
-    <div class="flex items-center mb-5">
-      <p class="text-sm font-medium text-product-700 w-1/3">Column Name</p>
+    <div>
+      <div class="flex items-center mb-5">
+      <p class="text-sm font-medium text-product-700 w-1/3">
+        <span class="text-red-600 mr-1">(必填)</span>Column Name</p>
       <TextInput
         :placeholder="columnNamePlaceholder"
-        :isEnabled="isColumnNameEnabled"
-        :defVal="mole.sourceView.hiveJdbc.columnName"
-        :isError="mole.sourceView.hiveJdbc.errors.columnName?.isError"
-        :errorMessage="mole.sourceView.hiveJdbc.errors.columnName?.errorRes"
+        :isEnabled="mole.sourceView.hiveJdbc.isPartitionEnabled"
+        :defVal="mole.sourceView.hiveJdbc.partitionBy.columnName"
+        :isError="mole.sourceView.hiveJdbc.errors.partitionBy.columnName?.isError"
+        :errorMessage="mole.sourceView.hiveJdbc.errors.partitionBy.columnName?.errorRes"
         @changed="mole.setHiveJdbcColumnName"
       />
     </div>
@@ -176,10 +185,10 @@
       <p class="text-sm font-medium text-product-700 w-1/3">Partition Number</p>
       <TextInput
         :placeholder="partitionPlaceholder"
-        :isEnabled="isPartitionNumberEnabled"
-        :defVal="mole.sourceView.hiveJdbc.partitionNumber"
-        :isError="mole.sourceView.hiveJdbc.errors.partitionNumber?.isError"
-        :errorMessage="mole.sourceView.hiveJdbc.errors.partitionNumber?.errorRes"
+        :isEnabled="mole.sourceView.hiveJdbc.isPartitionEnabled"
+        :defVal="mole.sourceView.hiveJdbc.partitionBy.partitionNumber"
+        :isError="mole.sourceView.hiveJdbc.errors.partitionBy.partitionNumber?.isError"
+        :errorMessage="mole.sourceView.hiveJdbc.errors.partitionBy.partitionNumber?.errorRes"
         @changed="mole.setHiveJdbcPartitionNumber"
       />
     </div>
@@ -188,10 +197,10 @@
       <p class="text-sm font-medium text-product-700 w-1/3">Where Clause</p>
       <TextInput
         :placeholder="whereClausPlaceholder"
-        :isEnabled="isWhereClauseEnabled"
-        :defVal="mole.sourceView.hiveJdbc.whereClause"
-        :isError="mole.sourceView.hiveJdbc.errors.whereClause?.isError"
-        :errorMessage="mole.sourceView.hiveJdbc.errors.whereClause?.errorRes"
+        :isEnabled="mole.sourceView.hiveJdbc.isPartitionEnabled"
+        :defVal="mole.sourceView.hiveJdbc.partitionBy.whereClause"
+        :isError="mole.sourceView.hiveJdbc.errors.partitionBy.whereClause?.isError"
+        :errorMessage="mole.sourceView.hiveJdbc.errors.partitionBy.whereClause?.errorRes"
         @changed="mole.setHiveJdbcWhereClause"
       />
     </div>
@@ -199,11 +208,13 @@
     <div class="flex items-center">
       <p class="text-sm font-medium text-product-700 w-1/3">Allow Column Null</p>
       <Switcher
-        :defVal="mole.sourceView.hiveJdbc.allowColumnNull"
-        :isEnabled="isAllowColumnNullEnabled"
+        :defVal="mole.sourceView.hiveJdbc.partitionBy.allowColNull"
+        :isEnabled="mole.sourceView.hiveJdbc.isPartitionEnabled"
         @changed="mole.setHiveJdbcAllowColumnNull"
       />
     </div>
+    </div>
+
   </div>
 </div>
 </template>
@@ -225,9 +236,9 @@ const userPlaceholder = ref<string>("")
 const passwordPlaceholder = ref<string>("")
 const principalPlaceholder = ref<string>("")
 const queryPlaceholder = ref<string>("")
-const columnNamePlaceholder = ref<string>("")
-const partitionPlaceholder = ref<string>("")
-const whereClausPlaceholder = ref<string>("")
+const columnNamePlaceholder = ref<string>("id")
+const partitionPlaceholder = ref<string>("5")
+const whereClausPlaceholder = ref<string>("id > 100")
 
 const isUriEnabled = ref<boolean>(true)
 const isDatabaseEnabled = ref<boolean>(true)
@@ -235,9 +246,6 @@ const isUserEnabled = ref<boolean>(true)
 const isPasswordEnabled = ref<boolean>(true)
 const isPrincipalEnabled = ref<boolean>(true)
 const isQueryEnabled = ref<boolean>(true)
-const isColumnNameEnabled = ref<boolean>(true)
-const isPartitionNumberEnabled = ref<boolean>(true)
-const isWhereClauseEnabled = ref<boolean>(true)
-const isAllowColumnNullEnabled = ref<boolean>(true)
+const isPartitionEnabled = ref<boolean>(true)
 
 </script>
