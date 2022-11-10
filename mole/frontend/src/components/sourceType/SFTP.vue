@@ -71,12 +71,9 @@
       <p class="text-sm font-medium text-product-700 w-1/3">
         <span class="text-red-600 mr-1">(必填)</span>Format
       </p>
-      <TextInput
-        :placeholder="formatPlaceholder"
-        :isEnabled="isFormatEnabled"
-        :defVal="mole.sourceView.sftp.format"
-        :isError="mole.sourceView.sftp.errors.format?.isError"
-        :errorMessage="mole.sourceView.sftp.errors.format?.errorRes"
+      <Dropdown
+        :list="mole.sinkSftpFormatList"
+        :selectedIndex="mole.sourceView.sftp.formatListActiveIndex"
         @changed="mole.setSftpFormat"
       />
     </div>
@@ -116,7 +113,9 @@
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
   
     <div class="flex items-center">
-      <p class="text-sm font-medium text-product-700 w-1/3">Source Path</p>
+      <p class="text-sm font-medium text-product-700 w-1/3">
+        <span class="text-red-600 mr-1">(必填)</span>Source Path
+      </p>
       <TextInput
         :placeholder="sourcePathPlaceholder"
         :isEnabled="isSourcePathEnabled"
@@ -158,26 +157,24 @@
   
 <script setup lang="ts">
 import { ref } from 'vue'
-import { TextInput, Switcher } from '../../../../../common/frontend/src/components'
+import { TextInput, Switcher, Dropdown } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
 
 const mole = useMoleStore()
 
-const hostPlaceholder = ref<string>("")
-const portPlaceholder = ref<string>("")
+const hostPlaceholder = ref<string>("10.10.10.10")
+const portPlaceholder = ref<string>("22")
 const userPlaceholder = ref<string>("")
-const passwordPlaceholder = ref<string>("")
-const formatPlaceholder = ref<string>("")
-const sepPlaceholder = ref<string>("")
-const sourcePathPlaceholder = ref<string>("")
-const localTempPathPlaceholder = ref<string>("")
-const hdfsTempPathPlaceholder = ref<string>("")
+const passwordPlaceholder = ref<string>("pass、${PASS}")
+const sepPlaceholder = ref<string>('","(default)/"|"/"\t"')
+const sourcePathPlaceholder = ref<string>('file："/sftp/test.csv"、folder："/sftp/"')
+const localTempPathPlaceholder = ref<string>('"/tmp/sftp_tmp"')
+const hdfsTempPathPlaceholder = ref<string>('"/tmp/sftp_tmp"')
 
 const isHostEnabled = ref<boolean>(true)
 const isPortEnabled = ref<boolean>(true)
 const isUserEnabled = ref<boolean>(true)
 const isPasswordEnabled = ref<boolean>(true)
-const isFormatEnabled = ref<boolean>(true)
 const isInferSchemaEnabled = ref<boolean>(true)
 const isHeaderEnabled = ref<boolean>(true)
 const isSepEnabled = ref<boolean>(true)

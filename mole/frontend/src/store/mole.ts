@@ -115,6 +115,7 @@ type SourceSftp = WithVaildationErrors<{
   sourcePath: string,
   localTempPath: string,
   hdfsTempPath: string,
+  formatListActiveIndex: number
 }>
 
 type SourceHiveJdbc = {
@@ -969,9 +970,10 @@ export const useMoleStore = defineStore('mole', {
         user: "",
         password: "",
         format: "",
+        formatListActiveIndex: 0,
         inferSchema: false,
         header: false,
-        sep: "",
+        sep: ",",
         sourcePath: "",
         localTempPath: "",
         hdfsTempPath: "",
@@ -2055,11 +2057,12 @@ export const useMoleStore = defineStore('mole', {
       this.sourceView.sftp.errors.password!.isError = errors.length > 0
       this.sourceView.sftp.errors.password!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
-    setSftpFormat(val: string) {
-      this.sourceView.sftp.format = val
-      const errors = getValidator("RequiredField").validate(this.sourceView.sftp.format)
-      this.sourceView.sftp.errors.format!.isError = errors.length > 0
-      this.sourceView.sftp.errors.format!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+    setSftpFormat(val: { name: string, index: number }) {
+      this.sourceView.sftp.format = val.name
+      this.setSftpFormatListActiveIndex(val.index)
+    },
+    setSftpFormatListActiveIndex(val: number) {
+      this.sourceView.sftp.formatListActiveIndex = val
     },
     setSftpInferSchema(val: boolean) {
       this.sourceView.sftp.inferSchema = val
@@ -2072,6 +2075,9 @@ export const useMoleStore = defineStore('mole', {
     },
     setSftpSourcePath(val: string) {
       this.sourceView.sftp.sourcePath = val
+      const errors = getValidator("RequiredField").validate(val)
+      this.sourceView.sftp.errors.sourcePath!.isError = errors.length > 0
+      this.sourceView.sftp.errors.sourcePath!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setSftpLocalTempPath(val: string) {
       this.sourceView.sftp.localTempPath = val
@@ -3368,7 +3374,7 @@ export const useMoleStore = defineStore('mole', {
       this.setSftpPort(this.sourceView.sftp.port)
       this.setSftpUser(this.sourceView.sftp.user)
       this.setSftpPassword(this.sourceView.sftp.password)
-      this.setSftpFormat(this.sourceView.sftp.format)
+      this.setSftpSourcePath(this.sourceView.sftp.sourcePath)
       this.setHiveJdbcUri(this.sourceView.hiveJdbc.uri)
       this.setHiveJdbcDatabase(this.sourceView.hiveJdbc.database)
       this.setHiveJdbcAuthenticationUsername(this.sourceView.hiveJdbc.authentication.simple.username)
@@ -3439,6 +3445,11 @@ export const useMoleStore = defineStore('mole', {
 
         const modeDropdownIndex = this.modeList.findIndex(listItem => listItem.name === uploadItem.mode)
         this.setHdfsModeListActiveIndex(modeDropdownIndex)
+      }
+
+      if (targetType === "SFTP") {
+        const formatDropdownIndex = this.sinkSftpFormatList.findIndex(listItem => listItem.name === uploadItem.format)
+        this.setSftpFormatListActiveIndex(formatDropdownIndex)
       }
 
       if (targetType === "HIVEJDBC") {
