@@ -38,7 +38,7 @@ const props = defineProps({
     default: ""
   },
   defVal: {
-    type: String,
+    type: [String, Number],
     default: ""
   },
   isError: {

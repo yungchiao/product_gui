@@ -260,11 +260,11 @@ class CommonNumberValidator implements Validator {
 }
 
 class CommonNumberRangeValidator implements Validator {
-
-
   private _range: NumberRange;
-  constructor(range: NumberRange) {
-    this._range = range;
+  private _isAcceptEmpty: boolean;
+  constructor(args: { range: NumberRange, isAcceptEmpty?: boolean }) {
+    this._range = args.range;
+    this._isAcceptEmpty = args.isAcceptEmpty || false;
   }
 
   public validate(val: number): Array<ErrorDetail> {
@@ -275,6 +275,11 @@ class CommonNumberRangeValidator implements Validator {
     const minIsInteger = /^[1-9]+$/g.test(String(this._range.min));
     const valIsInteger = /^([1-9]{1})?[0-9]+$/g.test(String(val));
     const inRange = (val >= this._range.min) && (val <= this._range.max);
+    const valIsEmpty = String(val).length === 0 || val === null;
+
+    if (valIsEmpty && this._isAcceptEmpty) {
+      return errors
+    }
 
     if (isNumberPatternError) {
       errors.push({ isError: true, errorRes: "數字不合法, 格式錯誤" });
@@ -290,7 +295,7 @@ class CommonNumberRangeValidator implements Validator {
       }
 
       if (val > this._range.max) {
-      errors.push({ isError: true, errorRes: `數字不合法, 最大是 ${this._range.max}` });
+        errors.push({ isError: true, errorRes: `數字不合法, 最大是 ${this._range.max}` });
       }
     }
 

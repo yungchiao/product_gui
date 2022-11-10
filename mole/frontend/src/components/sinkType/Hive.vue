@@ -79,16 +79,14 @@
 
       <div class="flex flex-col items-start mb-4">
         <p class="text-sm font-medium text-product-700 w-1/3 mb-1">Partition Size</p>
-        <NumberInput
+        <TextInput
           class="w-full"
+          :placeholder="partitionSizePlaceholder"
           :isEnabled="isPartitionSizeEnabled"
           :defVal="partitionSize"
           :isError="errors.partitionSize?.isError"
           :errorMessage="errors.partitionSize?.errorRes"
           @changed="mole.setSinkHivePartitionSize"
-          :step="1"
-          :min="1"
-          :max="Infinity"
         />
       </div>
 
@@ -151,10 +149,11 @@ const {
   operatorListActiveIndex
 } = toRefs(props.data)
 
-const databasePlaceholder = ref<string>("")
+const databasePlaceholder = ref<string>("name")
 const externalTablePathPlaceholder = ref<string>("HDFS file path")
-const tableNamePlaceholder = ref<string>("")
-const partitionPlaceholder = ref<string>("")
+const tableNamePlaceholder = ref<string>("name")
+const partitionPlaceholder = ref<string>("Col1, Col2...")
+const partitionSizePlaceholder = ref<string>("integer")
 
 const isDatabaseEnabled = ref<boolean>(true)
 const isExternalTablePathEnabled = ref<boolean>(true)

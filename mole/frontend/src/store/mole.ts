@@ -2485,7 +2485,7 @@ export const useMoleStore = defineStore('mole', {
       // https://gitlab.com/cathay-lab-ui-team/product-gui/-/issues/220
       // 確保最後產出的 JSON 格式會保留數字的型態
       this.getSinkCurTargetItem.partitionSize = Number.parseInt( val )
-      const errors = getValidator("NumberRange", { min: 1, max: Infinity }).validate(val)
+      const errors = getValidator("NumberRange", { range: { min: 1, max: Infinity }, isAcceptEmpty: true }).validate(val)
       this.getSinkCurTargetItem.errors!.partitionSize!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.partitionSize!.errorRes = errors.map((e) => e.errorRes).join(",")
     },
@@ -4199,9 +4199,9 @@ export const useMoleStore = defineStore('mole', {
         items.forEach((item: any) => {
           const errorKeys = []
 
-          for (const [key, val] of Object.entries(item)) {
+          for (const [key, val] of Object.entries(item as object)) {
             if (settingsExcludeKeys(key)) delete item[key]
-            if (String(val).length === 0) item[key] = "(無)"
+            if (String(val).length === 0 || isNaN(val) || val === null) item[key] = "(無)"
 
             /** 處理Transform下的Query Executor type中的tempViews下屬性為空的欄位 **/
             if (key === "tempViews") {
@@ -4290,9 +4290,17 @@ export const useMoleStore = defineStore('mole', {
       const hasExcludeKey = (val: string) => excludeKey.includes(val)
       const copyResult = JSON.parse(JSON.stringify(this.sinkView.itemManager.items))
       copyResult.forEach((item: { [key in keyof SinkItems as string]: any }) => {
-        for (const key of Object.keys(item)) {
-          if (hasExcludeKey(key)) 
+        for (const [key, val] of Object.entries(item as object)) {
+          if (hasExcludeKey(key)) {
             delete item[key]
+          }
+
+          /** 處理Sink Hive type下為空值則不放入API中的屬性 **/
+          if (key === "partitionBy" || key === "partitionSize") {
+            if (String(val).length === 0 || val === null || isNaN(val)) {
+              delete item[key]
+            }
+          }
         }
       })
 
