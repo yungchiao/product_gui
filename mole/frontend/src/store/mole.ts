@@ -1840,7 +1840,7 @@ export const useMoleStore = defineStore('mole', {
           compare: "",
           compareListActiveIndex: 0,
           string: "",
-          enableRegularExpression: true,
+          enableRegularExpression: false,
           errors: {
             column: {
               isError: false,
