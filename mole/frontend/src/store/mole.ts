@@ -452,7 +452,7 @@ export type SinkSftp = WithVaildationErrors<{
   hdfsTempPath: string,
   portNumber: string,
   path: string,
-  user: string,
+  username: string,
   password: string,
   header: boolean,
   operatorListActiveIndex: number
@@ -1598,7 +1598,7 @@ export const useMoleStore = defineStore('mole', {
           hdfsTempPath: "",
           portNumber: "",
           path: "",
-          user: "",
+          username: "",
           password: "",
           header: false,
           errors: {
@@ -1630,7 +1630,7 @@ export const useMoleStore = defineStore('mole', {
               isError: false,
               errorRes: ""
             },
-            user: {
+            username: {
               isError: false,
               errorRes: ""
             },
@@ -2700,11 +2700,11 @@ export const useMoleStore = defineStore('mole', {
       this.getSinkCurTargetItem.errors!.path!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.path!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
-    setSinkSftpUser(val: string) {
-      this.getSinkCurTargetItem.user = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.user)
-      this.getSinkCurTargetItem.errors!.user!.isError = errors.length > 0
-      this.getSinkCurTargetItem.errors!.user!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
+    setSinkSftpUsername(val: string) {
+      this.getSinkCurTargetItem.username = val
+      const errors = getValidator("RequiredField").validate(val)
+      this.getSinkCurTargetItem.errors!.username!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.username!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkSftpPassword(val: string) {
       this.getSinkCurTargetItem.password = val
@@ -3220,7 +3220,7 @@ export const useMoleStore = defineStore('mole', {
           setHost: this.setSinkSftpHost,
           setPortNumber: this.setSinkSftpPortNumber,
           setPath: this.setSinkSftpPath,
-          setUser: this.setSinkSftpUser,
+          setUsername: this.setSinkSftpUsername,
           setPassword: this.setSinkSftpPassword
         },
         "Cathay Zoo - Teradata": {

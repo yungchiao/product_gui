@@ -80,16 +80,16 @@
 
         <div class="flex flex-col items-start mb-4">
           <p class="whitespace-nowrap text-sm font-medium text-product-700 w-1/3 mb-1">
-            <span class="text-red-600 mr-1">(必填)</span>User
+            <span class="text-red-600 mr-1">(必填)</span>Username
           </p>
           <TextInput
             class="w-full"
             :placeholder="userPlaceholder"
             :isEnabled="isUserEnabled"
-            :defVal="user"
-            :isError="errors.user?.isError"
-            :errorMessage="errors.user?.errorRes"
-            @changed="mole.setSinkSftpUser"
+            :defVal="username"
+            :isError="errors.username?.isError"
+            :errorMessage="errors.username?.errorRes"
+            @changed="mole.setSinkSftpUsername"
           />
         </div>
 
@@ -189,7 +189,7 @@ const {
   hdfsTempPath,
   portNumber,
   path,
-  user,
+  username,
   password,
   header,
   errors,
