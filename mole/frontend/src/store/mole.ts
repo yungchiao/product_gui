@@ -361,7 +361,7 @@ type SinkProgramType = {
 
   // this is for the API usage
   actionId:
-    "Hive" | "CSV" | "MONGODB_SINK_Plugin" |
+    "HIVE" | "CSV" | "MONGODB_SINK_Plugin" |
     "MYSQL_SINK_Plugin" | "ORACLE_SINK_Plugin" |
     "SFTP_SINK_Plugin" | "TERADATA_SINK_Plugin"
 }
@@ -1389,7 +1389,7 @@ export const useMoleStore = defineStore('mole', {
       curActiveProgramItemIdx: -1,
       itemManager: new ItemManager([]),
       sinkProgramTypes: [
-        { name: "Hive", actionId: "Hive" },
+        { name: "Hive", actionId: "HIVE" },
         { name: "CSV", actionId: "CSV" },
         { name: "MongoDB", actionId: "MONGODB_SINK_Plugin" },
         { name: "MySQL", actionId: "MYSQL_SINK_Plugin" },
@@ -2491,7 +2491,7 @@ export const useMoleStore = defineStore('mole', {
     setSinkHivePartitionSize(val: any) {
       // https://gitlab.com/cathay-lab-ui-team/product-gui/-/issues/220
       // 確保最後產出的 JSON 格式會保留數字的型態
-      this.getSinkCurTargetItem.partitionSize = Number.parseInt( val )
+      this.getSinkCurTargetItem.partitionSize = val
       const errors = getValidator("NumberRange", { range: { min: 1, max: Infinity }, isAcceptEmpty: true }).validate(val)
       this.getSinkCurTargetItem.errors!.partitionSize!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.partitionSize!.errorRes = errors.map((e) => e.errorRes).join(",")
@@ -3446,12 +3446,14 @@ export const useMoleStore = defineStore('mole', {
         }
 
         /** 處理HiveJDBC的partitionBy下屬性columnName的isError狀態 **/
-        if (key === "partitionBy") {
-          target.errors.partitionBy.columnName.isError = false
-        }
-
-        if (!uploadItem.partitionBy) {
-          target.errors.partitionBy.columnName.isError = true
+        if (targetType === "HIVEJDBC") {
+          if (key === "partitionBy") {
+            target.errors.partitionBy.columnName.isError = false
+          }
+  
+          if (!uploadItem.partitionBy) {
+            target.errors.partitionBy.columnName.isError = true
+          }
         }
       }
 
@@ -3725,7 +3727,7 @@ export const useMoleStore = defineStore('mole', {
         type ActionId = SinkProgramType["actionId"]
 
         switch(item.type as ActionId) {
-          case "Hive":
+          case "HIVE":
             this.setUploadSinkItemCount(item, ++hiveItemCount)
             break
           case "CSV":
@@ -4354,8 +4356,21 @@ export const useMoleStore = defineStore('mole', {
           }
 
           /** 處理Sink Hive type下為空值則不放入API中的屬性 **/
-          if (key === "partitionBy" || key === "partitionSize") {
-            if (String(val).length === 0 || val === null || isNaN(val)) {
+          if (item.type === "HIVE") {
+            const isEmpty = String(val).length === 0 || val === null
+            
+            if (key === "partitionSize") {
+              const resultVal = Number.parseInt(val)
+              if (isEmpty && isNaN(resultVal)) {
+                delete item[key]
+              }
+            }
+
+            if (key === "partitionBy" && isEmpty) {
+              delete item[key]
+            }
+
+            if (key === "externalTablePath" && isEmpty) {
               delete item[key]
             }
           }
