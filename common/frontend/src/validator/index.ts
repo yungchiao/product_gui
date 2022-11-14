@@ -304,6 +304,21 @@ class CommonNumberRangeValidator implements Validator {
 
 }
 
+class CommonNumberOfCompareTargetValidator implements Validator {
+  public validate(val: any): Array<ErrorDetail> {
+    const verifyPattern = /^(([+]*)|([-]{1}))(([\d]+\.[\d]+)|([\d]+))$/g
+    const isNumberPatternError = /^(0[\d]+)|(0\d+\\.)$/g.test(String(val));
+    const hasError = !verifyPattern.test(val) || isNumberPatternError
+    const len = val.length
+
+    if (hasError && len > 0) {
+      return [{ isError: true, errorRes: "比較目標數值不合理" }]
+    }
+
+    return PASS()
+  }
+}
+
 /**
  * Tumblebug 專用. 
  * https://gitlab.com/cathay-lab-ui-team/product-gui/-/issues/136
@@ -478,6 +493,8 @@ const getValidator = (name: string, args: any = null): Validator => {
       return new MultipleDataColValidator()
     case "FieldsDataCutCol":
       return new FieldsDataCutColValidator()
+    case "CommonNumberOfCompareTarget":
+      return new CommonNumberOfCompareTargetValidator()
 
   }
   throw new Error(`validator not found for ${name}`);

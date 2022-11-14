@@ -2819,7 +2819,7 @@ export const useMoleStore = defineStore('mole', {
     },
     setTransformCheckerValueVerifierNumber(val: string) {
       this.getTransformCheckerCurTargetItem.number = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.number)
+      const errors = getValidator("CommonNumberOfCompareTarget").validate(val).concat(getValidator("RequiredField").validate(val))
       this.getTransformCheckerCurTargetItem.errors!.number!.isError = errors.length > 0
       this.getTransformCheckerCurTargetItem.errors!.number!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
@@ -2960,7 +2960,7 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkCheckerValueVerifierNumber(val: string) {
       this.getSinkCheckerCurTargetItem.number = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.number)
+      const errors = getValidator("CommonNumberOfCompareTarget").validate(val).concat(getValidator("RequiredField").validate(val))
       this.getSinkCheckerCurTargetItem.errors!.number!.isError = errors.length > 0
       this.getSinkCheckerCurTargetItem.errors!.number!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
