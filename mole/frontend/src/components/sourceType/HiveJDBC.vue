@@ -220,7 +220,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch, computed } from 'vue'
 import {
   TextInput,
   Textarea,
@@ -229,6 +229,13 @@ import {
 import { useMoleStore } from '../../store'
 
 const mole = useMoleStore()
+const getAuthenticationMode = computed(() => mole.sourceView.hiveJdbc.authenticationMode)
+
+watch(getAuthenticationMode, (val) => {
+  if (val) {
+    mole.setSourceViewHiveJdbcAuthenticationErrorState()
+  }
+})
 
 const uriPlaceholder = ref<string>("")
 const databasePlaceholder = ref<string>("")
