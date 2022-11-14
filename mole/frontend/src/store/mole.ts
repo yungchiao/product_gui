@@ -4451,6 +4451,7 @@ export const useMoleStore = defineStore('mole', {
 
       const hasExcludeKey = (val: string) => excludeKey.includes(val)
       const copyResult = JSON.parse(JSON.stringify(this.transformView.itemManager.items))
+      const isEmpty = (val: string) => val.length === 0 || val === null
       // console.debug(copyResult);
       copyResult.forEach((item: { [key in keyof TransformItems as string]: any } ) => {
         /** 集中Expression Transformer中colExprs所需要的data **/
@@ -4461,9 +4462,10 @@ export const useMoleStore = defineStore('mole', {
           delete item.operation
         }
 
-        for (const key of Object.keys(item)) {
-          if (hasExcludeKey(key)) 
+        for (const [key, val] of Object.entries(item as object)) {
+          if (hasExcludeKey(key) || isEmpty(val)) {
             delete item[key]
+          }
         }
       })
 
