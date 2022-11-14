@@ -4583,14 +4583,14 @@ export const useMoleStore = defineStore('mole', {
       ) {
         if (val.isError) errorKeys.push(key)
         
-        /** 處理Source Hive JDBC底下isPartitionEnabled切換時tab錯誤顯示 **/
+        /** 處理Source Hive JDBC底下isPartitionEnabled切換且有錯誤時tab的錯誤顯示 **/
         if (this.sourceView.hiveJdbc.isPartitionEnabled && key === "partitionBy") {
           for (const v of Object.values(val as object)) {
             if (v.isError) errorKeys.push("partitionBy")
           }
         }
 
-        /** 處理Source Hive JDBC底下authenticationMode切換時tab錯誤顯示 **/
+        /** 處理Source Hive JDBC底下authenticationMode切換且有錯誤時tab的錯誤顯示 **/
         if (key === "authentication") {
           for (const value of Object.values(val)) {
             for (const v of Object.values(value as object)) {
@@ -4618,10 +4618,21 @@ export const useMoleStore = defineStore('mole', {
 
       this.transformView.itemManager.items?.forEach(item => {
         for (const [key, val] of Object.entries(item.errors as object)) {
-          /**  **/
-          if (key === "source_cols") {
+          /** 處理Transform Complex Convert下欄位source_cols有錯誤時tab的錯誤顯示 **/
+          if (item.action === "Complex" && key === "source_cols") {
             for (const [k, v] of Object.entries(val as object)) {
               if (v.isError) errorKeys.push(k)
+            }
+          }
+
+          /** 處理Transform Query Executor下欄位tempViews有錯誤時tab的錯誤顯示 **/
+          if (item.action === "Query" && key === "tempViews") {
+            for (const [k, v] of Object.entries(val as object)) {
+              for (const [errorKey, errorValue] of Object.entries(v as object)) {
+                if (errorValue.isError) {
+                  errorKeys.push(`${k}-${errorKey}`)
+                }
+              }
             }
           }
 
