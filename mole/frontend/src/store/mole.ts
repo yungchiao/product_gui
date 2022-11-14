@@ -4186,6 +4186,22 @@ export const useMoleStore = defineStore('mole', {
         delete targetItem.databaseType
       }
 
+      for (const [k, v] of Object.entries(targetItem as object)) {
+        /** 如果不是必填且為空值的屬性則不納入API中 **/
+        if (v.length === 0) {
+          delete targetItem[k]
+        }
+
+        /** 如果HIVEJDBC type下的partitionBy物件中有空值且不是必填的屬性則不納入API中 **/
+        if (targetItem.type === "HIVEJDBC_SOURCE_Plugin" && k === "partitionBy") {
+          for (const [key, val] of Object.entries(v as object)) {
+            if (val.length === 0) {
+              delete targetItem.partitionBy[key]
+            }
+          }
+        }
+      }
+
       delete targetItem.errors
 
       return targetItem
