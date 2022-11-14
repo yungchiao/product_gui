@@ -106,7 +106,7 @@ type SourceSftp = WithVaildationErrors<{
   type: string,
   host: string,
   port: string,
-  user: string,
+  username: string,
   password: string,
   format: string,
   inferSchema: boolean,
@@ -972,7 +972,7 @@ export const useMoleStore = defineStore('mole', {
         type: "SFTP_SOURCE_Plugin",
         host: "",
         port: "",
-        user: "",
+        username: "",
         password: "",
         format: "",
         formatListActiveIndex: 0,
@@ -991,7 +991,7 @@ export const useMoleStore = defineStore('mole', {
             isError: false,
             errorRes: ""
           },
-          user: {
+          username: {
             isError: false,
             errorRes: ""
           },
@@ -2055,11 +2055,11 @@ export const useMoleStore = defineStore('mole', {
       this.sourceView.sftp.errors.port!.isError = errors.length > 0
       this.sourceView.sftp.errors.port!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
-    setSftpUser(val: string) {
-      this.sourceView.sftp.user = val
-      const errors = getValidator("RequiredField").validate(this.sourceView.sftp.user)
-      this.sourceView.sftp.errors.user!.isError = errors.length > 0
-      this.sourceView.sftp.errors.user!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+    setSftpUsername(val: string) {
+      this.sourceView.sftp.username = val
+      const errors = getValidator("RequiredField").validate(this.sourceView.sftp.username)
+      this.sourceView.sftp.errors.username!.isError = errors.length > 0
+      this.sourceView.sftp.errors.username!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setSftpPassword(val: string) {
       this.sourceView.sftp.password = val
@@ -3481,7 +3481,7 @@ export const useMoleStore = defineStore('mole', {
       this.setJdbcQuery(this.sourceView.jdbc.query)
       this.setSftpHost(this.sourceView.sftp.host)
       this.setSftpPort(this.sourceView.sftp.port)
-      this.setSftpUser(this.sourceView.sftp.user)
+      this.setSftpUsername(this.sourceView.sftp.username)
       this.setSftpPassword(this.sourceView.sftp.password)
       this.setSftpSourcePath(this.sourceView.sftp.sourcePath)
       this.setHiveJdbcUri(this.sourceView.hiveJdbc.uri)

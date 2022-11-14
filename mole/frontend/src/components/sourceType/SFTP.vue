@@ -39,15 +39,15 @@
   
     <div class="flex items-center">
       <p class="text-sm font-medium text-product-700 w-1/3">
-        <span class="text-red-600 mr-1">(必填)</span>User
+        <span class="text-red-600 mr-1">(必填)</span>Username
       </p>
       <TextInput
-        :placeholder="userPlaceholder"
-        :isEnabled="isUserEnabled"
-        :defVal="mole.sourceView.sftp.user"
-        :isError="mole.sourceView.sftp.errors.user?.isError"
-        :errorMessage="mole.sourceView.sftp.errors.user?.errorRes"
-        @changed="mole.setSftpUser"
+        :placeholder="usernamePlaceholder"
+        :isEnabled="isUsernameEnabled"
+        :defVal="mole.sourceView.sftp.username"
+        :isError="mole.sourceView.sftp.errors.username?.isError"
+        :errorMessage="mole.sourceView.sftp.errors.username?.errorRes"
+        @changed="mole.setSftpUsername"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -164,7 +164,7 @@ const mole = useMoleStore()
 
 const hostPlaceholder = ref<string>("10.10.10.10")
 const portPlaceholder = ref<string>("22")
-const userPlaceholder = ref<string>("")
+const usernamePlaceholder = ref<string>("")
 const passwordPlaceholder = ref<string>("pass、${PASS}")
 const sepPlaceholder = ref<string>('","(default)/"|"/"\t"')
 const sourcePathPlaceholder = ref<string>('file："/sftp/test.csv"、folder："/sftp/"')
@@ -173,7 +173,7 @@ const hdfsTempPathPlaceholder = ref<string>('"/tmp/sftp_tmp"')
 
 const isHostEnabled = ref<boolean>(true)
 const isPortEnabled = ref<boolean>(true)
-const isUserEnabled = ref<boolean>(true)
+const isUsernameEnabled = ref<boolean>(true)
 const isPasswordEnabled = ref<boolean>(true)
 const isInferSchemaEnabled = ref<boolean>(true)
 const isHeaderEnabled = ref<boolean>(true)
