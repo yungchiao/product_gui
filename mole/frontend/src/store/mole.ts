@@ -2889,7 +2889,7 @@ export const useMoleStore = defineStore('mole', {
     },
     setTransformCheckerUniqueFields(val: string) {
       this.getTransformCheckerCurTargetItem.fields = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.fields)
+      const errors = getValidator("MultipleDataCol").validate(val).concat(getValidator("RequiredField").validate(val))
       this.getTransformCheckerCurTargetItem.errors!.fields!.isError = errors.length > 0
       this.getTransformCheckerCurTargetItem.errors!.fields!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
@@ -3050,7 +3050,7 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkCheckerUniqueFields(val: string) {
       this.getSinkCheckerCurTargetItem.fields = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.fields)
+      const errors = getValidator("MultipleDataCol").validate(val).concat(getValidator("RequiredField").validate(val))
       this.getSinkCheckerCurTargetItem.errors!.fields!.isError = errors.length > 0
       this.getSinkCheckerCurTargetItem.errors!.fields!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
@@ -3551,7 +3551,7 @@ export const useMoleStore = defineStore('mole', {
           if (key === "partitionBy") {
             target.errors.partitionBy.columnName.isError = false
           }
-  
+
           if (!uploadItem.partitionBy) {
             target.errors.partitionBy.columnName.isError = true
           }
@@ -3893,6 +3893,11 @@ export const useMoleStore = defineStore('mole', {
               item.values = item.values.join()
             }
 
+            /** 處理upload checker type Unique裡的字串(fields) **/  
+            if (val === "Unique") {
+              item.fields = item.fields.join()
+            }
+
             delete Object.assign(item, { "kind": val })[key]
           }
 
@@ -3968,6 +3973,11 @@ export const useMoleStore = defineStore('mole', {
             if (val === "Allow Values" || val === "Disallow Values") {
               item.columns = item.columns.join()
               item.values = item.values.join()
+            }
+
+            /** 處理upload checker type Unique裡的字串(fields) **/  
+            if (val === "Unique") {
+              item.fields = item.fields.join()
             }
 
             delete Object.assign(item, { "kind": val })[key]
@@ -4504,6 +4514,11 @@ export const useMoleStore = defineStore('mole', {
               item.columns = item.columns.split(",")
               item.values = item.values.split(",")
             }
+
+            /** 處理checker type Unique的下屬性的API格式 **/
+            if (val === "Unique") {
+              item.fields = item.fields.split(",")
+            }
             delete Object.assign(item, { "type": item[key] })[key]
           }
         }
@@ -4527,6 +4542,11 @@ export const useMoleStore = defineStore('mole', {
             if (val === "Allow Values" || val === "Disallow Values") {
               item.columns = item.columns.split(",")
               item.values = item.values.split(",")
+            }
+
+            /** 處理checker type Unique的下屬性的API格式 **/
+            if (val === "Unique") {
+              item.fields = item.fields.split(",")
             }
             delete Object.assign(item, { "type": item[key] })[key]
           }
