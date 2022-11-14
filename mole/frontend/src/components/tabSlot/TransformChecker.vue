@@ -122,11 +122,11 @@ const checkerActionsMap = {
     setString: mole.setTransformCheckerStringVerifierString,
     setEnableRegularExpression: mole.setTransformCheckerStringVerifierEnableRegularExpression
   },
-  "TimerVerifier": {
-    setColumn: mole.setTransformCheckerTimerVerifierColumn,
-    setCompare: mole.setTransformCheckerTimerVerifierCompare,
-    setTime: mole.setTransformCheckerTimerVerifierTime,
-    setFormat: mole.setTransformCheckerTimerVerifierFormat
+  "TimeVerifier": {
+    setColumn: mole.setTransformCheckerTimeVerifierColumn,
+    setCompare: mole.setTransformCheckerTimeVerifierCompare,
+    setTime: mole.setTransformCheckerTimeVerifierTime,
+    setFormat: mole.setTransformCheckerTimeVerifierFormat
   },
   "Unique": {
     setFields: mole.setTransformCheckerUniqueFields

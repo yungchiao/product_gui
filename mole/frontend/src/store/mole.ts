@@ -32,7 +32,7 @@ import {
   DisallowValues,
   IOCount,
   StringVerifier,
-  TimerVerifier,
+  TimeVerifier,
   Unique,
   ValueVerifier
 } from '../components/checkerType'
@@ -490,7 +490,7 @@ type CheckerProgramType = {
     "IOCount" | "Value Verifier" |
     "Allow Values" | "Disallow Values" |
     "Unique" | "Allow Range" |
-    "Timer Verifier" | "String Verifier"
+    "Time Verifier" | "String Verifier"
 }
 
 type CheckerProgramTypeCom = {
@@ -499,7 +499,7 @@ type CheckerProgramTypeCom = {
   "DisallowValues": typeof DisallowValues,
   "IOCount": typeof IOCount,
   "StringVerifier": typeof StringVerifier,
-  "TimerVerifier": typeof TimerVerifier,
+  "TimeVerifier": typeof TimeVerifier,
   "Unique": typeof Unique,
   "ValueVerifier": typeof ValueVerifier
 }
@@ -533,7 +533,7 @@ export type CheckerStringVerifier = WithVaildationErrors<{
   enableRegularExpression: boolean
 }> & Item
 
-export type CheckerTimerVerifier = WithVaildationErrors<{
+export type CheckerTimeVerifier = WithVaildationErrors<{
   column: string,
   compare: string,
   compareListActiveIndex: number,
@@ -555,7 +555,7 @@ export type CheckerValueVerifier = WithVaildationErrors<{
 type CheckerItems = Required<Item> & Partial<
   CheckerAllowRange & CheckerAllowValues &
   CheckerDisallowValues & CheckerIOCount &
-  CheckerStringVerifier & CheckerTimerVerifier &
+  CheckerStringVerifier & CheckerTimeVerifier &
   CheckerUnique & CheckerValueVerifier
 >
 
@@ -565,7 +565,7 @@ type CheckerTypeMap = {
   "Disallow Values": CheckerDisallowValues,
   "IOCount": CheckerIOCount,
   "String Verifier": CheckerStringVerifier,
-  "Timer Verifier": CheckerTimerVerifier,
+  "Time Verifier": CheckerTimeVerifier,
   "Unique": CheckerUnique,
   "Value Verifier": CheckerValueVerifier
 }
@@ -1804,7 +1804,7 @@ export const useMoleStore = defineStore('mole', {
             }
           }
         },
-        "Timer Verifier": {
+        "Time Verifier": {
           id: "",
           kind: "",
           name: "",
@@ -1868,7 +1868,7 @@ export const useMoleStore = defineStore('mole', {
         { name: "Disallow Values" },
         { name: "Unique"},
         { name: "Allow Range"},
-        { name: "Timer Verifier" },
+        { name: "Time Verifier" },
         { name: "String Verifier" }
       ],
       checkerProgramTypeCom: markRaw({
@@ -1877,7 +1877,7 @@ export const useMoleStore = defineStore('mole', {
         "DisallowValues": DisallowValues,
         "IOCount": IOCount,
         "StringVerifier": StringVerifier,
-        "TimerVerifier": TimerVerifier,
+        "TimeVerifier": TimeVerifier,
         "Unique": Unique,
         "ValueVerifier": ValueVerifier
       })
@@ -2861,26 +2861,26 @@ export const useMoleStore = defineStore('mole', {
       this.getTransformCheckerCurTargetItem.errors!.range!.isError = errors.length > 0
       this.getTransformCheckerCurTargetItem.errors!.range!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
-    setTransformCheckerTimerVerifierColumn(val: string) {
+    setTransformCheckerTimeVerifierColumn(val: string) {
       this.getTransformCheckerCurTargetItem.column = val
       const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.column)
       this.getTransformCheckerCurTargetItem.errors!.column!.isError = errors.length > 0
       this.getTransformCheckerCurTargetItem.errors!.column!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
-    setTransformCheckerTimerVerifierCompare(val: { name: string, index: number }) {
-      this.setTransformCheckerTimerVerifierCompareListActiveIndex(val.index)
+    setTransformCheckerTimeVerifierCompare(val: { name: string, index: number }) {
+      this.setTransformCheckerTimeVerifierCompareListActiveIndex(val.index)
       this.getTransformCheckerCurTargetItem.compare = val.name
     },
-    setTransformCheckerTimerVerifierCompareListActiveIndex(val: number) {
+    setTransformCheckerTimeVerifierCompareListActiveIndex(val: number) {
       this.getTransformCheckerCurTargetItem.compareListActiveIndex = val
     },
-    setTransformCheckerTimerVerifierTime(val: string) {
+    setTransformCheckerTimeVerifierTime(val: string) {
       this.getTransformCheckerCurTargetItem.time = val
       const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.time)
       this.getTransformCheckerCurTargetItem.errors!.time!.isError = errors.length > 0
       this.getTransformCheckerCurTargetItem.errors!.time!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
-    setTransformCheckerTimerVerifierFormat(val: string) {
+    setTransformCheckerTimeVerifierFormat(val: string) {
       this.getTransformCheckerCurTargetItem.format = val
       const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.format)
       this.getTransformCheckerCurTargetItem.errors!.format!.isError = errors.length > 0
@@ -2982,26 +2982,26 @@ export const useMoleStore = defineStore('mole', {
       this.getSinkCheckerCurTargetItem.errors!.range!.isError = errors.length > 0
       this.getSinkCheckerCurTargetItem.errors!.range!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
-    setSinkCheckerTimerVerifierColumn(val: string) {
+    setSinkCheckerTimeVerifierColumn(val: string) {
       this.getSinkCheckerCurTargetItem.column = val
       const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.column)
       this.getSinkCheckerCurTargetItem.errors!.column!.isError = errors.length > 0
       this.getSinkCheckerCurTargetItem.errors!.column!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
-    setSinkCheckerTimerVerifierCompare(val: { name: string, index: number }) {
-      this.setSinkCheckerTimerVerifierCompareListActiveIndex(val.index)
+    setSinkCheckerTimeVerifierCompare(val: { name: string, index: number }) {
+      this.setSinkCheckerTimeVerifierCompareListActiveIndex(val.index)
       this.getSinkCheckerCurTargetItem.compare = val.name
     },
-    setSinkCheckerTimerVerifierCompareListActiveIndex(val: number) {
+    setSinkCheckerTimeVerifierCompareListActiveIndex(val: number) {
       this.getSinkCheckerCurTargetItem.compareListActiveIndex = val
     },
-    setSinkCheckerTimerVerifierTime(val: string) {
+    setSinkCheckerTimeVerifierTime(val: string) {
       this.getSinkCheckerCurTargetItem.time = val
       const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.time)
       this.getSinkCheckerCurTargetItem.errors!.time!.isError = errors.length > 0
       this.getSinkCheckerCurTargetItem.errors!.time!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
-    setSinkCheckerTimerVerifierFormat(val: string) {
+    setSinkCheckerTimeVerifierFormat(val: string) {
       this.getSinkCheckerCurTargetItem.format = val
       const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.format)
       this.getSinkCheckerCurTargetItem.errors!.format!.isError = errors.length > 0
@@ -3088,10 +3088,10 @@ export const useMoleStore = defineStore('mole', {
           setColumn: this.setTransformCheckerAllowRangeColumn,
           setRange: this.setTransformCheckerAllowRangeRange
         },
-        "Timer Verifier": {
-          setColumn: this.setTransformCheckerTimerVerifierColumn,
-          setTime: this.setTransformCheckerTimerVerifierTime,
-          setFormat: this.setTransformCheckerTimerVerifierFormat
+        "Time Verifier": {
+          setColumn: this.setTransformCheckerTimeVerifierColumn,
+          setTime: this.setTransformCheckerTimeVerifierTime,
+          setFormat: this.setTransformCheckerTimeVerifierFormat
         },
         "String Verifier": {
           setColumn: this.setTransformCheckerStringVerifierColumn,
@@ -3125,10 +3125,10 @@ export const useMoleStore = defineStore('mole', {
           setColumn: this.setSinkCheckerAllowRangeColumn,
           setRange: this.setSinkCheckerAllowRangeRange
         },
-        "Timer Verifier": {
-          setColumn: this.setSinkCheckerTimerVerifierColumn,
-          setTime: this.setSinkCheckerTimerVerifierTime,
-          setFormat: this.setSinkCheckerTimerVerifierFormat
+        "Time Verifier": {
+          setColumn: this.setSinkCheckerTimeVerifierColumn,
+          setTime: this.setSinkCheckerTimeVerifierTime,
+          setFormat: this.setSinkCheckerTimeVerifierFormat
         },
         "String Verifier": {
           setColumn: this.setSinkCheckerStringVerifierColumn,
@@ -3766,7 +3766,7 @@ export const useMoleStore = defineStore('mole', {
       let disallowValuesItemCount = 0
       let uniqueItemCount = 0
       let allowRangeItemCount = 0
-      let timerVerifierItemCount = 0
+      let timeVerifierItemCount = 0
       let stringVerifierItemCount = 0
 
       items.forEach((item: any) => {
@@ -3781,7 +3781,7 @@ export const useMoleStore = defineStore('mole', {
           if (key === "type") {
             if (val === "IOCount") this.setCheckerCompareDropdownIndex(item, ioCountCompareDropdownIndex)
             if (val === "Value Verifier") this.setCheckerCompareDropdownIndex(item, commonCompareDropdownIndex)
-            if (val === "Timer Verifier") this.setCheckerCompareDropdownIndex(item, commonCompareDropdownIndex)
+            if (val === "Time Verifier") this.setCheckerCompareDropdownIndex(item, commonCompareDropdownIndex)
             if (val === "String Verifier") this.setCheckerCompareDropdownIndex(item, stringVerifierDropdownIndex)
 
             delete Object.assign(item, { "kind": val })[key]
@@ -3814,8 +3814,8 @@ export const useMoleStore = defineStore('mole', {
           case "Allow Range":
             this.setUploadItemCount(item, ++allowRangeItemCount)
             break
-          case "Timer Verifier":
-            this.setUploadItemCount(item, ++timerVerifierItemCount)
+          case "Time Verifier":
+            this.setUploadItemCount(item, ++timeVerifierItemCount)
             break
           case "String Verifier":
             this.setUploadItemCount(item, ++stringVerifierItemCount)
@@ -3837,7 +3837,7 @@ export const useMoleStore = defineStore('mole', {
       let disallowValuesItemCount = 0
       let uniqueItemCount = 0
       let allowRangeItemCount = 0
-      let timerVerifierItemCount = 0
+      let timeVerifierItemCount = 0
       let stringVerifierItemCount = 0
 
       items.forEach((item: any) => {
@@ -3852,7 +3852,7 @@ export const useMoleStore = defineStore('mole', {
           if (key === "type") {
             if (val === "IOCount") this.setCheckerCompareDropdownIndex(item, ioCountCompareDropdownIndex)
             if (val === "Value Verifier") this.setCheckerCompareDropdownIndex(item, commonCompareDropdownIndex)
-            if (val === "Timer Verifier") this.setCheckerCompareDropdownIndex(item, commonCompareDropdownIndex)
+            if (val === "Time Verifier") this.setCheckerCompareDropdownIndex(item, commonCompareDropdownIndex)
             if (val === "String Verifier") this.setCheckerCompareDropdownIndex(item, stringVerifierDropdownIndex)
 
             delete Object.assign(item, { "kind": val })[key]
@@ -3885,8 +3885,8 @@ export const useMoleStore = defineStore('mole', {
           case "Allow Range":
             this.setUploadItemCount(item, ++allowRangeItemCount)
             break
-          case "Timer Verifier":
-            this.setUploadItemCount(item, ++timerVerifierItemCount)
+          case "Time Verifier":
+            this.setUploadItemCount(item, ++timeVerifierItemCount)
             break
           case "String Verifier":
             this.setUploadItemCount(item, ++stringVerifierItemCount)
