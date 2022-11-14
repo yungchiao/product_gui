@@ -2857,13 +2857,33 @@ export const useMoleStore = defineStore('mole', {
     },
     setTransformCheckerDisallowValuesColumns(val: string) {
       this.getTransformCheckerCurTargetItem.columns = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.columns)
+
+      const valLen = this.getStrToAryLen(val)
+      const compareValLen = this.getStrToAryLen(this.getTransformCheckerCurTargetItem.values as string)
+
+      const errors = getValidator("RequiredField").validate(val)
+        ?.concat(getValidator("MultipleDataCol").validate(val))
+        ?.concat(getValidator("CompareValueLenIsSame").validate({
+          "val": valLen,
+          "compareVal": compareValLen
+        }))
+
       this.getTransformCheckerCurTargetItem.errors!.columns!.isError = errors.length > 0
       this.getTransformCheckerCurTargetItem.errors!.columns!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setTransformCheckerDisallowValuesValues(val: string) {
       this.getTransformCheckerCurTargetItem.values = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.values)
+
+      const valLen = this.getStrToAryLen(val)
+      const compareValLen = this.getStrToAryLen(this.getTransformCheckerCurTargetItem.columns as string)
+
+      const errors = getValidator("RequiredField").validate(val)
+        ?.concat(getValidator("MultipleDataCol").validate(val))
+        ?.concat(getValidator("CompareValueLenIsSame").validate({
+          "val": valLen,
+          "compareVal": compareValLen
+        }))
+
       this.getTransformCheckerCurTargetItem.errors!.values!.isError = errors.length > 0
       this.getTransformCheckerCurTargetItem.errors!.values!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
@@ -2998,13 +3018,33 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkCheckerDisallowValuesColumns(val: string) {
       this.getSinkCheckerCurTargetItem.columns = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.columns)
+
+      const valLen = this.getStrToAryLen(val)
+      const compareValLen = this.getStrToAryLen(this.getSinkCheckerCurTargetItem.values as string)
+      
+      const errors = getValidator("RequiredField").validate(val)
+        ?.concat(getValidator("MultipleDataCol").validate(val))
+        ?.concat(getValidator("CompareValueLenIsSame").validate({
+          "val": valLen,
+          "compareVal": compareValLen
+        }))
+
       this.getSinkCheckerCurTargetItem.errors!.columns!.isError = errors.length > 0
       this.getSinkCheckerCurTargetItem.errors!.columns!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkCheckerDisallowValuesValues(val: string) {
       this.getSinkCheckerCurTargetItem.values = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.values)
+
+      const valLen = this.getStrToAryLen(val)
+      const compareValLen = this.getStrToAryLen(this.getSinkCheckerCurTargetItem.columns as string)
+      
+      const errors = getValidator("RequiredField").validate(val)
+        ?.concat(getValidator("MultipleDataCol").validate(val))
+        ?.concat(getValidator("CompareValueLenIsSame").validate({
+          "val": valLen,
+          "compareVal": compareValLen
+        }))
+
       this.getSinkCheckerCurTargetItem.errors!.values!.isError = errors.length > 0
       this.getSinkCheckerCurTargetItem.errors!.values!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
@@ -3493,17 +3533,21 @@ export const useMoleStore = defineStore('mole', {
       for (const [key, val] of Object.entries(target.errors as object)) {
         val.isError = false
 
-        /** 處理uploadItem種類為HiveJDBC時，authentication mode屬性的isError狀態 **/
-        if (key === "authentication") {
-          for (const value of Object.values(this.sourceView.hiveJdbc.errors.authentication)) {
-            for (const v of Object.values(value)) {
-              v.isError = false
+        if (targetType === "HIVEJDBC") {
+          /** 處理HiveJDBC的authentication下被選中mode中屬性的isError狀態 **/
+          if (key === "authentication") {
+            for (const [authType, value] of Object.entries(val as object)) {
+              const { mode } = uploadItem.authentication as any
+  
+              if (mode === authType) {
+                for (const ev of Object.values(value as object)) {
+                  ev.isError = false
+                }
+              }
             }
           }
-        }
 
-        /** 處理HiveJDBC的partitionBy下屬性columnName的isError狀態 **/
-        if (targetType === "HIVEJDBC") {
+          /** 處理HiveJDBC的partitionBy下屬性columnName的isError狀態 **/
           if (key === "partitionBy") {
             target.errors.partitionBy.columnName.isError = false
           }
@@ -3844,7 +3888,7 @@ export const useMoleStore = defineStore('mole', {
             if (val === "String Verifier") this.setCheckerCompareDropdownIndex(item, stringVerifierDropdownIndex)
 
             /** 處理upload checker type Allow Values裡的字串(columns、values) **/  
-            if (val === "Allow Values") {
+            if (val === "Allow Values" || val === "Disallow Values") {
               item.columns = item.columns.join()
               item.values = item.values.join()
             }
@@ -3921,7 +3965,7 @@ export const useMoleStore = defineStore('mole', {
             if (val === "String Verifier") this.setCheckerCompareDropdownIndex(item, stringVerifierDropdownIndex)
 
             /** 處理upload checker type Allow Values裡的字串(columns、values) **/  
-            if (val === "Allow Values") {
+            if (val === "Allow Values" || val === "Disallow Values") {
               item.columns = item.columns.join()
               item.values = item.values.join()
             }
@@ -4461,7 +4505,7 @@ export const useMoleStore = defineStore('mole', {
           if (hasExcludeKey(key)) delete item[key]
           if (key === "kind") {
             /** 處理checker type Allow Values的下屬性的API格式 **/
-            if (val === "Allow Values") {
+            if (val === "Allow Values" || val === "Disallow Values") {
               item.columns = item.columns.split(",")
               item.values = item.values.split(",")
             }
@@ -4481,11 +4525,11 @@ export const useMoleStore = defineStore('mole', {
       const hasExcludeKey = (val: string) => excludeKey.includes(val)
       const copyResult = JSON.parse(JSON.stringify(this.sinkCheckerView.itemManager.items))
       copyResult.forEach((item: { [key in keyof CheckerItems as string]: any }) => {
-        for (const [key, val] of Object.entries(item as object)) {
+        for (const [key, val] of Object.entries(item as object)) {    
           if (hasExcludeKey(key)) delete item[key]
           if (key === "kind") {
             /** 處理checker type Allow Values的下屬性的API格式 **/
-            if (val === "Allow Values") {
+            if (val === "Allow Values" || val === "Disallow Values") {
               item.columns = item.columns.split(",")
               item.values = item.values.split(",")
             }
