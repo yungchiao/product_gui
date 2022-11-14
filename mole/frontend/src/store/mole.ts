@@ -2109,21 +2109,30 @@ export const useMoleStore = defineStore('mole', {
     },
     setHiveJdbcAuthenticationUsername(val: string) {
       this.sourceView.hiveJdbc.authentication.simple.username = val
-      const errors = getValidator("RequiredField").validate(this.sourceView.hiveJdbc.authentication.simple.username)
-      this.sourceView.hiveJdbc.errors.authentication.simple.username.isError = errors.length > 0
-      this.sourceView.hiveJdbc.errors.authentication.simple.username.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+
+      if (this.sourceView.hiveJdbc.authenticationMode === "simple") {
+        const errors = getValidator("RequiredField").validate(this.sourceView.hiveJdbc.authentication.simple.username)
+        this.sourceView.hiveJdbc.errors.authentication.simple.username.isError = errors.length > 0
+        this.sourceView.hiveJdbc.errors.authentication.simple.username.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+      }
     },
     setHiveJdbcAuthenticationPassword(val: string) {
       this.sourceView.hiveJdbc.authentication.simple.password = val
-      const errors = getValidator("RequiredField").validate(this.sourceView.hiveJdbc.authentication.simple.password)
-      this.sourceView.hiveJdbc.errors.authentication.simple.password.isError = errors.length > 0
-      this.sourceView.hiveJdbc.errors.authentication.simple.password.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+
+      if (this.sourceView.hiveJdbc.authenticationMode === "simple") {
+        const errors = getValidator("RequiredField").validate(this.sourceView.hiveJdbc.authentication.simple.password)
+        this.sourceView.hiveJdbc.errors.authentication.simple.password.isError = errors.length > 0
+        this.sourceView.hiveJdbc.errors.authentication.simple.password.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+      }
     },
     setHiveJdbcAuthenticationPrincipal(val: string) {
       this.sourceView.hiveJdbc.authentication.kerberos.principal = val
-      const errors = getValidator("RequiredField").validate(this.sourceView.hiveJdbc.authentication.kerberos.principal)
-      this.sourceView.hiveJdbc.errors.authentication.kerberos.principal.isError = errors.length > 0
-      this.sourceView.hiveJdbc.errors.authentication.kerberos.principal.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+
+      if (this.sourceView.hiveJdbc.authenticationMode === "kerberos") {
+        const errors = getValidator("RequiredField").validate(this.sourceView.hiveJdbc.authentication.kerberos.principal)
+        this.sourceView.hiveJdbc.errors.authentication.kerberos.principal.isError = errors.length > 0
+        this.sourceView.hiveJdbc.errors.authentication.kerberos.principal.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+      }
     },
     setHiveJdbcQuery(val: string) {
       this.sourceView.hiveJdbc.query = val
@@ -3368,6 +3377,24 @@ export const useMoleStore = defineStore('mole', {
         throw e;
       }
     },
+    setSourceViewHiveJdbcAuthenticationErrorState() {
+      const { simple, kerberos } = this.sourceView.hiveJdbc.authentication
+      const { simple: simpleError, kerberos: kerberosError } = this.sourceView.hiveJdbc.errors.authentication
+
+      if (this.sourceView.hiveJdbc.authenticationMode === "simple") {
+        this.setHiveJdbcAuthenticationUsername(simple.username)
+        this.setHiveJdbcAuthenticationPassword(simple.password)
+      } else {
+        simpleError.username.isError = false
+        simpleError.password.isError = false
+      }
+
+      if (this.sourceView.hiveJdbc.authenticationMode === "kerberos") {
+        this.setHiveJdbcAuthenticationPrincipal(kerberos.principal)
+      } else {
+        kerberosError.principal.isError = false
+      }
+    },
     setSourceViewData() {
       this.setHdfsPath(this.sourceView.hdfs.path)
       this.setHiveQuery(this.sourceView.hive.query)
@@ -3386,7 +3413,6 @@ export const useMoleStore = defineStore('mole', {
       this.setHiveJdbcDatabase(this.sourceView.hiveJdbc.database)
       this.setHiveJdbcAuthenticationUsername(this.sourceView.hiveJdbc.authentication.simple.username)
       this.setHiveJdbcAuthenticationPassword(this.sourceView.hiveJdbc.authentication.simple.password)
-      this.setHiveJdbcAuthenticationPrincipal(this.sourceView.hiveJdbc.authentication.kerberos.principal)
       this.setHiveJdbcQuery(this.sourceView.hiveJdbc.query)
       this.setHiveJdbcColumnName(this.sourceView.hiveJdbc.partitionBy.columnName)
       this.setHiveJdbcPartitionNumber(this.sourceView.hiveJdbc.partitionBy.partitionNumber)
@@ -3432,15 +3458,11 @@ export const useMoleStore = defineStore('mole', {
       for (const [key, val] of Object.entries(target.errors as object)) {
         val.isError = false
 
-        /** 處理HiveJDBC的authentication下被選中mode中屬性的isError狀態 **/
+        /** 處理uploadItem種類為HiveJDBC時，authentication mode屬性的isError狀態 **/
         if (key === "authentication") {
-          for (const [authType, value] of Object.entries(val as object)) {
-            const { mode } = uploadItem.authentication as any
-
-            if (mode === authType) {
-              for (const ev of Object.values(value as object)) {
-                ev.isError = false
-              }
+          for (const value of Object.values(this.sourceView.hiveJdbc.errors.authentication)) {
+            for (const v of Object.values(value)) {
+              v.isError = false
             }
           }
         }
@@ -4443,10 +4465,19 @@ export const useMoleStore = defineStore('mole', {
       ) {
         if (val.isError) errorKeys.push(key)
         
-        /** 處理在Source Hive JDBC底下isPartitionEnabled切換時tab錯誤顯示 **/
+        /** 處理Source Hive JDBC底下isPartitionEnabled切換時tab錯誤顯示 **/
         if (this.sourceView.hiveJdbc.isPartitionEnabled && key === "partitionBy") {
           for (const v of Object.values(val as object)) {
             if (v.isError) errorKeys.push("partitionBy")
+          }
+        }
+
+        /** 處理Source Hive JDBC底下authenticationMode切換時tab錯誤顯示 **/
+        if (key === "authentication") {
+          for (const value of Object.values(val)) {
+            for (const v of Object.values(value as object)) {
+              if (v.isError) errorKeys.push("authentication")
+            }
           }
         }
       }
