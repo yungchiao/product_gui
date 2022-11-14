@@ -2247,14 +2247,8 @@ export const useMoleStore = defineStore('mole', {
     setFieldConverterFrom(val: string) {
       this.getTransformCurTargetItem.from = val
 
-      const getStrToAryLen = (val: string) => {
-        const strToStrAry = val.split(",")
-        const hasSpacePattern = /^[\s]*$/
-
-        return strToStrAry.filter(item => item.length > 0 && !hasSpacePattern.test(item)).length
-      }
-      const valLen = getStrToAryLen(val)
-      const compareValLen = getStrToAryLen(this.getTransformCurTargetItem.to as string)
+      const valLen = this.getStrToAryLen(val)
+      const compareValLen = this.getStrToAryLen(this.getTransformCurTargetItem.to as string)
 
       const errors = getValidator("RequiredField").validate(val)
         ?.concat(getValidator("MultipleDataCol").validate(val))
@@ -2264,19 +2258,13 @@ export const useMoleStore = defineStore('mole', {
         }))
 
       this.getTransformCurTargetItem.errors!.from!.isError = errors?.length > 0
-      this.getTransformCurTargetItem.errors!.from!.errorRes = errors?.map((v, i, _) => v?.errorRes).join(",")
+      this.getTransformCurTargetItem.errors!.from!.errorRes = errors?.map((v, i, _) => v?.errorRes).join(", ")
     },
     setFieldConverterTo(val: string) {
       this.getTransformCurTargetItem.to = val
 
-      const getStrToAryLen = (val: string) => {
-        const strToStrAry = val.split(",")
-        const hasSpacePattern = /^[\s]*$/
-
-        return strToStrAry.filter(item => item.length > 0 && !hasSpacePattern.test(item)).length
-      }
-      const valLen = getStrToAryLen(val)
-      const compareValLen = getStrToAryLen(this.getTransformCurTargetItem.from as string)
+      const valLen = this.getStrToAryLen(val)
+      const compareValLen = this.getStrToAryLen(this.getTransformCurTargetItem.from as string)
 
       const errors = getValidator("RequiredField").validate(val)
         ?.concat(getValidator("MultipleDataCol").validate(val))
@@ -2286,7 +2274,7 @@ export const useMoleStore = defineStore('mole', {
         }))
 
       this.getTransformCurTargetItem.errors!.to!.isError = errors?.length > 0
-      this.getTransformCurTargetItem.errors!.to!.errorRes = errors?.map((v, i, _) => v?.errorRes).join(",")
+      this.getTransformCurTargetItem.errors!.to!.errorRes = errors?.map((v, i, _) => v?.errorRes).join(", ")
     },
     setFilterFieldName(val: string) {
       this.getTransformCurTargetItem.fieldName = val
@@ -2796,6 +2784,13 @@ export const useMoleStore = defineStore('mole', {
       this.setIsOpenAlertPopup(false)
       this.setSinkCheckerCurActiveProgramItemIdx(-1)
     },
+    /** 用來取得需要比較內容長度的欄位，經過條件切割(split: ",")後的內容長度 **/
+    getStrToAryLen(val: string) {
+      const strToStrAry = val.split(",")
+      const hasSpacePattern = /^[\s]*$/
+
+      return strToStrAry.filter(item => item.length > 0 && !hasSpacePattern.test(item)).length
+    },
     setTransformCheckerIoCountValue(val: string) {
       this.getTransformCheckerCurTargetItem.value = val
       const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.value)
@@ -2830,15 +2825,35 @@ export const useMoleStore = defineStore('mole', {
     },
     setTransformCheckerAllowValuesColumns(val: string) {
       this.getTransformCheckerCurTargetItem.columns = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.columns)
+
+      const valLen = this.getStrToAryLen(val)
+      const compareValLen = this.getStrToAryLen(this.getTransformCheckerCurTargetItem.values as string)
+
+      const errors = getValidator("RequiredField").validate(val)
+        ?.concat(getValidator("MultipleDataCol").validate(val))
+        ?.concat(getValidator("CompareValueLenIsSame").validate({
+          "val": valLen,
+          "compareVal": compareValLen
+        }))
+
       this.getTransformCheckerCurTargetItem.errors!.columns!.isError = errors.length > 0
-      this.getTransformCheckerCurTargetItem.errors!.columns!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
+      this.getTransformCheckerCurTargetItem.errors!.columns!.errorRes = errors.map((v, i, _) => v.errorRes).join(", ")
     },
     setTransformCheckerAllowValuesValues(val: string) {
       this.getTransformCheckerCurTargetItem.values = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.values)
+
+      const valLen = this.getStrToAryLen(val)
+      const compareValLen = this.getStrToAryLen(this.getTransformCheckerCurTargetItem.columns as string)
+
+      const errors = getValidator("RequiredField").validate(val)
+        ?.concat(getValidator("MultipleDataCol").validate(val))
+        ?.concat(getValidator("CompareValueLenIsSame").validate({
+          "val": valLen,
+          "compareVal": compareValLen
+        }))
+
       this.getTransformCheckerCurTargetItem.errors!.values!.isError = errors.length > 0
-      this.getTransformCheckerCurTargetItem.errors!.values!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
+      this.getTransformCheckerCurTargetItem.errors!.values!.errorRes = errors.map((v, i, _) => v.errorRes).join(", ")
     },
     setTransformCheckerDisallowValuesColumns(val: string) {
       this.getTransformCheckerCurTargetItem.columns = val
@@ -2951,15 +2966,35 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkCheckerAllowValuesColumns(val: string) {
       this.getSinkCheckerCurTargetItem.columns = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.columns)
+
+      const valLen = this.getStrToAryLen(val)
+      const compareValLen = this.getStrToAryLen(this.getSinkCheckerCurTargetItem.values as string)
+
+      const errors = getValidator("RequiredField").validate(val)
+        ?.concat(getValidator("MultipleDataCol").validate(val))
+        ?.concat(getValidator("CompareValueLenIsSame").validate({
+          "val": valLen,
+          "compareVal": compareValLen
+        }))
+
       this.getSinkCheckerCurTargetItem.errors!.columns!.isError = errors.length > 0
-      this.getSinkCheckerCurTargetItem.errors!.columns!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
+      this.getSinkCheckerCurTargetItem.errors!.columns!.errorRes = errors.map((v, i, _) => v.errorRes).join(", ")
     },
     setSinkCheckerAllowValuesValues(val: string) {
       this.getSinkCheckerCurTargetItem.values = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.values)
+
+      const valLen = this.getStrToAryLen(val)
+      const compareValLen = this.getStrToAryLen(this.getSinkCheckerCurTargetItem.columns as string)
+
+      const errors = getValidator("RequiredField").validate(val)
+        ?.concat(getValidator("MultipleDataCol").validate(val))
+        ?.concat(getValidator("CompareValueLenIsSame").validate({
+          "val": valLen,
+          "compareVal": compareValLen
+        }))
+
       this.getSinkCheckerCurTargetItem.errors!.values!.isError = errors.length > 0
-      this.getSinkCheckerCurTargetItem.errors!.values!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
+      this.getSinkCheckerCurTargetItem.errors!.values!.errorRes = errors.map((v, i, _) => v.errorRes).join(", ")
     },
     setSinkCheckerDisallowValuesColumns(val: string) {
       this.getSinkCheckerCurTargetItem.columns = val
@@ -3808,6 +3843,12 @@ export const useMoleStore = defineStore('mole', {
             if (val === "Time Verifier") this.setCheckerCompareDropdownIndex(item, commonCompareDropdownIndex)
             if (val === "String Verifier") this.setCheckerCompareDropdownIndex(item, stringVerifierDropdownIndex)
 
+            /** 處理upload checker type Allow Values裡的字串(columns、values) **/  
+            if (val === "Allow Values") {
+              item.columns = item.columns.join()
+              item.values = item.values.join()
+            }
+
             delete Object.assign(item, { "kind": val })[key]
           }
 
@@ -3878,6 +3919,12 @@ export const useMoleStore = defineStore('mole', {
             if (val === "Value Verifier") this.setCheckerCompareDropdownIndex(item, commonCompareDropdownIndex)
             if (val === "Time Verifier") this.setCheckerCompareDropdownIndex(item, commonCompareDropdownIndex)
             if (val === "String Verifier") this.setCheckerCompareDropdownIndex(item, stringVerifierDropdownIndex)
+
+            /** 處理upload checker type Allow Values裡的字串(columns、values) **/  
+            if (val === "Allow Values") {
+              item.columns = item.columns.join()
+              item.values = item.values.join()
+            }
 
             delete Object.assign(item, { "kind": val })[key]
           }
@@ -4410,9 +4457,16 @@ export const useMoleStore = defineStore('mole', {
       const hasExcludeKey = (val: string) => excludeKey.includes(val)
       const copyResult = JSON.parse(JSON.stringify(this.transformCheckerView.itemManager.items))
       copyResult.forEach((item: { [key in keyof CheckerItems as string]: any }) => {
-        for (const key of Object.keys(item)) {
+        for (const [key, val] of Object.entries(item as object)) {
           if (hasExcludeKey(key)) delete item[key]
-          if (key === "kind") delete Object.assign(item, { "type": item[key] })[key]
+          if (key === "kind") {
+            /** 處理checker type Allow Values的下屬性的API格式 **/
+            if (val === "Allow Values") {
+              item.columns = item.columns.split(",")
+              item.values = item.values.split(",")
+            }
+            delete Object.assign(item, { "type": item[key] })[key]
+          }
         }
       })
 
@@ -4427,9 +4481,16 @@ export const useMoleStore = defineStore('mole', {
       const hasExcludeKey = (val: string) => excludeKey.includes(val)
       const copyResult = JSON.parse(JSON.stringify(this.sinkCheckerView.itemManager.items))
       copyResult.forEach((item: { [key in keyof CheckerItems as string]: any }) => {
-        for (const key of Object.keys(item)) {
+        for (const [key, val] of Object.entries(item as object)) {
           if (hasExcludeKey(key)) delete item[key]
-          if (key === "kind") delete Object.assign(item, { "type": item[key] })[key]
+          if (key === "kind") {
+            /** 處理checker type Allow Values的下屬性的API格式 **/
+            if (val === "Allow Values") {
+              item.columns = item.columns.split(",")
+              item.values = item.values.split(",")
+            }
+            delete Object.assign(item, { "type": item[key] })[key]
+          }
         }
       })
 
