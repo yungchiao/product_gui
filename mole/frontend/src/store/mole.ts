@@ -4377,23 +4377,18 @@ export const useMoleStore = defineStore('mole', {
             delete item[key]
           }
 
-          /** 處理Sink Hive type下為空值則不放入API中的屬性 **/
-          if (item.type === "HIVE") {
-            const isEmpty = String(val).length === 0 || val === null
-            
-            if (key === "partitionSize") {
+          /** 如果為空值則不放入API中 **/
+          const isEmpty = (val: string) => val.length === 0 || val === null
+
+          if (isEmpty(val)) {
+            delete item[key]
+
+            /** 處理Hive type底下的必為數字的欄位(partitionSize) **/
+            if (item.type === "HIVE" && key === "partitionSize") {
               const resultVal = Number.parseInt(val)
-              if (isEmpty && isNaN(resultVal)) {
+              if (isNaN(resultVal)) {
                 delete item[key]
               }
-            }
-
-            if (key === "partitionBy" && isEmpty) {
-              delete item[key]
-            }
-
-            if (key === "externalTablePath" && isEmpty) {
-              delete item[key]
             }
           }
         }
