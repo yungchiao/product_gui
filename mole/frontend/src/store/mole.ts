@@ -437,7 +437,7 @@ export type SinkTeradata = WithVaildationErrors<{
   operation: string,
   database: string,
   table: string,
-  userName: string,
+  user: string,
   password: string,
   keepSchema: boolean
   operatorListActiveIndex: number
@@ -1653,7 +1653,7 @@ export const useMoleStore = defineStore('mole', {
           operatorListActiveIndex: 0,
           database: "",
           table: "",
-          userName: "",
+          user: "",
           password: "",
           keepSchema: true,
           errors: {
@@ -1673,7 +1673,7 @@ export const useMoleStore = defineStore('mole', {
               isError: false,
               errorRes: ""
             },
-            userName: {
+            user: {
               isError: false,
               errorRes: ""
             },
@@ -2641,11 +2641,11 @@ export const useMoleStore = defineStore('mole', {
       this.getSinkCurTargetItem.errors!.table!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.table!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
-    setSinkTeradataUserName(val: string) {
-      this.getSinkCurTargetItem.userName = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.userName)
-      this.getSinkCurTargetItem.errors!.userName!.isError = errors.length > 0
-      this.getSinkCurTargetItem.errors!.userName!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
+    setSinkTeradataUser(val: string) {
+      this.getSinkCurTargetItem.user = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.user)
+      this.getSinkCurTargetItem.errors!.user!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.user!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkTeradataPassword(val: string) {
       this.getSinkCurTargetItem.password = val
@@ -3311,7 +3311,7 @@ export const useMoleStore = defineStore('mole', {
           setUri: this.setSinkTeradataUri,
           setDatabase: this.setSinkTeradataDatabaseName,
           setTable: this.setSinkTeradataTable,
-          setUserName: this.setSinkTeradataUserName,
+          setUser: this.setSinkTeradataUser,
           setPassword: this.setSinkTeradataPassword
         }
       }
