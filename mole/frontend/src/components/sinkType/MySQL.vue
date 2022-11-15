@@ -74,10 +74,10 @@
           class="w-full"
           :placeholder="userNamePlaceholder"
           :isEnabled="isUserNameEnabled"
-          :defVal="userName"
-          :isError="errors.userName?.isError"
-          :errorMessage="errors.userName?.errorRes"
-          @changed="mole.setSinkMySqlUserName"
+          :defVal="user"
+          :isError="errors.user?.isError"
+          :errorMessage="errors.user?.errorRes"
+          @changed="mole.setSinkMySqlUser"
         />
       </div>
 
@@ -119,7 +119,7 @@ const {
   uri,
   database,
   table,
-  userName,
+  user,
   password,
   errors,
   operatorListActiveIndex
