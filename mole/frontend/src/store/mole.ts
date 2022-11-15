@@ -4450,6 +4450,9 @@ export const useMoleStore = defineStore('mole', {
 
       return settingsResult
     },
+    hasEmpty(): Function {
+      return (val: string) => val.length === 0 || val === null 
+    },
     getTransformResult(): Array<TransformItems> {
       const excludeKey = [
         "id", "name", "errors", "kind",
@@ -4461,7 +4464,6 @@ export const useMoleStore = defineStore('mole', {
 
       const hasExcludeKey = (val: string) => excludeKey.includes(val)
       const copyResult = JSON.parse(JSON.stringify(this.transformView.itemManager.items))
-      const isEmpty = (val: string) => val.length === 0 || val === null
       // console.debug(copyResult);
       copyResult.forEach((item: { [key in keyof TransformItems as string]: any } ) => {
         /** 集中Expression Transformer中colExprs所需要的data **/
@@ -4473,7 +4475,8 @@ export const useMoleStore = defineStore('mole', {
         }
 
         for (const [key, val] of Object.entries(item as object)) {
-          if (hasExcludeKey(key) || isEmpty(val)) {
+          /** 如果包含有不需要的key name或是keyValue的值是空值則不納入API中 **/
+          if (hasExcludeKey(key) || this.hasEmpty(val)) {
             delete item[key]
           }
         }
@@ -4490,19 +4493,16 @@ export const useMoleStore = defineStore('mole', {
 
       const hasExcludeKey = (val: string) => excludeKey.includes(val)
       const copyResult = JSON.parse(JSON.stringify(this.sinkView.itemManager.items))
+
       copyResult.forEach((item: { [key in keyof SinkItems as string]: any }) => {
         for (const [key, val] of Object.entries(item as object)) {
-          if (hasExcludeKey(key)) {
+          /** 如果包含有不需要的key name或是keyValue的值是空值則不納入API中 **/
+          if (hasExcludeKey(key) || this.hasEmpty(val)) {
             delete item[key]
           }
 
-          /** 如果為空值則不放入API中 **/
-          const isEmpty = (val: string) => val.length === 0 || val === null
-
-          if (isEmpty(val)) {
-            delete item[key]
-
-            /** 處理Hive type底下的必為數字的欄位(partitionSize) **/
+          if (this.hasEmpty(val)) {
+            /** 處理Hive type底下的必為數字的欄位(partitionSize)如果為空值 **/
             if (item.type === "HIVE" && key === "partitionSize") {
               const resultVal = Number.parseInt(val)
               if (isNaN(resultVal)) {
@@ -4523,9 +4523,14 @@ export const useMoleStore = defineStore('mole', {
 
       const hasExcludeKey = (val: string) => excludeKey.includes(val)
       const copyResult = JSON.parse(JSON.stringify(this.transformCheckerView.itemManager.items))
+
       copyResult.forEach((item: { [key in keyof CheckerItems as string]: any }) => {
         for (const [key, val] of Object.entries(item as object)) {
-          if (hasExcludeKey(key)) delete item[key]
+          /** 如果包含有不需要的key name或是keyValue的值是空值則不納入API中 **/
+          if (hasExcludeKey(key) || this.hasEmpty(val)) {
+            delete item[key]
+          }
+
           if (key === "kind") {
             /** 處理checker type Allow Values的下屬性的API格式 **/
             if (val === "Allow Values" || val === "Disallow Values") {
@@ -4552,9 +4557,14 @@ export const useMoleStore = defineStore('mole', {
 
       const hasExcludeKey = (val: string) => excludeKey.includes(val)
       const copyResult = JSON.parse(JSON.stringify(this.sinkCheckerView.itemManager.items))
+
       copyResult.forEach((item: { [key in keyof CheckerItems as string]: any }) => {
-        for (const [key, val] of Object.entries(item as object)) {    
-          if (hasExcludeKey(key)) delete item[key]
+        for (const [key, val] of Object.entries(item as object)) {
+          /** 如果包含有不需要的key name或是keyValue的值是空值則不納入API中 **/
+          if (hasExcludeKey(key) || this.hasEmpty(val)) {
+            delete item[key]
+          }
+
           if (key === "kind") {
             /** 處理checker type Allow Values的下屬性的API格式 **/
             if (val === "Allow Values" || val === "Disallow Values") {
