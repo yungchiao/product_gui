@@ -18,7 +18,7 @@
         <div class="flex justify-between items-start">
           <div>
             <p class="text-lg font-medium text-product-900 mb-1">您的 ETL 流程</p>
-            <p class="text-sm font-normal text-product-500">ETL Details</p>
+            <p class="text-sm font-normal text-product-500">以下列出整個流程的細節程序與設定值</p>
           </div>
           <button
             class="
@@ -227,8 +227,10 @@
         </div>
 
         <div class="flex">
-          <p class="text-sm text-product-500 w-1/3">Note</p>
-          <p class="text-sm text-product-900">這個區塊說明: 如何使用 Mole 和 DSL 檔案</p>
+          <p class="text-sm text-product-500 w-1/3">更多 Mole 設定檔使用方法</p>
+          <p class="text-sm text-product-500 w-1/3"><a class="underline decoration-double text-product-700" 
+            target="_blank"
+            href="http://docs.mole.cfhlab.studio/mole_docs/Get_Started/Usage/mole-submit.html">參考 Mole 官方文件，了解更多使用方法</a></p>
         </div>
 
       </div>

@@ -2,7 +2,7 @@
 <div>
   <div>
     <p class="text-lg font-medium text-product-900">連線資訊</p>
-    <p class="text-sm font-normal text-product-500">Database connection details</p>
+    <p class="text-sm font-normal text-product-500">輸入 MongoDB 的資料路徑</p>
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 

@@ -5,7 +5,7 @@
     <div class="grid grid-cols-1 gap-4 items-start lg:grid-cols-2 lg:gap-8">
       <div class="grid grid-cols-1 gap-4 lg:col-span-1">
         <div class="mb-20">
-          <p class="mb-1 text-sm font-medium text-product-700">新專案名稱</p>
+          <p class="mb-1 text-sm font-medium text-product-700">專案名稱</p>
           <TextInput
             class="w-full"
             :config="projectNameConfig"

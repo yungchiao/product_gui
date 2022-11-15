@@ -70,8 +70,8 @@
         </div>
         <div v-else class="flex flex-col items-center justify-center">
           <div>
-            <p class="text-lg font-medium text-product-900 mb-2">您目前沒有選擇任何的Postwork...</p>
-            <p class="text-sm font-normal text-product-500">(more details)</p>
+            <p class="text-lg font-medium text-product-900 mb-2">您目前沒有選擇任何的 Postwork...</p>
+            <p class="text-sm font-normal text-product-500">請用左側列表的「新增」按鈕選擇程序</p>
           </div>
         </div>
       </div>
