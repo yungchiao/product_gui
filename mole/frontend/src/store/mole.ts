@@ -520,7 +520,7 @@ export type CheckerDisallowValues = WithVaildationErrors<{
 }> & Item
 
 export type CheckerIOCount = WithVaildationErrors<{
-  value: string,
+  number: string,
   compare: string,
   compareListActiveIndex: number
 }> & Item
@@ -1705,11 +1705,11 @@ export const useMoleStore = defineStore('mole', {
           id: "",
           kind: "",
           name: "",
-          value: "",
+          number: "",
           compare: "",
           compareListActiveIndex: 0,
           errors: {
-            value: {
+            number: {
               isError: false,
               errorRes: ""
             },
@@ -2791,11 +2791,11 @@ export const useMoleStore = defineStore('mole', {
 
       return strToStrAry.filter(item => item.length > 0 && !hasSpacePattern.test(item)).length
     },
-    setTransformCheckerIoCountValue(val: string) {
-      this.getTransformCheckerCurTargetItem.value = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.value)
-      this.getTransformCheckerCurTargetItem.errors!.value!.isError = errors.length > 0
-      this.getTransformCheckerCurTargetItem.errors!.value!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
+    setTransformCheckerIoCountNumber(val: string) {
+      this.getTransformCheckerCurTargetItem.number = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.number)
+      this.getTransformCheckerCurTargetItem.errors!.number!.isError = errors.length > 0
+      this.getTransformCheckerCurTargetItem.errors!.number!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setTransformCheckerIoCountCompare(val: { name: string, index: number }) {
       this.setTransformCheckerIoCountCompareListActiveIndex(val.index)
@@ -2952,11 +2952,11 @@ export const useMoleStore = defineStore('mole', {
     setTransformCheckerStringVerifierEnableRegularExpression(val: boolean) {
       this.getTransformCheckerCurTargetItem.enableRegularExpression = val
     },
-    setSinkCheckerIoCountValue(val: string) {
-      this.getSinkCheckerCurTargetItem.value = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.value)
-      this.getSinkCheckerCurTargetItem.errors!.value!.isError = errors.length > 0
-      this.getSinkCheckerCurTargetItem.errors!.value!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
+    setSinkCheckerIoCountNumber(val: string) {
+      this.getSinkCheckerCurTargetItem.number = val
+      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.number)
+      this.getSinkCheckerCurTargetItem.errors!.number!.isError = errors.length > 0
+      this.getSinkCheckerCurTargetItem.errors!.number!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkCheckerIoCountCompare(val: { name: string, index: number }) {
       this.setSinkCheckerIoCountCompareListActiveIndex(val.index)
@@ -3151,7 +3151,7 @@ export const useMoleStore = defineStore('mole', {
     setTransformCheckerErrors(target: CheckerItems) {
       const validateMap = {
         "IOCount": {
-          setValue: this.setTransformCheckerIoCountValue
+          setNumber: this.setTransformCheckerIoCountNumber
         },
         "Value Verifier": {
           setColumn: this.setTransformCheckerValueVerifierColumn,
@@ -3188,7 +3188,7 @@ export const useMoleStore = defineStore('mole', {
     setSinkCheckerErrors(target: CheckerItems) {
       const validateMap = {
         "IOCount": {
-          setValue: this.setSinkCheckerIoCountValue
+          setNumber: this.setSinkCheckerIoCountNumber
         },
         "Value Verifier": {
           setColumn: this.setSinkCheckerValueVerifierColumn,
