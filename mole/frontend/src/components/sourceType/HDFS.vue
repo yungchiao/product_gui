@@ -2,7 +2,7 @@
 <div>
   <div>
     <p class="text-lg font-medium text-product-900">HDFS 連線資訊</p>
-    <p class="text-sm font-normal text-product-500">從 HDFS 存取檔案並將其轉換乘 DataFrame，支援檔案格式： CSV/JSON/PARQUET/ORC/TEXT</p>
+    <p class="text-sm font-normal text-product-500">從 HDFS 存取檔案並將其轉換成 DataFrame，支援檔案格式： CSV/JSON/PARQUET/ORC/TEXT</p>
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 

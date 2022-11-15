@@ -823,51 +823,53 @@ export const useMoleStore = defineStore('mole', {
         {
           name: "HDFS",
           introduction: {
-            name: "HDFS 資料庫",
-            des1: "說明",
-            des2: "說明"
+            name: "Mole 運行環境裡的 HDFS 資料",
+            des1: "支援各種檔案形式",
+            des2: "可自訂 Schema "
           }
         },
         {
           name: "Hive",
           introduction: {
-            name: "Hive 資料庫",
-            des1: "說明",
-            des2: "說明"
+            name: "Mole 運行環境裡的 Hive 資料庫",
+            des1: "輸入 Hive SQL 查詢所需資料",
+            des2: " "
+          }
+        },
+        {
+          name: "Hive JDBC Source",
+          introduction: {
+            name: "各種支援 JDBC 之關聯式資料庫",
+            des1: "Cathay Zoo 專用",
+            des2: "支援兩種認證方式"
+          }
+        },
+        {
+          name: "SFTP",
+          introduction: {
+            name: "使用 Secure FTP 作為資料來源",
+            des1: "Cathay Zoo 專用",
+            des2: "可用於 CD 傳檔的資料程序"
+          }
+        },
+        {
+          name: "JDBC",
+          introduction: {
+            name: "一般支援 JDBC 之關聯式資料庫",
+            des1: "使用 JDBC library 抽取關聯式資料庫內容",
+            des2: "常見資料都適用"
           }
         },
         {
           name: "MongoDB",
           introduction: {
             name: "MongoDB 資料庫",
-            des1: "說明",
-            des2: "說明"
+            des1: "抽取 NoSQL 資料",
+            des2: ""
           }
         },
-        {
-          name: "JDBC",
-          introduction: {
-            name: "JDBC 之支援資料庫",
-            des1: "說明",
-            des2: "說明"
-          }
-        },
-        {
-          name: "SFTP",
-          introduction: {
-            name: "SFTP",
-            des1: "說明",
-            des2: "說明"
-          }
-        },
-        {
-          name: "Hive JDBC Source",
-          introduction: {
-            name: "JDBC 之支援資料庫",
-            des1: "Cathay Zoo 專用",
-            des2: "支援兩種認證方式"
-          }
-        }
+
+        
       ],
       sourceListActiveIndex: 0,
       "hdfs": {
