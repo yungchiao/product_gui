@@ -113,7 +113,7 @@
         </div>
         <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-        <!-- Settings Result View(SinkChecker / Sink / TransformChecker / Transform / Postwork) -->
+        <!-- Settings Result View(SinkChecker / Sink / TransformChecker / Transform) -->
         <template v-for="(items, type) in (mole.getExportViewSettingsResult as any)">
           <div v-if="String(type) === 'Sink' && items.length === 0">
             <div class="flex">
@@ -213,6 +213,18 @@
             <div class="h-0.5 w-full my-5 bg-grey-200"></div>
           </div>
         </template>
+
+        <!-- postwork view -->
+        <div v-for="item in mole.getPostworkCurProgramList">
+          <div class="flex text-sm">
+            <div class="flex w-1/3 text-emerald-600">
+              <CheckIcon class="w-6 h-5" />
+              <p>Postwork{{ item.id }}</p>
+            </div>
+            <div class="w-2/3">(無設定值)</div>
+          </div>
+          <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+        </div>
 
         <div class="flex">
           <p class="text-sm text-product-500 w-1/3">Note</p>
