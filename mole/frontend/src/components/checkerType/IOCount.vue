@@ -7,14 +7,14 @@
 
   <div class="flex flex-col items-start mb-4">
     <p class="text-sm font-medium text-product-700 w-1/3 mb-1">
-      <span class="text-red-600 mr-1">(必填)</span>Value</p>
+      <span class="text-red-600 mr-1">(必填)</span>Number</p>
     <TextInput
       :placeholder="valuePlaceholder"
       :isEnabled="isValueEnabled"
-      :defVal="value"
-      :isError="errors.value?.isError"
-      :errorMessage="errors.value?.errorRes"
-      @changed="setValue"
+      :defVal="number"
+      :isError="errors.number?.isError"
+      :errorMessage="errors.number?.errorRes"
+      @changed="setNumber"
     />
   </div>
 
@@ -50,8 +50,8 @@ const props = defineProps({
   }
 })
 
-const { value, errors, compareListActiveIndex } = toRefs(props.data)
-const { setValue, setCompare } = props.actions
+const { number, errors, compareListActiveIndex } = toRefs(props.data)
+const { setNumber, setCompare } = props.actions
 
 const valuePlaceholder = ref<string>("")
 const isValueEnabled = ref<boolean>(true)

@@ -113,7 +113,7 @@ const checkerActionsMap = {
     setValues: mole.setSinkCheckerDisallowValuesValues
   },
   "IOCount": {
-    setValue: mole.setSinkCheckerIoCountValue,
+    setNumber: mole.setSinkCheckerIoCountNumber,
     setCompare: mole.setSinkCheckerIoCountCompare
   },
   "StringVerifier": {
