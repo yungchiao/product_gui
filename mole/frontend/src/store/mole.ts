@@ -604,12 +604,13 @@ type SinkCheckerView = {
   errors: { checkerName: ErrorDetail }
 }
 
-type PostworkItems = Required<Item> & Partial<PostworkLogPrinter>
+type PostworkItems = Required<Item>
 
-export type PostworkLogPrinter = WithVaildationErrors<{}> & Item
+export type PostworkLogPrinter = {} & Item
 
 type PostworkProgramType = {
-  name: "Log Printer"
+  name: "Log Printer",
+  actionId: "LOGPRINTER_POSTWORK_Plugin"
 }
 
 type PostworkTypeMap = {
@@ -1912,14 +1913,13 @@ export const useMoleStore = defineStore('mole', {
       curActiveProgramItemIdx: 0,
       itemManager: new ItemManager([]),
       postworkProgramTypes: [
-        { name: "Log Printer" }
+        { name: "Log Printer", actionId: "LOGPRINTER_POSTWORK_Plugin" }
       ],
       postworkObjectDefaults: {
         "Log Printer": {
           id: "",
           kind: "",
-          name: "",
-          errors: {}
+          name: ""
         }
       },
       errors: {
@@ -4025,31 +4025,15 @@ export const useMoleStore = defineStore('mole', {
       })
     },
     setUploadPostworkData(items: Array<PostworkItems>) {
-      if (items.length === 0) return items
+      if (items.length === 0)
+        return items
 
       let logPrinterItemCount = 0
 
       items.forEach((item: any) => {
-        const errors: any = {} as ErrorDetail
-        Object.assign(item, { "errors": errors })
-
-        if (item.type === "Log Printer") {
-          logPrinterItemCount += 1
-          this.setUploadItemCount(item, logPrinterItemCount)
-        }
-
-        for (const [key, val] of Object.entries(item as PostworkItems)) {
-          if (key === "type") {
-            delete Object.assign(item, { "kind": String(val).split(" ").join("") })[key]
-          }
-
-          if (key !== "type") {
-            errors[key as string] = {
-              isError: false,
-              errorRes: ""
-            }
-          }
-        }
+        item.kind = this.postworkView.postworkProgramTypes.find(type => type.actionId === item.type)?.name
+        logPrinterItemCount += 1
+        this.setUploadItemCount(item, logPrinterItemCount)
 
         this.postworkView.itemManager.addItemAt(item)
         // console.log("postworkView items", this.postworkView.itemManager.items)
@@ -4382,8 +4366,7 @@ export const useMoleStore = defineStore('mole', {
         "TransformChecker": this.getTransformCheckerCurProgramList,
         "Transform": this.getTransformCurProgramList,
         "SinkChecker": this.getSinkCheckerCurProgramList,
-        "Sink": this.getSinkCurProgramList,
-        "Postwork": this.getPostworkCurProgramList
+        "Sink": this.getSinkCurProgramList
       }))
 
       const settingsExcludeKeys = (val: string) => [
@@ -4583,8 +4566,15 @@ export const useMoleStore = defineStore('mole', {
 
       return copyResult
     },
-    getPostworkResult(): Array<PostworkItems> {
-      return this.postworkView.itemManager.items as Array<PostworkItems>
+    getPostworkResult(): Array<{ "type": string }> {
+      let copyResult = JSON.parse(JSON.stringify(this.postworkView.itemManager.items))
+
+      copyResult = copyResult.map((item: any) => {
+        const target = this.postworkView.postworkProgramTypes.find(type => type.name === item.kind)
+        return { "type": target?.actionId }
+      })
+
+      return copyResult
     },
     // pass checking
     canGenerate(): boolean {
