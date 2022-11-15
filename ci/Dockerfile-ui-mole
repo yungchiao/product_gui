@@ -14,6 +14,9 @@ RUN python3 -m build
 # # --- Build the frontend ---
 FROM node:18-buster-slim as frontend
 
+# 注入版本文字, 必須由外部的傳入, e.g docker build --build-arg VITE_VERSION_STRING=${TAG}
+ARG VITE_VERSION_STRING=unknown
+
 WORKDIR /src
 COPY ./common/frontend/ ./common/frontend
 COPY ./mole/frontend/ ./mole/frontend
