@@ -262,9 +262,15 @@ class CommonNumberValidator implements Validator {
 class CommonNumberRangeValidator implements Validator {
   private _range: NumberRange;
   private _isAcceptEmpty: boolean;
-  constructor(args: { range: NumberRange, isAcceptEmpty?: boolean }) {
-    this._range = args.range;
-    this._isAcceptEmpty = args.isAcceptEmpty || false;
+  constructor(args: { range: NumberRange, isAcceptEmpty?: boolean } | NumberRange) {
+    // tumblebug 專案只用到 NumberRange 作為參數; 因此加入 type guard.
+    if( "range" in args ){
+      this._range = args.range;
+      this._isAcceptEmpty = args.isAcceptEmpty || false;
+    }else{
+      this._range = args;
+      this._isAcceptEmpty = false;
+    }
   }
 
   public validate(val: number): Array<ErrorDetail> {
@@ -455,7 +461,7 @@ const getValidator = (name: string, args: any = null): Validator => {
     case "CpuCoreNumber":
     case "NumExecutors":
     case "NumberRange":
-      return new CommonNumberRangeValidator(args as { range: NumberRange, isAcceptEmpty: boolean });
+      return new CommonNumberRangeValidator(args as { range: NumberRange, isAcceptEmpty?: boolean });
     case "SparkRamDriver":
     case "SparkRamExecutor":
       return new SparkRamDriverValidator()
