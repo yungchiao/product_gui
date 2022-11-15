@@ -203,7 +203,7 @@
                     <!-- others keyName view -->
                     <div class="flex" v-else>
                       <p v-if="isError(item.errorKeys, String(name))">(必填)</p>
-                      <p>{{ handleExportString(String(name)) }}: {{ value }}</p>
+                      <p>{{ handleExportString(String(name)) === "User" ? "UserName" : handleExportString(String(name)) }}: {{ value }}</p>
                     </div>
 
                   </div>
