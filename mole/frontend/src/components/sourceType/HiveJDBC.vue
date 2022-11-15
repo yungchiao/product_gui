@@ -186,9 +186,9 @@
       <TextInput
         :placeholder="partitionPlaceholder"
         :isEnabled="mole.sourceView.hiveJdbc.isPartitionEnabled"
-        :defVal="mole.sourceView.hiveJdbc.partitionBy.partitionNumber"
-        :isError="mole.sourceView.hiveJdbc.errors.partitionBy.partitionNumber?.isError"
-        :errorMessage="mole.sourceView.hiveJdbc.errors.partitionBy.partitionNumber?.errorRes"
+        :defVal="mole.sourceView.hiveJdbc.partitionBy.partitionNum"
+        :isError="mole.sourceView.hiveJdbc.errors.partitionBy.partitionNum?.isError"
+        :errorMessage="mole.sourceView.hiveJdbc.errors.partitionBy.partitionNum?.errorRes"
         @changed="mole.setHiveJdbcPartitionNumber"
       />
     </div>

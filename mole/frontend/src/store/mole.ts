@@ -136,7 +136,7 @@ type SourceHiveJdbc = {
   isPartitionEnabled: boolean,
   partitionBy: {
     columnName: string,
-    partitionNumber: string,
+    partitionNum: string,
     whereClause: string,
     allowColNull: boolean,
   },
@@ -146,7 +146,7 @@ type SourceHiveJdbc = {
     query: ErrorDetail,
     partitionBy: {
       columnName: ErrorDetail,
-      partitionNumber: ErrorDetail,
+      partitionNum: ErrorDetail,
       whereClause: ErrorDetail,
       allowColNull: ErrorDetail,
     },
@@ -1047,7 +1047,7 @@ export const useMoleStore = defineStore('mole', {
         isPartitionEnabled: true,
         partitionBy: {
           columnName: "",
-          partitionNumber: "",
+          partitionNum: "",
           whereClause: "",
           allowColNull: false,
         },
@@ -1087,7 +1087,7 @@ export const useMoleStore = defineStore('mole', {
               isError: false,
               errorRes: ""
             },
-            partitionNumber: {
+            partitionNum: {
               isError: false,
               errorRes: ""
             },
@@ -2150,7 +2150,7 @@ export const useMoleStore = defineStore('mole', {
       this.sourceView.hiveJdbc.errors.partitionBy.columnName!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setHiveJdbcPartitionNumber(val: string) {
-      this.sourceView.hiveJdbc.partitionBy.partitionNumber = val
+      this.sourceView.hiveJdbc.partitionBy.partitionNum = val
     },
     setHiveJdbcWhereClause(val: string) {
       this.sourceView.hiveJdbc.partitionBy.whereClause = val
@@ -3490,7 +3490,7 @@ export const useMoleStore = defineStore('mole', {
       this.setHiveJdbcAuthenticationPassword(this.sourceView.hiveJdbc.authentication.simple.password)
       this.setHiveJdbcQuery(this.sourceView.hiveJdbc.query)
       this.setHiveJdbcColumnName(this.sourceView.hiveJdbc.partitionBy.columnName)
-      this.setHiveJdbcPartitionNumber(this.sourceView.hiveJdbc.partitionBy.partitionNumber)
+      this.setHiveJdbcPartitionNumber(this.sourceView.hiveJdbc.partitionBy.partitionNum)
       this.setHiveJdbcWhereClause(this.sourceView.hiveJdbc.partitionBy.whereClause)
     },
     setUploadSourceData(uploadItem: SourceItems) {
@@ -3591,13 +3591,13 @@ export const useMoleStore = defineStore('mole', {
 
           const {
             columnName,
-            partitionNumber,
+            partitionNum,
             whereClause,
             allowColNull
           } = uploadItem.partitionBy
 
           target.partitionBy.columnName = columnName
-          target.partitionBy.partitionNumber = partitionNumber
+          target.partitionBy.partitionNum = partitionNum
           target.partitionBy.whereClause = whereClause
           target.partitionBy.allowColNull = allowColNull
         } else {
