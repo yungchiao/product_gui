@@ -253,7 +253,7 @@ const mole = useMoleStore()
 const handleExportString = (val: string) => val.charAt(0).toUpperCase().concat(val.slice(1))
 
 /** isShowStr: 確認種類中的資料欄位名稱(keyName)是否在顯示的項目中(排除項目為id、name、以及以error為開頭的任何keyName) **/
-const isShowStr = (name: string) => name !== 'id' && name !== 'name' && !/index|error[a-z]+/gi.test(name)
+const isShowStr = (name: string) => name !== 'id' && name !== 'name' && name !== 'kind' && !/index|error[a-z]+/gi.test(name)
 
 /** isError: 確認單一key資料欄位名稱是否沒有錯誤 **/
 const isError = (errorKeys: Array<string>, targetKey: string) => errorKeys?.includes(targetKey)

@@ -634,6 +634,8 @@ type PostworkView = {
 
 export type SettingResult = TransformItems & SinkItems & CheckerItems & PostworkItems
 
+type DefaultMaps = TransformTypeMap | SinkTypeMap | CheckerTypeMap
+
 type TabItem = {
   id:
     "start" | "source" | "transformChecker" |
@@ -2493,7 +2495,7 @@ export const useMoleStore = defineStore('mole', {
       this.getSinkCurTargetItem.partitionSize = val
       const errors = getValidator("NumberRange", { range: { min: 1, max: Infinity }, isAcceptEmpty: true }).validate(val)
       this.getSinkCurTargetItem.errors!.partitionSize!.isError = errors.length > 0
-      this.getSinkCurTargetItem.errors!.partitionSize!.errorRes = errors.map((e) => e.errorRes).join(",")
+      this.getSinkCurTargetItem.errors!.partitionSize!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setSinkHiveDateCast(val: boolean) {
       this.getSinkCurTargetItem.dateCast = val
@@ -3630,6 +3632,21 @@ export const useMoleStore = defineStore('mole', {
 
       Object.assign(item, { "id": `<${target?.name}> - Item${count}` })
     },
+    mergeBackendResInDefaultTypeOb(
+      typeName: string,
+      defaults: DefaultMaps,
+      item: any
+    ): DefaultMaps {
+      for (const [k, v] of Object.entries(defaults as object)) {
+        if (k === typeName) {
+          const copyDefaultTarget = JSON.parse(JSON.stringify(v))
+          item.errors = copyDefaultTarget.errors
+          item = { ...copyDefaultTarget, ...item }
+        }
+      }
+
+      return item
+    },
     setUploadTransformData(items: Array<TransformItems>) {
       if (items.length === 0) 
         return items
@@ -3646,10 +3663,12 @@ export const useMoleStore = defineStore('mole', {
       let cathayZooExpressionItemCount = 0
 
       items.forEach((item: any) => {
-        const errors: any = {} as ErrorDetail
-        Object.assign(item, { "errors": errors })
+        /** 將api response合併進前端default type物件 **/
+        const getTypeName = this.transformView.transformProgramTypes.find(type => type.actionId === item.action)?.name
+        item = this.mergeBackendResInDefaultTypeOb(getTypeName as string, this.transformView.transformObjectDefaults, item)
 
         type ActionId = TransformProgramType["actionId"]
+
         for (const [key, val] of Object.entries(item as TransformItems)) {
           if (key === "action") {
             let action:ActionId = val as ActionId
@@ -3664,14 +3683,6 @@ export const useMoleStore = defineStore('mole', {
 
               const fieldTypeDropdownIndex = this.fieldList.findIndex(listItem => listItem.name === item.field_type)
               Object.assign(item, { "fieldListActiveIndex": fieldTypeDropdownIndex })
-
-              /** 建立Complex Convert下的convert中屬性的error object **/
-              const errorOb = { isError: false, errorRes: "" }
-              const copyErrorOb = () => JSON.parse(JSON.stringify(errorOb))
-              errors.drop_source = copyErrorOb()
-              errors.field_name = copyErrorOb()
-              errors.field_type = copyErrorOb()
-              errors.source_cols = { new_col: copyErrorOb(), source_col: copyErrorOb() }
             }
 
             if (action === "Filtering") {
@@ -3709,56 +3720,6 @@ export const useMoleStore = defineStore('mole', {
             /** 轉換KeyGenerating下的keyFields資料型態 **/
             if (action === "KeyGenerating") {
               item.keyFields = item.keyFields.pop()
-            }
-          }
-          // build error details
-          const hasExcludeKeys = (key: string) => ["action", "tempViews", "colExprs", "source_cols", "convert"].includes(key)
-
-          /** 建立單一屬性的error object **/
-          if (!hasExcludeKeys(key)) {
-            errors[key as string] = {
-              isError: false,
-              errorRes: ""
-            }
-          }
-
-          /****--- 以下都是建立特殊巢狀對象的error object ---****/ 
-          /** 建立Expression Transformer下colExprs中屬性的error object **/
-          if (key === "colExprs") {
-            errors.colName = {
-              isError: false,
-              errorRes: ""
-            }
-
-            errors.operation = {
-              isError: false,
-              errorRes: ""
-            }
-          }
-
-          /** 建立Query Executor下的tempViews中屬性的error object **/
-          if (key === "tempViews") {
-            errors[key]= {
-              item1: {  
-                name: {
-                  isError: false,
-                  errorRes: ""
-                },
-                query: {
-                  isError: false,
-                  errorRes: ""
-                }
-              },
-              item2: {
-                name: {
-                  isError: false,
-                  errorRes: ""
-                },
-                query: {
-                  isError: false,
-                  errorRes: ""
-                }
-              }
             }
           }
         }
@@ -3813,8 +3774,9 @@ export const useMoleStore = defineStore('mole', {
       let teradataItemCount = 0
 
       items.forEach((item: any) => {
-        const errors: any = {} as ErrorDetail
-        Object.assign(item, { "errors": errors })
+        /** 將api response合併進前端default type物件 **/
+        const getTypeName = this.sinkView.sinkProgramTypes.find(type => type.actionId === item.type)?.name
+        item = this.mergeBackendResInDefaultTypeOb(getTypeName as string, this.sinkView.sinkObjectDefaults, item)
 
         const operationDropdownIndex = this.sinkOperatorList.findIndex(listItem => listItem.name === item.operation)
         Object.assign(item, { "operatorListActiveIndex": operationDropdownIndex })
@@ -3822,15 +3784,6 @@ export const useMoleStore = defineStore('mole', {
         if (item.type === "SFTP_SINK_Plugin") {
           const formatDropdownIndex = this.sinkSftpFormatList.findIndex(listItem => listItem.name === item.format)
           Object.assign(item, { "formatListActiveIndex": formatDropdownIndex })
-        }
-
-        for (const key of Object.keys(item as SinkItems)) {
-          if (key !== "type") {
-            errors[key as string] = {
-              isError: false,
-              errorRes: ""
-            }
-          }
         }
 
         type ActionId = SinkProgramType["actionId"]
@@ -3881,8 +3834,9 @@ export const useMoleStore = defineStore('mole', {
       let stringVerifierItemCount = 0
 
       items.forEach((item: any) => {
-        const errors: any = {} as ErrorDetail
-        Object.assign(item, { "errors": errors })
+        /** 將api response合併進前端default type物件 **/
+        const getTypeName = this.checkerViewCommon.checkerProgramTypes.find(type => type.name === item.type)?.name
+        item = this.mergeBackendResInDefaultTypeOb(getTypeName as string, this.checkerViewCommon.checkerObjectDefaults, item)
 
         const ioCountCompareDropdownIndex = this.checkerIoCountCompareList.findIndex(listItem => listItem.name === item.compare)
         const commonCompareDropdownIndex = this.checkerCommonCompareList.findIndex(listItem => listItem.name === item.compare)
@@ -3907,13 +3861,6 @@ export const useMoleStore = defineStore('mole', {
             }
 
             delete Object.assign(item, { "kind": val })[key]
-          }
-
-          if (key !== "type") {
-            errors[key as string] = {
-              isError: false,
-              errorRes: ""
-            }
           }
         }
 
@@ -3963,8 +3910,9 @@ export const useMoleStore = defineStore('mole', {
       let stringVerifierItemCount = 0
 
       items.forEach((item: any) => {
-        const errors: any = {} as ErrorDetail
-        Object.assign(item, { "errors": errors })
+        /** 將api response合併進前端default type物件 **/
+        const getTypeName = this.checkerViewCommon.checkerProgramTypes.find(type => type.name === item.type)?.name
+        item = this.mergeBackendResInDefaultTypeOb(getTypeName as string, this.checkerViewCommon.checkerObjectDefaults, item)
 
         const ioCountCompareDropdownIndex = this.checkerIoCountCompareList.findIndex(listItem => listItem.name === item.compare)
         const commonCompareDropdownIndex = this.checkerCommonCompareList.findIndex(listItem => listItem.name === item.compare)
@@ -3989,13 +3937,6 @@ export const useMoleStore = defineStore('mole', {
             }
 
             delete Object.assign(item, { "kind": val })[key]
-          }
-
-          if (key !== "type") {
-            errors[key as string] = {
-              isError: false,
-              errorRes: ""
-            }
           }
         }
 
