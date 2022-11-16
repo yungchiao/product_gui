@@ -51,14 +51,18 @@
 
     <div class="flex items-start">
       <p class="text-sm font-medium text-product-700 w-1/3">Schema</p>
-      <Textarea
-        :placeholder="schemaPlaceholder"
-        :isEnabled="isSchemaEnabled"
-        :defVal="mole.sourceView.hdfs.schema"
-        :isError="mole.sourceView.hdfs.errors.schema?.isError"
-        :errorMessage="mole.sourceView.hdfs.errors.schema?.errorRes"
-        @changed="mole.setHdfsSchema"
-      />
+      <div class="w-2/3 flex flex-col pr-6">
+        <Textarea
+          :placeholder="schemaPlaceholder"
+          :isEnabled="isSchemaEnabled"
+          :defVal="mole.sourceView.hdfs.schema"
+          :isError="mole.sourceView.hdfs.errors.schema?.isError"
+          :errorMessage="mole.sourceView.hdfs.errors.schema?.errorRes"
+          @changed="mole.setHdfsSchema"
+        />
+        <p class="text-xs font-bold text-product-500 w-full pt-2">請注意：僅能輸入 JSON 的格式</p>
+      </div>
+
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
@@ -116,7 +120,7 @@ const mole = useMoleStore()
 
 const pathPlaceholder = ref<string>("")
 const sepPlaceholder = ref<string>("")
-const schemaPlaceholder = ref<string>('[{field_name="col1", field_type="String", nullable=false}, {field_name = "col2", field_type="Integer", nullable=false}]')
+const schemaPlaceholder = ref<string>('[{"field_name":"col1", "field_type":"Integer", "nullable":false}, {"field_name" : "col2", "field_type":"String", "nullable":false}, {"field_name" : "col3", "field_type":"String", "nullable":false}]')
 const headerErrorMessage = ref<string>("")
 const inferSchemaErrorMessage = ref<string>("")
 
