@@ -290,9 +290,9 @@ export type TransformTimeFormatter = WithVaildationErrors<{
 }> & Item;
 
 export type TransformTrimer = WithVaildationErrors<{
-  stringCol: string,
-  stringCutType: string,
-  stringCutTypeListActiveIndex: number,
+  field: string,
+  operator: string,
+  operatorListActiveIndex: number,
 }> & Item;
 
 export type TransformExpressionTransformer = WithVaildationErrors<{
@@ -1339,15 +1339,15 @@ export const useMoleStore = defineStore('mole', {
           id: "",
           kind: "",
           name: "",
-          stringCol: "",
-          stringCutType: "",
-          stringCutTypeListActiveIndex: 0,
+          field: "",
+          operator: "",
+          operatorListActiveIndex: 0,
           errors: {
-            stringCol: {
+            field: {
               isError: false,
               errorRes: ""
             },
-            stringCutType: {
+            operator: {
               isError: false,
               errorRes: ""
             }
@@ -2390,18 +2390,18 @@ export const useMoleStore = defineStore('mole', {
       this.getTransformCurTargetItem.errors!.outputName!.isError = errors.length > 0
       this.getTransformCurTargetItem.errors!.outputName!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
-    setTrimerStringCol(val: string) {
-      this.getTransformCurTargetItem.stringCol = val
+    setTrimerField(val: string) {
+      this.getTransformCurTargetItem.field = val
       const errors = getValidator("FieldsDataCutCol").validate(val).concat(getValidator("RequiredField").validate(val))
-      this.getTransformCurTargetItem.errors!.stringCol!.isError = errors.length > 0
-      this.getTransformCurTargetItem.errors!.stringCol!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+      this.getTransformCurTargetItem.errors!.field!.isError = errors.length > 0
+      this.getTransformCurTargetItem.errors!.field!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
-    setTrimerStringCutType(val: { name: string, index: number }) {
-      this.setTrimerStringCutTypeActiveIndex(val.index)
-      this.getTransformCurTargetItem.stringCutType = val.name
+    setTrimerOperator(val: { name: string, index: number }) {
+      this.setTrimerOperatorActiveIndex(val.index)
+      this.getTransformCurTargetItem.operator = val.name
     },
-    setTrimerStringCutTypeActiveIndex(val: number) {
-      this.getTransformCurTargetItem.stringCutTypeListActiveIndex = val
+    setTrimerOperatorActiveIndex(val: number) {
+      this.getTransformCurTargetItem.operatorListActiveIndex = val
     },
     setExpressionTransformerColName(val: string) {
       this.getTransformCurTargetItem.colName = val
@@ -3265,7 +3265,7 @@ export const useMoleStore = defineStore('mole', {
           setOutputName: this.setTimeFormatterOutputName
         },
         "Trimer": {
-          setStringCol: this.setTrimerStringCol
+          setField: this.setTrimerField
         },
         "CathayZoo Expression": {
           setColName: this.setExpressionTransformerColName,
@@ -3677,8 +3677,8 @@ export const useMoleStore = defineStore('mole', {
             }
 
             if (action === "Triming") {
-              const stringCutTypeDropdownIndex = this.stringCutTypeList.findIndex(listItem => listItem.name === item.stringCutType)
-              Object.assign(item, { "stringCutTypeListActiveIndex": stringCutTypeDropdownIndex })
+              const operatorListActiveIndex = this.stringCutTypeList.findIndex(listItem => listItem.name === item.operator)
+              Object.assign(item, { "operatorListActiveIndex": operatorListActiveIndex })
             }
 
             /** 處理Expression Transformer下的colExprs中的值 **/

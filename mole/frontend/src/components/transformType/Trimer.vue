@@ -12,12 +12,12 @@
         指定單一或多個特定欄位名稱，輸入多個 cloumn 需透過 “,” 做分隔</p>
     </p>
     <TextInput
-      :placeholder="trimerPlaceholder"
-      :isEnabled="isTrimerStrEnabled"
-      :defVal="stringCol"
-      :isError="errors.stringCol?.isError"
-      :errorMessage="errors.stringCol?.errorRes"
-      @changed="mole.setTrimerStringCol"
+      :placeholder="trimerFieldPlaceholder"
+      :isEnabled="isTrimerFieldEnabled"
+      :defVal="field"
+      :isError="errors.field?.isError"
+      :errorMessage="errors.field?.errorRes"
+      @changed="mole.setTrimerField"
     />
   </div>
 
@@ -27,8 +27,8 @@
     </p>
     <Dropdown
       :list="mole.stringCutTypeList"
-      :selectedIndex="stringCutTypeListActiveIndex"
-      @changed="mole.setTrimerStringCutType"
+      :selectedIndex="operatorListActiveIndex"
+      @changed="mole.setTrimerOperator"
     />
   </div>
 
@@ -51,12 +51,12 @@ const props = defineProps({
 })
 
 const {
-  stringCol,
-  stringCutTypeListActiveIndex,
+  field,
+  operatorListActiveIndex,
   errors
 } = toRefs(props.data)
 
-const trimerPlaceholder = ref<string>("column1, column2")
-const isTrimerStrEnabled = ref<boolean>(true)
+const trimerFieldPlaceholder = ref<string>("column1, column2")
+const isTrimerFieldEnabled = ref<boolean>(true)
 
 </script>
