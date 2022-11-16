@@ -240,7 +240,7 @@ export type TransformFieldConverter = WithVaildationErrors<{
 }> & Item;
 
 export type TransformFilter = WithVaildationErrors<{
-  fieldName: string,
+  field: string,
   operator: string,
   value: string,
   operatorListActiveIndex: number,
@@ -1205,12 +1205,12 @@ export const useMoleStore = defineStore('mole', {
           id: "",
           kind: "",
           name: "",
-          fieldName: "",
+          field: "",
           operator: "",
           value: "",
           operatorListActiveIndex: 0,
           errors: {
-            fieldName: {
+            field: {
               isError: false,
               errorRes: ""
             },
@@ -2278,11 +2278,11 @@ export const useMoleStore = defineStore('mole', {
       this.getTransformCurTargetItem.errors!.to!.isError = errors?.length > 0
       this.getTransformCurTargetItem.errors!.to!.errorRes = errors?.map((v, i, _) => v?.errorRes).join(", ")
     },
-    setFilterFieldName(val: string) {
-      this.getTransformCurTargetItem.fieldName = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.fieldName)
-      this.getTransformCurTargetItem.errors!.fieldName!.isError = errors.length > 0
-      this.getTransformCurTargetItem.errors!.fieldName!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+    setFilterField(val: string) {
+      this.getTransformCurTargetItem.field = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.field)
+      this.getTransformCurTargetItem.errors!.field!.isError = errors.length > 0
+      this.getTransformCurTargetItem.errors!.field!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setFilterOperator(val: { name: string, index: number }) {
       this.setFilterOperatorListActiveIndex(val.index)
@@ -3240,7 +3240,7 @@ export const useMoleStore = defineStore('mole', {
           setTo: this.setFieldConverterTo
         },
         "Filter": {
-          setFieldName: this.setFilterFieldName,
+          setField: this.setFilterField,
           setValue: this.setFilterValue
         },
         "Group": {

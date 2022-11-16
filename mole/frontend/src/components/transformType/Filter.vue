@@ -11,12 +11,12 @@
     </p>
     <TextInput
       class="w-3/5"
-      :placeholder="fieldNamePlaceholder"
-      :isEnabled="isFieldNameEnabled"
-      :defVal="fieldName"
-      :isError="errors.fieldName?.isError"
-      :errorMessage="errors.fieldName?.errorRes"
-      @changed="mole.setFilterFieldName"
+      :placeholder="fieldPlaceholder"
+      :isEnabled="isFieldEnabled"
+      :defVal="field"
+      :isError="errors.field?.isError"
+      :errorMessage="errors.field?.errorRes"
+      @changed="mole.setFilterField"
     />
   </div>
 
@@ -72,7 +72,7 @@ const props = defineProps({
 })
 
 const {
-  fieldName,
+  field,
   operatorListActiveIndex,
   value,
   errors
@@ -84,10 +84,10 @@ const getFilterOperatorList = computed(() => {
 
 const hasNumber = computed(() => /^[0-9]+$/g.test(value.value))
 
-const fieldNamePlaceholder = ref<string>("columnName")
+const fieldPlaceholder = ref<string>("columnName")
 const valuePlaceholder = ref<string>("int, float, string")
 
-const isFieldNameEnabled = ref<boolean>(true)
+const isFieldEnabled = ref<boolean>(true)
 const isValueEnabled = ref<boolean>(true)
 
 </script>
