@@ -254,7 +254,7 @@ export type TransformGroup = WithVaildationErrors<{
 }> & Item;
 
 export type TransformKeyGenerator = WithVaildationErrors<{
-  keyField: string,
+  keyFields: string,
   keyName: string,
 }> & Item;
 
@@ -1251,10 +1251,10 @@ export const useMoleStore = defineStore('mole', {
           id: "",
           kind: "",
           name: "",
-          keyField: "",
+          keyFields: "",
           keyName: "",
           errors: {
-            keyField: {
+            keyFields: {
               isError: false,
               errorRes: ""
             },
@@ -2316,11 +2316,11 @@ export const useMoleStore = defineStore('mole', {
       this.getTransformCurTargetItem.errors!.aggregateFields!.isError = errors.length > 0
       this.getTransformCurTargetItem.errors!.aggregateFields!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
-    setKeyGeneratorKeyField(val: string) {
-      this.getTransformCurTargetItem.keyField = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.keyField)
-      this.getTransformCurTargetItem.errors!.keyField!.isError = errors.length > 0
-      this.getTransformCurTargetItem.errors!.keyField!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+    setKeyGeneratorKeyFields(val: string) {
+      this.getTransformCurTargetItem.keyFields = val
+      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.keyFields)
+      this.getTransformCurTargetItem.errors!.keyFields!.isError = errors.length > 0
+      this.getTransformCurTargetItem.errors!.keyFields!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setKeyGeneratorKeyName(val: string) {
       this.getTransformCurTargetItem.keyName = val
@@ -3248,7 +3248,7 @@ export const useMoleStore = defineStore('mole', {
           setAggregateFields: this.setGroupAggregateFields
         },
         "Key Generator": {
-          setKeyField: this.setKeyGeneratorKeyField,
+          setKeyFields: this.setKeyGeneratorKeyFields,
           setKeyName: this.setKeyGeneratorKeyName
         },
         "Query Executor": {
@@ -3688,6 +3688,11 @@ export const useMoleStore = defineStore('mole', {
               item.operation = expr
 
               delete item.colExprs
+            }
+
+            /** 轉換KeyGenerating下的keyFields資料型態 **/
+            if (action === "KeyGenerating") {
+              item.keyFields = item.keyFields.pop()
             }
           }
           // build error details
@@ -4463,6 +4468,11 @@ export const useMoleStore = defineStore('mole', {
           /** 如果包含有不需要的key name或是keyValue的值是空值則不納入API中 **/
           if (hasExcludeKey(key) || this.hasEmpty(val)) {
             delete item[key]
+          }
+
+          /** 轉換KeyGenerating的keyFields的資料型態 **/
+          if (item.action === "KeyGenerating" && key === "keyFields") {
+            item.keyFields = [val]
           }
         }
       })

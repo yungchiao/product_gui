@@ -7,15 +7,15 @@
 
   <div class="flex flex-col items-start mb-9">
     <p class="text-sm font-medium text-product-700 w-1/3 mb-1">
-      <span class="text-red-600 mr-1">(必填)</span>Key Field
+      <span class="text-red-600 mr-1">(必填)</span>Key Fields
     </p>
     <TextInput
-      :placeholder="keyFieldPlaceholder"
-      :isEnabled="isKeyFieldEnabled"
-      :defVal="keyField"
-      :isError="errors.keyField?.isError"
-      :errorMessage="errors.keyField?.errorRes"
-      @changed="mole.setKeyGeneratorKeyField"
+      :placeholder="keyFieldsPlaceholder"
+      :isEnabled="isKeyFieldsEnabled"
+      :defVal="keyFields"
+      :isError="errors.keyFields?.isError"
+      :errorMessage="errors.keyFields?.errorRes"
+      @changed="mole.setKeyGeneratorKeyFields"
     />
   </div>
 
@@ -51,12 +51,12 @@ const props = defineProps({
   }
 })
 
-const { keyField, keyName, errors } = toRefs(props.data)
+const { keyFields, keyName, errors } = toRefs(props.data)
 
-const keyFieldPlaceholder = ref<string>("")
+const keyFieldsPlaceholder = ref<string>("")
 const keyNamePlaceholder = ref<string>("")
 
-const isKeyFieldEnabled = ref<boolean>(true)
+const isKeyFieldsEnabled = ref<boolean>(true)
 const isKeyNameEnabled = ref<boolean>(true)
 
 </script>
