@@ -12,12 +12,12 @@
     </p>
     <TextInput
       class="w-3/5"
-      :placeholder="dropNamePlaceholder"
-      :isEnabled="isDropNameEnabled"
-      :defVal="dropName"
-      :isError="errors.dropName?.isError"
-      :errorMessage="errors.dropName?.errorRes"
-      @changed="mole.setDropName"
+      :placeholder="dropColumnsPlaceholder"
+      :isEnabled="isDropColumnsEnabled"
+      :defVal="columns"
+      :isError="errors.columns?.isError"
+      :errorMessage="errors.columns?.errorRes"
+      @changed="mole.setDropColumns"
     />
   </div>
 </div>
@@ -39,9 +39,9 @@ const props = defineProps({
   }
 })
 
-const { dropName, errors } = toRefs(props.data)
+const { columns, errors } = toRefs(props.data)
 
-const dropNamePlaceholder = ref<string>("calname, calname....")
-const isDropNameEnabled = ref<boolean>(true)
+const dropColumnsPlaceholder = ref<string>("calname, calname....")
+const isDropColumnsEnabled = ref<boolean>(true)
 
 </script>
