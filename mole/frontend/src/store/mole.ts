@@ -3654,8 +3654,24 @@ export const useMoleStore = defineStore('mole', {
           if (key === "action") {
             let action:ActionId = val as ActionId
             if (action === "Complex") {
+              /** 解構Complex Convert下convert中屬性 **/
+              const { drop_source, field_name, field_type, source_cols } = item.convert[0]
+              item.drop_source = drop_source
+              item.field_name = field_name
+              item.field_type = field_type
+              item.source_cols = source_cols
+              delete item.convert
+
               const fieldTypeDropdownIndex = this.fieldList.findIndex(listItem => listItem.name === item.field_type)
               Object.assign(item, { "fieldListActiveIndex": fieldTypeDropdownIndex })
+
+              /** 建立Complex Convert下的convert中屬性的error object **/
+              const errorOb = { isError: false, errorRes: "" }
+              const copyErrorOb = () => JSON.parse(JSON.stringify(errorOb))
+              errors.drop_source = copyErrorOb()
+              errors.field_name = copyErrorOb()
+              errors.field_type = copyErrorOb()
+              errors.source_cols = { new_col: copyErrorOb(), source_col: copyErrorOb() }
             }
 
             if (action === "Filtering") {
@@ -3696,7 +3712,7 @@ export const useMoleStore = defineStore('mole', {
             }
           }
           // build error details
-          const hasExcludeKeys = (key: string) => ["action", "tempViews", "colExprs", "source_cols"].includes(key)
+          const hasExcludeKeys = (key: string) => ["action", "tempViews", "colExprs", "source_cols", "convert"].includes(key)
 
           /** 建立單一屬性的error object **/
           if (!hasExcludeKeys(key)) {
@@ -3745,21 +3761,6 @@ export const useMoleStore = defineStore('mole', {
               }
             }
           }
-
-          /** 建立Complex Convert下的source_cols中屬性的error object **/
-          if (key === "source_cols") {
-            errors[key] = {
-              source_col: {
-                isError: false,
-                errorRes: ""
-              },
-              new_col: {
-                isError: false,
-                errorRes: ""
-              }
-            }
-          }
-          
         }
 
         switch(item.action as ActionId) {
@@ -4462,6 +4463,23 @@ export const useMoleStore = defineStore('mole', {
 
           delete item.colName
           delete item.operation
+        }
+        
+        /** 處理Complex下的convert資料型態 **/
+        if (item.action === "Complex") {
+          item.convert = [
+            {
+              drop_source: item.drop_source,
+              field_name: item.field_name,
+              field_type: item.field_type,
+              source_cols: item.source_cols
+            }
+          ]
+
+          delete item.drop_source
+          delete item.field_name
+          delete item.field_type
+          delete item.source_cols
         }
 
         for (const [key, val] of Object.entries(item as object)) {
