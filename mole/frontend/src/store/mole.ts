@@ -231,7 +231,7 @@ export type TransformComplexConvert = {
 
 
 export type TransformDrop = WithVaildationErrors<{
-  dropName: string,
+  columns: string,
 }> & Item;
 
 export type TransformFieldConverter = WithVaildationErrors<{
@@ -1176,9 +1176,9 @@ export const useMoleStore = defineStore('mole', {
           id: "",
           kind: "",
           name: "",
-          dropName: "",
+          columns: "",
           errors: {
-            dropName: {
+            columns: {
               isError: false,
               errorRes: ""
             }
@@ -2239,12 +2239,12 @@ export const useMoleStore = defineStore('mole', {
     setComplexConvertDropSource(val: boolean) {
       this.getTransformCurTargetItem.drop_source = val
     },
-    setDropName(val: string) {
-      this.getTransformCurTargetItem.dropName = val
+    setDropColumns(val: string) {
+      this.getTransformCurTargetItem.columns = val
       const errors = getValidator("MultipleDataCol")
         .validate(val).concat(getValidator("RequiredField").validate(val))
-      this.getTransformCurTargetItem.errors!.dropName!.isError = errors.length > 0
-      this.getTransformCurTargetItem.errors!.dropName!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+      this.getTransformCurTargetItem.errors!.columns!.isError = errors.length > 0
+      this.getTransformCurTargetItem.errors!.columns!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setFieldConverterFrom(val: string) {
       this.getTransformCurTargetItem.from = val
@@ -3233,7 +3233,7 @@ export const useMoleStore = defineStore('mole', {
           setNew_col: this.setComplexConvertSourceNewColumnName
         },
         "Drop": {
-          setDropName: this.setDropName
+          setColumns: this.setDropColumns
         },
         "Field Converter": {
           setFrom: this.setFieldConverterFrom,
