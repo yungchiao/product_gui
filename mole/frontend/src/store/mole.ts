@@ -4182,10 +4182,10 @@ export const useMoleStore = defineStore('mole', {
       const sourceResult: Array<SourceItems> = JSON.parse(JSON.stringify([
         state.sourceView.hdfs,
         state.sourceView.hive,
-        state.sourceView.mongoDb,
-        state.sourceView.jdbc,
+        copyHiveJdbc,
         state.sourceView.sftp,
-        copyHiveJdbc
+        state.sourceView.jdbc,
+        state.sourceView.mongoDb
       ]))
       
       const hasSourceExcludeKeys = (val: string) => [
