@@ -82,30 +82,36 @@
           <p class="whitespace-nowrap text-sm font-medium text-product-700 w-1/3 mb-1">
             <span class="text-red-600 mr-1">(必填)</span>Username
           </p>
-          <TextInput
-            class="w-full"
-            :placeholder="userPlaceholder"
-            :isEnabled="isUserEnabled"
-            :defVal="username"
-            :isError="errors.username?.isError"
-            :errorMessage="errors.username?.errorRes"
-            @changed="mole.setSinkSftpUsername"
-          />
+          <div class="w-full">
+            <TextInput
+              class="w-full mb-2"
+              :placeholder="userPlaceholder"
+              :isEnabled="isUserEnabled"
+              :defVal="username"
+              :isError="errors.username?.isError"
+              :errorMessage="errors.username?.errorRes"
+              @changed="mole.setSinkSftpUsername"
+            />
+            <p class="text-xs text-product-500">可使用 “$變數名” 讓 Mole 執行時帶入值</p>
+          </div>
         </div>
 
         <div class="flex flex-col items-start mb-4">
           <p class="whitespace-nowrap text-sm font-medium text-product-700 w-1/3 mb-1">
             <span class="text-red-600 mr-1">(必填)</span>Password
           </p>
-          <TextInput
-            class="w-full"
-            :placeholder="passwordPlaceholder"
-            :isEnabled="isPasswordEnabled"
-            :defVal="password"
-            :isError="errors.password?.isError"
-            :errorMessage="errors.password?.errorRes"
-            @changed="mole.setSinkSftpPassword"
-          />
+          <div class="w-full">
+            <TextInput
+              class="w-full mb-2"
+              :placeholder="passwordPlaceholder"
+              :isEnabled="isPasswordEnabled"
+              :defVal="password"
+              :isError="errors.password?.isError"
+              :errorMessage="errors.password?.errorRes"
+              @changed="mole.setSinkSftpPassword"
+            />
+            <p class="text-xs text-product-500">可使用 “$變數名” 讓 Mole 執行時帶入值</p>
+          </div>
         </div>
       </div>
     </div>
