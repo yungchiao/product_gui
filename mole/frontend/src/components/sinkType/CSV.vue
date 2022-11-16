@@ -5,7 +5,7 @@
     <p class="text-sm font-normal text-product-500">將最後結果寫成 CSV 檔，並寫入 HDFS 或本地端的路徑</p>
   </div>
 
-  <div class="flex">
+  <div class="flex h-[26rem] overflow-auto">
     <div class="w-1/2">
       <div class="flex flex-col items-start mb-6">
         <p class="text-sm font-medium text-product-700 w-1/3 mb-1">

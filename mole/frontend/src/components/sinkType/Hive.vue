@@ -5,7 +5,7 @@
     <p class="text-sm font-normal text-product-500">將 dataframe 寫入 hive 的 internal 或 external table</p>
   </div>
 
-  <div class="flex">
+  <div class="flex h-[26rem] overflow-auto">
     <div class="w-1/2">
       <div class="flex flex-col items-start mb-6">
         <p class="whitespace-nowrap text-sm font-medium text-product-700 w-1/3 mb-1">

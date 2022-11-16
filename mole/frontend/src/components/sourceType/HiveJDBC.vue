@@ -74,27 +74,33 @@
           <div class="w-3/5">
             <div class="flex items-center justify-between mb-6">
               <p class="text-sm font-medium text-product-700">Username</p>
-              <TextInput
-                class="w-full"
-                :placeholder="userPlaceholder"
-                :isEnabled="isUserEnabled"
-                :defVal="mole.sourceView.hiveJdbc.authentication.simple.username"
-                :isError="mole.sourceView.hiveJdbc.errors.authentication.simple.username.isError"
-                :errorMessage="mole.sourceView.hiveJdbc.errors.authentication.simple.username.errorRes"
-                @changed="mole.setHiveJdbcAuthenticationUsername"
-              />
+              <div class="w-[70%]">
+                <TextInput
+                  class="w-full mb-2 max-w-[100%]"
+                  :placeholder="userPlaceholder"
+                  :isEnabled="isUserEnabled"
+                  :defVal="mole.sourceView.hiveJdbc.authentication.simple.username"
+                  :isError="mole.sourceView.hiveJdbc.errors.authentication.simple.username.isError"
+                  :errorMessage="mole.sourceView.hiveJdbc.errors.authentication.simple.username.errorRes"
+                  @changed="mole.setHiveJdbcAuthenticationUsername"
+                />
+                <p class="text-xs text-product-500">可使用 “$變數名” 讓 Mole 執行時帶入值</p>
+              </div>
             </div>
             <div class="flex items-center justify-between">
               <p class="text-sm font-medium text-product-700">Password</p>
-              <TextInput
-                class="w-full"
-                :placeholder="passwordPlaceholder"
-                :isEnabled="isPasswordEnabled"
-                :defVal="mole.sourceView.hiveJdbc.authentication.simple.password"
-                :isError="mole.sourceView.hiveJdbc.errors.authentication.simple.password.isError"
-                :errorMessage="mole.sourceView.hiveJdbc.errors.authentication.simple.password.errorRes"
-                @changed="mole.setHiveJdbcAuthenticationPassword"
-              />
+              <div class="w-[70%]">
+                <TextInput
+                  class="w-full mb-2 max-w-[100%]"
+                  :placeholder="passwordPlaceholder"
+                  :isEnabled="isPasswordEnabled"
+                  :defVal="mole.sourceView.hiveJdbc.authentication.simple.password"
+                  :isError="mole.sourceView.hiveJdbc.errors.authentication.simple.password.isError"
+                  :errorMessage="mole.sourceView.hiveJdbc.errors.authentication.simple.password.errorRes"
+                  @changed="mole.setHiveJdbcAuthenticationPassword"
+                />
+                <p class="text-xs text-product-500">可使用 “$變數名” 讓 Mole 執行時帶入值</p>
+              </div>
             </div>
             <div class="h-0.5 w-full my-5 bg-grey-200"></div>
           </div>

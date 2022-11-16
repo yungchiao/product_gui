@@ -5,7 +5,7 @@
     <p class="text-sm font-normal text-product-500">將資料寫入 Oracle 資料庫</p>
   </div>
 
-  <div class="flex">
+  <div class="flex h-[26rem] overflow-auto">
     <div class="w-1/2">
       <div class="flex flex-col items-start mb-6">
         <p class="whitespace-nowrap text-sm font-medium text-product-700 w-1/3 mb-1">
@@ -70,30 +70,36 @@
         <p class="whitespace-nowrap text-sm font-medium text-product-700 w-1/3 mb-1">
           <span class="text-red-600 mr-1">(必填)</span>User Name
         </p>
-        <TextInput
-          class="w-full"
-          :placeholder="userNamePlaceholder"
-          :isEnabled="isUserNameEnabled"
-          :defVal="user"
-          :isError="errors.user?.isError"
-          :errorMessage="errors.user?.errorRes"
-          @changed="mole.setSinkOracleUser"
-        />
+        <div class="w-full">
+          <TextInput
+            class="w-full mb-2"
+            :placeholder="userNamePlaceholder"
+            :isEnabled="isUserNameEnabled"
+            :defVal="user"
+            :isError="errors.user?.isError"
+            :errorMessage="errors.user?.errorRes"
+            @changed="mole.setSinkOracleUser"
+          />
+          <p class="text-xs text-product-500">可使用 “$變數名” 讓 Mole 執行時帶入值</p>
+        </div>
       </div>
 
       <div class="flex flex-col items-start">
         <p class="whitespace-nowrap text-sm font-medium text-product-700 w-1/3 mb-1">
           <span class="text-red-600 mr-1">(必填)</span>Password
         </p>
-        <TextInput
-          class="w-full"
-          :placeholder="passwrodPlaceholder"
-          :isEnabled="isPassowrdEnabled"
-          :defVal="password"
-          :isError="errors.password?.isError"
-          :errorMessage="errors.password?.errorRes"
-          @changed="mole.setSinkOraclePassword"
-        />
+        <div class="w-full">
+          <TextInput
+            class="w-full mb-2"
+            :placeholder="passwrodPlaceholder"
+            :isEnabled="isPassowrdEnabled"
+            :defVal="password"
+            :isError="errors.password?.isError"
+            :errorMessage="errors.password?.errorRes"
+            @changed="mole.setSinkOraclePassword"
+          />
+          <p class="text-xs text-product-500">可使用 “$變數名” 讓 Mole 執行時帶入值</p>
+        </div>
       </div>
     </div>
   </div>

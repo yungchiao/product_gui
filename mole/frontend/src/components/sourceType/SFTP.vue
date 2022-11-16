@@ -41,14 +41,18 @@
       <p class="text-sm font-medium text-product-700 w-1/3">
         <span class="text-red-600 mr-1">(必填)</span>Username
       </p>
-      <TextInput
-        :placeholder="usernamePlaceholder"
-        :isEnabled="isUsernameEnabled"
-        :defVal="mole.sourceView.sftp.username"
-        :isError="mole.sourceView.sftp.errors.username?.isError"
-        :errorMessage="mole.sourceView.sftp.errors.username?.errorRes"
-        @changed="mole.setSftpUsername"
-      />
+      <div class="w-2/3">
+        <TextInput
+          class="w-1/2 mb-2"
+          :placeholder="usernamePlaceholder"
+          :isEnabled="isUsernameEnabled"
+          :defVal="mole.sourceView.sftp.username"
+          :isError="mole.sourceView.sftp.errors.username?.isError"
+          :errorMessage="mole.sourceView.sftp.errors.username?.errorRes"
+          @changed="mole.setSftpUsername"
+        />
+        <p class="text-xs text-product-500">可使用 “$變數名” 讓 Mole 執行時帶入值</p>
+      </div>
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
   
@@ -56,14 +60,18 @@
       <p class="text-sm font-medium text-product-700 w-1/3">
         <span class="text-red-600 mr-1">(必填)</span>Password
       </p>
-      <TextInput
-        :placeholder="passwordPlaceholder"
-        :isEnabled="isPasswordEnabled"
-        :defVal="mole.sourceView.sftp.password"
-        :isError="mole.sourceView.sftp.errors.password?.isError"
-        :errorMessage="mole.sourceView.sftp.errors.password?.errorRes"
-        @changed="mole.setSftpPassword"
-      />
+      <div class="w-2/3">
+        <TextInput
+          class="w-1/2 mb-2"
+          :placeholder="passwordPlaceholder"
+          :isEnabled="isPasswordEnabled"
+          :defVal="mole.sourceView.sftp.password"
+          :isError="mole.sourceView.sftp.errors.password?.isError"
+          :errorMessage="mole.sourceView.sftp.errors.password?.errorRes"
+          @changed="mole.setSftpPassword"
+        />
+        <p class="text-xs text-product-500">可使用 “$變數名” 讓 Mole 執行時帶入值</p>
+      </div>
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
   

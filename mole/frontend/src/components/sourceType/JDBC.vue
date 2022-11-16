@@ -54,14 +54,18 @@
       <p class="text-sm font-medium text-product-700 w-1/3">
         <span class="text-red-600 mr-1">(必填)</span>User
       </p>
-      <TextInput
-        :placeholder="userPlaceholder"
-        :isEnabled="isUserEnabled"
-        :defVal="mole.sourceView.jdbc.user"
-        :isError="mole.sourceView.jdbc.errors.user?.isError"
-        :errorMessage="mole.sourceView.jdbc.errors.user?.errorRes"
-        @changed="mole.setJdbcUser"
-      />
+      <div class="w-2/3">
+        <TextInput
+          class="w-1/2 mb-2"
+          :placeholder="userPlaceholder"
+          :isEnabled="isUserEnabled"
+          :defVal="mole.sourceView.jdbc.user"
+          :isError="mole.sourceView.jdbc.errors.user?.isError"
+          :errorMessage="mole.sourceView.jdbc.errors.user?.errorRes"
+          @changed="mole.setJdbcUser"
+        />
+        <p class="text-xs text-product-500">可使用 “$變數名” 讓 Mole 執行時帶入值</p>
+      </div>
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
@@ -69,14 +73,18 @@
       <p class="text-sm font-medium text-product-700 w-1/3">
         <span class="text-red-600 mr-1">(必填)</span>Password
       </p>
-      <TextInput
-        :placeholder="passwordPlaceholder"
-        :isEnabled="isPasswordEnabled"
-        :defVal="mole.sourceView.jdbc.password"
-        :isError="mole.sourceView.jdbc.errors.password?.isError"
-        :errorMessage="mole.sourceView.jdbc.errors.password?.errorRes"
-        @changed="mole.setJdbcPassword"
-      />
+      <div class="w-2/3">
+        <TextInput
+          class="w-1/2 mb-2"
+          :placeholder="passwordPlaceholder"
+          :isEnabled="isPasswordEnabled"
+          :defVal="mole.sourceView.jdbc.password"
+          :isError="mole.sourceView.jdbc.errors.password?.isError"
+          :errorMessage="mole.sourceView.jdbc.errors.password?.errorRes"
+          @changed="mole.setJdbcPassword"
+        />
+        <p class="text-xs text-product-500">可使用 “$變數名” 讓 Mole 執行時帶入值</p>
+      </div>
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
