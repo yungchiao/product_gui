@@ -40,6 +40,7 @@ import {
 import { LogPrinter } from '../components/postworkType'
 
 import ItemManager from '../components/common/ItemManager'
+import { upload } from '../../../../common/frontend/src/assets/img'
 
 let _notificationCloseTimeoutId: number = NaN;
 
@@ -3407,8 +3408,13 @@ export const useMoleStore = defineStore('mole', {
           this.isGenerateCodeSuccess = true
         } else throw new Error(res.data.reason)
       } catch(e) {
-        this.generateCodeFailRes.title = "設定錯誤"
-        this.generateCodeFailRes.content = "我們檢查到有些欄位似乎不合理，請檢查看看"
+        if(e instanceof InvalidHdfsSchemaDefError){
+          this.generateCodeFailRes.title = "設定錯誤";
+          this.generateCodeFailRes.content = "Schema 欄位定義不符合 JSON 格式";
+        }else{
+          this.generateCodeFailRes.title = "設定錯誤"
+          this.generateCodeFailRes.content = "我們檢查到有些欄位似乎不合理，請檢查看看"
+        }
         this.isGenerateCodeSuccess = false
         console.log("error", e)
       }
@@ -3568,6 +3574,10 @@ export const useMoleStore = defineStore('mole', {
 
         const modeDropdownIndex = this.modeList.findIndex(listItem => listItem.name === uploadItem.mode)
         this.setHdfsModeListActiveIndex(modeDropdownIndex)
+        // 特別處理 schema 的 user 輸入值得轉換，因為輸出的 schema 是 HOCON 格式的物件表達，
+        // 我們在 upload 時，必須要轉成合法的 JSON 字串
+        // https://gitlab.com/cathay-lab-ui-team/product-gui/-/issues/272
+        this.setHdfsSchema( JSON.stringify( uploadItem.schema ) );
       }
 
       if (targetType === "SFTP") {
@@ -3610,7 +3620,9 @@ export const useMoleStore = defineStore('mole', {
       }
 
       for (const [k, v] of Object.entries(uploadItem)) {
-        if (k !== "authentication" && k !== "partitionBy") {
+        if (k !== "authentication" 
+          && k !== "partitionBy" 
+          && k != 'schema' /* https://gitlab.com/cathay-lab-ui-team/product-gui/-/issues/272 */) {
           target[k] = v
         }
       }
@@ -4218,6 +4230,18 @@ export const useMoleStore = defineStore('mole', {
         }
 
         delete targetItem.databaseType
+      }else if(targetItem.type == "HDFS"){
+        // 特別檢查 user 在 schema 欄位的文字是否為合法的 JSON; 不能是 HOCON 或其他格式
+        // 但僅僅只檢查 JSON 格式，不會檢查裡面的定義細節
+        // https://gitlab.com/cathay-lab-ui-team/product-gui/-/issues/272
+        const hdfs = targetItem as SourceHdfs;
+        if(!this.hasEmpty(hdfs.schema)){
+          try{
+            hdfs.schema = JSON.parse(String(hdfs.schema));
+          }catch(error){
+            throw new InvalidHdfsSchemaDefError("HDFS Schema 定義錯誤")
+          }
+        }
       }
 
       for (const [k, v] of Object.entries(targetItem as object)) {
@@ -4669,3 +4693,11 @@ export const useMoleStore = defineStore('mole', {
     }
   }
 })
+
+/**
+ * 代表 HDFS 或資料源的 Schema 定義錯誤. 前端只支援 JSON 格式.
+ * User 應該要輸入合法的 JSON Syntax 或是物件
+ */
+class InvalidHdfsSchemaDefError extends Error{
+  
+}
