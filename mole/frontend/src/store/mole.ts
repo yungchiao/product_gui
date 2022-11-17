@@ -491,7 +491,12 @@ type CheckerProgramType = {
     "IOCount" | "Value Verifier" |
     "Allow Values" | "Disallow Values" |
     "Unique" | "Allow Range" |
-    "Time Verifier" | "String Verifier"
+    "Time Verifier" | "String Verifier",
+  actionId:
+    "IOCount" | "ValueVerifier" |
+    "AllowValues" | "DisallowValues" |
+    "Unique" | "AllowRange" |
+    "TimeVerifier" | "String Verifier",
 }
 
 type CheckerProgramTypeCom = {
@@ -558,7 +563,7 @@ type CheckerItems = Required<Item> & Partial<
   CheckerDisallowValues & CheckerIOCount &
   CheckerStringVerifier & CheckerTimeVerifier &
   CheckerUnique & CheckerValueVerifier
->
+> & { "type": string }
 
 type CheckerTypeMap = {
   "Allow Range": CheckerAllowRange,
@@ -1868,14 +1873,14 @@ export const useMoleStore = defineStore('mole', {
         }
       },
       checkerProgramTypes: [
-        { name: "IOCount" },
-        { name: "Value Verifier"},
-        { name: "Allow Values" },
-        { name: "Disallow Values" },
-        { name: "Unique"},
-        { name: "Allow Range"},
-        { name: "Time Verifier" },
-        { name: "String Verifier" }
+        { name: "IOCount", actionId: "IOCount" },
+        { name: "Value Verifier", actionId: "ValueVerifier" },
+        { name: "Allow Values", actionId: "AllowValues" },
+        { name: "Disallow Values", actionId: "DisallowValues" },
+        { name: "Unique", actionId: "Unique" },
+        { name: "Allow Range", actionId: "AllowRange" },
+        { name: "Time Verifier", actionId: "TimeVerifier" },
+        { name: "String Verifier", actionId: "String Verifier" }
       ],
       checkerProgramTypeCom: markRaw({
         "AllowRange": AllowRange,
@@ -2735,7 +2740,13 @@ export const useMoleStore = defineStore('mole', {
           const item = {
             id: `<${this.transformCheckerView.checkerKind}> - ${this.transformCheckerView.checkerName}`,
             kind: this.transformCheckerView.checkerKind,
-            name: this.transformCheckerView.checkerName
+            name: this.transformCheckerView.checkerName,
+            // `type` 是 API 專用 action 屬性，UI 不會用到, 但交換資料時都要用到 
+            type: this.checkerViewCommon.checkerProgramTypes.find(item => item.name === this.transformCheckerView.checkerKind)?.actionId
+          }
+
+          if (!item.type) {
+            throw new Error("action can not be null.")
           }
 
           const newTarget = JSON.parse(JSON.stringify(Object.assign({}, value, item)))
@@ -2771,7 +2782,13 @@ export const useMoleStore = defineStore('mole', {
           const item = {
             id: `<${this.sinkCheckerView.checkerKind}> - ${this.sinkCheckerView.checkerName}`,
             kind: this.sinkCheckerView.checkerKind,
-            name: this.sinkCheckerView.checkerName
+            name: this.sinkCheckerView.checkerName,
+            // `type` 是 API 專用 action 屬性，UI 不會用到, 但交換資料時都要用到 
+            type: this.checkerViewCommon.checkerProgramTypes.find(item => item.name === this.sinkCheckerView.checkerKind)?.actionId
+          }
+
+          if (!item.type) {
+            throw new Error("action can not be null.")
           }
 
           const newTarget = JSON.parse(JSON.stringify(Object.assign({}, value, item)))
@@ -3630,7 +3647,10 @@ export const useMoleStore = defineStore('mole', {
       this.setSourceListActiveTypeIndex(sourceListTargetIndex)
     },
     setUploadItemCount(item: { [key: string]: string }, count: number) {
-      Object.assign(item, { "id": `<${item.kind}> - Item${count}` })
+      const getMappingTarget = (val: string) => this.checkerViewCommon.checkerProgramTypes.find(item => item.actionId === val)
+      const target = getMappingTarget(item.type)
+
+      Object.assign(item, { "id": `<${target?.name}> - Item${count}` })
     },
     setUploadTransformItemCount(item: { [key: string]: string }, count: number) {
       const getMappingTarget = (val: string) => this.transformView.transformProgramTypes.find(item => item.actionId === val)
@@ -3834,6 +3854,7 @@ export const useMoleStore = defineStore('mole', {
       Object.assign(target, { "compareListActiveIndex": index })
     },
     setUploadTransformCheckerData(items: Array<CheckerItems>) {
+      console.log("transform checker items", items)
       if (items.length === 0) return items
 
       let ioItemCount = 0
@@ -3847,55 +3868,56 @@ export const useMoleStore = defineStore('mole', {
 
       items.forEach((item: any) => {
         /** 將api response合併進前端default type物件 **/
-        const getTypeName = this.checkerViewCommon.checkerProgramTypes.find(type => type.name === item.type)?.name
+        const getTypeName = this.checkerViewCommon.checkerProgramTypes.find(type => type.actionId === item.type)?.name
         item = this.mergeBackendResInDefaultTypeOb(getTypeName as string, this.checkerViewCommon.checkerObjectDefaults, item)
 
         const ioCountCompareDropdownIndex = this.checkerIoCountCompareList.findIndex(listItem => listItem.name === item.compare)
         const commonCompareDropdownIndex = this.checkerCommonCompareList.findIndex(listItem => listItem.name === item.compare)
         const stringVerifierDropdownIndex = this.checkerStringVerifierCompareList.findIndex(listItem => listItem.name === item.compare)
 
+        type ActionId = CheckerProgramType["actionId"]
+
         for (const [key, val] of Object.entries(item as CheckerItems)) {
           if (key === "type") {
-            if (val === "IOCount") this.setCheckerCompareDropdownIndex(item, ioCountCompareDropdownIndex)
-            if (val === "Value Verifier") this.setCheckerCompareDropdownIndex(item, commonCompareDropdownIndex)
-            if (val === "Time Verifier") this.setCheckerCompareDropdownIndex(item, commonCompareDropdownIndex)
-            if (val === "String Verifier") this.setCheckerCompareDropdownIndex(item, stringVerifierDropdownIndex)
+            let type: ActionId = val as ActionId
+            if (type === "IOCount") this.setCheckerCompareDropdownIndex(item, ioCountCompareDropdownIndex)
+            if (type === "ValueVerifier") this.setCheckerCompareDropdownIndex(item, commonCompareDropdownIndex)
+            if (type === "TimeVerifier") this.setCheckerCompareDropdownIndex(item, commonCompareDropdownIndex)
+            if (type === "String Verifier") this.setCheckerCompareDropdownIndex(item, stringVerifierDropdownIndex)
 
             /** 處理upload checker type Allow Values裡的字串(columns、values) **/  
-            if (val === "Allow Values" || val === "Disallow Values") {
+            if (type === "AllowValues" || type === "DisallowValues") {
               item.columns = item.columns.join()
               item.values = item.values.join()
             }
 
             /** 處理upload checker type Unique裡的字串(fields) **/  
-            if (val === "Unique") {
+            if (type === "Unique") {
               item.fields = item.fields.join()
             }
-
-            delete Object.assign(item, { "kind": val })[key]
           }
         }
 
-        switch(item.kind) {
+        switch(item.type as ActionId) {
           case "IOCount":
             this.setUploadItemCount(item, ++ioItemCount)
             break
-          case "Value Verifier":
+          case "ValueVerifier":
             this.setUploadItemCount(item, ++valueVerifierItemCount)
             break
-          case "Allow Values":
+          case "AllowValues":
             this.setUploadItemCount(item, ++allowValuesItemCount)
             break
-          case "Disallow Values":
+          case "DisallowValues":
             this.setUploadItemCount(item, ++disallowValuesItemCount)
             break
           case "Unique":
             this.setUploadItemCount(item, ++uniqueItemCount)
             break
-          case "Allow Range":
+          case "AllowRange":
             this.setUploadItemCount(item, ++allowRangeItemCount)
             break
-          case "Time Verifier":
+          case "TimeVerifier":
             this.setUploadItemCount(item, ++timeVerifierItemCount)
             break
           case "String Verifier":
@@ -3923,55 +3945,56 @@ export const useMoleStore = defineStore('mole', {
 
       items.forEach((item: any) => {
         /** 將api response合併進前端default type物件 **/
-        const getTypeName = this.checkerViewCommon.checkerProgramTypes.find(type => type.name === item.type)?.name
+        const getTypeName = this.checkerViewCommon.checkerProgramTypes.find(type => type.actionId === item.type)?.name
         item = this.mergeBackendResInDefaultTypeOb(getTypeName as string, this.checkerViewCommon.checkerObjectDefaults, item)
 
         const ioCountCompareDropdownIndex = this.checkerIoCountCompareList.findIndex(listItem => listItem.name === item.compare)
         const commonCompareDropdownIndex = this.checkerCommonCompareList.findIndex(listItem => listItem.name === item.compare)
         const stringVerifierDropdownIndex = this.checkerStringVerifierCompareList.findIndex(listItem => listItem.name === item.compare)
 
+        type ActionId = CheckerProgramType["actionId"]
+
         for (const [key, val] of Object.entries(item as CheckerItems)) {
           if (key === "type") {
-            if (val === "IOCount") this.setCheckerCompareDropdownIndex(item, ioCountCompareDropdownIndex)
-            if (val === "Value Verifier") this.setCheckerCompareDropdownIndex(item, commonCompareDropdownIndex)
-            if (val === "Time Verifier") this.setCheckerCompareDropdownIndex(item, commonCompareDropdownIndex)
-            if (val === "String Verifier") this.setCheckerCompareDropdownIndex(item, stringVerifierDropdownIndex)
+            let type: ActionId = val as ActionId
+            if (type === "IOCount") this.setCheckerCompareDropdownIndex(item, ioCountCompareDropdownIndex)
+            if (type === "ValueVerifier") this.setCheckerCompareDropdownIndex(item, commonCompareDropdownIndex)
+            if (type === "TimeVerifier") this.setCheckerCompareDropdownIndex(item, commonCompareDropdownIndex)
+            if (type === "String Verifier") this.setCheckerCompareDropdownIndex(item, stringVerifierDropdownIndex)
 
             /** 處理upload checker type Allow Values裡的字串(columns、values) **/  
-            if (val === "Allow Values" || val === "Disallow Values") {
+            if (type === "AllowValues" || type === "DisallowValues") {
               item.columns = item.columns.join()
               item.values = item.values.join()
             }
 
             /** 處理upload checker type Unique裡的字串(fields) **/  
-            if (val === "Unique") {
+            if (type === "Unique") {
               item.fields = item.fields.join()
             }
-
-            delete Object.assign(item, { "kind": val })[key]
           }
         }
 
-        switch(item.kind) {
+        switch(item.type as ActionId) {
           case "IOCount":
             this.setUploadItemCount(item, ++ioItemCount)
             break
-          case "Value Verifier":
+          case "ValueVerifier":
             this.setUploadItemCount(item, ++valueVerifierItemCount)
             break
-          case "Allow Values":
+          case "AllowValues":
             this.setUploadItemCount(item, ++allowValuesItemCount)
             break
-          case "Disallow Values":
+          case "DisallowValues":
             this.setUploadItemCount(item, ++disallowValuesItemCount)
             break
           case "Unique":
             this.setUploadItemCount(item, ++uniqueItemCount)
             break
-          case "Allow Range":
+          case "AllowRange":
             this.setUploadItemCount(item, ++allowRangeItemCount)
             break
-          case "Time Verifier":
+          case "TimeVerifier":
             this.setUploadItemCount(item, ++timeVerifierItemCount)
             break
           case "String Verifier":
@@ -4107,7 +4130,7 @@ export const useMoleStore = defineStore('mole', {
       if (this.getTransformCheckerCurProgramList.length < 1)
         return ""
 
-      const comName = this.getTransformCheckerCurTargetItem?.kind
+      const comName = this.getTransformCheckerCurTargetItem?.type
       const isHasSpace = /\s/gi.test(comName)
 
       return isHasSpace ? comName.split(" ").join("") : comName
@@ -4132,7 +4155,7 @@ export const useMoleStore = defineStore('mole', {
       if (this.getSinkCheckerCurProgramList.length < 1)
         return ""
 
-      const comName = this.getSinkCheckerCurTargetItem?.kind
+      const comName = this.getSinkCheckerCurTargetItem?.type
       const isHasSpace = /\s/gi.test(comName)
 
       return isHasSpace ? comName.split(" ").join("") : comName
@@ -4495,7 +4518,7 @@ export const useMoleStore = defineStore('mole', {
     },
     getTransformCheckerResult(): Array<CheckerItems> {
       const excludeKey = [
-        "id", "name", "errors",
+        "id", "name", "errors", "kind",
         "compareListActiveIndex"
       ]
 
@@ -4509,9 +4532,9 @@ export const useMoleStore = defineStore('mole', {
             delete item[key]
           }
 
-          if (key === "kind") {
+          if (key === "type") {
             /** 處理checker type Allow Values的下屬性的API格式 **/
-            if (val === "Allow Values" || val === "Disallow Values") {
+            if (val === "AllowValues" || val === "DisallowValues") {
               item.columns = item.columns.split(",")
               item.values = item.values.split(",")
             }
@@ -4520,7 +4543,6 @@ export const useMoleStore = defineStore('mole', {
             if (val === "Unique") {
               item.fields = item.fields.split(",")
             }
-            delete Object.assign(item, { "type": item[key] })[key]
           }
         }
       })
@@ -4529,7 +4551,7 @@ export const useMoleStore = defineStore('mole', {
     },
     getSinkCheckerResult(): Array<CheckerItems> {
       const excludeKey = [
-        "id", "name", "errors",
+        "id", "name", "errors", "kind",
         "compareListActiveIndex"
       ]
 
@@ -4543,9 +4565,9 @@ export const useMoleStore = defineStore('mole', {
             delete item[key]
           }
 
-          if (key === "kind") {
+          if (key === "type") {
             /** 處理checker type Allow Values的下屬性的API格式 **/
-            if (val === "Allow Values" || val === "Disallow Values") {
+            if (val === "AllowValues" || val === "DisallowValues") {
               item.columns = item.columns.split(",")
               item.values = item.values.split(",")
             }
@@ -4554,7 +4576,6 @@ export const useMoleStore = defineStore('mole', {
             if (val === "Unique") {
               item.fields = item.fields.split(",")
             }
-            delete Object.assign(item, { "type": item[key] })[key]
           }
         }
       })
