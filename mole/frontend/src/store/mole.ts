@@ -827,7 +827,7 @@ export const useMoleStore = defineStore('mole', {
     // #endregion
     // #region source view 
     sourceView: {
-      curSourceListType: "",
+      curSourceListType: "HDFS",
       sourceList: [
         {
           name: "HDFS",
@@ -3645,6 +3645,7 @@ export const useMoleStore = defineStore('mole', {
       }
 
       this.setSourceListActiveTypeIndex(sourceListTargetIndex)
+      this.sourceView.curSourceListType = this.sourceView.sourceList[sourceListTargetIndex].name
     },
     setUploadItemCount(item: { [key: string]: string }, count: number) {
       const getMappingTarget = (val: string) => this.checkerViewCommon.checkerProgramTypes.find(item => item.actionId === val)
@@ -4203,12 +4204,12 @@ export const useMoleStore = defineStore('mole', {
       }
 
       const sourceResult: Array<SourceItems> = JSON.parse(JSON.stringify([
-        state.sourceView.hdfs,
-        state.sourceView.hive,
-        copyHiveJdbc,
-        state.sourceView.sftp,
-        state.sourceView.jdbc,
-        state.sourceView.mongoDb
+        { name: "Hive", result: state.sourceView.hive },
+        { name: "Hive JDBC Source", result: copyHiveJdbc },
+        { name: "SFTP", result: state.sourceView.sftp },
+        { name: "JDBC", result: state.sourceView.jdbc },
+        { name: "MongoDB", result: state.sourceView.mongoDb },
+        { name: "HDFS", result: state.sourceView.hdfs }
       ]))
       
       const hasSourceExcludeKeys = (val: string) => [
@@ -4220,13 +4221,15 @@ export const useMoleStore = defineStore('mole', {
       ].includes(val)
 
       sourceResult.forEach((item: any) => {
-        for (const [key, val] of Object.entries(item)) {
-          /** 當Source HiveJDBC底下partitionBy為false則不將partitionBy物件加入API中 **/
-          if (key === "isPartitionEnabled" && !val) {
-            delete item.partitionBy
+        for (const [key, val] of Object.entries(item.result)) {
+          if (this.sourceView.curSourceListType === "Hive JDBC Source") {
+            /** 當Source HiveJDBC底下partitionBy為false則不將partitionBy物件加入API中 **/
+            if (key === "isPartitionEnabled" && !val) {
+              delete item.result.partitionBy
+            } 
           }
 
-          if (hasSourceExcludeKeys(key)) delete item[key]
+          if (hasSourceExcludeKeys(key)) delete item.result[key]
         }
       })
 
@@ -4240,8 +4243,14 @@ export const useMoleStore = defineStore('mole', {
         "SQLSERVER_SOURCE_Plugin"
       ]
     },
+    getCurSourceItem(): SourceItems {
+      let targetItems = JSON.parse(JSON.stringify(this.getSourceResultItems))
+      targetItems = targetItems.filter((item: any) => item.name === this.sourceView.curSourceListType)
+
+      return targetItems[0].result
+    },
     getSourceResult(): SourceItems {
-      const targetItem = JSON.parse(JSON.stringify(this.getSourceResultItems[this.sourceView.sourceListActiveIndex]))
+      const targetItem = JSON.parse(JSON.stringify(this.getCurSourceItem))
 
       if (
         targetItem.type === "JDBC_SOURCE_Plugin" ||
@@ -4288,31 +4297,31 @@ export const useMoleStore = defineStore('mole', {
       return targetItem
     },
     getExportViewSourceResult(): SourceItems & { errorKeys: Array<string> } {
-      const sourceResult = JSON.parse(JSON.stringify(this.getSourceResultItems[this.sourceView.sourceListActiveIndex]))
+      const targetItem = JSON.parse(JSON.stringify(this.getCurSourceItem))
       const errorKeys = []
 
-      if (this.getSourceJdbcDatabaseTypes.includes(sourceResult.type)) {
+      if (this.getSourceJdbcDatabaseTypes.includes(targetItem.type)) {
         /** 使用upload上傳檔案且沒有重新選擇databaseType的狀態下使用上傳值為view值 **/
-        if (sourceResult.databaseType?.length === 0) {
+        if (targetItem.databaseType?.length === 0) {
           const uploadValue = this.databaseList.find(
             item =>
-              item.name.split(" ").join("").toUpperCase() === sourceResult.type.split("_")[0]
+              item.name.split(" ").join("").toUpperCase() === targetItem.type.split("_")[0]
           )
 
-          sourceResult.databaseType = uploadValue?.name
+          targetItem.databaseType = uploadValue?.name
         }
       }
 
-      for (const [key, val] of Object.entries(sourceResult)) {
+      for (const [key, val] of Object.entries(targetItem)) {
         if (typeof val === "string" && val.length === 0 && key !== "type") {
-          delete Object.assign({}, { [key]: sourceResult[key] = "(無)" })[key]
+          delete Object.assign({}, { [key]: targetItem[key] = "(無)" })[key]
         }
 
         /** 處理HiveJDBC的authentication下被選中mode中有空值的欄位 **/
         if (key === "authentication") {
           for (const [k, v] of Object.entries(val as object)) {
             if (k !== "mode" && typeof v === "string" && v.length === 0) {
-              delete Object.assign({}, { [k]: sourceResult["authentication"][k] = "(無)" })[k]
+              delete Object.assign({}, { [k]: targetItem["authentication"][k] = "(無)" })[k]
             }
           }
         }
@@ -4321,7 +4330,7 @@ export const useMoleStore = defineStore('mole', {
         if (key === "partitionBy") {
           for (const [k, v] of Object.entries(val as object)) {
             if (v.length === 0) {
-              delete Object.assign({}, { [k]: sourceResult["partitionBy"][k] = "(無)" })[k]
+              delete Object.assign({}, { [k]: targetItem["partitionBy"][k] = "(無)" })[k]
             }
           }
         }
@@ -4351,11 +4360,11 @@ export const useMoleStore = defineStore('mole', {
             }
           }
 
-          Object.assign(sourceResult, { ["errorKeys"]: errorKeys })
+          Object.assign(targetItem, { ["errorKeys"]: errorKeys })
         }
       }
     
-      return sourceResult
+      return targetItem
     },
     getExportViewSettingsResult(): SettingResult & { errorKeys: Array<string> } {
       const settingsResult = JSON.parse(JSON.stringify({
@@ -4612,13 +4621,10 @@ export const useMoleStore = defineStore('mole', {
     },
     // get tab has error
     hasErrorsInSourceTab(): boolean {
-      let errorKeys: Array<string> = []
+      const errorKeys: Array<string> = []
 
-      for (const [key, val] of Object.entries(
-        this.getSourceResultItems[this.sourceView.sourceListActiveIndex].errors as object)
-      ) {
+      for (const [key, val] of Object.entries(this.getCurSourceItem.errors as object)) {
         if (val.isError) errorKeys.push(key)
-        
         /** 處理Source Hive JDBC底下isPartitionEnabled切換且有錯誤時tab的錯誤顯示 **/
         if (this.sourceView.hiveJdbc.isPartitionEnabled && key === "partitionBy") {
           for (const v of Object.values(val as object)) {
@@ -4639,7 +4645,7 @@ export const useMoleStore = defineStore('mole', {
       return errorKeys.length > 0
     },
     hasErrorsInTransformCheckerTab(): boolean {
-      const errorKeys = []
+      const errorKeys: Array<string> = []
 
       this.transformCheckerView.itemManager.items?.forEach(item => {
         for (const [key, val] of Object.entries(item.errors as object)) {
@@ -4650,7 +4656,7 @@ export const useMoleStore = defineStore('mole', {
       return errorKeys.length > 0
     },
     hasErrorsInTransformTab(): boolean {
-      const errorKeys = []
+      const errorKeys: Array<string> = []
 
       this.transformView.itemManager.items?.forEach(item => {
         for (const [key, val] of Object.entries(item.errors as object)) {
@@ -4679,7 +4685,7 @@ export const useMoleStore = defineStore('mole', {
       return errorKeys.length > 0
     },
     hasErrorsInSinkCheckerTab(): boolean {
-      const errorKeys = []
+      const errorKeys: Array<string> = []
 
       this.sinkCheckerView.itemManager.items?.forEach(item => {
         for (const [key, val] of Object.entries(item.errors as object)) {
@@ -4690,7 +4696,7 @@ export const useMoleStore = defineStore('mole', {
       return errorKeys.length > 0
     },
     hasErrorsInSinkTab(): boolean {
-      const errorKeys = []
+      const errorKeys: Array<string> = []
 
       this.sinkView.itemManager.items?.forEach(item => {
         for (const [key, val] of Object.entries(item.errors as object)) {
