@@ -191,7 +191,7 @@ type SourceView = {
   hiveJdbc: SourceHiveJdbc
 }
 
-type TransformProgramType = {
+type TransformProgramType = Readonly<{
   // this is for displaying
   name:
     "Complex Convert" | "Drop" |
@@ -207,7 +207,7 @@ type TransformProgramType = {
     "GroupBy" | "KeyGenerating" |
     "Query" | "Time" |
     "Triming" | "EXPR_TRANSFORM_Plugin",
-}
+}>
 
 type FilterOperator = {
   name: ">" | "<" | ">=" | "<=" | "==" | "!="
@@ -345,7 +345,7 @@ type TransformItems =
   TransformExpressionTransformer> & { "action": string };
 
 type TransformView = {
-  transformProgramTypes: Readonly<Array<TransformProgramType>>,
+  transformProgramTypes: Array<TransformProgramType>,
   transformProgramTypeCom: TransformProgramTypeCom,
   curActiveProgramItemIdx: number,
   itemManager: ItemManager<TransformItems>,
@@ -368,7 +368,7 @@ type TransformProgramTypeCom = {
   "Trimer": typeof Trimer
 }
 
-type SinkProgramType = {
+type SinkProgramType = Readonly<{
   // this is for displaying
   name:
     "Hive" | "CSV" | "MongoDB" | "MySQL" |
@@ -379,7 +379,7 @@ type SinkProgramType = {
     "HIVE" | "CSV" | "MONGODB_SINK_Plugin" |
     "MYSQL_SINK_Plugin" | "ORACLE_SINK_Plugin" |
     "SFTP_SINK_Plugin" | "TERADATA_SINK_Plugin"
-}
+}>
 
 type SinkProgramTypeCom = {
   "Hive": typeof Hive,
@@ -500,7 +500,7 @@ type SinkView = {
   errors: { sinkName: ErrorDetail }
 }
 
-type CheckerProgramType = {
+type CheckerProgramType = Readonly<{
   name:
     "IOCount" | "Value Verifier" |
     "Allow Values" | "Disallow Values" |
@@ -511,7 +511,7 @@ type CheckerProgramType = {
     "AllowValues" | "DisallowValues" |
     "Unique" | "AllowRange" |
     "TimeVerifier" | "String Verifier",
-}
+}>
 
 type CheckerProgramTypeCom = {
   "AllowRange": typeof AllowRange,
@@ -628,10 +628,10 @@ type PostworkItems = Required<Item>
 
 export type PostworkLogPrinter = {} & Item
 
-type PostworkProgramType = {
+type PostworkProgramType = Readonly<{
   name: "Log Printer",
   actionId: "LOGPRINTER_POSTWORK_Plugin"
-}
+}>
 
 type PostworkTypeMap = {
   "Log Printer": PostworkLogPrinter
@@ -3720,23 +3720,28 @@ export const useMoleStore = defineStore('mole', {
       this.setSourceListActiveTypeIndex(sourceListTargetIndex)
       this.sourceView.curSourceListType = this.sourceView.sourceList[sourceListTargetIndex].name
     },
-    setUploadItemCount(item: { [key: string]: string }, count: number) {
-      const getMappingTarget = (val: string) => this.checkerViewCommon.checkerProgramTypes.find(item => item.actionId === val)
-      const target = getMappingTarget(item.type)
+    assignUploadItemCount(
+      types: Array<TransformProgramType | SinkProgramType | CheckerProgramType | PostworkProgramType>,
+      item: { [key: string]: string },
+      itemType: string,
+      count: number
+    ) {
+      const getMappingTarget = (val: string) => types.find((typeOb: any) => typeOb.actionId === val)
+      const target = getMappingTarget(itemType)
 
       Object.assign(item, { "id": `<${target?.name}> - Item${count}` })
     },
     setUploadTransformItemCount(item: { [key: string]: string }, count: number) {
-      const getMappingTarget = (val: string) => this.transformView.transformProgramTypes.find(item => item.actionId === val)
-      const target = getMappingTarget(item.action)
-
-      Object.assign(item, { "id": `<${target?.name}> - Item${count}` })
+      this.assignUploadItemCount(this.transformView.transformProgramTypes, item, item.action, count)
     },
     setUploadSinkItemCount(item: { [key: string]: string }, count: number) {
-      const getMappingTarget = (val: string) => this.sinkView.sinkProgramTypes.find(item => item.actionId === val)
-      const target = getMappingTarget(item.type)
-
-      Object.assign(item, { "id": `<${target?.name}> - Item${count}` })
+      this.assignUploadItemCount(this.sinkView.sinkProgramTypes, item, item.type, count)
+    },
+    setUploadCheckerItemCount(item: { [key: string]: string }, count: number) {
+      this.assignUploadItemCount(this.checkerViewCommon.checkerProgramTypes, item, item.type, count)
+    },
+    setUploadPostworkItemCount(item: { [key: string]: string }, count: number) {
+      this.assignUploadItemCount(this.postworkView.postworkProgramTypes, item, item.type, count)
     },
     mergeBackendResInDefaultTypeOb(
       typeName: string,
@@ -3974,28 +3979,28 @@ export const useMoleStore = defineStore('mole', {
 
         switch(item.type as ActionId) {
           case "IOCount":
-            this.setUploadItemCount(item, ++ioItemCount)
+            this.setUploadCheckerItemCount(item, ++ioItemCount)
             break
           case "ValueVerifier":
-            this.setUploadItemCount(item, ++valueVerifierItemCount)
+            this.setUploadCheckerItemCount(item, ++valueVerifierItemCount)
             break
           case "AllowValues":
-            this.setUploadItemCount(item, ++allowValuesItemCount)
+            this.setUploadCheckerItemCount(item, ++allowValuesItemCount)
             break
           case "DisallowValues":
-            this.setUploadItemCount(item, ++disallowValuesItemCount)
+            this.setUploadCheckerItemCount(item, ++disallowValuesItemCount)
             break
           case "Unique":
-            this.setUploadItemCount(item, ++uniqueItemCount)
+            this.setUploadCheckerItemCount(item, ++uniqueItemCount)
             break
           case "AllowRange":
-            this.setUploadItemCount(item, ++allowRangeItemCount)
+            this.setUploadCheckerItemCount(item, ++allowRangeItemCount)
             break
           case "TimeVerifier":
-            this.setUploadItemCount(item, ++timeVerifierItemCount)
+            this.setUploadCheckerItemCount(item, ++timeVerifierItemCount)
             break
           case "String Verifier":
-            this.setUploadItemCount(item, ++stringVerifierItemCount)
+            this.setUploadCheckerItemCount(item, ++stringVerifierItemCount)
             break
           default:
             break
@@ -4051,28 +4056,28 @@ export const useMoleStore = defineStore('mole', {
 
         switch(item.type as ActionId) {
           case "IOCount":
-            this.setUploadItemCount(item, ++ioItemCount)
+            this.setUploadCheckerItemCount(item, ++ioItemCount)
             break
           case "ValueVerifier":
-            this.setUploadItemCount(item, ++valueVerifierItemCount)
+            this.setUploadCheckerItemCount(item, ++valueVerifierItemCount)
             break
           case "AllowValues":
-            this.setUploadItemCount(item, ++allowValuesItemCount)
+            this.setUploadCheckerItemCount(item, ++allowValuesItemCount)
             break
           case "DisallowValues":
-            this.setUploadItemCount(item, ++disallowValuesItemCount)
+            this.setUploadCheckerItemCount(item, ++disallowValuesItemCount)
             break
           case "Unique":
-            this.setUploadItemCount(item, ++uniqueItemCount)
+            this.setUploadCheckerItemCount(item, ++uniqueItemCount)
             break
           case "AllowRange":
-            this.setUploadItemCount(item, ++allowRangeItemCount)
+            this.setUploadCheckerItemCount(item, ++allowRangeItemCount)
             break
           case "TimeVerifier":
-            this.setUploadItemCount(item, ++timeVerifierItemCount)
+            this.setUploadCheckerItemCount(item, ++timeVerifierItemCount)
             break
           case "String Verifier":
-            this.setUploadItemCount(item, ++stringVerifierItemCount)
+            this.setUploadCheckerItemCount(item, ++stringVerifierItemCount)
             break
           default:
             break
@@ -4091,7 +4096,7 @@ export const useMoleStore = defineStore('mole', {
       items.forEach((item: any) => {
         item.kind = this.postworkView.postworkProgramTypes.find(type => type.actionId === item.type)?.name
         logPrinterItemCount += 1
-        this.setUploadItemCount(item, logPrinterItemCount)
+        this.setUploadPostworkItemCount(item, logPrinterItemCount)
 
         this.postworkView.itemManager.addItemAt(item)
         // console.log("postworkView items", this.postworkView.itemManager.items)
