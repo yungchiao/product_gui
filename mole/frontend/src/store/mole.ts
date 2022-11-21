@@ -4430,9 +4430,12 @@ export const useMoleStore = defineStore('mole', {
 
             /** 處理HiveJDBC的partitionBy下有錯誤的欄位 **/
             if (
-              (this.sourceView.hiveJdbc.isPartitionEnabled && this.getCurSourceItem.type === "HIVEJDBC_SOURCE_Plugin")||
-              (this.sourceView.jdbc.isPartitionEnabled && this.getSourceJdbcDatabaseTypes.includes(this.getCurSourceItem.type as string))
-              && errorKey === "partitionBy"
+              (this.sourceView.hiveJdbc.isPartitionEnabled && this.getCurSourceItem.type === "HIVEJDBC_SOURCE_Plugin" ||
+                (this.sourceView.jdbc.isPartitionEnabled && (
+                  this.getSourceJdbcDatabaseTypes.includes(this.getCurSourceItem.type as string)||
+                  this.getCurSourceItem.type === "JDBC_SOURCE_Plugin")
+                ) && errorKey === "partitionBy"
+              )
             ) {
               for (const [k, v] of Object.entries(errorKeyVal as object)) {
                 if (k === "columnName" && v.isError) {
@@ -4709,9 +4712,12 @@ export const useMoleStore = defineStore('mole', {
         if (val.isError) errorKeys.push(key)
         /** 處理Source Hive JDBC底下isPartitionEnabled切換且有錯誤時tab的錯誤顯示 **/
         if (
-          (this.sourceView.hiveJdbc.isPartitionEnabled && this.getCurSourceItem.type === "HIVEJDBC_SOURCE_Plugin") ||
-          (this.sourceView.jdbc.isPartitionEnabled && this.getSourceJdbcDatabaseTypes.includes(this.getCurSourceItem.type as string))
-          && key === "partitionBy"
+          (this.sourceView.hiveJdbc.isPartitionEnabled && this.getCurSourceItem.type === "HIVEJDBC_SOURCE_Plugin" ||
+            (this.sourceView.jdbc.isPartitionEnabled && (
+              this.getSourceJdbcDatabaseTypes.includes(this.getCurSourceItem.type as string)||
+              this.getCurSourceItem.type === "JDBC_SOURCE_Plugin")
+            ) && key === "partitionBy"
+          )
         ) {
           for (const v of Object.values(val as object)) {
             if (v.isError) errorKeys.push("partitionBy")
