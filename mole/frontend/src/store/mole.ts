@@ -2000,7 +2000,7 @@ export const useMoleStore = defineStore('mole', {
     },
     setProjectName(name: string) {
       this.startView.projectName = name;
-      const errors = getValidator("ProjectName").validate(this.startView.projectName);
+      const errors = getValidator("ProjectName").validate(name);
       this.startView.errors.projectName!.isError = errors.length > 0;
       this.startView.errors.projectName!.errorRes = errors.map((v, i, _) => v.errorRes).join(",");
     },
@@ -2020,7 +2020,7 @@ export const useMoleStore = defineStore('mole', {
     },
     setHdfsPath(val: string) {
       this.sourceView.hdfs.path = val
-      const errors = getValidator("RequiredField").validate(this.sourceView.hdfs.path)
+      const errors = getValidator("RequiredField").validate(val)
       this.sourceView.hdfs.errors.path!.isError = errors.length > 0
       this.sourceView.hdfs.errors.path!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
@@ -2045,13 +2045,13 @@ export const useMoleStore = defineStore('mole', {
     },
     setHiveQuery(val: string) {
       this.sourceView.hive.query = val
-      const errors = getValidator("RequiredField").validate(this.sourceView.hive.query)
+      const errors = getValidator("RequiredField").validate(val)
       this.sourceView.hive.errors.query!.isError = errors.length > 0
       this.sourceView.hive.errors.query!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setMongoDbPath(val: string) {
       this.sourceView.mongoDb.path = val
-      const errors = getValidator("RequiredField").validate(this.sourceView.mongoDb.path)
+      const errors = getValidator("RequiredField").validate(val)
       this.sourceView.mongoDb.errors.path!.isError = errors.length > 0
       this.sourceView.mongoDb.errors.path!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
@@ -2064,31 +2064,31 @@ export const useMoleStore = defineStore('mole', {
     },
     setJdbcDatabase(val: string) {
       this.sourceView.jdbc.database = val
-      const errors = getValidator("RequiredField").validate(this.sourceView.jdbc.database)
+      const errors = getValidator("RequiredField").validate(val)
       this.sourceView.jdbc.errors.database!.isError = errors.length > 0
       this.sourceView.jdbc.errors.database!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setJdbcUri(val: string) {
       this.sourceView.jdbc.uri = val
-      const errors = getValidator("RequiredField").validate(this.sourceView.jdbc.uri)
+      const errors = getValidator("RequiredField").validate(val)
       this.sourceView.jdbc.errors.uri!.isError = errors.length > 0
       this.sourceView.jdbc.errors.uri!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setJdbcUser(val: string) {
       this.sourceView.jdbc.user = val
-      const errors = getValidator("RequiredField").validate(this.sourceView.jdbc.user)
+      const errors = getValidator("RequiredField").validate(val)
       this.sourceView.jdbc.errors.user!.isError = errors.length > 0
       this.sourceView.jdbc.errors.user!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setJdbcPassword(val: string) {
       this.sourceView.jdbc.password = val
-      const errors = getValidator("RequiredField").validate(this.sourceView.jdbc.password)
+      const errors = getValidator("RequiredField").validate(val)
       this.sourceView.jdbc.errors.password!.isError = errors.length > 0
       this.sourceView.jdbc.errors.password!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setJdbcQuery(val: string) {
       this.sourceView.jdbc.query = val
-      const errors = getValidator("RequiredField").validate(this.sourceView.jdbc.query)
+      const errors = getValidator("RequiredField").validate(val)
       this.sourceView.jdbc.errors.query!.isError = errors.length > 0
       this.sourceView.jdbc.errors.query!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
@@ -2112,25 +2112,25 @@ export const useMoleStore = defineStore('mole', {
     },
     setSftpHost(val: string) {
       this.sourceView.sftp.host = val
-      const errors = getValidator("RequiredField").validate(this.sourceView.sftp.host)
+      const errors = getValidator("RequiredField").validate(val)
       this.sourceView.sftp.errors.host!.isError = errors.length > 0
       this.sourceView.sftp.errors.host!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setSftpPort(val: string) {
       this.sourceView.sftp.port = val
-      const errors = getValidator("RequiredField").validate(this.sourceView.sftp.port)
+      const errors = getValidator("RequiredField").validate(val)
       this.sourceView.sftp.errors.port!.isError = errors.length > 0
       this.sourceView.sftp.errors.port!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setSftpUsername(val: string) {
       this.sourceView.sftp.username = val
-      const errors = getValidator("RequiredField").validate(this.sourceView.sftp.username)
+      const errors = getValidator("RequiredField").validate(val)
       this.sourceView.sftp.errors.username!.isError = errors.length > 0
       this.sourceView.sftp.errors.username!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setSftpPassword(val: string) {
       this.sourceView.sftp.password = val
-      const errors = getValidator("RequiredField").validate(this.sourceView.sftp.password)
+      const errors = getValidator("RequiredField").validate(val)
       this.sourceView.sftp.errors.password!.isError = errors.length > 0
       this.sourceView.sftp.errors.password!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
@@ -2164,13 +2164,13 @@ export const useMoleStore = defineStore('mole', {
     },
     setHiveJdbcUri(val: string) {
       this.sourceView.hiveJdbc.uri = val
-      const errors = getValidator("RequiredField").validate(this.sourceView.hiveJdbc.uri)
+      const errors = getValidator("RequiredField").validate(val)
       this.sourceView.hiveJdbc.errors.uri!.isError = errors.length > 0
       this.sourceView.hiveJdbc.errors.uri!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setHiveJdbcDatabase(val: string) {
       this.sourceView.hiveJdbc.database = val
-      const errors = getValidator("RequiredField").validate(this.sourceView.hiveJdbc.database)
+      const errors = getValidator("RequiredField").validate(val)
       this.sourceView.hiveJdbc.errors.database!.isError = errors.length > 0
       this.sourceView.hiveJdbc.errors.database!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
@@ -2178,7 +2178,7 @@ export const useMoleStore = defineStore('mole', {
       this.sourceView.hiveJdbc.authentication.simple.username = val
 
       if (this.sourceView.hiveJdbc.authenticationMode === "simple") {
-        const errors = getValidator("RequiredField").validate(this.sourceView.hiveJdbc.authentication.simple.username)
+        const errors = getValidator("RequiredField").validate(val)
         this.sourceView.hiveJdbc.errors.authentication.simple.username.isError = errors.length > 0
         this.sourceView.hiveJdbc.errors.authentication.simple.username.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
       }
@@ -2187,7 +2187,7 @@ export const useMoleStore = defineStore('mole', {
       this.sourceView.hiveJdbc.authentication.simple.password = val
 
       if (this.sourceView.hiveJdbc.authenticationMode === "simple") {
-        const errors = getValidator("RequiredField").validate(this.sourceView.hiveJdbc.authentication.simple.password)
+        const errors = getValidator("RequiredField").validate(val)
         this.sourceView.hiveJdbc.errors.authentication.simple.password.isError = errors.length > 0
         this.sourceView.hiveJdbc.errors.authentication.simple.password.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
       }
@@ -2196,14 +2196,14 @@ export const useMoleStore = defineStore('mole', {
       this.sourceView.hiveJdbc.authentication.kerberos.principal = val
 
       if (this.sourceView.hiveJdbc.authenticationMode === "kerberos") {
-        const errors = getValidator("RequiredField").validate(this.sourceView.hiveJdbc.authentication.kerberos.principal)
+        const errors = getValidator("RequiredField").validate(val)
         this.sourceView.hiveJdbc.errors.authentication.kerberos.principal.isError = errors.length > 0
         this.sourceView.hiveJdbc.errors.authentication.kerberos.principal.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
       }
     },
     setHiveJdbcQuery(val: string) {
       this.sourceView.hiveJdbc.query = val
-      const errors = getValidator("RequiredField").validate(this.sourceView.hiveJdbc.query)
+      const errors = getValidator("RequiredField").validate(val)
       this.sourceView.hiveJdbc.errors.query!.isError = errors.length > 0
       this.sourceView.hiveJdbc.errors.query!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
@@ -2212,7 +2212,7 @@ export const useMoleStore = defineStore('mole', {
     },
     setHiveJdbcColumnName(val: string) {
       this.sourceView.hiveJdbc.partitionBy.columnName = val
-      const errors = getValidator("RequiredField").validate(this.sourceView.hiveJdbc.partitionBy.columnName)
+      const errors = getValidator("RequiredField").validate(val)
       this.sourceView.hiveJdbc.errors.partitionBy.columnName!.isError = errors.length > 0
       this.sourceView.hiveJdbc.errors.partitionBy.columnName!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
@@ -2236,7 +2236,7 @@ export const useMoleStore = defineStore('mole', {
     },
     setTransformName(val: string) {
       this.transformView.transformName = val
-      const errors = getValidator("RequiredField").validate(this.transformView.transformName)
+      const errors = getValidator("RequiredField").validate(val)
       this.transformView.errors.transformName.isError = errors.length > 0
       this.transformView.errors.transformName.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
@@ -2345,7 +2345,7 @@ export const useMoleStore = defineStore('mole', {
     },
     setFilterField(val: string) {
       this.getTransformCurTargetItem.field = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.field)
+      const errors = getValidator("RequiredField").validate(val)
       this.getTransformCurTargetItem.errors!.field!.isError = errors.length > 0
       this.getTransformCurTargetItem.errors!.field!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
@@ -2358,7 +2358,7 @@ export const useMoleStore = defineStore('mole', {
     },
     setFilterValue(val: string) {
       this.getTransformCurTargetItem.value = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.value)
+      const errors = getValidator("RequiredField").validate(val)
       this.getTransformCurTargetItem.errors!.value!.isError = errors.length > 0
       this.getTransformCurTargetItem.errors!.value!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
@@ -2383,19 +2383,19 @@ export const useMoleStore = defineStore('mole', {
     },
     setKeyGeneratorKeyFields(val: string) {
       this.getTransformCurTargetItem.keyFields = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.keyFields)
+      const errors = getValidator("RequiredField").validate(val)
       this.getTransformCurTargetItem.errors!.keyFields!.isError = errors.length > 0
       this.getTransformCurTargetItem.errors!.keyFields!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setKeyGeneratorKeyName(val: string) {
       this.getTransformCurTargetItem.keyName = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.keyName)
+      const errors = getValidator("RequiredField").validate(val)
       this.getTransformCurTargetItem.errors!.keyName!.isError = errors.length > 0
       this.getTransformCurTargetItem.errors!.keyName!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setQueryExecutorSourceViewName(val: string) {
       this.getTransformCurTargetItem.sourceViewName = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.sourceViewName)
+      const errors = getValidator("RequiredField").validate(val)
       this.getTransformCurTargetItem.errors!.sourceViewName!.isError = errors.length > 0
       this.getTransformCurTargetItem.errors!.sourceViewName!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
@@ -2433,25 +2433,25 @@ export const useMoleStore = defineStore('mole', {
     },
     setQueryExecutorQuery(val: string) {
       this.getTransformCurTargetItem.query = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.query)
+      const errors = getValidator("RequiredField").validate(val)
       this.getTransformCurTargetItem.errors!.query!.isError = errors.length > 0
       this.getTransformCurTargetItem.errors!.query!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setTimeFormatterField(val: string) {
       this.getTransformCurTargetItem.field = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.field)
+      const errors = getValidator("RequiredField").validate(val)
       this.getTransformCurTargetItem.errors!.field!.isError = errors.length > 0
       this.getTransformCurTargetItem.errors!.field!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setTimeFormatterFormat(val: string) {
       this.getTransformCurTargetItem.format = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.format)
+      const errors = getValidator("RequiredField").validate(val)
       this.getTransformCurTargetItem.errors!.format!.isError = errors.length > 0
       this.getTransformCurTargetItem.errors!.format!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setTimeFormatterOutputName(val: string) {
       this.getTransformCurTargetItem.outputName = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.outputName)
+      const errors = getValidator("RequiredField").validate(val)
       this.getTransformCurTargetItem.errors!.outputName!.isError = errors.length > 0
       this.getTransformCurTargetItem.errors!.outputName!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
@@ -2476,13 +2476,13 @@ export const useMoleStore = defineStore('mole', {
     },
     setExpressionTransformerOperation(val: string) {
       this.getTransformCurTargetItem.operation = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCurTargetItem.operation)
+      const errors = getValidator("RequiredField").validate(val)
       this.getTransformCurTargetItem.errors!.operation!.isError = errors.length > 0
       this.getTransformCurTargetItem.errors!.operation!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
     setSinkName(val: string) {
       this.sinkView.sinkName = val
-      const errors = getValidator("RequiredField").validate(this.sinkView.sinkName)
+      const errors = getValidator("RequiredField").validate(val)
       this.sinkView.errors.sinkName.isError = errors.length > 0
       this.sinkView.errors.sinkName.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
@@ -2571,7 +2571,7 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkCsvPath(val: string) {
       this.getSinkCurTargetItem.path = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.path)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCurTargetItem.errors!.path!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.path!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
@@ -2586,7 +2586,7 @@ export const useMoleStore = defineStore('mole', {
       // https://gitlab.com/cathay-lab-ui-team/product-gui/-/issues/220
       // 確保最後產出的 JSON 格式會保留數字的型態
       this.getSinkCurTargetItem.partitionSize = Number.parseInt(val)
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.partitionSize)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCurTargetItem.errors!.partitionSize!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.partitionSize!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
@@ -2598,7 +2598,7 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkMySqlUri(val: string) {
       this.getSinkCurTargetItem.uri = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.uri)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCurTargetItem.errors!.uri!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.uri!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
@@ -2611,31 +2611,31 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkMySqlDatabaseName(val: string) {
       this.getSinkCurTargetItem.database = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.database)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCurTargetItem.errors!.database!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.database!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkMySqlTable(val: string) {
       this.getSinkCurTargetItem.table = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.table)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCurTargetItem.errors!.table!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.table!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkMySqlUser(val: string) {
       this.getSinkCurTargetItem.user = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.user)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCurTargetItem.errors!.user!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.user!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkMySqlPassword(val: string) {
       this.getSinkCurTargetItem.password = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.password)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCurTargetItem.errors!.password!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.password!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkOracleUri(val: string) {
       this.getSinkCurTargetItem.uri = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.uri)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCurTargetItem.errors!.uri!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.uri!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
@@ -2648,31 +2648,31 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkOracleDatabaseName(val: string) {
       this.getSinkCurTargetItem.database = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.database)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCurTargetItem.errors!.database!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.database!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkOracleTable(val: string) {
       this.getSinkCurTargetItem.table = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.table)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCurTargetItem.errors!.table!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.table!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkOracleUser(val: string) {
       this.getSinkCurTargetItem.user = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.user)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCurTargetItem.errors!.user!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.user!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkOraclePassword(val: string) {
       this.getSinkCurTargetItem.password = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.password)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCurTargetItem.errors!.password!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.password!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkMongoDbPath(val: string) {
       this.getSinkCurTargetItem.path = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.path)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCurTargetItem.errors!.path!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.path!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
@@ -2685,7 +2685,7 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkTeradataUri(val: string) {
       this.getSinkCurTargetItem.uri = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.uri)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCurTargetItem.errors!.uri!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.uri!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
@@ -2698,25 +2698,25 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkTeradataDatabaseName(val: string) {
       this.getSinkCurTargetItem.database = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.database)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCurTargetItem.errors!.database!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.database!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkTeradataTable(val: string) {
       this.getSinkCurTargetItem.table = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.table)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCurTargetItem.errors!.table!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.table!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkTeradataUser(val: string) {
       this.getSinkCurTargetItem.user = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.user)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCurTargetItem.errors!.user!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.user!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkTeradataPassword(val: string) {
       this.getSinkCurTargetItem.password = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.password)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCurTargetItem.errors!.password!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.password!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
@@ -2725,7 +2725,7 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkSftpHost(val: string) {
       this.getSinkCurTargetItem.host = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.host)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCurTargetItem.errors!.host!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.host!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
@@ -2754,13 +2754,13 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkSftpPortNumber(val: string) {
       this.getSinkCurTargetItem.portNumber = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.portNumber)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCurTargetItem.errors!.portNumber!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.portNumber!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkSftpPath(val: string) {
       this.getSinkCurTargetItem.path = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.path)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCurTargetItem.errors!.path!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.path!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
@@ -2772,7 +2772,7 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkSftpPassword(val: string) {
       this.getSinkCurTargetItem.password = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCurTargetItem.password)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCurTargetItem.errors!.password!.isError = errors.length > 0
       this.getSinkCurTargetItem.errors!.password!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
@@ -2781,7 +2781,7 @@ export const useMoleStore = defineStore('mole', {
     },
     setTransformCheckerName(val: string) {
       this.transformCheckerView.checkerName = val
-      const errors = getValidator("RequiredField").validate(this.transformCheckerView.checkerName)
+      const errors = getValidator("RequiredField").validate(val)
       this.transformCheckerView.errors.checkerName.isError = errors.length > 0
       this.transformCheckerView.errors.checkerName.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
@@ -2823,7 +2823,7 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkCheckerName(val: string) {
       this.sinkCheckerView.checkerName = val
-      const errors = getValidator("RequiredField").validate(this.sinkCheckerView.checkerName)
+      const errors = getValidator("RequiredField").validate(val)
       this.sinkCheckerView.errors.checkerName.isError = errors.length > 0
       this.sinkCheckerView.errors.checkerName.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
@@ -2872,7 +2872,7 @@ export const useMoleStore = defineStore('mole', {
     },
     setTransformCheckerIoCountNumber(val: string) {
       this.getTransformCheckerCurTargetItem.number = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.number)
+      const errors = getValidator("RequiredField").validate(val)
       this.getTransformCheckerCurTargetItem.errors!.number!.isError = errors.length > 0
       this.getTransformCheckerCurTargetItem.errors!.number!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
@@ -2885,7 +2885,7 @@ export const useMoleStore = defineStore('mole', {
     },
     setTransformCheckerValueVerifierColumn(val: string) {
       this.getTransformCheckerCurTargetItem.column = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.column)
+      const errors = getValidator("RequiredField").validate(val)
       this.getTransformCheckerCurTargetItem.errors!.column!.isError = errors.length > 0
       this.getTransformCheckerCurTargetItem.errors!.column!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
@@ -2974,19 +2974,19 @@ export const useMoleStore = defineStore('mole', {
     },
     setTransformCheckerAllowRangeColumn(val: string) {
       this.getTransformCheckerCurTargetItem.column = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.column)
+      const errors = getValidator("RequiredField").validate(val)
       this.getTransformCheckerCurTargetItem.errors!.column!.isError = errors.length > 0
       this.getTransformCheckerCurTargetItem.errors!.column!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setTransformCheckerAllowRangeRange(val: string) {
       this.getTransformCheckerCurTargetItem.range = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.range)
+      const errors = getValidator("RequiredField").validate(val)
       this.getTransformCheckerCurTargetItem.errors!.range!.isError = errors.length > 0
       this.getTransformCheckerCurTargetItem.errors!.range!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setTransformCheckerTimeVerifierColumn(val: string) {
       this.getTransformCheckerCurTargetItem.column = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.column)
+      const errors = getValidator("RequiredField").validate(val)
       this.getTransformCheckerCurTargetItem.errors!.column!.isError = errors.length > 0
       this.getTransformCheckerCurTargetItem.errors!.column!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
@@ -2999,19 +2999,19 @@ export const useMoleStore = defineStore('mole', {
     },
     setTransformCheckerTimeVerifierTime(val: string) {
       this.getTransformCheckerCurTargetItem.time = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.time)
+      const errors = getValidator("RequiredField").validate(val)
       this.getTransformCheckerCurTargetItem.errors!.time!.isError = errors.length > 0
       this.getTransformCheckerCurTargetItem.errors!.time!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setTransformCheckerTimeVerifierFormat(val: string) {
       this.getTransformCheckerCurTargetItem.format = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.format)
+      const errors = getValidator("RequiredField").validate(val)
       this.getTransformCheckerCurTargetItem.errors!.format!.isError = errors.length > 0
       this.getTransformCheckerCurTargetItem.errors!.format!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setTransformCheckerStringVerifierColumn(val: string) {
       this.getTransformCheckerCurTargetItem.column = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.column)
+      const errors = getValidator("RequiredField").validate(val)
       this.getTransformCheckerCurTargetItem.errors!.column!.isError = errors.length > 0
       this.getTransformCheckerCurTargetItem.errors!.column!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
@@ -3024,7 +3024,7 @@ export const useMoleStore = defineStore('mole', {
     },
     setTransformCheckerStringVerifierString(val: string) {
       this.getTransformCheckerCurTargetItem.string = val
-      const errors = getValidator("RequiredField").validate(this.getTransformCheckerCurTargetItem.string)
+      const errors = getValidator("RequiredField").validate(val)
       this.getTransformCheckerCurTargetItem.errors!.string!.isError = errors.length > 0
       this.getTransformCheckerCurTargetItem.errors!.string!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
@@ -3033,7 +3033,7 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkCheckerIoCountNumber(val: string) {
       this.getSinkCheckerCurTargetItem.number = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.number)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCheckerCurTargetItem.errors!.number!.isError = errors.length > 0
       this.getSinkCheckerCurTargetItem.errors!.number!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
@@ -3046,7 +3046,7 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkCheckerValueVerifierColumn(val: string) {
       this.getSinkCheckerCurTargetItem.column = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.column)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCheckerCurTargetItem.errors!.column!.isError = errors.length > 0
       this.getSinkCheckerCurTargetItem.errors!.column!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
@@ -3135,19 +3135,19 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkCheckerAllowRangeColumn(val: string) {
       this.getSinkCheckerCurTargetItem.column = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.column)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCheckerCurTargetItem.errors!.column!.isError = errors.length > 0
       this.getSinkCheckerCurTargetItem.errors!.column!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkCheckerAllowRangeRange(val: string) {
       this.getSinkCheckerCurTargetItem.range = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.range)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCheckerCurTargetItem.errors!.range!.isError = errors.length > 0
       this.getSinkCheckerCurTargetItem.errors!.range!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkCheckerTimeVerifierColumn(val: string) {
       this.getSinkCheckerCurTargetItem.column = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.column)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCheckerCurTargetItem.errors!.column!.isError = errors.length > 0
       this.getSinkCheckerCurTargetItem.errors!.column!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
@@ -3160,19 +3160,19 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkCheckerTimeVerifierTime(val: string) {
       this.getSinkCheckerCurTargetItem.time = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.time)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCheckerCurTargetItem.errors!.time!.isError = errors.length > 0
       this.getSinkCheckerCurTargetItem.errors!.time!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkCheckerTimeVerifierFormat(val: string) {
       this.getSinkCheckerCurTargetItem.format = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.format)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCheckerCurTargetItem.errors!.format!.isError = errors.length > 0
       this.getSinkCheckerCurTargetItem.errors!.format!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
     setSinkCheckerStringVerifierColumn(val: string) {
       this.getSinkCheckerCurTargetItem.column = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.column)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCheckerCurTargetItem.errors!.column!.isError = errors.length > 0
       this.getSinkCheckerCurTargetItem.errors!.column!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
@@ -3185,7 +3185,7 @@ export const useMoleStore = defineStore('mole', {
     },
     setSinkCheckerStringVerifierString(val: string) {
       this.getSinkCheckerCurTargetItem.string = val
-      const errors = getValidator("RequiredField").validate(this.getSinkCheckerCurTargetItem.string)
+      const errors = getValidator("RequiredField").validate(val)
       this.getSinkCheckerCurTargetItem.errors!.string!.isError = errors.length > 0
       this.getSinkCheckerCurTargetItem.errors!.string!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
     },
@@ -3194,7 +3194,7 @@ export const useMoleStore = defineStore('mole', {
     },
     setPostworkName(val: string) {
       this.postworkView.postworkName = val
-      const errors = getValidator("RequiredField").validate(this.postworkView.postworkName)
+      const errors = getValidator("RequiredField").validate(val)
       this.postworkView.errors.postworkName.isError = errors.length > 0
       this.postworkView.errors.postworkName.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
     },
