@@ -168,7 +168,7 @@
   
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import { onMounted } from 'vue'
+import { onMounted, watch, computed } from 'vue'
 import {
   TabGroup,
   TabList,
@@ -194,6 +194,14 @@ import { useMoleStore } from '../store'
 import { ExclamationCircleIcon } from '@heroicons/vue/24/solid'
 
 const mole = useMoleStore()
+
+const getAuthenticationMode = computed(() => mole.sourceView.hiveJdbc.authenticationMode)
+
+watch(getAuthenticationMode, (val) => {
+  if (val) {
+    mole.setSourceViewHiveJdbcAuthenticationErrorState()
+  }
+}, { immediate: true })
 
 const isShowErrorIcon = (id: string) => {
   switch(id) {

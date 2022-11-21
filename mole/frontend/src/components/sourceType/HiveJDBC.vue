@@ -235,13 +235,6 @@ import {
 import { useMoleStore } from '../../store'
 
 const mole = useMoleStore()
-const getAuthenticationMode = computed(() => mole.sourceView.hiveJdbc.authenticationMode)
-
-watch(getAuthenticationMode, (val) => {
-  if (val) {
-    mole.setSourceViewHiveJdbcAuthenticationErrorState()
-  }
-})
 
 const uriPlaceholder = ref<string>("")
 const databasePlaceholder = ref<string>("")
