@@ -39,7 +39,7 @@ const props = defineProps({
 const { fields, errors } = toRefs(props.data)
 const { setFields } = props.actions
 
-const fieldsPlaceholder = ref<string>('"column1","column2"')
+const fieldsPlaceholder = ref<string>("column1, columm2")
 const isFieldsEnabled = ref<boolean>(true)
 
 </script>
