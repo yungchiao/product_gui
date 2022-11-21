@@ -20,6 +20,10 @@ class ItemManager<T extends { id: string }> {
 
   }
 
+  public removeAllItem(): void {
+    this._items = []
+  }
+
   public getItemAt(index: number): T | null {
     return this._items?.[index] as T
   }
