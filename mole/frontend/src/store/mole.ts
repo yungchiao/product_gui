@@ -92,7 +92,24 @@ type SourceMongoDb = WithVaildationErrors<{
   path: string
 }>
 
-type SourceJdbc = WithVaildationErrors<{
+type SourcePartitionBy = {
+  isPartitionEnabled: boolean,
+  partitionBy: {
+    columnName: string,
+    partitionNum: string,
+    whereClause: string,
+    allowColNull: boolean,
+  }
+}
+
+type SourcePartitionByErrors = {
+  columnName: ErrorDetail,
+  partitionNum: ErrorDetail,
+  whereClause: ErrorDetail,
+  allowColNull: ErrorDetail,
+}
+
+type SourceJdbc = {
   type: string,
   databaseType: string,
   database: string,
@@ -101,7 +118,16 @@ type SourceJdbc = WithVaildationErrors<{
   user: string,
   password: string,
   query: string,
-}>
+  errors: {
+    database: ErrorDetail,
+    databaseType: ErrorDetail,
+    uri: ErrorDetail,
+    user: ErrorDetail,
+    password: ErrorDetail,
+    query: ErrorDetail,
+    partitionBy: SourcePartitionByErrors
+  }
+} & SourcePartitionBy
 
 type SourceSftp = WithVaildationErrors<{
   type: string,
@@ -134,23 +160,11 @@ type SourceHiveJdbc = {
     }
   },
   query: string,
-  isPartitionEnabled: boolean,
-  partitionBy: {
-    columnName: string,
-    partitionNum: string,
-    whereClause: string,
-    allowColNull: boolean,
-  },
   errors: {
     uri: ErrorDetail,
     database: ErrorDetail,
     query: ErrorDetail,
-    partitionBy: {
-      columnName: ErrorDetail,
-      partitionNum: ErrorDetail,
-      whereClause: ErrorDetail,
-      allowColNull: ErrorDetail,
-    },
+    partitionBy: SourcePartitionByErrors
     authentication: {
       simple: {
         username: ErrorDetail,
@@ -161,7 +175,7 @@ type SourceHiveJdbc = {
       }
     }
   }
-}
+} & SourcePartitionBy
 
 type SourceItems = Partial<SourceHdfs & SourceHive & SourceMongoDb & SourceJdbc & SourceSftp & SourceHiveJdbc>
 
@@ -952,6 +966,13 @@ export const useMoleStore = defineStore('mole', {
         user: "",
         password: "",
         query: "",
+        isPartitionEnabled: true,
+        partitionBy: {
+          columnName: "",
+          partitionNum: "",
+          whereClause: "",
+          allowColNull: false,
+        },
         errors: {
           databaseType: {
             isError: false,
@@ -977,6 +998,24 @@ export const useMoleStore = defineStore('mole', {
             isError: false,
             errorRes: ""
           },
+          partitionBy: {
+            columnName: {
+              isError: false,
+              errorRes: ""
+            },
+            partitionNum: {
+              isError: false,
+              errorRes: ""
+            },
+            whereClause: {
+              isError: false,
+              errorRes: ""
+            },
+            allowColNull: {
+              isError: false,
+              errorRes: ""
+            },
+          }
         }
       },
       "sftp": {
@@ -2052,6 +2091,24 @@ export const useMoleStore = defineStore('mole', {
       const errors = getValidator("RequiredField").validate(this.sourceView.jdbc.query)
       this.sourceView.jdbc.errors.query!.isError = errors.length > 0
       this.sourceView.jdbc.errors.query!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+    },
+    setJdbcPartitionBy(val: boolean) {
+      this.sourceView.jdbc.isPartitionEnabled = val
+    },
+    setJdbcColumnName(val: string) {
+      this.sourceView.jdbc.partitionBy.columnName = val
+      const errors = getValidator("RequiredField").validate(val)
+      this.sourceView.jdbc.errors.partitionBy.columnName!.isError = errors.length > 0
+      this.sourceView.jdbc.errors.partitionBy.columnName!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+    },
+    setJdbcPartitionNumber(val: string) {
+      this.sourceView.jdbc.partitionBy.partitionNum = val
+    },
+    setJdbcWhereClause(val: string) {
+      this.sourceView.jdbc.partitionBy.whereClause = val
+    },
+    setJdbcAllowColumnNull(val: boolean) {
+      this.sourceView.jdbc.partitionBy.allowColNull = val
     },
     setSftpHost(val: string) {
       this.sourceView.sftp.host = val
@@ -3506,6 +3563,9 @@ export const useMoleStore = defineStore('mole', {
       this.setJdbcUser(this.sourceView.jdbc.user)
       this.setJdbcPassword(this.sourceView.jdbc.password)
       this.setJdbcQuery(this.sourceView.jdbc.query)
+      this.setJdbcColumnName(this.sourceView.jdbc.partitionBy.columnName)
+      this.setJdbcPartitionNumber(this.sourceView.jdbc.partitionBy.partitionNum)
+      this.setJdbcWhereClause(this.sourceView.jdbc.partitionBy.whereClause)
       this.setSftpHost(this.sourceView.sftp.host)
       this.setSftpPort(this.sourceView.sftp.port)
       this.setSftpUsername(this.sourceView.sftp.username)
@@ -3538,10 +3598,33 @@ export const useMoleStore = defineStore('mole', {
       let sourceListTargetIndex: number = 0
 
       const hasJdbcType = (target: string) => ["MYSQL", "ORACLE", "TERADATA", "SQLSERVER"].includes(target)
+      const assignPartitionVal = (
+        target: SourceJdbc | SourceHiveJdbc,
+        uploadItem: any
+      ) => {
+        const {
+          columnName,
+          partitionNum,
+          whereClause,
+          allowColNull
+        } = uploadItem.partitionBy
+
+        target.partitionBy.columnName = columnName
+        target.partitionBy.partitionNum = partitionNum
+        target.partitionBy.whereClause = whereClause
+        target.partitionBy.allowColNull = allowColNull
+      }
 
       if (hasJdbcType(targetType)) {
         sourceListTargetIndex = getSourceTypeNameAry.findIndex(item => item === "JDBC")
         target = this.sourceView["jdbc"]
+
+        if (uploadItem.partitionBy) {
+          this.setJdbcPartitionBy(true)
+          assignPartitionVal(target, uploadItem)
+        } else {
+          this.setJdbcPartitionBy(false)
+        }
 
         const databaseDropdownIndex = this.databaseList.findIndex(
           listItem =>
@@ -3560,6 +3643,17 @@ export const useMoleStore = defineStore('mole', {
       for (const [key, val] of Object.entries(target.errors as object)) {
         val.isError = false
 
+        if (hasJdbcType(targetType) || targetType === "HIVEJDBC") {
+          /** 處理JDBC and HiveJDBC的partitionBy下屬性columnName的isError狀態 **/
+          if (key === "partitionBy") {
+            target.errors.partitionBy.columnName.isError = false
+          }
+
+          if (!uploadItem.partitionBy) {
+            target.errors.partitionBy.columnName.isError = true
+          }
+        }
+
         if (targetType === "HIVEJDBC") {
           /** 處理HiveJDBC的authentication下被選中mode中屬性的isError狀態 **/
           if (key === "authentication") {
@@ -3572,15 +3666,6 @@ export const useMoleStore = defineStore('mole', {
                 }
               }
             }
-          }
-
-          /** 處理HiveJDBC的partitionBy下屬性columnName的isError狀態 **/
-          if (key === "partitionBy") {
-            target.errors.partitionBy.columnName.isError = false
-          }
-
-          if (!uploadItem.partitionBy) {
-            target.errors.partitionBy.columnName.isError = true
           }
         }
       }
@@ -3619,18 +3704,7 @@ export const useMoleStore = defineStore('mole', {
 
         if (uploadItem.partitionBy) {
           this.setHiveJdbcPartitionBy(true)
-
-          const {
-            columnName,
-            partitionNum,
-            whereClause,
-            allowColNull
-          } = uploadItem.partitionBy
-
-          target.partitionBy.columnName = columnName
-          target.partitionBy.partitionNum = partitionNum
-          target.partitionBy.whereClause = whereClause
-          target.partitionBy.allowColNull = allowColNull
+          assignPartitionVal(target, uploadItem)
         } else {
           this.setHiveJdbcPartitionBy(false)
         }
@@ -4221,14 +4295,14 @@ export const useMoleStore = defineStore('mole', {
       ].includes(val)
 
       sourceResult.forEach((item: any) => {
-        for (const [key, val] of Object.entries(item.result)) {
-          if (this.sourceView.curSourceListType === "Hive JDBC Source") {
-            /** 當Source HiveJDBC底下partitionBy為false則不將partitionBy物件加入API中 **/
-            if (key === "isPartitionEnabled" && !val) {
-              delete item.result.partitionBy
-            } 
-          }
+        /** 當Source HiveJDBC底下partitionBy為false則不將partitionBy物件加入API中 **/
+        if (item.name === "Hive JDBC Source" || item.name === "JDBC") {
+          if (!item.result.isPartitionEnabled) {
+            delete item.result.partitionBy
+          } 
+        }
 
+        for (const key of Object.keys(item.result)) {
           if (hasSourceExcludeKeys(key)) delete item.result[key]
         }
       })
@@ -4283,7 +4357,12 @@ export const useMoleStore = defineStore('mole', {
         }
 
         /** 如果HIVEJDBC type下的partitionBy物件中有空值且不是必填的屬性則不納入API中 **/
-        if (targetItem.type === "HIVEJDBC_SOURCE_Plugin" && k === "partitionBy") {
+        if (
+          (
+            targetItem.type === "HIVEJDBC_SOURCE_Plugin" ||
+            this.getSourceJdbcDatabaseTypes.includes(targetItem.type)
+          ) && k === "partitionBy"
+        ) {
           for (const [key, val] of Object.entries(v as object)) {
             if (val.length === 0) {
               delete targetItem.partitionBy[key]
@@ -4351,7 +4430,11 @@ export const useMoleStore = defineStore('mole', {
             }
 
             /** 處理HiveJDBC的partitionBy下有錯誤的欄位 **/
-            if (errorKey === "partitionBy" && this.sourceView.hiveJdbc.isPartitionEnabled) {
+            if (
+              (this.sourceView.hiveJdbc.isPartitionEnabled && this.getCurSourceItem.type === "HIVEJDBC_SOURCE_Plugin")||
+              (this.sourceView.jdbc.isPartitionEnabled && this.getSourceJdbcDatabaseTypes.includes(this.getCurSourceItem.type as string))
+              && errorKey === "partitionBy"
+            ) {
               for (const [k, v] of Object.entries(errorKeyVal as object)) {
                 if (k === "columnName" && v.isError) {
                   errorKeys.push(k, "partitionBy")
@@ -4626,7 +4709,11 @@ export const useMoleStore = defineStore('mole', {
       for (const [key, val] of Object.entries(this.getCurSourceItem.errors as object)) {
         if (val.isError) errorKeys.push(key)
         /** 處理Source Hive JDBC底下isPartitionEnabled切換且有錯誤時tab的錯誤顯示 **/
-        if (this.sourceView.hiveJdbc.isPartitionEnabled && key === "partitionBy") {
+        if (
+          (this.sourceView.hiveJdbc.isPartitionEnabled && this.getCurSourceItem.type === "HIVEJDBC_SOURCE_Plugin") ||
+          (this.sourceView.jdbc.isPartitionEnabled && this.getSourceJdbcDatabaseTypes.includes(this.getCurSourceItem.type as string))
+          && key === "partitionBy"
+        ) {
           for (const v of Object.values(val as object)) {
             if (v.isError) errorKeys.push("partitionBy")
           }
