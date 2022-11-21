@@ -160,10 +160,10 @@
         @changed="mole.setHiveJdbcQuery"
       />
     </div>
-    <div class="h-0.5 w-full mt-5 mb-2 bg-grey-200"></div>
+    <div class="h-0.5 w-full my-6 bg-grey-200"></div>
 
-    <div class="flex items-start">
-      <p class="text-sm font-medium text-product-700 w-1/3 mb-7">
+    <div class="flex items-center mb-7">
+      <p class="text-sm font-medium text-product-700 w-1/3">
         Enable Partition (Partition By)
       </p>
       <Switcher

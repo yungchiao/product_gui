@@ -101,14 +101,73 @@
         @changed="mole.setJdbcQuery"
       />
     </div>
-    <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+    <div class="h-0.5 w-full my-6 bg-grey-200"></div>
+
+    <div class="flex items-center mb-7">
+      <p class="text-sm font-medium text-product-700 w-1/3">
+        Enable Partition (Partition By)
+      </p>
+      <Switcher
+        :defVal="mole.sourceView.jdbc.isPartitionEnabled"
+        :isEnabled="isPartitionEnabled"
+        @changed="mole.setJdbcPartitionBy"
+      />
+    </div>
+
+    <div>
+      <div class="flex items-center mb-5">
+      <p class="text-sm font-medium text-product-700 w-1/3">
+        <span class="text-red-600 mr-1">(必填)</span>Column Name</p>
+      <TextInput
+        :placeholder="columnNamePlaceholder"
+        :isEnabled="mole.sourceView.jdbc.isPartitionEnabled"
+        :defVal="mole.sourceView.jdbc.partitionBy.columnName"
+        :isError="mole.sourceView.jdbc.errors.partitionBy.columnName?.isError"
+        :errorMessage="mole.sourceView.jdbc.errors.partitionBy.columnName?.errorRes"
+        @changed="mole.setJdbcColumnName"
+      />
+      </div>
+    </div>
+
+    <div class="flex items-center mb-5">
+      <p class="text-sm font-medium text-product-700 w-1/3">Partition Number</p>
+      <TextInput
+        :placeholder="partitionPlaceholder"
+        :isEnabled="mole.sourceView.jdbc.isPartitionEnabled"
+        :defVal="mole.sourceView.jdbc.partitionBy.partitionNum"
+        :isError="mole.sourceView.jdbc.errors.partitionBy.partitionNum?.isError"
+        :errorMessage="mole.sourceView.jdbc.errors.partitionBy.partitionNum?.errorRes"
+        @changed="mole.setJdbcPartitionNumber"
+      />
+    </div>
+
+    <div class="flex items-center mb-5">
+      <p class="text-sm font-medium text-product-700 w-1/3">Where Clause</p>
+      <TextInput
+        :placeholder="whereClausPlaceholder"
+        :isEnabled="mole.sourceView.jdbc.isPartitionEnabled"
+        :defVal="mole.sourceView.jdbc.partitionBy.whereClause"
+        :isError="mole.sourceView.jdbc.errors.partitionBy.whereClause?.isError"
+        :errorMessage="mole.sourceView.jdbc.errors.partitionBy.whereClause?.errorRes"
+        @changed="mole.setJdbcWhereClause"
+      />
+    </div>
+
+    <div class="flex items-center">
+      <p class="text-sm font-medium text-product-700 w-1/3">Allow Column Null</p>
+      <Switcher
+        :defVal="mole.sourceView.jdbc.partitionBy.allowColNull"
+        :isEnabled="mole.sourceView.jdbc.isPartitionEnabled"
+        @changed="mole.setJdbcAllowColumnNull"
+      />
+    </div>
   </div>
 </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Dropdown, TextInput, Textarea } from '../../../../../common/frontend/src/components'
+import { Dropdown, TextInput, Textarea, Switcher } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
 
 const mole = useMoleStore()
@@ -118,6 +177,9 @@ const uriPlaceholder = ref<string>("")
 const userPlaceholder = ref<string>("")
 const passwordPlaceholder = ref<string>("")
 const queryPlaceholder = ref<string>("")
+const columnNamePlaceholder = ref<string>("id")
+const partitionPlaceholder = ref<string>("5")
+const whereClausPlaceholder = ref<string>("id > 100")
 
 const isTypeEnabled = ref<boolean>(true)
 const isDatabaseEnabled = ref<boolean>(true)
@@ -125,5 +187,6 @@ const isUriEnabled = ref<boolean>(true)
 const isUserEnabled = ref<boolean>(true)
 const isPasswordEnabled = ref<boolean>(true)
 const isQueryEnabled = ref<boolean>(true)
+const isPartitionEnabled = ref<boolean>(true)
 
 </script>
