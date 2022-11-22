@@ -4097,8 +4097,17 @@ export const useMoleStore = defineStore('mole', {
         // console.log("postworkView items", this.postworkView.itemManager.items)
       })
     },
+    resetAllItemManagerItems() {
+      this.transformView.itemManager.removeAllItem()
+      this.sinkView.itemManager.removeAllItem()
+      this.transformCheckerView.itemManager.removeAllItem()
+      this.sinkCheckerView.itemManager.removeAllItem()
+      this.postworkView.itemManager.removeAllItem()
+    },
     setUploadAllViewData(kv: { [k: string]: any }): void {
       // console.log("params", kv)
+      this.resetAllItemManagerItems()
+
       const { source, transform, sink, postWork, uiProjectName } = kv
       this.setProjectName(uiProjectName)
       this.setUploadSourceData(source)
