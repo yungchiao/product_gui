@@ -17,7 +17,7 @@
       :defVal="columns"
       :isError="errors.columns?.isError"
       :errorMessage="errors.columns?.errorRes"
-      @changed="setDisallowColumns"
+      @changed="setColumns"
     />
   </div>
 
@@ -33,7 +33,7 @@
       :defVal="values"
       :isError="errors.values?.isError"
       :errorMessage="errors.values?.errorRes"
-      @changed="setDisallowValues"
+      @changed="setValues"
     />
   </div>
 </div>
@@ -57,16 +57,6 @@ const props = defineProps({
 
 const { columns, values, errors } = toRefs(props.data)
 const { setColumns, setValues } = props.actions
-
-const setDisallowColumns = (val: string) => {
-  setColumns(val)
-  setValues(values.value)
-}
-
-const setDisallowValues = (val: string) => {
-  setValues(val)
-  setColumns(columns.value)
-}
 
 const columnsPlaceholder = ref<string>("column1, column2, column3")
 const valuesPlaceholder = ref<string>("value1, value2, value3")

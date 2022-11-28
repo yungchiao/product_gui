@@ -2905,15 +2905,8 @@ export const useMoleStore = defineStore('mole', {
     setTransformCheckerAllowValuesColumns(val: string) {
       this.getTransformCheckerCurTargetItem.columns = val
 
-      const valLen = this.getStrToAryLen(val)
-      const compareValLen = this.getStrToAryLen(this.getTransformCheckerCurTargetItem.values as string)
-
       const errors = getValidator("RequiredField").validate(val)
         ?.concat(getValidator("MultipleDataCol").validate(val))
-        ?.concat(getValidator("CompareValueLenIsSame").validate({
-          "val": valLen,
-          "compareVal": compareValLen
-        }))
 
       this.getTransformCheckerCurTargetItem.errors!.columns!.isError = errors.length > 0
       this.getTransformCheckerCurTargetItem.errors!.columns!.errorRes = errors.map((v, i, _) => v.errorRes).join(", ")
@@ -2921,15 +2914,8 @@ export const useMoleStore = defineStore('mole', {
     setTransformCheckerAllowValuesValues(val: string) {
       this.getTransformCheckerCurTargetItem.values = val
 
-      const valLen = this.getStrToAryLen(val)
-      const compareValLen = this.getStrToAryLen(this.getTransformCheckerCurTargetItem.columns as string)
-
       const errors = getValidator("RequiredField").validate(val)
         ?.concat(getValidator("MultipleDataCol").validate(val))
-        ?.concat(getValidator("CompareValueLenIsSame").validate({
-          "val": valLen,
-          "compareVal": compareValLen
-        }))
 
       this.getTransformCheckerCurTargetItem.errors!.values!.isError = errors.length > 0
       this.getTransformCheckerCurTargetItem.errors!.values!.errorRes = errors.map((v, i, _) => v.errorRes).join(", ")
@@ -2937,15 +2923,8 @@ export const useMoleStore = defineStore('mole', {
     setTransformCheckerDisallowValuesColumns(val: string) {
       this.getTransformCheckerCurTargetItem.columns = val
 
-      const valLen = this.getStrToAryLen(val)
-      const compareValLen = this.getStrToAryLen(this.getTransformCheckerCurTargetItem.values as string)
-
       const errors = getValidator("RequiredField").validate(val)
         ?.concat(getValidator("MultipleDataCol").validate(val))
-        ?.concat(getValidator("CompareValueLenIsSame").validate({
-          "val": valLen,
-          "compareVal": compareValLen
-        }))
 
       this.getTransformCheckerCurTargetItem.errors!.columns!.isError = errors.length > 0
       this.getTransformCheckerCurTargetItem.errors!.columns!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
@@ -2953,15 +2932,8 @@ export const useMoleStore = defineStore('mole', {
     setTransformCheckerDisallowValuesValues(val: string) {
       this.getTransformCheckerCurTargetItem.values = val
 
-      const valLen = this.getStrToAryLen(val)
-      const compareValLen = this.getStrToAryLen(this.getTransformCheckerCurTargetItem.columns as string)
-
       const errors = getValidator("RequiredField").validate(val)
         ?.concat(getValidator("MultipleDataCol").validate(val))
-        ?.concat(getValidator("CompareValueLenIsSame").validate({
-          "val": valLen,
-          "compareVal": compareValLen
-        }))
 
       this.getTransformCheckerCurTargetItem.errors!.values!.isError = errors.length > 0
       this.getTransformCheckerCurTargetItem.errors!.values!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
@@ -3066,15 +3038,8 @@ export const useMoleStore = defineStore('mole', {
     setSinkCheckerAllowValuesColumns(val: string) {
       this.getSinkCheckerCurTargetItem.columns = val
 
-      const valLen = this.getStrToAryLen(val)
-      const compareValLen = this.getStrToAryLen(this.getSinkCheckerCurTargetItem.values as string)
-
       const errors = getValidator("RequiredField").validate(val)
         ?.concat(getValidator("MultipleDataCol").validate(val))
-        ?.concat(getValidator("CompareValueLenIsSame").validate({
-          "val": valLen,
-          "compareVal": compareValLen
-        }))
 
       this.getSinkCheckerCurTargetItem.errors!.columns!.isError = errors.length > 0
       this.getSinkCheckerCurTargetItem.errors!.columns!.errorRes = errors.map((v, i, _) => v.errorRes).join(", ")
@@ -3082,15 +3047,8 @@ export const useMoleStore = defineStore('mole', {
     setSinkCheckerAllowValuesValues(val: string) {
       this.getSinkCheckerCurTargetItem.values = val
 
-      const valLen = this.getStrToAryLen(val)
-      const compareValLen = this.getStrToAryLen(this.getSinkCheckerCurTargetItem.columns as string)
-
       const errors = getValidator("RequiredField").validate(val)
         ?.concat(getValidator("MultipleDataCol").validate(val))
-        ?.concat(getValidator("CompareValueLenIsSame").validate({
-          "val": valLen,
-          "compareVal": compareValLen
-        }))
 
       this.getSinkCheckerCurTargetItem.errors!.values!.isError = errors.length > 0
       this.getSinkCheckerCurTargetItem.errors!.values!.errorRes = errors.map((v, i, _) => v.errorRes).join(", ")
@@ -3098,15 +3056,8 @@ export const useMoleStore = defineStore('mole', {
     setSinkCheckerDisallowValuesColumns(val: string) {
       this.getSinkCheckerCurTargetItem.columns = val
 
-      const valLen = this.getStrToAryLen(val)
-      const compareValLen = this.getStrToAryLen(this.getSinkCheckerCurTargetItem.values as string)
-      
       const errors = getValidator("RequiredField").validate(val)
         ?.concat(getValidator("MultipleDataCol").validate(val))
-        ?.concat(getValidator("CompareValueLenIsSame").validate({
-          "val": valLen,
-          "compareVal": compareValLen
-        }))
 
       this.getSinkCheckerCurTargetItem.errors!.columns!.isError = errors.length > 0
       this.getSinkCheckerCurTargetItem.errors!.columns!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
@@ -3114,15 +3065,8 @@ export const useMoleStore = defineStore('mole', {
     setSinkCheckerDisallowValuesValues(val: string) {
       this.getSinkCheckerCurTargetItem.values = val
 
-      const valLen = this.getStrToAryLen(val)
-      const compareValLen = this.getStrToAryLen(this.getSinkCheckerCurTargetItem.columns as string)
-      
       const errors = getValidator("RequiredField").validate(val)
         ?.concat(getValidator("MultipleDataCol").validate(val))
-        ?.concat(getValidator("CompareValueLenIsSame").validate({
-          "val": valLen,
-          "compareVal": compareValLen
-        }))
 
       this.getSinkCheckerCurTargetItem.errors!.values!.isError = errors.length > 0
       this.getSinkCheckerCurTargetItem.errors!.values!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
