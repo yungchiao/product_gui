@@ -4,9 +4,11 @@
     class="
       absolute -translate-y-2/4
       top-1/2 left-0 w-4 h-4
-      rounded box-border
-      border border-black"
-    :class="dynamicCheckboxClassList"
+      rounded box-border"
+    :class="[
+      [isChecked ? `${checkedColor} border-0 isChecked` : 'border border-black'],
+      [isDisabled ? 'bg-enabled pointer-events-none' : '']
+    ]"
   >
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -14,8 +16,8 @@
       viewBox="0 0 24 24"
       stroke="currentColor"
       stroke-width="2"
-      class="opacity-0 stroke-white"
-      :class="dynamicSvgClassList"
+      class="stroke-white"
+      :class="[isChecked ? 'opacity-100' : 'opacity-0']"
     >
       <path
         stroke-linecap="round"
@@ -26,9 +28,9 @@
   </div>
 
   <input
-    class="opacity-0 mr-2"
+    class="opacity-0 mr-4"
     type="checkbox"
-    :disabled="isEnabled"
+    :disabled="isDisabled"
     :id="name"
     v-model="isChecked"
     @change="emitCheckboxResult"
@@ -39,7 +41,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, toRefs, computed } from 'vue'
+import { ref, toRefs } from 'vue'
 
 const emits = defineEmits(["changed"])
 const props = defineProps({
@@ -47,33 +49,24 @@ const props = defineProps({
     type: String,
     default: ""
   },
-  isEnabled: {
+  isDisabled: {
     type: Boolean,
-    default: true
+    default: false
   },
   defVal: {
     type: Boolean,
-    default: false
+    required: true
+  },
+  checkedColor: {
+    type: String,
+    required: true
   }
 })
 
-const { name, isEnabled, defVal } = toRefs(props)
+const { name, isDisabled, defVal, checkedColor } = toRefs(props)
 const isChecked = ref<boolean>(false)
-
-const bindDefVal = () => isChecked.value = defVal.value
-bindDefVal()
+isChecked.value = defVal.value
 
 const emitCheckboxResult = () => emits("changed", isChecked.value)
-const dynamicCheckboxClassList = computed(() => {
-  return [
-    { 'bg-primary border-0 isChecked': isChecked.value },
-    { 'bg-enabled pointer-events-none': !isEnabled.value }
-  ]
-})
-const dynamicSvgClassList = computed(() => {
-  return [
-    { 'opacity-100': isChecked.value }
-  ]
-})
 
 </script>
