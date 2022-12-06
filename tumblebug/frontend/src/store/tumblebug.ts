@@ -450,7 +450,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
     },
     setLabelPositiveRate(val: number) {
       this.viewData.labelPositiveRate = val
-      const errors = getValidator("NumberRange", { min: 0.01, max: 1 }).validate(val);
+      const errors = getValidator("NumberRange", { min: 0, max: 1 }).validate(val);
       this.errors.labelPositiveRate.isError = errors.length > 0;
       this.errors.labelPositiveRate.errorRes = errors.map((e) => e.errorRes).join(",");
     },
