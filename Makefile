@@ -32,6 +32,9 @@ IMG_ID_BEAVER ?= ${AWS_OWNER_NAME}/product-gui-whale
 all: docker-build-gui-playground
 # Exmple: run docker locally: `docker run --publish 8080:5000 ${IMG_ID}`
 
+aws-ecr-auth:
+	aws ecr get-login-password --region ap-northeast-1 | docker login --username AWS --password-stdin ${AWS_OWNER_NAME}
+
 docker-build-demo:
 # TODO: add docker ignore
 	docker build . -f ci/Dockerfile-testonly -t ${IMG_ID_DEMO}:${TAG}

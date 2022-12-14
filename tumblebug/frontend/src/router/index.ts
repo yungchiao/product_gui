@@ -1,5 +1,7 @@
 import {
+createMemoryHistory,
   createRouter,
+  createWebHashHistory,
   createWebHistory,
   RouteRecordRaw,
   useRouter
@@ -85,27 +87,41 @@ const routes: Array<RouteRecordRaw> = [
     path: "/",
     name: "home",
     component: AppView,
-    children: [
-      {
-        path: "/login",
-        name: "login",
-        component: LoginView,
+    // children: [
+    //   {
+    //     path: "/login",
+    //     name: "login",
+    //     component: LoginView,
         
-      },
-      {
-        path: "/main",
-        name: "main",
-        component: MainView,
-        meta: { requiresAuth: true },
-        children: viewStacks
-      }
-    ]
+    //   },
+    //   {
+    //     path: "/main",
+    //     name: "main",
+    //     component: MainView,
+    //     meta: { requiresAuth: true },
+    //     children: viewStacks
+    //   }
+    // ]
+  },
+  // DS-intg usage, 移除多餘的 path 層次
+  {
+    path: "/login",
+    name: "login",
+    component: LoginView,
+    
+  },
+  {
+    path: "/main",
+    name: "main",
+    component: MainView,
+    meta: { requiresAuth: true },
+    children: viewStacks
   }
 ]
 
 
 const router = createRouter({
-  history: createWebHistory(),
+  history: createMemoryHistory(), // DS-intg usage. 移除 name route 
   routes
 })
 

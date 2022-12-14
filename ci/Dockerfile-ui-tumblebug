@@ -25,7 +25,7 @@ COPY ./tumblebug/frontend/ ./tumblebug/frontend
 RUN cd ./common/frontend; npm install
 RUN cd ./common/frontend; npm run build
 RUN cd ./tumblebug/frontend; npm install
-RUN cd ./tumblebug/frontend; npm run build production
+RUN cd ./tumblebug/frontend; baseUrl=/tb/ modeName=production npm run build
 
 # ------ Built Flask and deploy frontend build into Flask static website ---------
 FROM python:3.7-slim-buster as web-server

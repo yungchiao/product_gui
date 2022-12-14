@@ -8,14 +8,21 @@ import axios from 'axios'
  */
 const getBaseUrl = ():string =>{
   
-  if(import.meta.env.DEV)
-    return import.meta.env.VITE_API_BASE_URL;
+  // if(import.meta.env.DEV)
+  //   return import.meta.env.VITE_API_BASE_URL;
   
-  if(import.meta.env.PROD){
-    return import.meta.env.VITE_API_BASE_URL ? import.meta.env.VITE_API_BASE_URL : window.origin;
+  if(true){
+    // DS-intg usage: respect BASE_URL for all env. 
+    // in dev mode, set BASE_URL as "http://localhost:4000" (absolute url)
+    // return import.meta.env.VITE_API_BASE_URL ? import.meta.env.VITE_API_BASE_URL : window.origin;
+    const uri = new URL(import.meta.env.VITE_API_BASE_URL,window.location.origin);
+      uri.hash = window.location.hash;
+      uri.search = window.location.search;
+      uri.searchParams.delete('ns');
+    return uri.toString();
   }
   
-  throw new Error("unknown env. please add new env.xxx first.")  
+  // throw new Error("unknown env. please add new env.xxx first.")  
 }
 
 // axios instance

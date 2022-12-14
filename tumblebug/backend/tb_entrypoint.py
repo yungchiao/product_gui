@@ -3,8 +3,12 @@ from tumblebug_api import create_tb_app
 import os
 from flask import Response, current_app
 
+# DataStudio inttegration usage
+
 
 config = Config.from_env()
+print(f"set APP_PREFIX={config.app_prefix}")
+PREFIX = config.app_prefix
 
 # setup the path for static files and code-templates(jinja).
 # both on the local development and Docker(production)
@@ -19,15 +23,32 @@ config.local_template_folder = os.path.join(
 
 app = create_tb_app(config=config)
 
+# @app.route("/main/<path:path>")  # workaround  - https://gitlab.com/cathay-lab-ui-team/product-gui/-/issues/137
+# @app.route("/login/<path:path>") # workaround - due to the routes defined from base_app. the catch_all not work for every path.
 @app.route("/", defaults={'path': ""})
-@app.route("/main/<path:path>")  # workaround  - https://gitlab.com/cathay-lab-ui-team/product-gui/-/issues/137
-@app.route("/login/<path:path>") # workaround - due to the routes defined from base_app. the catch_all not work for every path.
 def catch_all(path):
     """For SPA, we'll route all path to static website.
     See: https://flask.palletsprojects.com/en/2.1.x/patterns/singlepageapplications/
     """
     # return app.send_static_file("index.html")
-    return serve_index(path)
+
+
+    # FIXME: for DS -- frontend 的 router 要改
+    # return serve_index(path) # FIXME: prefix 在前後端都要改
+
+
+    # no_cache = "no-cache, no-store, must-revalidate, max-age=0"
+    # resp = Response(get_prefixed_index_html(), mimetype="text/html",
+    #                 headers={"Cache-Control": no_cache})
+
+
+
+    current_app.config["PREFIX"] = config.app_prefix
+    resp = app.send_static_file("index.html")
+    from tumblebug_api import csrf
+    csrf.set_cookie(resp)
+    return resp
+
 
 
 def serve_index(path="/"):
@@ -50,8 +71,8 @@ def get_prefixed_index_html():
     The backend should modify the <base> element of the index.html file to
     align with the configured prefix the backend is listening
     """
-    current_app.config["PREFIX"] = "/tb/"
-    prefix = os.path.join("/", current_app.config["PREFIX"], "")
+    current_app.config["PREFIX"] = PREFIX
+    prefix = os.path.join("/", PREFIX, "")
     # static_dir = current_app.config["STATIC_DIR"]
 
     current_app.logger.info("Setting the <base> to reflect the prefix: %s", prefix)
