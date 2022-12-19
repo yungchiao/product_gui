@@ -67,7 +67,7 @@ spec:
       request:
         add:
           x-forwarded-prefix: /tb
-  - match:
+    match: # 修正: OKD 測試發現的設定問題導致 service 路徑不生效
     - uri:
         prefix: /tb/
     rewrite:
