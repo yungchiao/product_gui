@@ -5,10 +5,8 @@
         <div class="relative py-5 flex items-center justify-center lg:justify-between">
           <!-- TB Logo -->
           <div class="absolute left-0 flex-shrink-0 lg:static flex flex-row place-items-center">
-            <a href="#">
-              <img class="h-8 w-8" src="../assets/logo_32.png" alt="Logo" />
-            </a>
-            <p class="text-product-200 pl-4 text-2xl drop-shadow">Tumblebug GUI</p>
+              <img class="h-8 w-8" src="../assets/logo_32.png" v-bind:alt="version"/>
+            <p class="text-product-200 pl-4 text-2xl drop-shadow">Tumblebug GUI <span class="text-xs">{{ "(" + version + ")"}}</span></p>
           </div>
 
           <!-- Tailwind csss 範例的 header menu -->
@@ -129,7 +127,7 @@
 
 <script lang="ts" setup>
 import { storeToRefs } from 'pinia'
-import { computed, onMounted, reactive } from 'vue'
+import { computed, onMounted, reactive, Ref, ref } from 'vue'
 import { useAuthStore, useTumblebugStore } from '../store'
 
 import {
@@ -142,6 +140,7 @@ TransitionRoot
 } from '@headlessui/vue'
 import { MenuIcon, XIcon } from '@heroicons/vue/outline'
 import { ForwardBackwardButtonGroup, ProgressTab, SimpleNotification } from '../../../../common/frontend/src/components'
+import { getVersionString } from '../main'
 
 onMounted(() => {
   // window.onbeforeunload = () => ""
@@ -164,6 +163,7 @@ const userNavigation = [
 const tumblebug = useTumblebugStore()
 const errorKeys: Array<string> = reactive([])
 const getErrorKeys = computed(() => tumblebug.errors)
+const version = ref(getVersionString())
 
 const { notificationMessage, notificationType, isNotificationVisible } = storeToRefs(tumblebug)
 

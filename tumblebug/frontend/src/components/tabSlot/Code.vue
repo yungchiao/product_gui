@@ -24,7 +24,7 @@
           leave-from="opacity-100"
           leave-to="opacity-0"
         >
-          <DialogPanel class="max-h-[642px] overflow-y-auto h-3/4 w-1/2 relative flex flex-col rounded-lg bg-white shadow-lg p-6">
+          <DialogPanel class="max-h-[720px] overflow-y-auto h-3/4 w-1/2 relative flex flex-col rounded-lg bg-white shadow-lg p-6">
             <DialogTitle class="flex flex-col items-center">
               <div class="mb-5 flex justify-center items-center w-12 h-12 bg-product-100 rounded-full">
                 <CheckIcon class="w-6 h-5 text-product-600" />
@@ -38,7 +38,7 @@
                   <div class="h-full overflow-scroll">
                     <pre class="language-python line-numbers">
                       <code>
-                        <div v-html="code"></div>
+                        <div class="text-xs" v-html="code"></div>
                       </code>
                     </pre>
                   </div>
@@ -48,6 +48,7 @@
 
             <div class="flex w-full" v-if="sourceCode !== ''">
               <button class="border border-gray-300 text-sm py-4 w-1/3 shadow-sm rounded-md text-gray-700 bg-white" @click="closeDailog">關閉</button>
+              <button class="border border-gray-300 text-sm mx-3 py-4 w-1/3 shadow-sm rounded-md text-gray-700 bg-lime-400" @click="saveCode">儲存</button>
               <button class="border border-gray-300 text-sm mx-3 py-4 w-1/3 shadow-sm rounded-md text-gray-700 bg-lime-400" @click="downloadCode">下載</button>
               <button
                 class="border border-gray-300 text-sm py-4 w-1/3 shadow-sm rounded-md bg-emerald-800 text-white"
@@ -71,8 +72,9 @@
 import Prism from 'prismjs';
 import 'prismjs/components/prism-python'
 import 'prismjs/themes/prism-solarizedlight.css'
-import { computed, ref, onBeforeMount, toRefs } from 'vue'
+import { computed, ref, onBeforeMount, toRefs, onMounted } from 'vue'
 import { useTumblebugStore } from '../../store'
+import { useRemoteStorage } from '../../store/storage'
 import useClipboard from 'vue-clipboard3'
 import {
   Dialog,
@@ -88,6 +90,10 @@ onBeforeMount(() => {
   Prism.manual = true;
 })
 
+onMounted(()=>{
+  remoteStorage.getCodeSnippets()
+})
+
 const props = defineProps({
   isOpen: {
     type: Boolean,
@@ -99,6 +105,7 @@ const emits = defineEmits(["isOpen"])
 
 const { isOpen } = toRefs(props)
 const tumblebug = useTumblebugStore()
+const remoteStorage = useRemoteStorage()
 const { toClipboard } = useClipboard()
 
 const sourceCode = computed(() => tumblebug.sourceCode)
@@ -133,6 +140,13 @@ const copyCode = async () => {
   setTimeout(() => {
     isCopySuccess.value = false
   }, 1000)
+}
+
+const saveCode = async () => {
+  tumblebug.displayNotification(true, "normal", "正在儲存...")
+  await remoteStorage.saveCodeSnippet(sourceCodeId.value)
+  tumblebug.displayNotification(true, "normal", "儲存完成")
+  remoteStorage.getCodeSnippets()
 }
 
 </script>

@@ -31,18 +31,6 @@ def catch_all(path):
     See: https://flask.palletsprojects.com/en/2.1.x/patterns/singlepageapplications/
     """
     # return app.send_static_file("index.html")
-
-
-    # FIXME: for DS -- frontend 的 router 要改
-    # return serve_index(path) # FIXME: prefix 在前後端都要改
-
-
-    # no_cache = "no-cache, no-store, must-revalidate, max-age=0"
-    # resp = Response(get_prefixed_index_html(), mimetype="text/html",
-    #                 headers={"Cache-Control": no_cache})
-
-
-
     current_app.config["PREFIX"] = config.app_prefix
     resp = app.send_static_file("index.html")
     from tumblebug_api import csrf

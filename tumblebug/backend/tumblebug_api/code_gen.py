@@ -6,6 +6,7 @@ from datetime import datetime
 from enum import Enum
 import secrets
 from typing import AnyStr, Dict
+from pathlib import Path
 
 from api.config import Config
 from api.model import ensure_request_content
@@ -14,6 +15,7 @@ from code_generator.engines import (BaseEngine, CodeTemplateLookUp,
 from flask import g, Blueprint, Request, current_app, session, request, send_file
 from werkzeug.utils import secure_filename
 from code_generator.code_parse import lookup, parse_generated_code
+from api.git import clone_with_http, push_all_changes, set_existed_repo
 
 
 bp = Blueprint("tb_code_gen", __name__)
@@ -524,3 +526,33 @@ def build_parameter_value_map(parsed_map:Dict) -> Dict:
 
 
 
+TOKEN = 'ce4146ee20b24c81e82e203aca88105b4a19ce73'
+# git_url = "http://"+os.environ["ACCESSTOKEN"]+"@gitea-http-default.apps-crc.testing/data-studio-org/alice.git"
+git_url = "http://"+TOKEN+"@gitea-http-default.apps-crc.testing/data-studio-org/alice.git"
+# dest_dir = "/home/jovyan/alice"
+dest_dir = './target'
+
+product_dir = f"{dest_dir}/tumblebug"
+
+@bp.route("/code_snippet/save/<snippet_id>", method=["POST"])
+def save_snippet(snippet_id):
+    if current_app.internal_code_cache is None:
+        return {"result": "error", "reason": "no internal code store"}
+
+    for uid, code_body in current_app.internal_code_cache :
+        if uid == snippet_id:
+            if not os.path.exists(product_dir):
+                Path(dest_dir).mkdir(parents=True, exist_ok=True)
+                clone_with_http(git_url, product_dir, 'alice', 'alice@example.com')
+            else:
+                set_existed_repo(git_url, product_dir, 'alice', 'alice@example.com')
+            
+            with open(f'{product_dir}/{snippet_id}.py', 'w',  encoding='utf-8') as f:
+                f.write(code_body)
+            
+            push_all_changes(git_url, f"adds a tumblebug code snippet")
+            return {"result" : "ok", "snippet_id": snippet_id, "sha1": "None"}
+
+@bp.route("/code_snippet/saved_list", method=["GET"])
+def get_saved_snippets():
+    return { "result": "ok", "resultSet": []}, 200

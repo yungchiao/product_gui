@@ -25,11 +25,11 @@ IMG_ID_MOLE ?= ${AWS_OWNER_NAME}/product-gui-mole
 # Beaver
 IMG_ID_BEAVER ?= ${AWS_OWNER_NAME}/product-gui-beaver
 # Whale
-IMG_ID_BEAVER ?= ${AWS_OWNER_NAME}/product-gui-whale
+IMG_ID_WHALE ?= ${AWS_OWNER_NAME}/product-gui-whale
 
 
 # run all build targets
-all: docker-build-gui-playground
+all: docker-build-gui-tumblebug aws-ecr-auth docker-push-gui-tumblebug
 # Exmple: run docker locally: `docker run --publish 8080:5000 ${IMG_ID}`
 
 aws-ecr-auth:
