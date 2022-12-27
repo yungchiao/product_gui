@@ -33,6 +33,8 @@ spec:
           value: kubeflow-userid
         - name: APP_SECURE_COOKIES
           value: "true"
+        - name: USERID_PREFIX
+          value: 
 
 ---
 apiVersion: v1
