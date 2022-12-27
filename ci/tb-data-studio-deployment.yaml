@@ -1,9 +1,4 @@
 
-# apiVersion: v1
-# kind: ServiceAccount
-# metadata:
-#   name: service-account
-# ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -21,8 +16,8 @@ spec:
     spec:
       
       containers:
-      - image: 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/product-gui-tumblebug:5103700
-        name: tb-ui-pod
+      - name: tb-ui-pod
+        image: 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/product-gui-tumblebug:5103700
         ports:
         - containerPort: 8080      
           protocol: TCP  
@@ -35,6 +30,7 @@ spec:
           value: "true"
         - name: USERID_PREFIX
           value: 
+      serviceAccountName: service-account    
 
 ---
 apiVersion: v1
@@ -116,34 +112,3 @@ spec:
       app: tb-web-ui # 這裡決定可不可以 access `DOMAIN.com/tb/`
       
 ---
-
-# apiVersion: v1
-# kind: Service
-# metadata:
-#   labels:
-#     run: tb-ui
-#   name: service
-# spec:
-#   ports:
-#   - name: http
-#     port: 80
-#     protocol: TCP
-#     targetPort: 5000
-#   type: ClusterIP
-# ---
-
-# apiVersion: rbac.authorization.k8s.io/v1
-# kind: ClusterRoleBinding
-# metadata:
-#   namespace: kubeflow
-#   name: cluster-role-binding
-# roleRef:
-#   apiGroup: rbac.authorization.k8s.io
-#   kind: ClusterRole
-#   name: cluster-role
-# subjects:
-# - kind: ServiceAccount
-#   name: service-account
-#   namespace: kubeflow
-# 
-# ---
