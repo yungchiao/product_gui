@@ -26,8 +26,8 @@ logger = logging.getLogger(__name__)
 
 v1_main_bp = Blueprint("v1", __name__, url_prefix="/v1")
 user_bp = Blueprint("user", __name__, url_prefix="/user")
-v1_main_bp.register_blueprint(user_bp)
 user_bp.register_blueprint(bp_authn)
+v1_main_bp.register_blueprint(user_bp)
 
 
 def create_app(*, name: str, config: Config) -> Flask:
@@ -52,12 +52,12 @@ def create_app(*, name: str, config: Config) -> Flask:
         )
 
     with _app.app_context():
-        login_manager = (
-            LoginManager()
-        )  # TODO: extract the creation of login-manager to Authentication classes.
-        login_manager.anonymous_user = CommonAnonymousUser
-        login_manager.user_loader(always_anonymous_user)
-        login_manager.init_app(_app)
+        # login_manager = (
+        #     LoginManager()
+        # )  # TODO: extract the creation of login-manager to Authentication classes.
+        # login_manager.anonymous_user = CommonAnonymousUser
+        # login_manager.user_loader(always_anonymous_user)
+        # login_manager.init_app(_app)
         current_app.config["app_config"] = config
         _app.debug = config.env == Env.Dev
         _app.register_blueprint(v1_main_bp)

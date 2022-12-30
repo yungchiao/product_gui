@@ -534,7 +534,7 @@ dest_dir = './target'
 
 product_dir = f"{dest_dir}/tumblebug"
 
-@bp.route("/code_snippet/save/<snippet_id>", method=["POST"])
+@bp.route("/code_snippet/save/<snippet_id>", methods=["POST"])
 def save_snippet(snippet_id):
     if current_app.internal_code_cache is None:
         return {"result": "error", "reason": "no internal code store"}
@@ -553,6 +553,6 @@ def save_snippet(snippet_id):
             push_all_changes(git_url, f"adds a tumblebug code snippet")
             return {"result" : "ok", "snippet_id": snippet_id, "sha1": "None"}
 
-@bp.route("/code_snippet/saved_list", method=["GET"])
+@bp.route("/code_snippet/saved_list", methods=["GET"])
 def get_saved_snippets():
     return { "result": "ok", "resultSet": []}, 200

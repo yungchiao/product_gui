@@ -15,7 +15,7 @@ REQUIRES = [
 
 setuptools.setup(
     name="cathay-lab-commons",
-    version="0.1",
+    version="0.2",
     author="lab product ui team",
     description="common library for all web APIs of products",
     packages=setuptools.find_packages(),
