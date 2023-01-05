@@ -17,7 +17,8 @@ def create_app(name, static_folder, config):
     logging.basicConfig(format=LOG_FORMAT, level=config.LOG_LEVEL)
     log = logging.getLogger(__name__)
 
-    app = Flask(name, static_folder=static_folder)
+
+    app = Flask(name, static_folder=config.static_folder, static_url_path="")
     app.config.from_object(config)
 
     if (config.ENV == BackendMode.DEVELOPMENT.value

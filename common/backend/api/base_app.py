@@ -47,8 +47,8 @@ def create_app(*, name: str, config: Config) -> Flask:
     config.LOG_LEVEL = logging.DEBUG
 
     # _app = Flask(__name__, static_folder=config.static_folder, static_url_path='')
-    _app = kf_create_app(__name__, config.static_folder, config)
     logger.info(f'serving static files at {config.static_folder}')
+    _app = kf_create_app(__name__, config.static_folder, config)
     _app.secret_key = APP_SECRET_KEY
     if APP_SECRET_KEY is None:
         logger.warning(

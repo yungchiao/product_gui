@@ -21,13 +21,14 @@ def get_prefixed_index_html():
     static_dir = current_app.config["STATIC_DIR"]
 
     log.info("Setting the <base> to reflect the prefix: %s", prefix)
+    log.info("the static dir= %s", static_dir)
     with open(os.path.join(static_dir, "index.html"), "r") as f:
         index_html = f.read()
-        index_prefixed = re.sub(
-            r"\<base href=\".*\".*\>", '<base href="%s">' % prefix, index_html,
-        )
+        # index_prefixed = re.sub(
+        #     r"\<base href=\".*\".*\>", '<base href="%s">' % prefix, index_html,
+        # )
 
-        return index_prefixed
+        return index_html
 
 
 def load_yaml(f):
