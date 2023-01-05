@@ -35,14 +35,14 @@ def catch_all(path):
     See: https://flask.palletsprojects.com/en/2.1.x/patterns/singlepageapplications/
     """
     # return app.send_static_file("index.html")
-    current_app.logger.log('my customer catch-all() starts')
+    current_app.logger.info('>> my customer catch-all() starts')
     current_app.config["PREFIX"] = config.app_prefix
     resp = app.send_static_file("index.html")
     # from tumblebug_api import csrf
     # csrf.set_cookie(resp)
     from api.kubeflow.crud_backend.csrf import set_cookie
     set_cookie(resp)
-    current_app.logger.log('my customer catch-all() ends')
+    current_app.logger.info('<< my customer catch-all() ends')
     
     return resp
 
