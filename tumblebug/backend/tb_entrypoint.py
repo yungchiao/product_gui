@@ -23,6 +23,10 @@ config.local_template_folder = os.path.join(
 
 app = create_tb_app(config=config)
 
+# DEBUG - intg with kubeflow. the serving is handled by serving.py 
+app.config["PREFIX"] = PREFIX
+app.config["STATIC_DIR"] = static_dir
+
 # @app.route("/main/<path:path>")  # workaround  - https://gitlab.com/cathay-lab-ui-team/product-gui/-/issues/137
 # @app.route("/login/<path:path>") # workaround - due to the routes defined from base_app. the catch_all not work for every path.
 @app.route("/", defaults={'path': ""})
@@ -31,12 +35,15 @@ def catch_all(path):
     See: https://flask.palletsprojects.com/en/2.1.x/patterns/singlepageapplications/
     """
     # return app.send_static_file("index.html")
+    current_app.logger.log('my customer catch-all() starts')
     current_app.config["PREFIX"] = config.app_prefix
     resp = app.send_static_file("index.html")
     # from tumblebug_api import csrf
     # csrf.set_cookie(resp)
     from api.kubeflow.crud_backend.csrf import set_cookie
     set_cookie(resp)
+    current_app.logger.log('my customer catch-all() ends')
+    
     return resp
 
 
