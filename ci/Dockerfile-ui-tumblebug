@@ -30,6 +30,10 @@ RUN cd ./tumblebug/frontend; baseUrl=/tb/ modeName=production npm run build
 # ------ Built Flask and deploy frontend build into Flask static website ---------
 FROM python:3.7-slim-buster as web-server
 
+# FOR Data Studio -- add Git support
+RUN apt update
+RUN apt install git -y
+
 WORKDIR /src
 # copy commons and install it
 COPY --from=backend-common-wheel /src ./common
@@ -46,6 +50,7 @@ COPY ./tumblebug/backend/tb_entrypoint.py .
 COPY --from=frontend src/tumblebug/frontend/dist ./static
 # deploy the code-template files(jinja) for code-generation.
 COPY ./tumblebug/backend/code_templates ./static/code_templates
+
 
 # start gunicorn
 # the default PORT to be listened is 8080 by Cloud Run
