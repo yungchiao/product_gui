@@ -15,9 +15,10 @@ log = logging.getLogger(__name__)
 # cache them for as long as possible
 
 
-@bp.route("/index.html")
-@bp.route("/")
-@bp.route("/<path:path>")
+# @bp.route("/index.html")
+# @bp.route("/", defaults={'path': ""})
+# @bp.route("/<path:path>")
+@bp.route("/", defaults={'path': ""})
 def serve_index(path="/"):
     # Serve the index file in all other cases
     log.info("Serving index.html for path: %s", path)
