@@ -12,7 +12,7 @@ export const useAuthStore = defineStore('auth', {
       try {
         let res = null;
         console.debug(`ui enable auth=${import.meta.env.VITE_ENALBE_AUTH}`)
-        if( String(import.meta.env.VITE_ENALBE_AUTH).toLowerCase() == "true" )
+        if( true || String(import.meta.env.VITE_ENALBE_AUTH).toLowerCase() == "true" )
           res = await axios.post("v1/user/login")
         else{
           await axios.options("v1/user/anonymous_login");
