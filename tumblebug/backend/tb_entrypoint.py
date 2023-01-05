@@ -7,7 +7,6 @@ from flask import Response, current_app
 
 
 config = Config.from_env()
-print(f"set APP_PREFIX={config.app_prefix}")
 PREFIX = config.app_prefix
 
 # setup the path for static files and code-templates(jinja).
@@ -20,6 +19,8 @@ config.static_template_folder = os.path.join(static_dir, "code_templates")
 config.local_template_folder = os.path.join(
     os.path.abspath(os.path.dirname(__file__)), "code_templates"
 )
+print(f"==>set APP_PREFIX={config.app_prefix}")
+print(f"==>set STATIC_FOLDER={config.static_folder}")
 
 app = create_tb_app(config=config)
 
