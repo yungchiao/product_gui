@@ -33,45 +33,47 @@ def catch_all(path):
     # return app.send_static_file("index.html")
     current_app.config["PREFIX"] = config.app_prefix
     resp = app.send_static_file("index.html")
-    from tumblebug_api import csrf
-    csrf.set_cookie(resp)
+    # from tumblebug_api import csrf
+    # csrf.set_cookie(resp)
+    from api.kubeflow.crud_backend.csrf import set_cookie
+    set_cookie(resp)
     return resp
 
 
 
-def serve_index(path="/"):
-    # Serve the index file in all other cases
-    app.logger.info("Serving index.html for path: %s", path)
+# def serve_index(path="/"):
+#     # Serve the index file in all other cases
+#     app.logger.info("Serving index.html for path: %s", path)
 
-    no_cache = "no-cache, no-store, must-revalidate, max-age=0"
-    resp = Response(get_prefixed_index_html(), mimetype="text/html",
-                    headers={"Cache-Control": no_cache})
+#     no_cache = "no-cache, no-store, must-revalidate, max-age=0"
+#     resp = Response(get_prefixed_index_html(), mimetype="text/html",
+#                     headers={"Cache-Control": no_cache})
 
-    from tumblebug_api import csrf
-    csrf.set_cookie(resp)
+#     from tumblebug_api import csrf
+#     csrf.set_cookie(resp)
 
-    return resp
+#     return resp
 
 
 
-def get_prefixed_index_html():
-    """
-    The backend should modify the <base> element of the index.html file to
-    align with the configured prefix the backend is listening
-    """
-    current_app.config["PREFIX"] = PREFIX
-    prefix = os.path.join("/", PREFIX, "")
-    # static_dir = current_app.config["STATIC_DIR"]
+# def get_prefixed_index_html():
+#     """
+#     The backend should modify the <base> element of the index.html file to
+#     align with the configured prefix the backend is listening
+#     """
+#     current_app.config["PREFIX"] = PREFIX
+#     prefix = os.path.join("/", PREFIX, "")
+#     # static_dir = current_app.config["STATIC_DIR"]
 
-    current_app.logger.info("Setting the <base> to reflect the prefix: %s", prefix)
-    import re
-    with open(os.path.join(static_dir, "index.html"), "r") as f:
-        index_html = f.read()
-        index_prefixed = re.sub(
-            r"\<base href=\".*\".*\>", '<base href="%s">' % prefix, index_html,
-        )
+#     current_app.logger.info("Setting the <base> to reflect the prefix: %s", prefix)
+#     import re
+#     with open(os.path.join(static_dir, "index.html"), "r") as f:
+#         index_html = f.read()
+#         index_prefixed = re.sub(
+#             r"\<base href=\".*\".*\>", '<base href="%s">' % prefix, index_html,
+#         )
 
-        return index_prefixed
+#         return index_prefixed
 
 
 

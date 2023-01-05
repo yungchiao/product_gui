@@ -8,7 +8,7 @@ from .config import Env, Mode, Config
 
 LOG_FORMAT = "%(asctime)s | %(name)s | %(levelname)s | %(message)s"
 
-
+# TODO: remove this class.
 class API:
 
     __api:'API'

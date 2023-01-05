@@ -6,7 +6,7 @@
           <!-- TB Logo -->
           <div class="absolute left-0 flex-shrink-0 lg:static flex flex-row place-items-center">
               <img class="h-8 w-8" src="../assets/logo_32.png" v-bind:alt="version"/>
-            <p class="text-product-200 pl-4 text-2xl drop-shadow">Tumblebug GUI <span class="text-xs">{{ "(" + version + ")"}}</span></p>
+            <p class="text-product-200 pl-4 text-2xl drop-shadow">Tumblebug GUI <span class="text-xs">{{ "(" + version + ")"}}</span> <span class="text-product-400"> user id: {{ userAuthStore.user }}</span></p>
           </div>
 
           <!-- Tailwind csss 範例的 header menu -->
@@ -161,6 +161,7 @@ const userNavigation = [
 ]
 
 const tumblebug = useTumblebugStore()
+const userAuthStore = useAuthStore()
 const errorKeys: Array<string> = reactive([])
 const getErrorKeys = computed(() => tumblebug.errors)
 const version = ref(getVersionString())

@@ -1,20 +1,33 @@
 import { defineStore } from 'pinia'
+import { config } from 'process';
 import axios from '../api/axiosConfig'
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
-    isLogin: false
+    isLogin: false,
+    user: null
   }),
   actions: {
-    async login() {
+    async login(): Promise<boolean> {
       try {
-        const res = await axios.post("v1/user/anonymous_login")
+        let res = null;
+        if( import.meta.env.VITE_ENALBE_AUTH )
+          res = await axios.post("v1/user/login")
+        else{
+          await axios.options("v1/user/anonymous_login");
+          res = await axios.post("v1/user/anonymous_login");
+        }
 
         if (res.data.result === 'ok') {
           this.isLogin = true
-        } else throw new Error(res.data.reason)
+          this.user = res.data.user
+          console.debug("login succeeded =>", this.user)
+          return Promise.resolve(true)
+        } else 
+          throw new Error(res.data.reason)
       } catch(e) {
         console.log("error", e)
+        return Promise.reject("error on login:\n " + (e as any).toString())
       }
     },
     async logout() {

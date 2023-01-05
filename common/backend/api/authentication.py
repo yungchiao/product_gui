@@ -58,37 +58,32 @@ def always_anonymous_user(user_id: str) -> Type[User]:
         return None
 
 
+
 @bp.route("/anonymous_login", methods=["POST"])
 def login() -> Dict:
+    return {"result": "ok", "user": 'guest(no auth)'}
 
-    from . import API
 
-    app_config = current_app.config.get("app_config")
+@bp.route("/login", methods=["POST"])
+def login_with_kf() -> Dict:
+    from .kubeflow.crud_backend import authn
+    
+    user = authn.get_username()
+    
+    if not user:
+        logger.info("can not find user")
+        return Unauthorized("unable to find user auth")
 
-    if app_config.enable_anonymous_user:
-        if current_user is None:
-            login_user(AnonymousUser())
-            API.get().authz().authorize(current_user)
-
-        logger.info(f"current_user={current_user}")
-    else:
-        """implements the email/password login here."""
-        return Unauthorized("You need to authenticate first to use Lab product API.")
-
-    return {"result": "ok"}
+    return {"result": "ok", "user": user}
 
 
 @bp.route("/logout", methods=["POST"])
 def logout():
-    if current_user:
-        logger.info(f"trying to logout current user {current_user}")
-        logout_user()
-        return {"result": "ok"}
-    else:
-        raise Unauthorized("Not logged in.")
+    # if current_user:
+    #     logger.info(f"trying to logout current user {current_user}")
+    #     logout_user()
+    #     return {"result": "ok"}
+    # else:
+    #     raise Unauthorized("Not logged in.")
+    return "not supported", 500
 
-
-@bp.before_app_request
-def check_authentication():
-    # TODO : 有接 k8s 再做. 現在沒時間做
-    pass

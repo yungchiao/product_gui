@@ -88,6 +88,8 @@ def set_cookie(resp):
 
 @bp.before_app_request
 def check_endpoint():
+    # !!DEV ONLY!!
+    # safe_methods = ["GET", "HEAD", "OPTIONS", "TRACE", "POST"]
     safe_methods = ["GET", "HEAD", "OPTIONS", "TRACE"]
     if request.method in safe_methods:
         log.info("Skipping CSRF check for safe method: %s", request.method)

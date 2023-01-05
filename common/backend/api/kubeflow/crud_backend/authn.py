@@ -11,12 +11,12 @@ log = logging.getLogger(__name__)
 
 def get_username():
     if settings.USER_HEADER not in request.headers:
-        log.debug("User header not present!")
+        log.info("User header not present!")
         username = None
     else:
         user = request.headers[settings.USER_HEADER]
         username = user.replace(settings.USER_PREFIX, "")
-        log.debug("User: '%s' | Headers: '%s' '%s'",
+        log.info("User: '%s' | Headers: '%s' '%s'",
                   username, settings.USER_HEADER, settings.USER_PREFIX)
 
     return username
@@ -39,7 +39,7 @@ def check_authentication():
     with the `no_authentication` decorator.
     """
     if config.dev_mode_enabled():
-        log.debug("Skipping authentication check in development mode")
+        log.info("Skipping authentication check in development mode")
         return
 
     if settings.DISABLE_AUTH:

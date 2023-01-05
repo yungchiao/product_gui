@@ -28,13 +28,28 @@ const getBaseUrl = ():string =>{
 // axios instance
 const axiosInstance = axios.create({
   baseURL: getBaseUrl(),
-  timeout: 5000
+  timeout: 1000 * 600,
+  headers: {'kubeflow-userid': 'fake user id'}
 })
 
+if(!import.meta.env.VITE_ENALBE_AUTH){
+  axiosInstance.defaults.headers.post["kubeflow-userid"] = 'fake user';
+  if(axiosInstance.defaults.headers.options)
+    axiosInstance.defaults.headers.options["kubeflow-userid"] = 'faks user';
+
+}
 
 // interceptors
-axios.interceptors.request.use(
+axiosInstance.interceptors.request.use(
   (config) => {
+    if(!import.meta.env.VITE_ENALBE_AUTH){
+
+      // console.log("... VITE_ENALBE_AUTH=false")
+      // config.xsrfHeaderName ="X-XSRF-TOKEN"
+      // config.xsrfCookieName = "XSRF-TOKEN"
+      console.log("interceptor to add fake header")
+      // config.headers.post["kubeflow-userid"] = "fake user"
+    }
 
   return config
 }, (error) => {
@@ -42,7 +57,7 @@ axios.interceptors.request.use(
   return Promise.reject(error)
 })
 
-axios.interceptors.response.use(
+axiosInstance.interceptors.response.use(
   (config) => {
 
   return config

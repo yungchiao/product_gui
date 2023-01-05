@@ -12,6 +12,7 @@ from .authentication import bp as bp_authn
 from .settings import APP_SECRET_KEY
 from .config import Config, Env
 from flask import Blueprint, Flask, current_app
+from .kubeflow.crud_backend import create_app as kf_create_app
 
 """Base Flask application for common service operations.
 
@@ -39,11 +40,14 @@ def create_app(*, name: str, config: Config) -> Flask:
     if config is None:
         raise Exception("When create_app, the Config object is None.")
 
-    from . import API
+    # from . import API
 
-    API.init(config)
+    # API.init(config)
 
-    _app = Flask(__name__, static_folder=config.static_folder, static_url_path='')
+    config.LOG_LEVEL = logging.DEBUG
+
+    # _app = Flask(__name__, static_folder=config.static_folder, static_url_path='')
+    _app = kf_create_app(__name__, config.static_folder, config)
     logger.info(f'serving static files at {config.static_folder}')
     _app.secret_key = APP_SECRET_KEY
     if APP_SECRET_KEY is None:
@@ -61,7 +65,7 @@ def create_app(*, name: str, config: Config) -> Flask:
         current_app.config["app_config"] = config
         _app.debug = config.env == Env.Dev
         _app.register_blueprint(v1_main_bp)
-        if config.enable_cors:
-            CORS(_app)
+        # if config.enable_cors:
+        CORS(_app)
 
     return _app

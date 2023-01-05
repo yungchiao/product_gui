@@ -16,6 +16,8 @@ class BackendMode(enum.Enum):
 
 def dev_mode_enabled():
     env = current_app.config.get("ENV")
+    # !!DEV ONLY!! 
+    env = BackendMode.DEVELOPMENT
     return (env == BackendMode.DEVELOPMENT_FULL.value or
             env == BackendMode.DEVELOPMENT.value)
 
