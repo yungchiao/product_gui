@@ -11,7 +11,7 @@ export const useAuthStore = defineStore('auth', {
     async login(): Promise<boolean> {
       try {
         let res = null;
-        if( import.meta.env.VITE_ENALBE_AUTH )
+        if( !!import.meta.env.VITE_ENALBE_AUTH )
           res = await axios.post("v1/user/login")
         else{
           await axios.options("v1/user/anonymous_login");
