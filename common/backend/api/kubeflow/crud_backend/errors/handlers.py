@@ -21,6 +21,9 @@ def api_exception_handler(e):
     log.error("An error occured talking to k8s while working on %s: %s", ep, e)
 
     if e.status == 404:
+        from flask import current_app
+        log.info(f"404 error, the static dir={current_app.config['STATIC_DIR']}, \
+        prefix={current_app.config['PREFIX']}")
         msg = "The requested resource could not be found in the API Server"
     else:
         msg = utils.parse_error_message(e)
