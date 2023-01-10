@@ -145,7 +145,7 @@ const copyCode = async () => {
 const saveCode = async () => {
   tumblebug.displayNotification(true, "normal", "正在儲存...")
   await remoteStorage.saveCodeSnippet(sourceCodeId.value)
-  tumblebug.displayNotification(true, "normal", "儲存完成")
+  tumblebug.displayNotification(false, "normal", "儲存完成")
   remoteStorage.getCodeSnippets()
 }
 

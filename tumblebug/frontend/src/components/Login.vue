@@ -36,7 +36,7 @@ onMounted(async () => {
         const loginResult = await auth.login();
         setTimeout(() => {
                 tumblebug.changeMainViewBy(viewStacks[0].displayName);
-            }, 4000)
+            }, 3000)
 
     } catch (e:any) {
         console.debug(e)

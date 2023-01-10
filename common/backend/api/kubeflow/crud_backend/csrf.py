@@ -94,6 +94,12 @@ def check_endpoint():
         return
 
     log.debug("Ensuring endpoint is CSRF protected: %s", request.path)
+
+    # !!DEV ONLY!!
+    if settings.DISABLE_AUTH:
+        log.debug("SKIPPED for DEV ONLY")
+        return
+
     if CSRF_COOKIE not in request.cookies:
         raise Forbidden("Could not find CSRF cookie %s in the request."
                         % CSRF_COOKIE)

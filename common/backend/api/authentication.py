@@ -59,7 +59,8 @@ def always_anonymous_user(user_id: str) -> Type[User]:
 
 
 
-@bp.route("/anonymous_login", methods=["POST"])
+# !!DEV ONLY!! 
+@bp.route("/anonymous_login", methods=["GET"])
 def login() -> Dict:
     return {"result": "ok", "user": 'guest(no auth)'}
 

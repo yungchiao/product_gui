@@ -18,13 +18,14 @@ export const useRemoteStorage = defineStore( 'remoteStorage',  {
             const res = await axios.get(`v1/tumblebug/code_snippet/saved_list`, {
                 responseType: "json"
               })
-            this.snippets = JSON.parse(res.data.resulSet)
+            this.snippets = res.data.resultSet;
             console.log(res)
         },
 
         async saveCodeSnippet(id:string){
-            const res = await axios.post(`v1/tumblebug/code_snippet/save`, {snippet_id: id})
-            console.log(res)
+            // const res = await axios.post(`v1/tumblebug/code_snippet/save`, {snippet_id: id})
+            const res = await axios.get(`v1/tumblebug/code_snippet/save/${id}`) // !!DEV ONLY!! Method-Get is not allowed in production
+            console.log(`save-code result= ${res}`)
         }
     }
 })

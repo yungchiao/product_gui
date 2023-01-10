@@ -525,32 +525,20 @@ def build_parameter_value_map(parsed_map:Dict) -> Dict:
     return vm
 
 
-
-TOKEN = 'ce4146ee20b24c81e82e203aca88105b4a19ce73'
-# git_url = "http://"+os.environ["ACCESSTOKEN"]+"@gitea-http-default.apps-crc.testing/data-studio-org/alice.git"
-git_url = "http://"+TOKEN+"@gitea-http-default.apps-crc.testing/data-studio-org/alice.git"
-# dest_dir = "/home/jovyan/alice"
-dest_dir = './target'
-
-product_dir = f"{dest_dir}/tumblebug"
-
-@bp.route("/code_snippet/save/<snippet_id>", methods=["POST"])
+@bp.route("/code_snippet/save/<snippet_id>", methods=["POST", "GET"])
 def save_snippet(snippet_id):
     if current_app.internal_code_cache is None:
         return {"result": "error", "reason": "no internal code store"}
 
     for uid, code_body in current_app.internal_code_cache :
         if uid == snippet_id:
-            if not os.path.exists(product_dir):
-                Path(dest_dir).mkdir(parents=True, exist_ok=True)
-                clone_with_http(git_url, product_dir, 'alice', 'alice@example.com')
-            else:
-                set_existed_repo(git_url, product_dir, 'alice', 'alice@example.com')
-            
-            with open(f'{product_dir}/{snippet_id}.py', 'w',  encoding='utf-8') as f:
+            from api.git import get_configs_from_env
+            cfg = get_configs_from_env()
+            local_dir = cfg["GIT_LOCAL_DIR"]
+            with open(f'{local_dir}/{snippet_id}.py', 'w',  encoding='utf-8') as f:
                 f.write(code_body)
             
-            push_all_changes(git_url, f"adds a tumblebug code snippet")
+            push_all_changes(cfg["GIT_URI"], f"adds a tumblebug code snippet")
             return {"result" : "ok", "snippet_id": snippet_id, "sha1": "None"}
 
 @bp.route("/code_snippet/saved_list", methods=["GET"])
