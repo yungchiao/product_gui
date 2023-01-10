@@ -22,8 +22,8 @@ spec:
       
       containers:
       - name: tb-ui-pod
-        image: 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/product-gui-tumblebug:e9e1f4d
-        # image: 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/product-gui-tumblebug:e09ebbe
+        image: 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/product-gui-tumblebug:8e33cf2
+        # image: 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/product-gui-tumblebug:e9e1f4d
         ports:
         - containerPort: 8080      
           protocol: TCP  

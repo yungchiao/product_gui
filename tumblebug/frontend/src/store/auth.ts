@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { config } from 'process';
 import axios from '../api/axiosConfig'
+import { isAuthEnabled } from '../main';
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
@@ -11,12 +12,14 @@ export const useAuthStore = defineStore('auth', {
     async login(): Promise<boolean> {
       try {
         let res = null;
-        console.debug(`ui enable auth=${import.meta.env.VITE_ENALBE_AUTH}`)
-        if( true || String(import.meta.env.VITE_ENALBE_AUTH).toLowerCase() == "true" )
+        // console.debug(`ui enable auth=${import.meta.env.VITE_ENABLE_AUTH}`)
+        if( isAuthEnabled() )
           res = await axios.post("v1/user/login")
         else{
-          await axios.options("v1/user/anonymous_login");
-          res = await axios.post("v1/user/anonymous_login");
+          // FIXME: 因為 OPTIONS 的 (preflight) header 沒辦法正確加入 kubeflow-userid 
+          // 導致一直無法成功
+          // !!DEV ONLY!! 改用 get 先 bypass. 讓後面 git service/view 接上再改
+          res = await axios.get("v1/user/anonymous_login");
         }
 
         if (res.data.result === 'ok') {

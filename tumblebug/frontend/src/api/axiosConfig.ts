@@ -1,5 +1,4 @@
 import axios from 'axios'
-
 /**
  * 
  * 因為我們的 production api 也會 host frontend; 所以 baseUrl 就是自己的 location.
@@ -25,30 +24,25 @@ const getBaseUrl = ():string =>{
   // throw new Error("unknown env. please add new env.xxx first.")  
 }
 
+const isAuthEnabled:Readonly<boolean> = 
+  String(import.meta.env.VITE_ENABLE_AUTH).toLowerCase() == "true";
+
 // axios instance
 const axiosInstance = axios.create({
   baseURL: getBaseUrl(),
   timeout: 1000 * 600,
-  headers: {'kubeflow-userid': 'fake user id'}
 })
 
-if(!import.meta.env.VITE_ENALBE_AUTH){
-  axiosInstance.defaults.headers.post["kubeflow-userid"] = 'fake user';
-  if(axiosInstance.defaults.headers.options)
-    axiosInstance.defaults.headers.options["kubeflow-userid"] = 'faks user';
-
-}
 
 // interceptors
 axiosInstance.interceptors.request.use(
   (config) => {
-    if(!import.meta.env.VITE_ENALBE_AUTH){
+    if(!isAuthEnabled){
+      config.headers = {
+        "kubeflow-userid" : "fake user",
+        "X-XSRF-TOKEN": "foobar",
+      }
 
-      // console.log("... VITE_ENALBE_AUTH=false")
-      // config.xsrfHeaderName ="X-XSRF-TOKEN"
-      // config.xsrfCookieName = "XSRF-TOKEN"
-      console.log("interceptor to add fake header")
-      // config.headers.post["kubeflow-userid"] = "fake user"
     }
 
   return config
