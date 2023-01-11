@@ -11,29 +11,29 @@ git_bp = Blueprint("snippet_git", __name__)
 
 git_repos = {}
 
-def clone_with_http(http_uri:str, local_dir:str, username, user_email) -> bool:
+# def clone_with_http(http_uri:str, local_dir:str, username, user_email) -> bool:
 
-    if not assert_read_write_to_dir(local_dir):
-        logger.warn(f'you have no permission to read-write this dir {local_dir}. This operation aborted')
-        return False
+#     if not assert_read_write_to_dir(local_dir):
+#         logger.warn(f'you have no permission to read-write this dir {local_dir}. This operation aborted')
+#         return False
 
-    # TODO: move to params
-    os.environ['GIT_AUTHOR_EMAIL'] = user_email
-    os.environ['GIT_AUTHOR_NAME'] = username
-    os.environ['GIT_COMMITTER_EMAIL'] = user_email
-    os.environ['GIT_COMMITTER_NAME'] = username
+#     # TODO: move to params
+#     os.environ['GIT_AUTHOR_EMAIL'] = user_email
+#     os.environ['GIT_AUTHOR_NAME'] = username
+#     os.environ['GIT_COMMITTER_EMAIL'] = user_email
+#     os.environ['GIT_COMMITTER_NAME'] = username
 
-    repo = Repo.clone_from(url = http_uri, to_path = local_dir)
-    git_repos[http_uri] = repo
+#     repo = Repo.clone_from(url = http_uri, to_path = local_dir)
+#     git_repos[http_uri] = repo
 
-    return True
+#     return True
 
-def set_existed_repo(http_uri, local_dir, username, user_email):
-    git_repos[http_uri] = Repo(local_dir)
-    os.environ['GIT_AUTHOR_EMAIL'] = user_email
-    os.environ['GIT_AUTHOR_NAME'] = username
-    os.environ['GIT_COMMITTER_EMAIL'] = user_email
-    os.environ['GIT_COMMITTER_NAME'] = username
+# def set_existed_repo(http_uri, local_dir, username, user_email):
+#     git_repos[http_uri] = Repo(local_dir)
+#     os.environ['GIT_AUTHOR_EMAIL'] = user_email
+#     os.environ['GIT_AUTHOR_NAME'] = username
+#     os.environ['GIT_COMMITTER_EMAIL'] = user_email
+#     os.environ['GIT_COMMITTER_NAME'] = username
 
 
 
@@ -48,10 +48,10 @@ def push_all_changes(repoId, commit_msg:str, push:bool=False):
     r:Repo = git_repos.get(repoId)
     r.git.add('.')
     r.index.commit(commit_msg)
-    logger.info("ok. new commit added")
+    logger.info("ok. new commits added")
     if push:
         r.remote().push()
-        logger.info("the changes have been pushed")
+        logger.info("ok. the changes have been pushed")
     
 def get_configs_from_env() -> Dict:
     from .kubeflow.crud_backend import authn
@@ -67,10 +67,13 @@ def get_configs_from_env() -> Dict:
         configs["username"] = "undefined"
 
     configs["GIT_REPO_SCHEME"] = os.getenv("GIT_REPO_SCHEME", "http://")
-    configs["GIT_ACCESS_TOKEN"] =  os.getenv("GIT_ACCESS_TOKEN", "ce4146ee20b24c81e82e203aca88105b4a19ce73")
-    configs["GIT_REPO_URL"] =  os.getenv("GIT_REPO_URL", "gitea-http-default.apps-crc.testing/data-studio-org/alice.git")
-    # configs["GIT_LOCAL_DIR"] =  os.getenv("GIT_LOCAL_DIR", "./default-git-repo")
-    configs["GIT_LOCAL_DIR"] =  os.getenv("GIT_LOCAL_DIR", "/Users/rshiue/projects/foobar/")
+    # configs["GIT_ACCESS_TOKEN"] =  os.getenv("GIT_ACCESS_TOKEN", "ce4146ee20b24c81e82e203aca88105b4a19ce73")
+    configs["GIT_ACCESS_TOKEN"] =  os.getenv("GIT_ACCESS_TOKEN", "7f70dcac620672bf330d783f0f46994b75e6b415")
+    # gitea-http-kubeflow.apps-crc.testing
+    configs["GIT_REPO_URL"] =  os.getenv("GIT_REPO_URL", "gitea-http-kubeflow.apps-crc.testing/data-studio-org/alice.git")
+    configs["GIT_LOCAL_DIR"] =  os.getenv("GIT_LOCAL_DIR", "/tmp/datastudio-git")
+    # configs["GIT_LOCAL_DIR"] =  os.getenv("GIT_LOCAL_DIR", "/Users/rshiue/projects/foobar2023/")
+    configs["PRODUCT_NAME"] = os.getenv("PRODUCT_NAME", "tumblebug")
     configs["GIT_URI"] = f'{configs["GIT_REPO_SCHEME"]}{configs["GIT_ACCESS_TOKEN"]}@{configs["GIT_REPO_URL"]}'
 
     return configs
@@ -105,4 +108,4 @@ def init_repo():
 def get_local_dir_list():
     cfg = get_configs_from_env()
     repo = git_repos[cfg["GIT_URI"]]
-    return {"result":  os.listdir(Path(cfg["GIT_LOCAL_DIR"])) }, 200
+    return {"result":  os.listdir(Path(cfg["GIT_LOCAL_DIR"] + "/" + cfg["PRODUCT_NAME"])) }, 200

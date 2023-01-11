@@ -15,7 +15,7 @@ from code_generator.engines import (BaseEngine, CodeTemplateLookUp,
 from flask import g, Blueprint, Request, current_app, session, request, send_file
 from werkzeug.utils import secure_filename
 from code_generator.code_parse import lookup, parse_generated_code
-from api.git import clone_with_http, push_all_changes, set_existed_repo
+from api.git import push_all_changes
 
 
 bp = Blueprint("tb_code_gen", __name__)
@@ -535,10 +535,11 @@ def save_snippet(snippet_id):
             from api.git import get_configs_from_env
             cfg = get_configs_from_env()
             local_dir = cfg["GIT_LOCAL_DIR"]
-            with open(f'{local_dir}/{snippet_id}.py', 'w',  encoding='utf-8') as f:
+            product_name = cfg["PRODUCT_NAME"]
+            with open(f'{local_dir}/{product_name}/{snippet_id}.py', 'w',  encoding='utf-8') as f:
                 f.write(code_body)
             
-            push_all_changes(cfg["GIT_URI"], f"adds a tumblebug code snippet")
+            push_all_changes(cfg["GIT_URI"], f"adds a {product_name} code snippet", push=False)
             return {"result" : "ok", "snippet_id": snippet_id, "sha1": "None"}
 
 @bp.route("/code_snippet/saved_list", methods=["GET"])

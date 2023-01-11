@@ -52,9 +52,6 @@
           <LoadingIndicator :is-visible="isUploading"></LoadingIndicator>
         </div>
 
-        <div class="p-2">
-          <GitViewVue></GitViewVue>
-        </div>
       </div>
     </div>
   </div>
@@ -69,7 +66,6 @@ import { SingleFileUpload } from '../../../../common/frontend/src/components';
 import LoadingIndicator from '../../../../common/frontend/src/components/LoadingIndicator.vue';
 import { useTumblebugStore } from '../store';
 import Required from './Required.vue';
-import GitViewVue from './GitView.vue';
 
 const tumblebug = useTumblebugStore()
 
