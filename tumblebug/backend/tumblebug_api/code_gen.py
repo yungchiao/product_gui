@@ -539,7 +539,7 @@ def save_snippet(snippet_id):
             with open(f'{local_dir}/{product_name}/{snippet_id}.py', 'w',  encoding='utf-8') as f:
                 f.write(code_body)
             
-            push_all_changes(cfg["GIT_URI"], f"adds a {product_name} code snippet", push=False)
+            push_all_changes(cfg["GIT_URI"], f"adds a {product_name} code snippet", push=True)
             return {"result" : "ok", "snippet_id": snippet_id, "sha1": "None"}
 
 @bp.route("/code_snippet/saved_list", methods=["GET"])

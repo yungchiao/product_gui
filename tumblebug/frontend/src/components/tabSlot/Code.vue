@@ -1,70 +1,59 @@
 <template>
-<TransitionRoot :show="isOpen" as="template">
-  <Dialog as="div">
-    <TransitionChild
-      as="template"
-      enter="duration-300 ease-out"
-      enter-from="opacity-0"
-      enter-to="opacity-100"
-      leave="duration-200 ease-in"
-      leave-from="opacity-100"
-      leave-to="opacity-0"
-    >
-      <div class="fixed inset-0 bg-black bg-opacity-25" />
-    </TransitionChild>
+  <TransitionRoot :show="isOpen" as="template">
+    <Dialog as="div">
+      <TransitionChild as="template" enter="duration-300 ease-out" enter-from="opacity-0" enter-to="opacity-100"
+        leave="duration-200 ease-in" leave-from="opacity-100" leave-to="opacity-0">
+        <div class="fixed inset-0 bg-black bg-opacity-25" />
+      </TransitionChild>
 
-    <div class="fixed inset-0">
-      <div class="flex h-screen items-center justify-center text-center">
-        <TransitionChild
-          as="template"
-          enter="duration-300 ease-out"
-          enter-from="opacity-0"
-          enter-to="opacity-100"
-          leave="duration-200 ease-in"
-          leave-from="opacity-100"
-          leave-to="opacity-0"
-        >
-          <DialogPanel class="max-h-[720px] overflow-y-auto h-3/4 w-1/2 relative flex flex-col rounded-lg bg-white shadow-lg p-6">
-            <DialogTitle class="flex flex-col items-center">
-              <div class="mb-5 flex justify-center items-center w-12 h-12 bg-product-100 rounded-full">
-                <CheckIcon class="w-6 h-5 text-product-600" />
-              </div>
-              <p class="text-lg font-medium leading-6 text-gray-900">產生成功</p>
-            </DialogTitle>
+      <div class="fixed inset-0">
+        <div class="flex h-screen items-center justify-center text-center">
+          <TransitionChild as="template" enter="duration-300 ease-out" enter-from="opacity-0" enter-to="opacity-100"
+            leave="duration-200 ease-in" leave-from="opacity-100" leave-to="opacity-0">
+            <DialogPanel
+              class="max-h-[720px] overflow-y-auto h-3/4 w-1/2 relative flex flex-col rounded-lg bg-white shadow-lg p-6">
+              <DialogTitle class="flex flex-col items-center">
+                <div class="mb-5 flex justify-center items-center w-12 h-12 bg-product-100 rounded-full">
+                  <CheckIcon class="w-6 h-5 text-product-600" />
+                </div>
+                <p class="text-lg font-medium leading-6 text-gray-900">產生成功</p>
+              </DialogTitle>
 
-            <DialogDescription>
-              <div class="w-11/12 mx-auto flex flex-col my-8">
-                <div class="h-96 w-full border-2 border-black px-4 py-4" v-if="sourceCode !== ''">
-                  <div class="h-full overflow-scroll">
-                    <pre class="language-python line-numbers">
+              <DialogDescription>
+                <div class="w-11/12 mx-auto flex flex-col my-8">
+                  <div class="h-96 w-full border-2 border-black px-4 py-4" v-if="sourceCode !== ''">
+                    <div class="h-full overflow-scroll">
+                      <pre class="language-python line-numbers">
                       <code>
                         <div class="text-xs" v-html="code"></div>
                       </code>
                     </pre>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </DialogDescription>
+              </DialogDescription>
 
-            <div class="flex w-full" v-if="sourceCode !== ''">
-              <button class="border border-gray-300 text-sm py-4 w-1/3 shadow-sm rounded-md text-gray-700 bg-white" @click="closeDailog">關閉</button>
-              <button class="border border-gray-300 text-sm mx-3 py-4 w-1/3 shadow-sm rounded-md text-gray-700 bg-lime-400" @click="saveCode">儲存</button>
-              <button class="border border-gray-300 text-sm mx-3 py-4 w-1/3 shadow-sm rounded-md text-gray-700 bg-lime-400" @click="downloadCode">下載</button>
-              <button
-                class="border border-gray-300 text-sm py-4 w-1/3 shadow-sm rounded-md bg-emerald-800 text-white"
-                :class="{ 'text-lime-400': isCopySuccess }"
-                @click="copyCode"
-              >
-                <p v-if="!isCopySuccess">複製到剪貼簿</p>
-                <p v-else>複製成功</p>
-              </button>
-            </div>
-          </DialogPanel>
-        </TransitionChild>
+              <div class="flex w-full" v-if="sourceCode !== ''">
+                <button class="border border-gray-300 text-sm py-4 w-1/3 shadow-sm rounded-md text-gray-700 bg-white"
+                  @click="closeDailog">關閉</button>
+                <button
+                  class="border border-gray-300 text-sm mx-3 py-4 w-1/3 shadow-sm rounded-md text-gray-700 bg-lime-400"
+                  @click="saveCode">儲存</button>
+                <button
+                  class="border border-gray-300 text-sm mx-3 py-4 w-1/3 shadow-sm rounded-md text-gray-700 bg-lime-400"
+                  @click="downloadCode">下載</button>
+                <button class="border border-gray-300 text-sm py-4 w-1/3 shadow-sm rounded-md bg-emerald-800 text-white"
+                  :class="{ 'text-lime-400': isCopySuccess }" @click="copyCode">
+                  <p v-if="!isCopySuccess">複製到剪貼簿</p>
+                  <p v-else>複製成功</p>
+                </button>
+              </div>
+            </DialogPanel>
+          </TransitionChild>
+        </div>
       </div>
-    </div>
-  </Dialog>
-</TransitionRoot>
+    </Dialog>
+  </TransitionRoot>
 
 </template>
 
@@ -90,7 +79,7 @@ onBeforeMount(() => {
   Prism.manual = true;
 })
 
-onMounted(()=>{
+onMounted(() => {
   remoteStorage.getCodeSnippets()
 })
 
@@ -133,7 +122,7 @@ const copyCode = async () => {
   try {
     await toClipboard(sourceCode.value)
     isCopySuccess.value = true
-  } catch(e) {
+  } catch (e) {
     console.error("copy error", e)
   }
 
@@ -145,7 +134,9 @@ const copyCode = async () => {
 const saveCode = async () => {
   tumblebug.displayNotification(true, "normal", "正在儲存...")
   await remoteStorage.saveCodeSnippet(sourceCodeId.value)
-  tumblebug.displayNotification(false, "normal", "儲存完成")
+  setTimeout(() => {
+    tumblebug.displayNotification(false, "normal", "儲存完成")
+  }, 2000)
   remoteStorage.getCodeSnippets()
 }
 
