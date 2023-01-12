@@ -42,8 +42,8 @@ spec:
           value: http://
         - name: GIT_LOCAL_DIR
           value: /tmp/datastudio-git
-        - name: GIT_ACCESS_TOKEN
-          value: 7f70dcac620672bf330d783f0f46994b75e6b415
+        - name: GIT_CONFIG_FILE
+        - value: /datastudio/git/git-info.json
       serviceAccountName: service-account    
 
 ---

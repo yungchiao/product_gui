@@ -38,6 +38,7 @@ git_repos = {}
 
 
 def push_all_changes(repoId, commit_msg:str, push:bool=False):
+    """把當前 git 專案下的變更全部 commit & push"""
     if not git_repos.get(repoId):
         logger.log(f"no repository found by {repoId}. Nothing commits.")
         return
@@ -67,7 +68,8 @@ def get_configs_from_env() -> Dict:
         configs["username"] = "undefined"
 
     configs["GIT_REPO_SCHEME"] = os.getenv("GIT_REPO_SCHEME", "http://")
-    # configs["GIT_ACCESS_TOKEN"] =  os.getenv("GIT_ACCESS_TOKEN", "ce4146ee20b24c81e82e203aca88105b4a19ce73")
+
+    # !!DEV ONLY!! the token should be passed via environment variables
     configs["GIT_ACCESS_TOKEN"] =  os.getenv("GIT_ACCESS_TOKEN", "7f70dcac620672bf330d783f0f46994b75e6b415")
     # gitea-http-kubeflow.apps-crc.testing
     configs["GIT_REPO_URL"] =  os.getenv("GIT_REPO_URL", "gitea-http-kubeflow.apps-crc.testing/data-studio-org/alice.git")
@@ -75,6 +77,11 @@ def get_configs_from_env() -> Dict:
     # configs["GIT_LOCAL_DIR"] =  os.getenv("GIT_LOCAL_DIR", "/Users/rshiue/projects/foobar2023/")
     configs["PRODUCT_NAME"] = os.getenv("PRODUCT_NAME", "tumblebug")
     configs["GIT_URI"] = f'{configs["GIT_REPO_SCHEME"]}{configs["GIT_ACCESS_TOKEN"]}@{configs["GIT_REPO_URL"]}'
+
+    ext_cfg = get_git_config_from_secret()
+    if ext_cfg and username:
+        configs["GIT_URL"] = ext_cfg["org"]["data-studio-org"][username]
+        logger.info(f"git url updated via k8s secret")
 
     return configs
 
@@ -109,3 +116,15 @@ def get_local_dir_list():
     cfg = get_configs_from_env()
     repo = git_repos[cfg["GIT_URI"]]
     return {"result":  os.listdir(Path(cfg["GIT_LOCAL_DIR"] + "/" + cfg["PRODUCT_NAME"])) }, 200
+
+
+def get_git_config_from_secret():
+    """讀取 k8s 注入的 secret file"""
+    file = Path(os.getenv("GIT_CONFIG_FILE", ""))
+    try:
+        with open(file, 'r') as config:
+            import json 
+            data = json.load(config)
+    except:
+        return None
+    return data
