@@ -22,7 +22,8 @@ spec:
       
       containers:
       - name: tb-ui-pod
-        image: 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/product-gui-tumblebug:7e6756a # testing w/ OKD
+        image: 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/product-gui-tumblebug:1411934 # testing w/ secret
+        # image: 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/product-gui-tumblebug:7e6756a # testing w/ OKD
         # image: 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/product-gui-tumblebug:8e33cf2 # user auth ok
         ports:
         - containerPort: 8080      
@@ -36,13 +37,13 @@ spec:
           value: "false"  # 測試環境如果不支援 https 就設定為 false
         - name: USERID_PREFIX
           value: 
-        - name: GIT_REPO_URL
+        - name: GIT_REPO_URL # 可移除
           value: gitea-http-kubeflow.apps-crc.testing/data-studio-org/alice.git # 給 backend 跟 git service integration
-        - name: GIT_REPO_SCHEME
+        - name: GIT_REPO_SCHEME # 可移除
           value: http://
-        - name: GIT_LOCAL_DIR
+        - name: GIT_LOCAL_DIR # 保留
           value: /tmp/datastudio-git
-        - name: GIT_CONFIG_FILE
+        - name: GIT_CONFIG_FILE # 保留
         - value: /datastudio/git/git-info.json
       serviceAccountName: service-account    
 
