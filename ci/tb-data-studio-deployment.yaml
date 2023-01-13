@@ -44,7 +44,7 @@ spec:
         - name: GIT_LOCAL_DIR # 保留
           value: /tmp/datastudio-git
         - name: GIT_CONFIG_FILE # 保留
-        - value: /datastudio/git/git-info.json
+          value: /datastudio/git/git-info.json
       serviceAccountName: service-account    
 
 ---
