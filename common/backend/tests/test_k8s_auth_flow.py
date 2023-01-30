@@ -3,7 +3,6 @@ from werkzeug import Response
 
 from api.base_app import create_app
 from api.config import Config
-from api import API
 from api.user import AnonymousUser, Permission
 
 @pytest.fixture

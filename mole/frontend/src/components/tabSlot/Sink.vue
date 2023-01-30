@@ -37,6 +37,7 @@
                   :isError="mole.sinkView.errors.sinkName.isError"
                   :errorMessage="mole.sinkView.errors.sinkName.errorRes"
                   @changed="mole.setSinkName"
+                  data-cy="sinkNameInput"
                 />
               </template>
 

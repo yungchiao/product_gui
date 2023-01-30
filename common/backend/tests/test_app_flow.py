@@ -4,8 +4,6 @@ from werkzeug import Response
 
 from api.base_app import create_app
 from api.config import Config
-from api import API
-from api.user import AnonymousUser, Permission
 
 @pytest.fixture
 def app(caplog):
@@ -36,17 +34,3 @@ def test_request_auth_anonymous_should_pass(client):
     assert o.get('result') == 'ok'
 
     assert response.status_code == 200
-
-def test_authz_anonymous_user_should_has_login_permission_but_no_profile_permission(client):
-    user = AnonymousUser()
-    API.get().authz().authorize(user)
-    assert Permission.LOGIN in user.get_authorized_map()
-    assert Permission.LOGOUT in user.get_authorized_map()
-    assert Permission.PROFILE not in user.get_authorized_map()
-
-def test_logout_anonymous_user_should_return_ok(client):
-    rsp = client.post('v1/user/anonymous_login')
-    assert rsp.status_code == 200
-    rsp = client.post('v1/user/logout') 
-    assert rsp.get_json()['result'] == 'ok'
-    assert rsp.status_code == 200

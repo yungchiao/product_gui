@@ -2,13 +2,14 @@
 from api.base_app import create_app
 from api.config import Config
 from flask import Blueprint, Flask
-from .code_gen import bp as bp_code_gen
+from .code_gen import bp as code_gen_bp
+import os
 
 """
 Creates product specified API endpoints
 """
 from api.base_app import v1_main_bp
-
+from api.git import git_bp
 
 def create_tb_app(config: Config):
     """creates Flask app for Tumblebug services."""
@@ -19,7 +20,8 @@ def create_tb_app(config: Config):
 
     # inherit the base_app's blueprint and register product-specific blueprints.
     v1_main_bp.register_blueprint(tb_bp)
-    tb_bp.register_blueprint(bp_code_gen)
+    tb_bp.register_blueprint(code_gen_bp)
+    tb_bp.register_blueprint(git_bp)
     app: Flask = create_app(name=__name__, config=config)
     
     """

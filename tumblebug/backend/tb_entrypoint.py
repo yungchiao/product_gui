@@ -1,6 +1,11 @@
 from api.config import Config
 from tumblebug_api import create_tb_app
 import os
+from flask import Blueprint, Response, current_app
+import logging
+
+LOG_FORMAT = "%(asctime)s | %(name)s | %(levelname)s | %(message)s"
+logging.basicConfig(format=LOG_FORMAT, level=logging.INFO)
 
 config = Config.from_env()
 
@@ -14,18 +19,14 @@ config.static_template_folder = os.path.join(static_dir, "code_templates")
 config.local_template_folder = os.path.join(
     os.path.abspath(os.path.dirname(__file__)), "code_templates"
 )
+print(f"==>set APP_PREFIX={config.app_prefix}")
+print(f"==>set STATIC_FOLDER={config.static_folder}")
 
 app = create_tb_app(config=config)
 
-@app.route("/", defaults={'path': ""})
-@app.route("/main/<path:path>")  # workaround  - https://gitlab.com/cathay-lab-ui-team/product-gui/-/issues/137
-@app.route("/login/<path:path>") # workaround - due to the routes defined from base_app. the catch_all not work for every path.
-def catch_all(path):
-    """For SPA, we'll route all path to static website.
-    See: https://flask.palletsprojects.com/en/2.1.x/patterns/singlepageapplications/
-    """
-    return app.send_static_file("index.html")
-
+# 沿用 kubeflow 的 config 實作，把 app_prefix...等環境變數傳入
+app.config["PREFIX"] = config.app_prefix
+app.config["STATIC_DIR"] = static_dir
 
 if __name__ == "__main__":
     app.run()

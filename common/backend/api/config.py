@@ -4,8 +4,10 @@ from .settings import (
     DEPLOYMENT_TARGET,
     ENABLE_CORS,
     ENALBE_ANONYMOUS_USER,
+    APP_PREFIX
 )
 
+import logging
 
 class Env:
     Dev = "development"
@@ -22,9 +24,18 @@ class Config:
     The user should not manually create instances. Use Config.by_env() to create instance instead.
     """
 
+    # == KF's config == 
+    # TODO: merge into ours config or replace, i prefer to replace.
+    ENV = "generic"
+    DEBUG = True  # for Dev purpose
+    STATIC_DIR = "./static/"
+    JSONIFY_PRETTYPRINT_REGULAR = True
+    LOG_LEVEL = logging.INFO
+    PREFIX = "/"
+
     def __init__(
         self, mode: str, env: str, port: int, enable_anonymous_user: bool = False, enable_cors: bool = False,
-        static_folder: str = None
+        static_folder: str = None, app_prefix: str = '/'
     ):
         self.mode = mode if mode else Mode.Standalone
         self.env = env if env else Env.Dev
@@ -34,6 +45,9 @@ class Config:
         self.static_folder = static_folder
         self.local_template_folder = "."
         self.static_template_folder = "."
+        self.app_prefix = app_prefix
+
+        
 
     def from_env():
         """constructs a config object from environment variables. see settings.py"""
@@ -42,7 +56,8 @@ class Config:
             env=DEPLOYMENT_TARGET,
             port=DEFAULT_API_PORT,
             enable_anonymous_user=ENALBE_ANONYMOUS_USER,
-            enable_cors=ENABLE_CORS
+            enable_cors=ENABLE_CORS,
+            app_prefix=APP_PREFIX
         )
 
     def __repr__(self) -> str:

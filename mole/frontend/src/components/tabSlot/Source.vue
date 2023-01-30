@@ -11,6 +11,7 @@
               p-2 pr-5 rounded-md text-base shadow-sm
               relative cursor-default bg-productForm-500
               text-white flex w-full items-center mb-1"
+            data-cy="sourceListButton"
           >
             <CheckIcon class="w-5 h-4 mr-3" />
             <span class="block truncate text-sm font-medium">{{ selectedTarget.name }}</span>
@@ -32,6 +33,7 @@
               class="
                 ring-1 ring-black ring-opacity-5 shadow-lg
                 overflow-auto rounded text-base w-full max-h-[26rem]"
+              data-cy="sourceList"
             >
               <ListboxOption
                 v-slot="{ active, selected }"
@@ -40,6 +42,7 @@
                 :value="option"
                 as="template"
                 class="bg-white hover:bg-productForm-500 cursor-default p-4"
+                
               >
                 <li :class="[selected ? 'bg-productForm-500' : 'bg-white']">
                   <div class="flex justify-between">

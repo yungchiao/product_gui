@@ -25,12 +25,15 @@ IMG_ID_MOLE ?= ${AWS_OWNER_NAME}/product-gui-mole
 # Beaver
 IMG_ID_BEAVER ?= ${AWS_OWNER_NAME}/product-gui-beaver
 # Whale
-IMG_ID_BEAVER ?= ${AWS_OWNER_NAME}/product-gui-whale
+IMG_ID_WHALE ?= ${AWS_OWNER_NAME}/product-gui-whale
 
 
 # run all build targets
-all: docker-build-gui-playground
+all: docker-build-gui-tumblebug aws-ecr-auth docker-push-gui-tumblebug
 # Exmple: run docker locally: `docker run --publish 8080:5000 ${IMG_ID}`
+
+aws-ecr-auth:
+	aws ecr get-login-password --region ap-northeast-1 | docker login --username AWS --password-stdin ${AWS_OWNER_NAME}
 
 docker-build-demo:
 # TODO: add docker ignore
@@ -39,7 +42,10 @@ docker-build-demo:
 docker-build-gui-playground:
 	docker build . -f ci/Dockerfile-ui-playground -t ${IMG_ID_GUI_PLAYGROUND}:${TAG}
 
-docker-build-gui-tumblebug:
+docker-build-gui-tumblebug-standalone:
+	docker build . -f ci/Dockerfile-ui-tumblebug-standalone -t ${IMG_ID_TUMBLEBUG}:${TAG} --build-arg VITE_VERSION_STRING=${TAG}
+
+docker-build-gui-tumblebug-ds:
 	docker build . -f ci/Dockerfile-ui-tumblebug -t ${IMG_ID_TUMBLEBUG}:${TAG} --build-arg VITE_VERSION_STRING=${TAG}
 
 docker-build-gui-mole:

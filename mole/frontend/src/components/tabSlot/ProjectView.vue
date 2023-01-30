@@ -12,6 +12,7 @@
             :defVal="mole.startView.projectName"
             :isError="mole.startView.errors.projectName?.isError"
             @changed="mole.setProjectName"
+            data-cy="projectNameInput"
           />
           <p
             v-if="mole.startView.errors.projectName?.isError"

@@ -19,6 +19,7 @@
           :isError="errors.database?.isError"
           :errorMessage="errors.database?.errorRes"
           @changed="mole.setSinkHiveDatabaseName"
+          data-cy="sinkHiveDatabaseNameInput"
         />
       </div>
 
@@ -61,6 +62,7 @@
           :isError="errors.table?.isError"
           :errorMessage="errors.table?.errorRes"
           @changed="mole.setSinkHiveTableName"
+          data-cy="sinkHiveTableNameInput"
         />
       </div>
 

@@ -6,6 +6,7 @@ from datetime import datetime
 from enum import Enum
 import secrets
 from typing import AnyStr, Dict
+from pathlib import Path
 
 from api.config import Config
 from api.model import ensure_request_content
@@ -14,6 +15,7 @@ from code_generator.engines import (BaseEngine, CodeTemplateLookUp,
 from flask import g, Blueprint, Request, current_app, session, request, send_file
 from werkzeug.utils import secure_filename
 from code_generator.code_parse import lookup, parse_generated_code
+from api.git import push_all_changes
 
 
 bp = Blueprint("tb_code_gen", __name__)
@@ -523,4 +525,23 @@ def build_parameter_value_map(parsed_map:Dict) -> Dict:
     return vm
 
 
+@bp.route("/code_snippet/save/<snippet_id>", methods=["POST", "GET"])
+def save_snippet(snippet_id):
+    if current_app.internal_code_cache is None:
+        return {"result": "error", "reason": "no internal code store"}
 
+    for uid, code_body in current_app.internal_code_cache :
+        if uid == snippet_id:
+            from api.git import get_configs_from_env
+            cfg = get_configs_from_env()
+            local_dir = cfg["GIT_LOCAL_DIR"]
+            product_name = cfg["PRODUCT_NAME"]
+            with open(f'{local_dir}/{product_name}/{snippet_id}.py', 'w',  encoding='utf-8') as f:
+                f.write(code_body)
+            
+            push_all_changes(cfg["GIT_URI"], f"adds a {product_name} code snippet", push=True)
+            return {"result" : "ok", "snippet_id": snippet_id, "sha1": "None"}
+
+@bp.route("/code_snippet/saved_list", methods=["GET"])
+def get_saved_snippets():
+    return { "result": "ok", "resultSet": []}, 200
