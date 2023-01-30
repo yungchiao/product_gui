@@ -1,0 +1,256 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  namespace: kubeflow
+  name: service-account
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tb-ui
+  namespace: kubeflow
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tb-web-ui
+  template:
+    metadata:
+      labels:
+        app: tb-web-ui
+    spec:
+      
+      containers:
+      - name: tb-ui-pod
+        image: 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/product-gui-tumblebug:3d802c7 # dev done - refactorings
+        # image: 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/product-gui-tumblebug:1411934 # released
+        ports:
+        - containerPort: 8080      
+          protocol: TCP  
+        env:
+        - name: APP_PREFIX
+          value: /tb # 這個值不要亂改，會壞掉，前後端都會採用同一個 PREFIX
+        - name: USERID_HEADER
+          value: kubeflow-userid
+        - name: APP_SECURE_COOKIES
+          value: "false"  # 測試環境如果不支援 https 就設定為 false
+        - name: USERID_PREFIX
+          value: 
+        - name: GIT_REPO_URL # 可移除
+          value: gitea-http-kubeflow.apps-crc.testing/data-studio-org/alice.git # 給 backend 跟 git service integration
+        - name: GIT_REPO_SCHEME # 可移除
+          value: http://
+        - name: GIT_LOCAL_DIR # 保留
+          value: /tmp/datastudio-git
+        - name: GIT_CONFIG_FILE # 保留, 給空值可隱藏 git service 介接功能
+          value:
+      serviceAccountName: service-account    
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+  name: tb-ui
+  namespace: kubeflow
+spec:
+  ports:
+  - name: http-tb-ui
+    port: 80
+    targetPort: 8080
+  selector:
+    app: tb-web-ui
+  type: ClusterIP
+
+---
+
+apiVersion: networking.istio.io/v1alpha3
+kind: VirtualService
+metadata:
+  name: tb-ui
+  namespace: kubeflow
+spec:
+  gateways:
+  - kubeflow-gateway
+  hosts:
+  - '*'
+  http:
+  - headers:
+      request:
+        add:
+          x-forwarded-prefix: /tb
+    match: # 修正: OKD 測試發現的設定問題, 多一個 `-` 導致 service 路徑不生效
+    - uri:
+        prefix: /tb/
+    rewrite:
+      uri: /  # 在 forward 前，改變 uri
+    route:
+    - destination:
+        host: tb-ui.kubeflow.svc.cluster.local
+        port:
+          number: 80
+    timeout: 300s
+  
+---
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kubeflow-tumblebug-view
+  labels:
+    rbac.authorization.kubeflow.org/aggregate-to-kubeflow-view: "true"
+rules:
+- apiGroups:
+  - kubeflow.org
+  resources:
+  - tb
+  verbs:
+  - get
+  - list
+  - watch
+
+---
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: profiles-tbui
+  namespace: kubeflow
+spec:
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            
+  selector:
+    matchLabels:
+      app: tb-web-ui # 這裡決定可不可以 access `DOMAIN.com/tb/`
+      
+---
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: tb-web-app
+spec:
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/istio-system/sa/istio-ingressgateway-service-account
+  selector:
+    matchLabels:
+      app: tb-web-ui
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: cluster-role-binding
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-role
+subjects:
+- kind: ServiceAccount
+  namespace: kubeflow
+  name: service-account
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: cluster-role
+rules:
+- apiGroups:
+  - ""
+  resources:
+  - namespaces
+  - pods
+  verbs:
+  - get
+  - list
+- apiGroups:
+  - authorization.k8s.io
+  resources:
+  - subjectaccessreviews
+  verbs:
+  - create
+- apiGroups:
+  - ""
+  resources:
+  - persistentvolumeclaims
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - watch
+  - update
+  - patch
+- apiGroups:
+  - storage.k8s.io
+  resources:
+  - storageclasses
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - ""
+  resources:
+  - events
+  verbs:
+  - list
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: tb-ui-admin
+  labels:
+    rbac.authorization.kubeflow.org/aggregate-to-kubeflow-admin: "true"
+rules: []
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: tb-ui-edit
+  labels:
+    rbac.authorization.kubeflow.org/aggregate-to-kubeflow-edit: "true"
+rules:
+- apiGroups:
+  - ""
+  resources:
+  - persistentvolumeclaims
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - watch
+  - update
+  - patch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: tb-ui-view
+  labels:
+    rbac.authorization.kubeflow.org/aggregate-to-kubeflow-view: "true"
+rules:
+- apiGroups:
+  - ""
+  resources:
+  - persistentvolumeclaims
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - storage.k8s.io
+  resources:
+  - storageclasses
+  verbs:
+  - get
+  - list
+  - watch
+---

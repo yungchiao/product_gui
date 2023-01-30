@@ -26,6 +26,7 @@
               py-3 px-10 rounded"
             :class="[mole.canGenerate ? 'bg-productForm-600 text-white' : 'bg-disabled text-enabled pointer-events-none']"
             @click="genertate"
+            data-cy="codeGenButton"
           >輸出 Mole DSL</button>
         </div>
       </div>

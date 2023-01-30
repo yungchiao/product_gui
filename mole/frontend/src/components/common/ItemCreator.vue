@@ -47,11 +47,13 @@
                   text-product-700 border border-product-500
                   shadow-sm mr-6"
                   @click="cancel"
+                  data-cy="itemCreatorCancelButton"
                   >取消</button>
                 <button
                   class="px-10 py-2 rounded-md text-sm shadow-sm duration-150"
                   :class="[isEnabled ? 'text-product-100 bg-productForm-600' : 'bg-disabled text-enabled pointer-events-none']"
                   @click="confirm"
+                  data-cy="itemCreatorConfirmButton"
                   >確認</button>
               </div>
             </DialogDescription>

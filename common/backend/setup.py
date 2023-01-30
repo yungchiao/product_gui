@@ -9,12 +9,13 @@ REQUIRES = [
     "urllib3 >= 1.25.7",
     "Werkzeug >= 0.16.0",
     "Flask-Cors >= 3.0.8",
-    "Jinja2 == 3.1.*"
+    "Jinja2 == 3.1.*",
+    "GitPython == 3.1.29"
 ]
 
 setuptools.setup(
     name="cathay-lab-commons",
-    version="0.1",
+    version="0.2.1",
     author="lab product ui team",
     description="common library for all web APIs of products",
     packages=setuptools.find_packages(),

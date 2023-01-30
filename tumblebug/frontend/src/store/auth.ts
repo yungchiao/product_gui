@@ -1,20 +1,44 @@
+import { AxiosResponse } from 'axios';
 import { defineStore } from 'pinia'
 import axios from '../api/axiosConfig'
 
+/**
+ * 
+ * api 定義可用的 featuers 給 client
+ */
+type UserResponse = {result: string, user: any, features: Array<"git" | "no_auth">}
+
 export const useAuthStore = defineStore('auth', {
   state: () => ({
-    isLogin: false
+    isLogin: false,
+    user: null,
+    gitConfigs: null,
+    localList: [],
+    features: [] as UserResponse['features']
   }),
   actions: {
-    async login() {
+    async login(): Promise<boolean>  {
       try {
-        const res = await axios.post("v1/user/anonymous_login")
-
-        if (res.data.result === 'ok') {
+        let res:AxiosResponse<UserResponse>;
+        res = await axios.post<UserResponse>("v1/user/login");
+        if (res.data.result == 'ok') {
           this.isLogin = true
-        } else throw new Error(res.data.reason)
+          this.user = res.data.user
+          this.features = res.data.features
+          console.info(`login succeeded. user=${this.user}, auth=${!res.data.features?.includes("no_auth")}`)
+        } else
+          return Promise.reject("unable to login")
+
+        if(res.data.features && res.data.features.includes("git")){
+          const repoResult = await axios.post("v1/tumblebug/init_repo")
+          console.log(`user git repo init result=${repoResult}`)
+        }
+
+        return Promise.resolve(true);
+        
       } catch(e) {
-        console.log("error", e)
+        console.log("login failed", e)
+        return Promise.reject("error on login:\n " + (e as any).toString())
       }
     },
     async logout() {
@@ -26,6 +50,25 @@ export const useAuthStore = defineStore('auth', {
         } else throw new Error(res.data.reason)
       } catch(e) {
         console.log("error", e)
+      }
+    },
+    async getGitConfig(){
+      try{
+        const res = await axios.get("v1/tumblebug/configs")
+        this.gitConfigs = res.data;
+        return res.data
+      }catch(err){
+        return null;
+      }
+    },
+    async getListLocalDir(){
+      try{
+        const res = await axios.get("v1/tumblebug/local_dir_list")
+        this.localList = res.data.result
+        return res.data.result
+
+      }catch(err:any){
+        return "none"
       }
     }
   }

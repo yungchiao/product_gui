@@ -26,6 +26,7 @@
         :errorMessage="tumblebug.errors.labelTableName.errorRes"
         :isError="tumblebug.errors.labelTableName.isError"
         @changed="tumblebug.setLabelTableName"
+        data-cy="labelTableInput"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -61,6 +62,7 @@
         :isError="tumblebug.errors.labelTargetColName.isError"
         :errorMessage="tumblebug.errors.labelTargetColName.errorRes"
         @changed="tumblebug.setLabelTargetColumnName"
+        data-cy="labelTragetColumnNameInput"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -78,6 +80,7 @@
         :isError="tumblebug.errors.labelTimeColName.isError"
         :errorMessage="tumblebug.errors.labelTimeColName.errorRes"
         @changed="tumblebug.setLabelTimeColName"
+        data-cy="labelTimeColNameInput"
       />
     </div>
 
@@ -144,6 +147,7 @@
         :isError="tumblebug.errors.keyTableName.isError"
         :errorMessage="tumblebug.errors.keyTableName.errorRes"
         @changed="tumblebug.setKeyTableName"
+        data-cy="keyTableNameInput"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>

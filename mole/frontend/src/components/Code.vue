@@ -38,7 +38,7 @@
                   <div class="h-full overflow-scroll">
                     <pre class="language-python line-numbers">
                       <code>
-                        <div v-html="code"></div>
+                        <div data-cy="code-snippet-display" v-html="code"></div>
                       </code>
                     </pre>
                   </div>

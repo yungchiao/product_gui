@@ -16,12 +16,14 @@
         px-10 py-2 bg-productForm-600 rounded-md
         text-product-100 text-sm mr-6 shadow-sm"
       @click="addItem"
+      data-cy="addItemButton"
       >新增</button>
     <button
       class="
         px-10 py-2 bg-transparent rounded-md text-sm shadow-sm
         text-product-700 border border-product-900"
       @click="deleteItem"
+      data-cy="deleteItemButton"
       >刪除</button>
   </div>
   <slot name="linkCreater"></slot>

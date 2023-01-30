@@ -11,6 +11,9 @@
                         </p>
                     </div>
                 </div>
+                <div class="w-1/2 sm:border-red-500">
+                    <p class="text-black text-m"> {{ errorMessage }}</p>
+                </div>
             </main>
         </div>
     </div>
@@ -18,24 +21,25 @@
 
 <script lang="ts" setup>
 
-import { onMounted } from 'vue';
+import { onMounted, Ref, ref } from 'vue';
 import { viewStacks } from '../router';
 import { useAuthStore, useTumblebugStore } from '../store';
 
 const auth = useAuthStore()
 const tumblebug = useTumblebugStore();
+const errorMessage:Ref<string> = ref("")
 
 onMounted(async () => {
 
     try {
         await auth.login();
-        // go to the first view.
         setTimeout(() => {
-            tumblebug.changeMainViewBy(viewStacks[0].displayName);
-        }, 2000)
+                tumblebug.changeMainViewBy(viewStacks[0].displayName);
+            }, 1500)
 
-    } catch (e) {
-        throw e;
+    } catch (e:any) {
+        console.debug(e)
+        errorMessage.value = e.toString()
     }
 
 

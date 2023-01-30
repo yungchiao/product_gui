@@ -22,6 +22,7 @@
         :isError="mole.sourceView.hiveJdbc.errors.uri?.isError"
         :errorMessage="mole.sourceView.hiveJdbc.errors.uri?.errorRes"
         @changed="mole.setHiveJdbcUri"
+        data-cy="hiveJdbc-uriInput"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -37,6 +38,7 @@
         :isError="mole.sourceView.hiveJdbc.errors.database?.isError"
         :errorMessage="mole.sourceView.hiveJdbc.errors.database?.errorRes"
         @changed="mole.setHiveJdbcDatabase"
+        data-cy="hiveJdbc-databaseInput"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -83,6 +85,7 @@
                   :isError="mole.sourceView.hiveJdbc.errors.authentication.simple.username.isError"
                   :errorMessage="mole.sourceView.hiveJdbc.errors.authentication.simple.username.errorRes"
                   @changed="mole.setHiveJdbcAuthenticationUsername"
+                  data-cy="hiveJdbc-usernameInput"
                 />
                 <p class="text-xs text-product-500">可使用 “$變數名” 讓 Mole 執行時帶入值</p>
               </div>
@@ -98,6 +101,7 @@
                   :isError="mole.sourceView.hiveJdbc.errors.authentication.simple.password.isError"
                   :errorMessage="mole.sourceView.hiveJdbc.errors.authentication.simple.password.errorRes"
                   @changed="mole.setHiveJdbcAuthenticationPassword"
+                  data-cy="hiveJdbc-passwordInput"
                 />
                 <p class="text-xs text-product-500">可使用 “$變數名” 讓 Mole 執行時帶入值</p>
               </div>
@@ -158,6 +162,7 @@
         :isError="mole.sourceView.hiveJdbc.errors.query?.isError"
         :errorMessage="mole.sourceView.hiveJdbc.errors.query?.errorRes"
         @changed="mole.setHiveJdbcQuery"
+        data-cy="hiveJdbc-queryInput"
       />
     </div>
     <div class="h-0.5 w-full my-6 bg-grey-200"></div>
@@ -184,6 +189,7 @@
         :isError="mole.sourceView.hiveJdbc.errors.partitionBy.columnName?.isError"
         :errorMessage="mole.sourceView.hiveJdbc.errors.partitionBy.columnName?.errorRes"
         @changed="mole.setHiveJdbcColumnName"
+        data-cy="hiveJdbc-columnNameInput"
       />
     </div>
 

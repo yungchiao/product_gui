@@ -4431,7 +4431,7 @@ export const useMoleStore = defineStore('mole', {
 
           for (const [key, val] of Object.entries(item as object)) {
             if (settingsExcludeKeys(key)) delete item[key]
-            if (String(val).length === 0 || val === NaN || val === null) item[key] = "(無)"
+            if (String(val).length === 0 || val === null) item[key] = "(無)"
 
             /** 處理Transform下的Query Executor type中的tempViews下屬性為空的欄位 **/
             if (key === "tempViews") {

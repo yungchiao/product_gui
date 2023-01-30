@@ -39,6 +39,7 @@
         :isError="tumblebug.errors.profilingOutputDbName.isError"
         :errorMessage="tumblebug.errors.profilingOutputDbName.errorRes"
         @changed="tumblebug.setProfilingOutputDbName"
+        data-cy="profilingOutputDbNameInput"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -126,6 +127,7 @@
         :isError="tumblebug.errors.featureDatabase.isError"
         :errorMessage="tumblebug.errors.featureDatabase.errorRes"
         @valueCommit="tumblebug.setFeatureDatabase"
+        data-cy="featureDatabaseInput"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>

@@ -15,7 +15,8 @@
           class="max-w-lg pl-2 h-10 outline-none border border-1 border-gray-500 
           text-left w-full focus:ring-product-500 shadow 
           focus:border-product-500 sm:max-w-xs sm:text-l border-gray-300 rounded-md"
-          :class="{ 'border-red-500': tumblebug.errors.projectName.isError }" placeholder="專案名稱" />
+          :class="{ 'border-red-500': tumblebug.errors.projectName.isError }" placeholder="專案名稱"
+          data-cy="projectNameInput" />
         <div class="text-alert text-xs mt-0.5" v-if="tumblebug.errors.projectName.isError">
           <p class="w-full">此欄位必填。請輸入英文、中文、數字、底線符號(_)、連結符號(-)，長度限制3~100</p>
         </div>
@@ -51,6 +52,7 @@
           </div>
           <LoadingIndicator :is-visible="isUploading"></LoadingIndicator>
         </div>
+
       </div>
     </div>
   </div>
