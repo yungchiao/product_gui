@@ -1,0 +1,21 @@
+---
+# Source: hadoop-charts/templates/hdfs-nn-svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcctl-e26affd8-namenode
+  namespace: beaver
+  labels:
+    name: mcctl-e26affd8
+    app: mcctl-e26affd8-hdfs-namenode
+    component: beaver-hadoop-charts
+spec:
+  clusterIP: None
+  selector:
+    name: mcctl-e26affd8
+    app: mcctl-e26affd8-hdfs-namenode
+    component: beaver-hadoop-charts
+  ports:
+  - name: dfs
+    port: 9000
+    protocol: TCP

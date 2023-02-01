@@ -1,0 +1,90 @@
+---
+# Source: hadoop-charts/templates/hdfs-dn-statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mcctl-e26affd8-hdfs-datanode
+  namespace: beaver
+  labels:
+    name: mcctl-e26affd8
+    app: mcctl-e26affd8-hdfs-datanode
+    component: beaver-hadoop-charts
+spec:
+  serviceName: mcctl-e26affd8-datanode
+  replicas: 3
+  selector:
+    matchLabels:
+      name: mcctl-e26affd8
+      app: mcctl-e26affd8-hdfs-datanode
+      component: beaver-hadoop-charts
+  template:
+    metadata:
+      labels:
+        name: mcctl-e26affd8
+        app: mcctl-e26affd8-hdfs-datanode
+        component: beaver-hadoop-charts 
+    spec:
+      serviceAccount: beaver
+      initContainers:
+      - name: wait-namenode
+        image: busybox:1.28
+        command: 
+        - "sh"
+        - "-c"
+        - |
+          until nslookup mcctl-e26affd8-hdfs-namenode-0.mcctl-e26affd8-namenode.beaver.svc.cluster.local
+          do 
+            echo "waiting namenode"
+            sleep 5
+          done
+      containers:
+      - name: hdfs-datanode
+        image: "image-registry.openshift-image-registry.svc:5000/beaver/hadoop-base:2.6.0"
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          runAsUser: 0
+        command: 
+        - "/bin/bash"
+        - "-c"
+        - | 
+          echo "start datanode ..."
+          hdfs datanode
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 50075
+          initialDelaySeconds: 10
+          timeoutSeconds: 300
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 50075
+          initialDelaySeconds: 30
+          timeoutSeconds: 300
+        volumeMounts:
+        - name: hadoop-xml
+          mountPath: /opt/hadoop/etc/hadoop/core-site.xml
+          subPath: core-site.xml
+        - name: hadoop-xml
+          mountPath: /opt/hadoop/etc/hadoop/hdfs-site.xml
+          subPath: hdfs-site.xml
+        - name: hadoop-xml
+          mountPath: /opt/hadoop/etc/hadoop/mapred-site.xml
+          subPath: mapred-site.xml
+        - name: hadoop-xml
+          mountPath: /opt/hadoop/etc/hadoop/yarn-site.xml
+          subPath: yarn-site.xml
+        - name: dfs
+          mountPath: /usr/local/hadoop
+      volumes:
+        - name: hadoop-xml
+          configMap:
+            name: mcctl-e26affd8-beaver-configmap
+  volumeClaimTemplates:
+  - metadata:
+      name: dfs
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      resources:
+        requests:
+          storage: 5G

@@ -1,0 +1,17 @@
+---
+# Source: hadoop-charts/templates/yarn-nm-svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcctl-e26affd8-nodemanager
+  namespace: beaver
+  labels:
+    name: mcctl-e26affd8
+    app: mcctl-e26affd8-yarn-nodemanager
+    component: beaver-hadoop-charts
+spec:
+  clusterIP: None
+  selector:
+    name: mcctl-e26affd8
+    app: mcctl-e26affd8-yarn-nodemanager
+    component: beaver-hadoop-charts

@@ -1,0 +1,48 @@
+---
+# Source: prometheus-charts/templates/graphite-exporter-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcctl-e26affd8-graphite-exporter
+  namespace: beaver
+  labels:
+    name: mcctl-e26affd8
+    app: mcctl-e26affd8-graphite-exporter
+    component: beaver-prometheus-charts
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      name: mcctl-e26affd8
+      app: mcctl-e26affd8-graphite-exporter
+      component: beaver-prometheus-charts
+  template:
+    metadata:
+      labels:
+        name: mcctl-e26affd8
+        app: mcctl-e26affd8-graphite-exporter
+        component: beaver-prometheus-charts
+    spec:
+      serviceAccount: beaver
+      serviceAccountName: beaver
+      containers:
+      - name: graphite-exporter
+        image: "image-registry.openshift-image-registry.svc:5000/beaver/graphite-exporter:latest"
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: metrics
+          containerPort: 9108
+        - name: api
+          containerPort: 9109
+        readinessProbe:
+          httpGet:
+            path: /metrics
+            port: 9108
+          initialDelaySeconds: 5
+          timeoutSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /metrics
+            port: 9108
+          initialDelaySeconds: 10
+          timeoutSeconds: 5

@@ -1,0 +1,82 @@
+---
+# Source: hadoop-charts/templates/hive-server-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcctl-e26affd8-hive-server
+  namespace: beaver
+  labels:
+    name: mcctl-e26affd8
+    app: mcctl-e26affd8-hive-server
+    component: beaver-hadoop-charts
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      name: mcctl-e26affd8
+      app: mcctl-e26affd8-hive-server
+      component: beaver-hadoop-charts
+  template:
+    metadata:
+      labels:
+        name: mcctl-e26affd8
+        app: mcctl-e26affd8-hive-server
+        component: beaver-hadoop-charts
+    spec:
+      serviceAccount: beaver
+      initContainers:
+      - name: wait-metastore
+        image: busybox:1.28
+        command: 
+        - "sh"
+        - "-c"
+        - |
+          until nslookup mcctl-e26affd8-hive-metastore-0.mcctl-e26affd8-metastore.beaver.svc.cluster.local
+          do 
+            echo "waiting metastore"
+            sleep 5
+          done
+      containers:
+      - name: hive-server
+        image: "image-registry.openshift-image-registry.svc:5000/beaver/hive-base:2.3.4"
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          runAsUser: 0
+        command:
+        - "/bin/bash"
+        - "-c"
+        - "${HIVE_HOME}/bin/hive --service hiveserver2"
+        ports:
+        - containerPort: 10002
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 10002
+          initialDelaySeconds: 10
+          timeoutSeconds: 300
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 10002
+          initialDelaySeconds: 30
+          timeoutSeconds: 300
+        volumeMounts:
+        - name: hadoop-xml
+          mountPath: /opt/hadoop/etc/hadoop/core-site.xml
+          subPath: core-site.xml
+        - name: hadoop-xml
+          mountPath: /opt/hadoop/etc/hadoop/hdfs-site.xml
+          subPath: hdfs-site.xml
+        - name: hadoop-xml
+          mountPath: /opt/hadoop/etc/hadoop/mapred-site.xml
+          subPath: mapred-site.xml
+        - name: hadoop-xml
+          mountPath: /opt/hadoop/etc/hadoop/yarn-site.xml
+          subPath: yarn-site.xml
+        - name: hadoop-xml
+          mountPath: /opt/hive/conf/hive-site.xml
+          subPath: hive-site.xml
+      volumes:
+        - name: hadoop-xml
+          configMap:
+            name: mcctl-e26affd8-beaver-configmap

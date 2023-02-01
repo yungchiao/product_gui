@@ -1,0 +1,14 @@
+---
+# Source: hadoop-charts/templates/hadoop-route.yaml
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mcctl-e26affd8-hadoop
+  namespace: beaver
+spec:
+  host: mcctl-e26affd8-hadoop.apps.csc.ivan-beaver-test.cfhlab.studio:6443
+  port:
+    targetPort: 50070
+  to:
+    kind: Service
+    name: mcctl-e26affd8-hadoop-ui
