@@ -1,0 +1,102 @@
+---
+# Source: hadoop-charts/templates/spark-statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mcctl-e26affd8-spark
+  namespace: beaver
+  labels:
+    name: mcctl-e26affd8
+    app: mcctl-e26affd8-spark
+    component: beaver-hadoop-charts
+spec:
+  serviceName: mcctl-e26affd8-spark
+  replicas: 1
+  selector:
+    matchLabels:
+      name: mcctl-e26affd8
+      app: mcctl-e26affd8-spark
+      component: beaver-hadoop-charts
+  template:
+    metadata:
+      labels:
+        name: mcctl-e26affd8
+        app: mcctl-e26affd8-spark
+        component: beaver-hadoop-charts
+    spec:
+      serviceAccount: beaver
+      initContainers:
+      - name: wait-metastore
+        image: busybox:1.28
+        command: 
+        - "sh"
+        - "-c"
+        - |
+          until nslookup mcctl-e26affd8-hive-metastore-0.mcctl-e26affd8-metastore.beaver.svc.cluster.local
+          do 
+            echo "waiting metastore"
+            sleep 5
+          done
+      containers:
+      - name: spark
+        securityContext:
+          runAsUser: 0
+        image: "image-registry.openshift-image-registry.svc:5000/beaver/spark-base:2.4.6"
+        imagePullPolicy: IfNotPresent
+        command:
+        - "/bin/bash"
+        - "-c"
+        - "/usr/bin/spark-bootstrap.sh"
+        ports:
+        - containerPort: 18080
+        env:
+        - name: HIVE_METASTORE_HOST
+          value: mcctl-e26affd8-hive-metastore-0.mcctl-e26affd8-metastore.beaver.svc.cluster.local
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 18080
+          initialDelaySeconds: 10
+          timeoutSeconds: 300
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 18080
+          initialDelaySeconds: 30
+          timeoutSeconds: 300
+        volumeMounts:
+        - name: hadoop-xml
+          mountPath: /opt/hadoop/etc/hadoop/core-site.xml
+          subPath: core-site.xml
+        - name: hadoop-xml
+          mountPath: /opt/hadoop/etc/hadoop/hdfs-site.xml
+          subPath: hdfs-site.xml
+        - name: hadoop-xml
+          mountPath: /opt/hadoop/etc/hadoop/mapred-site.xml
+          subPath: mapred-site.xml
+        - name: hadoop-xml
+          mountPath: /opt/hadoop/etc/hadoop/yarn-site.xml
+          subPath: yarn-site.xml
+        - name: hadoop-xml
+          mountPath: /opt/spark/conf/hive-site.xml
+          subPath: hive-site.xml
+        - name: hadoop-xml
+          mountPath: /opt/spark/conf/spark-defaults.conf
+          subPath: spark-defaults.conf
+        - name: hadoop-xml
+          mountPath: /opt/spark/conf/metrics.properties
+          subPath: metrics.properties
+        - name: bootstrap
+          mountPath: /usr/bin/spark-bootstrap.sh
+          subPath: spark-bootstrap.sh
+        - name: bootstrap
+          mountPath: /opt/health_check.py
+          subPath: health_check.py
+      volumes:
+        - name: hadoop-xml
+          configMap:
+            name: mcctl-e26affd8-beaver-configmap
+        - name: bootstrap
+          configMap:
+            defaultMode: 0777
+            name: beaver-bootstrap

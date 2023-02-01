@@ -1,0 +1,214 @@
+### All the resources requests/limits configs are optional.
+### This is a YAML-formatted file.
+### Declare variables to be passed into your templates.
+
+# The Kubernetes domain name. (required)
+# Example: example.beaver-zzz-test.cfhlab.studio
+domain_name: csc.ivan-beaver-test.cfhlab.studio:6443 
+
+# The Kubernetes namespace where services should be created. (required)
+# Example: beaver-system
+namespace: beaver
+
+# The image stream refers to (optional)
+# Example: image-registry.openshift-image-registry.svc:5000/beaver/
+referenceImageStream: image-registry.openshift-image-registry.svc:5000/beaver/
+
+# hadoop-charts values
+HADOOP:
+  enable: true
+
+  hdfs:
+    image:
+      repository: hadoop-base
+      pullPolicy: IfNotPresent
+
+    namenode:
+      resources:
+        # requests:
+        #   memory: 256Mi
+        #   cpu: 10m
+        # limits:
+        #   memory: 2048Mi
+        #   cpu: 1000m
+        
+      # namenode persistence volume size. (required)
+      persistence_volumes: 
+        storage_size: 5G
+        storage_class_name: 
+
+    datanode:
+      # Number of datanodes worker. (required)
+      replicas: 3
+      resources:
+        # requests:
+        #   memory: 256Mi
+        #   cpu: 10m
+        # limits:
+        #   memory: 2048Mi
+        #   cpu: 1000m
+
+      # datanode persistence volume size. (required)
+      persistence_volumes: 
+        storage_size: 5G
+        storage_class_name: 
+
+  yarn:
+    image:
+      repository: hadoop-base
+      pullPolicy: IfNotPresent
+
+    resource_manager:
+      resources:
+        # requests:
+        #   memory: 256Mi
+        #   cpu: 10m
+        # limits:
+        #   memory: 2048Mi
+        #   cpu: 1000m
+
+    node_manager:
+      # Number of nodemanagers node. (required)
+      replicas: 3
+      resources:
+        # requests:
+        #   memory: 256Mi
+        #   cpu: 10m
+        # limits:
+        #   memory: 2048Mi
+        #   cpu: 1000m
+
+  hive:
+    image:
+      repository: hive-base
+      pullPolicy: IfNotPresent
+
+    server:
+      resources:
+        # requests:
+        #   memory: 256Mi
+        #   cpu: 10m
+        # limits:
+        #   memory: 2048Mi
+        #   cpu: 1000m
+
+    metastore:
+      resources:
+      #   requests:
+      #     memory: 256Mi
+      #     cpu: 10m
+      #   limits:
+      #     memory: 2048Mi
+      #     cpu: 1000m
+
+      # hive_metastore persistence volume size. (required)
+      persistence_volumes: 
+        storage_size: 5G
+        storage_class_name: 
+
+  spark:
+    image:
+      repository: spark-base
+      pullPolicy: IfNotPresent
+
+    spark:
+      resources:
+        # requests:
+        #   memory: 256Mi
+        #   cpu: 10m
+        # limits:
+        #   memory: 2048Mi
+        #   cpu: 1000m
+
+# prometheus-charts values
+PROMETHEUS:
+  enable: true
+
+  prometheus:
+    image:
+      repository: prometheus
+      pullPolicy: IfNotPresent
+
+    prometheus:
+      resources:
+        # requests:
+        #   memory: 256Mi
+        #   cpu: 10m
+        # limits:
+        #   memory: 2048Mi
+        #   cpu: 1000m
+
+      # prometheus persistence volume size. (required)
+      persistence_volumes: 
+        storage_size: 5G
+        storage_class_name: 
+
+  alertmanager:
+    image:
+      repository: alertmanager
+      pullPolicy: IfNotPresent
+
+    alertmanager:
+      resources:
+        # requests:
+        #   memory: 256Mi
+        #   cpu: 10m
+        # limits:
+        #   memory: 2048Mi
+        #   cpu: 1000m
+
+      # alertmanager persistence volume size. (required)
+      persistence_volumes: 
+        storage_size: 5G
+        storage_class_name: 
+
+
+  kube_state_metrics:
+    image:
+      repository: kube-state-metrics
+      pullPolicy: IfNotPresent
+
+    kube_state_metrics:
+      resources:
+        # requests:
+        #   memory: 256Mi
+        #   cpu: 10m
+        # limits:
+        #   memory: 2048Mi
+        #   cpu: 1000m
+
+  graphite_exporter:
+    image:
+      repository: graphite-exporter
+      pullPolicy: IfNotPresent
+
+    graphite_exporter:
+      resources:
+        # requests:
+        #   memory: 256Mi
+        #   cpu: 10m
+        # limits:
+        #   memory: 2048Mi
+        #   cpu: 1000m
+
+GRAFANA:
+  enable: true
+
+  grafana:
+    image:
+      repository: grafana
+      pullPolicy: IfNotPresent
+
+    grafana:
+      resources:
+        # requests:
+        #   memory: 256Mi
+        #   cpu: 10m
+        # limits:
+        #   memory: 2048Mi
+        #   cpu: 1000m
+
+      # grafana persistence volume size. (required)
+      persistence_volumes: 
+        storage_size: 5G
+        storage_class_name: 

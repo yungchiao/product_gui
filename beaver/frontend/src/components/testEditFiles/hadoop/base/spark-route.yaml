@@ -1,0 +1,28 @@
+---
+# Source: hadoop-charts/templates/spark-route.yaml
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mcctl-e26affd8-spark
+  namespace: beaver
+spec:
+  host: mcctl-e26affd8-spark.apps.csc.ivan-beaver-test.cfhlab.studio:6443
+  port:
+    targetPort: 4040
+  to:
+    kind: Service
+    name: mcctl-e26affd8-spark-ui
+---
+# Source: hadoop-charts/templates/spark-route.yaml
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mcctl-e26affd8-spark-history-server
+  namespace: beaver
+spec:
+  host: mcctl-e26affd8-spark-history-server.apps.csc.ivan-beaver-test.cfhlab.studio:6443
+  port:
+    targetPort: 18080
+  to:
+    kind: Service
+    name: mcctl-e26affd8-spark-ui

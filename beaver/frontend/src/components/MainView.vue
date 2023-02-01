@@ -45,6 +45,9 @@
         <template v-if="idx === 1">
           <Overview />
         </template>
+        <template v-if="idx === 2">
+          <EditorView />
+        </template>
       </TabPanel>
     </TabPanels>
   </TabGroup>
@@ -65,7 +68,8 @@ import { SimpleNotification } from '../../../../common/frontend/src/components'
 
 import {
   StartView,
-  Overview
+  Overview,
+  EditorView
 } from './tabSlot'
 
 const beaver = useBeaverStore()

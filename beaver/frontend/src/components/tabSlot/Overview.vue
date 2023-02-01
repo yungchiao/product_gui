@@ -1,78 +1,82 @@
 <template>
-<div v-for="item in mockData" class="py-7 h-[86vh] w-[90vw] mx-auto overflow-auto">
+<div v-for="item in beaver.overviewData" class="py-7 h-[86vh] w-[90vw] mx-auto overflow-auto">
   <div id="overview" ref="overview" class="flex justify-between w-[1720px] mx-auto relative">
     <div class="flex flex-col">
-      <div
-        ref="leftBlock"
-        class="mb-16 border border-gray-700 py-9 px-7"
-        v-for="childStep1 in item.children.slice(0, Math.round(item.children.length / 2))"
-      >
-        <div class="w-[18rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 mb-8">
-          <div class="text-sm font-medium text-white bg-green-500 py-5 px-3 min-w-[4rem] text-center">{{ childStep1.name }}</div>
-          <div class="inline-bolck px-4">
-            <p class="text-sm font-medium text-gray-900">{{ childStep1.title }}</p>
-            <p class="text-sm text-gray-500">{{ childStep1.content }}</p>
-          </div>
-        </div>
-
-        <template v-if="childStep1.children">
-          <div
-            v-for="(childStep2, idx) in childStep1.children"
-            class="w-[18rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 ml-16"
-            :class="{ 'mb-5': idx === 0 }"
-          >
-            <div
-              class="text-sm font-medium text-white bg-green-500 py-5 px-3 min-w-[4rem] text-center"
-              :class="[{ 'bg-yellow-500': idx === 0 }, { 'bg-purple-600': idx === 1 }]"
-            >{{ childStep2.name }}</div>
+      <template v-if="item.children">
+        <div
+          ref="leftBlock"
+          class="mb-16 border border-gray-700 py-9 px-7"
+          v-for="childStep1 in item.children.slice(0, Math.round(item.children.length / 2))"
+        >
+          <div class="w-[18rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 mb-8">
+            <div class="text-sm font-medium text-white bg-green-500 py-5 px-3 min-w-[4rem] text-center self-start">{{ childStep1.tag }}</div>
             <div class="inline-bolck px-4">
-              <p class="text-sm font-medium text-gray-900">{{ childStep2.title }}</p>
-              <p class="text-sm text-gray-500">{{ childStep2.content }}</p>
+              <p class="text-sm font-medium text-gray-900">{{ childStep1.title }}</p>
+              <p class="text-sm text-gray-500" v-for="name in (childStep1.contents)">{{ name }}</p>
             </div>
           </div>
-        </template>
-      </div>
+
+          <template v-if="childStep1.children">
+            <div
+              v-for="(childStep2, idx) in childStep1.children"
+              class="w-[18rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 ml-16"
+              :class="{ 'mb-5': idx === 0 }"
+            >
+              <div
+                class="self-start text-sm font-medium text-white bg-green-500 py-5 px-3 min-w-[4rem] text-center"
+                :class="[{ 'bg-yellow-500': idx === 0 }, { 'bg-purple-600': idx === 1 }]"
+              >{{ childStep2.tag }}</div>
+              <div class="inline-bolck px-4 py-4">
+                <p class="text-sm font-medium text-gray-900">{{ childStep2.title }}</p>
+                <p class="text-sm text-gray-500" v-for="name in childStep2.contents">{{ name }}</p>
+              </div>
+            </div>
+          </template>
+        </div>
+      </template>
     </div>
 
     <div ref="mainBlock" class="w-[18rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 self-center">
-      <div class="text-sm font-medium text-white bg-pink-600 py-5 px-3 max-w-[4rem]">{{ item.name }}</div>
+      <div class="self-start text-sm font-medium text-white bg-pink-600 py-5 px-3 max-w-[4rem]">{{ item.tag }}</div>
       <div class="inline-bolck px-4">
         <p class="text-sm font-medium text-gray-900">{{ item.title }}</p>
-        <p class="text-sm text-gray-500">{{ item.content }}</p>
+        <p class="text-sm text-gray-500" v-for="name in item.contents">{{ name }}</p>
       </div>
     </div>
 
     <div class="flex flex-col">
-      <div
-        ref="rightBlock"
-        class="mb-16 border border-gray-700 py-9 px-7"
-        v-for="childStep1 in item.children.slice(Math.round(item.children.length / 2), item.children.length)"
-      >
-        <div class="w-[18rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 mb-8">
-          <div class="text-sm font-medium text-white bg-green-500 py-5 px-3 min-w-[4rem] text-center">{{ childStep1.name }}</div>
-          <div class="inline-bolck px-4">
-            <p class="text-sm font-medium text-gray-900">{{ childStep1.title }}</p>
-            <p class="text-sm text-gray-500">{{ childStep1.content }}</p>
-          </div>
-        </div>
-
-        <template v-if="childStep1.children">
-          <div
-            v-for="(childStep2, idx) in childStep1.children"
-            class="w-[18rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 ml-16"
-            :class="{ 'mb-5': idx === 0 }"
-          >
-            <div
-              class="text-sm font-medium text-white bg-green-500 py-5 px-3 min-w-[4rem] text-center"
-              :class="[{ 'bg-yellow-500': idx === 0 }, { 'bg-purple-600': idx === 1 }]"
-            >{{ childStep2.name }}</div>
+      <template v-if="item.children">
+        <div
+          ref="rightBlock"
+          class="mb-16 border border-gray-700 py-9 px-7"
+          v-for="childStep1 in item.children.slice(Math.round(item.children.length / 2), item.children.length)"
+        >
+          <div class="w-[18rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 mb-8">
+            <div class="self-start text-sm font-medium text-white bg-green-500 py-5 px-3 min-w-[4rem] text-center">{{ childStep1.tag }}</div>
             <div class="inline-bolck px-4">
-              <p class="text-sm font-medium text-gray-900">{{ childStep2.title }}</p>
-              <p class="text-sm text-gray-500">{{ childStep2.content }}</p>
+              <p class="text-sm font-medium text-gray-900">{{ childStep1.title }}</p>
+              <p class="text-sm text-gray-500" v-for="name in childStep1.contents">{{ name }}</p>
             </div>
           </div>
-        </template>
-      </div>
+
+          <template v-if="childStep1.children">
+            <div
+              v-for="(childStep2, idx) in childStep1.children"
+              class="w-[18rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 ml-16"
+              :class="{ 'mb-5': idx === 0 }"
+            >
+              <div
+                class="self-start text-sm font-medium text-white bg-green-500 py-5 px-3 min-w-[4rem] text-center"
+                :class="[{ 'bg-yellow-500': idx === 0 }, { 'bg-purple-600': idx === 1 }]"
+              >{{ childStep2.tag }}</div>
+              <div class="inline-bolck px-4 py-4">
+                <p class="text-sm font-medium text-gray-900">{{ childStep2.title }}</p>
+                <p class="text-sm text-gray-500" v-for="name in childStep2.contents">{{ name }}</p>
+              </div>
+            </div>
+          </template>
+        </div>
+      </template>
     </div>
   </div>
 </div>
@@ -80,7 +84,11 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { useBeaverStore } from '../../store'
+
 import * as d3 from "d3"
+
+const beaver = useBeaverStore()
 
 const overview: any = ref<HTMLCanvasElement>()
 const mainBlock: any = ref<HTMLElement>()
@@ -130,6 +138,7 @@ const drawLines = (points: Array<{ [key: string]: number }>) => {
       .attr("fill", "none")
       .attr("stroke", "#000")
       .style("position", "absolute")
+      .style("pointer-events", "none")
       .style("left", "50%")
       .style("top", "50%")
       .style("transform", "translate(-50%, -50%)")
@@ -165,11 +174,43 @@ const drawLeftBlockLine = (getLeftBlocksPos: any, getMainBlockPos: any) => {
   const { overviewRect, fixedOverviewDistanceOfY, overviewScrollDistance } = getOverviewRect()
   const getResizPosOfY = (target: any) => overviewRect.y < 0 ? target.y + overviewScrollDistance : target.y
 
+  getLeftBlocksPos.shift()
+
   // 取得畫出左邊區塊線所需要的point
   const leftPoints = getLeftBlocksPos.map((item: any, idx: number) => {
-    if (idx === 0) {
-      return {}
-    } else if (idx === getLeftBlocksPos.length - 1) {
+    if (getLeftBlocksPos.length === 1 && idx === 0) {
+      return {
+        "point1": {
+          x: (getMainBlockPos.x + getMainBlockPos.width) - ((item.width / 1.75) + item.x),
+          y: getResizPosOfY(getMainBlockPos) - getMainBlockPos.height * 1.5
+        },
+        "point2": {
+          x: (getMainBlockPos.x + getMainBlockPos.width) - ((item.width / 1.75) + item.x),
+          y: getResizPosOfY(item) + item.height / 4.5
+        },
+        "point3": {
+          x: item.width,
+          y: getResizPosOfY(item) + item.height / 4.5
+        }
+      }
+    }
+
+    if (idx === 0 && getLeftBlocksPos.length !== 1) {
+      return {
+        "point1": {
+          x: (getMainBlockPos.x + getMainBlockPos.width) - ((item.width / 1.75) + item.x),
+          y: getResizPosOfY(getMainBlockPos) - getMainBlockPos.height * 1.5
+        },
+        "point2": {
+          x: (getMainBlockPos.x + getMainBlockPos.width) - ((item.width / 1.75) + item.x),
+          y: getResizPosOfY(item) + item.height / 4.5
+        },
+        "point3": {
+          x: item.width,
+          y: getResizPosOfY(item) + item.height / 4.5
+        }
+      }
+    } else if (idx === getLeftBlocksPos.length - 1 && getLeftBlocksPos.length !== 1) {
       return {
         "point1": {
           x: (getMainBlockPos.x + getMainBlockPos.width) - ((item.width / 1.75) + item.x),
@@ -298,86 +339,4 @@ onMounted(() => {
   drawAllLine()
 })
 
-const mockData = {
-  "main": {
-    name: "MAIN",
-    title: "Main Cluster Config",
-    content: "cluster-config.yaml",
-    children: [
-      {
-        name: "RO",
-        title: "Service Rols",
-        content: "text"
-      },
-      {
-        name: "SP",
-        title: "Spark Components",
-        content: "text",
-        children: [
-          {
-            name: "app",
-            title: "resource configs",
-            content: "text",
-          },
-          {
-            name: "srv",
-            title: "service runtime configs",
-            content: "text",
-          },
-        ]
-      },
-      {
-        name: "HA",
-        title: "Grafana Component",
-        content: "text",
-        children: [
-          {
-            name: "app",
-            title: "resource configs",
-            content: "text",
-          },
-          {
-            name: "srv",
-            title: "service runtime configs",
-            content: "text",
-          },
-        ]
-      },
-      {
-        name: "HA",
-        title: "Hadoop Component",
-        content: "text",
-        children: [
-          {
-            name: "app",
-            title: "resource configs",
-            content: "text",
-          },
-          {
-            name: "srv",
-            title: "service runtime configs",
-            content: "text",
-          },
-        ]
-      },
-      {
-        name: "PR",
-        title: "Prometheus Components",
-        content: "text",
-        children: [
-          {
-            name: "app",
-            title: "resource configs",
-            content: "text",
-          },
-          {
-            name: "srv",
-            title: "service runtime configs",
-            content: "text",
-          },
-        ]
-      }
-    ]
-  }
-}
 </script>

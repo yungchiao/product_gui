@@ -1,0 +1,19 @@
+configMapGenerator:
+  - name: mcctl-e26affd8-beaver-configmap
+    namespace: beaver
+    files:
+    - hadoop/core-site.xml
+    - hadoop/hdfs-site.xml
+    - hadoop/yarn-site.xml
+    - hadoop/mapred-site.xml
+    - hive/hive-env.sh
+    - hive/hive-site.xml
+    - spark/spark-defaults.conf
+    - spark/metrics.properties
+    - prometheus/prometheus/prometheus.yaml
+    - prometheus/prometheus/prometheus.rules
+    - prometheus/alertmanager/config.yaml
+    - grafana/datasource.yaml
+    - grafana/spark-container-memory-usage.json
+generatorOptions:
+  disableNameSuffixHash: true

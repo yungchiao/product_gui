@@ -1,0 +1,19 @@
+---
+# Source: grafana-charts/templates/grafana-provision-dashboard-configmap.yaml
+# https://kubernetes.io/docs/concepts/configuration/configmap/
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mcctl-e26affd8-grafana-provision-dashboard
+  namespace: beaver
+data:
+  default.yaml: |
+    apiVersion: 1
+    providers:
+     - name: 'default'
+       orgId: 1
+       folder: ''
+       type: file
+       updateIntervalSeconds: 300
+       options:
+         path: /tmp/grafana

@@ -1,0 +1,19 @@
+---
+# Source: grafana-charts/templates/grafana-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcctl-e26affd8-grafana
+  namespace: beaver 
+  annotations:
+    prometheus.io/scrape: 'true'
+    prometheus.io/port: '3000'
+spec:
+  selector: 
+    name: mcctl-e26affd8
+    app: mcctl-e26affd8-grafana
+  ports:
+  - name: grafana-ui
+    protocol: TCP
+    port: 3000
+    targetPort: 3000
