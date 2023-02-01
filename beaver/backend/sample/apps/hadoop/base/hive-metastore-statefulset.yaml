@@ -1,0 +1,143 @@
+---
+# Source: hadoop-charts/templates/hive-metastore-statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mcctl-f2cbc0fd-hive-metastore
+  namespace: beaver-ui
+  labels:
+    name: mcctl-f2cbc0fd
+    app: mcctl-f2cbc0fd-hive-metastore
+    component: beaver-hadoop-charts
+spec:
+  serviceName: mcctl-f2cbc0fd-metastore
+  replicas: 1
+  selector:
+    matchLabels:
+      name: mcctl-f2cbc0fd
+      app: mcctl-f2cbc0fd-hive-metastore
+      component: beaver-hadoop-charts
+  template:
+    metadata:
+      labels:
+        name: mcctl-f2cbc0fd
+        app: mcctl-f2cbc0fd-hive-metastore
+        component: beaver-hadoop-charts
+    spec:
+      serviceAccount: beaver
+      securityContext:
+        fsGroup: 0
+      initContainers:
+      - name: wait-hadoop
+        image: busybox:1.28
+        command: 
+        - "sh"
+        - "-c"
+        - |
+          until nslookup mcctl-f2cbc0fd-hdfs-datanode-2.mcctl-f2cbc0fd-datanode.beaver-ui.svc.cluster.local
+          do 
+            echo "waiting hadoop"
+            sleep 5
+          done
+      containers:
+      - name: hive-metastore
+        securityContext:
+          runAsUser: 0
+        image: "image-registry.openshift-image-registry.svc:5000/beaver/hive-base:2.3.4"
+        imagePullPolicy: IfNotPresent
+        command:
+        - "/bin/bash"
+        - "-c"
+        - "/usr/bin/hive-bootstrap.sh"
+        ports:
+        - containerPort: 9083
+        readinessProbe:
+          tcpSocket:
+            port: 9083
+          initialDelaySeconds: 10
+          timeoutSeconds: 300
+        livenessProbe:
+          tcpSocket:
+            port: 9083
+          initialDelaySeconds: 30
+          timeoutSeconds: 300
+        volumeMounts:
+        - name: hadoop-xml
+          mountPath: /opt/hadoop/etc/hadoop/core-site.xml
+          subPath: core-site.xml
+        - name: hadoop-xml
+          mountPath: /opt/hadoop/etc/hadoop/hdfs-site.xml
+          subPath: hdfs-site.xml
+        - name: hadoop-xml
+          mountPath: /opt/hadoop/etc/hadoop/mapred-site.xml
+          subPath: mapred-site.xml
+        - name: hadoop-xml
+          mountPath: /opt/hadoop/etc/hadoop/yarn-site.xml
+          subPath: yarn-site.xml
+        - name: hadoop-xml
+          mountPath: /opt/hive/conf/hive-site.xml
+          subPath: hive-site.xml
+        - name: metastore
+          mountPath: /var/lib/mysql
+        - name: bootstrap
+          mountPath: /usr/bin/hive-bootstrap.sh
+          subPath: hive-bootstrap.sh
+        - name: mysql-socket
+          mountPath: /var/run/mysqld
+      - name: mysql
+        securityContext:
+          runAsUser: 999
+        image: image-registry.openshift-image-registry.svc:5000/beaver/mysql:5.6
+        imagePullPolicy: IfNotPresent
+        args:
+          - "--datadir"
+          - "/var/lib/mysql/datadir"
+        env:
+          - name: MYSQL_ALLOW_EMPTY_PASSWORD
+            value: "true"
+          - name: MYSQL_DATABASE
+            value: "mysql"
+        ports:
+          - name: mysql
+            containerPort: 3306
+        readinessProbe:
+          exec:
+            command:
+              - "/bin/bash"
+              - "-c"
+              - "mysql -D ${MYSQL_DATABASE} -u root -e 'SELECT 1'"
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 1
+        livenessProbe:
+          exec:
+            command:
+              - "/bin/bash"
+              - "-c"
+              - "mysqladmin ping -u root"
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+        volumeMounts:
+        - name: metastore
+          mountPath: /var/lib/mysql
+        - name: mysql-socket
+          mountPath: /var/run/mysqld
+      volumes:
+        - name: hadoop-xml
+          configMap:
+            name: mcctl-f2cbc0fd-beaver-configmap
+        - name: bootstrap
+          configMap:
+            defaultMode: 0777
+            name: beaver-bootstrap
+        - name: mysql-socket
+          emptyDir: {}
+  volumeClaimTemplates:
+  - metadata:
+      name: metastore
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      resources:
+        requests:
+          storage: 5G

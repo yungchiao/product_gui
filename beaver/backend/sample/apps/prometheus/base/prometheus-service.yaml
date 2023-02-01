@@ -1,0 +1,19 @@
+---
+# Source: prometheus-charts/templates/prometheus-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcctl-f2cbc0fd-prometheus
+  namespace: beaver-ui 
+  annotations:
+    prometheus.io/scrape: 'true'
+    prometheus.io/port: '9090'
+spec:
+  selector: 
+    name: mcctl-f2cbc0fd
+    app: mcctl-f2cbc0fd-prometheus
+  ports:
+  - name: prometheus-ui
+    protocol: TCP
+    port: 9090
+    targetPort: 9090

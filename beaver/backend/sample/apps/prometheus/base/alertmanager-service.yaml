@@ -1,0 +1,18 @@
+---
+# Source: prometheus-charts/templates/alertmanager-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcctl-f2cbc0fd-alertmanager
+  namespace: beaver-ui
+  annotations:
+    prometheus.io/scrape: 'true'
+    prometheus.io/port: '9093'
+spec:
+  selector: 
+    name: mcctl-f2cbc0fd
+    app: mcctl-f2cbc0fd-alertmanager
+    component: beaver-prometheus-charts
+  ports:
+    - port: 9093
+      targetPort: 9093

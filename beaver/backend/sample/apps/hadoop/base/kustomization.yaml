@@ -1,0 +1,25 @@
+---
+# Source: hadoop-charts/templates/kustomization.yaml
+resources:
+  - hdfs-nn-statefulset.yaml
+  - hdfs-nn-svc.yaml
+  - hdfs-dn-statefulset.yaml
+  - hdfs-dn-svc.yaml
+  - yarn-rm-statefulset.yaml
+  - yarn-rm-svc.yaml
+  - yarn-nm-statefulset.yaml
+  - yarn-nm-svc.yaml
+  - hive-metastore-statefulset.yaml
+  - hive-metastore-svc.yaml
+  - hive-server-deployment.yaml
+  - spark-statefulset.yaml
+  - spark-svc.yaml
+  - hadoop-ui-svc.yaml
+  - hadoop-route.yaml
+  - yarn-rm-ui-svc.yaml
+  - yarn-nm-ui-svc.yaml
+  - yarn-route.yaml
+  - hive-server-ui-svc.yaml
+  - hive-route.yaml
+  - spark-ui-svc.yaml
+  - spark-route.yaml

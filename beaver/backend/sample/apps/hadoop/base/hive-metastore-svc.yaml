@@ -1,0 +1,21 @@
+---
+# Source: hadoop-charts/templates/hive-metastore-svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcctl-f2cbc0fd-metastore
+  namespace: beaver-ui
+  labels:
+    name: mcctl-f2cbc0fd
+    app: mcctl-f2cbc0fd-hive-metastore
+    component: beaver-hadoop-charts
+spec:
+  clusterIP: None
+  selector:
+    name: mcctl-f2cbc0fd
+    app: mcctl-f2cbc0fd-hive-metastore
+    component: beaver-hadoop-charts
+  ports:
+  - name: metastore
+    port: 9083
+    protocol: TCP

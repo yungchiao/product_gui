@@ -1,0 +1,64 @@
+---
+# Source: prometheus-charts/templates/prometheus-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcctl-f2cbc0fd-prometheus
+  namespace: beaver-ui
+  labels:
+    name: mcctl-f2cbc0fd
+    app: mcctl-f2cbc0fd-prometheus
+    component: beaver-prometheus-charts
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      name: mcctl-f2cbc0fd
+      app: mcctl-f2cbc0fd-prometheus
+      component: beaver-prometheus-charts
+  template:
+    metadata:
+      labels:
+        name: mcctl-f2cbc0fd
+        app: mcctl-f2cbc0fd-prometheus
+        component: beaver-prometheus-charts
+    spec:
+      serviceAccount: beaver
+      serviceAccountName: beaver
+      containers:
+      - name: prometheus
+        image: "image-registry.openshift-image-registry.svc:5000/beaver/prometheus:latest"
+        imagePullPolicy: IfNotPresent
+        args:
+          - "--config.file=/etc/prometheus/prometheus.yaml"
+          - "--storage.tsdb.path=/prometheus/"
+        ports:
+          - containerPort: 9090
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 9090
+          initialDelaySeconds: 5
+          timeoutSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 9090
+          initialDelaySeconds: 10
+          timeoutSeconds: 5
+        volumeMounts:
+        - name: prometheus-conf
+          mountPath: /etc/prometheus/prometheus.yaml
+          subPath: prometheus.yaml
+        - name: prometheus-conf
+          mountPath: /etc/prometheus/prometheus.rules
+          subPath: prometheus.rules
+        - name: prometheus-pvc
+          mountPath: /prometheus/
+      volumes:
+        - name: prometheus-conf
+          configMap:
+            name: mcctl-f2cbc0fd-beaver-configmap
+        - name: prometheus-pvc
+          persistentVolumeClaim:
+            claimName: mcctl-f2cbc0fd-prometheus-pvc

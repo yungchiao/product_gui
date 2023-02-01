@@ -1,0 +1,24 @@
+---
+# Source: prometheus-charts/templates/kube-state-metrics-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcctl-f2cbc0fd-kube-state-metrics
+  namespace: beaver-ui
+  labels:
+    name: mcctl-f2cbc0fd
+    app: mcctl-f2cbc0fd-kube-state-metrics
+    component: beaver-prometheus-charts
+spec:
+  clusterIP: None
+  selector:
+    name: mcctl-f2cbc0fd
+    app: mcctl-f2cbc0fd-kube-state-metrics
+    component: beaver-prometheus-charts
+  ports:
+  - name: http-metrics
+    port: 8080
+    targetPort: http-metrics
+  - name: telemetry
+    port: 8081
+    targetPort: telemetry

@@ -1,0 +1,14 @@
+---
+# Source: hadoop-charts/templates/hive-route.yaml
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mcctl-f2cbc0fd-hive-server
+  namespace: beaver-ui
+spec:
+  host: mcctl-f2cbc0fd-hive-server.apps.csc.ivan-beaver-test.cfhlab.studio
+  port:
+    targetPort: 10002
+  to:
+    kind: Service
+    name: mcctl-f2cbc0fd-hive-server-ui

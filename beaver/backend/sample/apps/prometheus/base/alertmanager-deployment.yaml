@@ -1,0 +1,61 @@
+---
+# Source: prometheus-charts/templates/alertmanager-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcctl-f2cbc0fd-alertmanager
+  namespace: beaver-ui
+  labels:
+    name: mcctl-f2cbc0fd
+    app: mcctl-f2cbc0fd-alertmanager
+    component: beaver-prometheus-charts
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      name: mcctl-f2cbc0fd
+      app: mcctl-f2cbc0fd-alertmanager
+      component: beaver-prometheus-charts
+  template:
+    metadata:
+      labels:
+        name: mcctl-f2cbc0fd
+        app: mcctl-f2cbc0fd-alertmanager
+        component: beaver-prometheus-charts
+    spec:
+      serviceAccount: beaver
+      containers:
+      - name: alertmanager
+        image: "image-registry.openshift-image-registry.svc:5000/beaver/alertmanager:latest"
+        imagePullPolicy: IfNotPresent
+        args:
+          - "--config.file=/etc/alertmanager/config.yaml"
+          - "--storage.path=/alertmanager"
+        ports:
+        - name: alertmanager
+          containerPort: 9093
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 9093
+          initialDelaySeconds: 5
+          timeoutSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 9093
+          initialDelaySeconds: 10
+          timeoutSeconds: 5
+        volumeMounts:
+        - name: prometheus-conf
+          mountPath: /etc/alertmanager/config.yaml
+          subPath: config.yaml
+        - name: alertmanager-pvc
+          mountPath: /alertmanager
+      volumes:
+        - name: prometheus-conf
+          configMap:
+            name: mcctl-f2cbc0fd-beaver-configmap
+        - name: alertmanager-pvc
+          persistentVolumeClaim:
+            claimName: mcctl-f2cbc0fd-alertmanager-pvc

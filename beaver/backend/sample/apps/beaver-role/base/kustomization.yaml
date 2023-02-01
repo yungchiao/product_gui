@@ -1,0 +1,6 @@
+---
+# Source: beaver-role-charts/templates/kustomization.yaml
+# Source: hadoop-charts/templates/kustomization.yaml
+resources:
+  - beaver-role.yaml
+  - beaver-rolebinding.yaml

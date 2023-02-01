@@ -1,0 +1,17 @@
+---
+# Source: beaver-role-charts/templates/beaver-rolebinding.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  labels:
+    name: mcctl-f2cbc0fd
+  name: mcctl-f2cbc0fd-beaver-rolebinding
+  namespace: beaver-ui
+subjects:
+- kind: ServiceAccount
+  name: beaver
+  namespace: beaver-ui
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: mcctl-f2cbc0fd-beaver-role
