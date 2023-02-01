@@ -1,0 +1,14 @@
+---
+# Source: grafana-charts/templates/grafana-route.yaml
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mcctl-f2cbc0fd-grafana
+  namespace: beaver-ui
+spec:
+  host: mcctl-f2cbc0fd-grafana.apps.csc.ivan-beaver-test.cfhlab.studio
+  port:
+    targetPort: 3000
+  to:
+    kind: Service
+    name: mcctl-f2cbc0fd-grafana

@@ -1,0 +1,17 @@
+---
+# Source: hadoop-charts/templates/spark-svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcctl-f2cbc0fd-spark
+  namespace: beaver-ui
+  labels:
+    name: mcctl-f2cbc0fd
+    app: mcctl-f2cbc0fd-spark
+    component: beaver-hadoop-charts
+spec:
+  clusterIP: None
+  selector:
+    name: mcctl-f2cbc0fd
+    app: mcctl-f2cbc0fd-spark
+    component: beaver-hadoop-charts

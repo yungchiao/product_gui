@@ -1,0 +1,21 @@
+---
+# Source: hadoop-charts/templates/hadoop-ui-svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcctl-f2cbc0fd-hadoop-ui
+  namespace: beaver-ui
+  labels:
+    name: mcctl-f2cbc0fd
+    app: mcctl-f2cbc0fd-hdfs-namenode
+    component: beaver-hadoop-charts
+spec:
+  selector:
+    name: mcctl-f2cbc0fd
+    app: mcctl-f2cbc0fd-hdfs-namenode
+    component: beaver-hadoop-charts
+  ports:
+  - name: hadoop-webui
+    protocol: TCP
+    port: 50070
+    targetPort: 50070

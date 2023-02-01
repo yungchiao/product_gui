@@ -1,0 +1,21 @@
+---
+# Source: hadoop-charts/templates/hdfs-nn-svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcctl-f2cbc0fd-namenode
+  namespace: beaver-ui
+  labels:
+    name: mcctl-f2cbc0fd
+    app: mcctl-f2cbc0fd-hdfs-namenode
+    component: beaver-hadoop-charts
+spec:
+  clusterIP: None
+  selector:
+    name: mcctl-f2cbc0fd
+    app: mcctl-f2cbc0fd-hdfs-namenode
+    component: beaver-hadoop-charts
+  ports:
+  - name: dfs
+    port: 9000
+    protocol: TCP

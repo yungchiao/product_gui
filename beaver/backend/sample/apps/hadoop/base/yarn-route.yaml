@@ -1,0 +1,56 @@
+---
+# Source: hadoop-charts/templates/yarn-route.yaml
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mcctl-f2cbc0fd-yarn-rm
+  namespace: beaver-ui
+spec:
+  host: mcctl-f2cbc0fd-yarn-rm.apps.csc.ivan-beaver-test.cfhlab.studio
+  port:
+    targetPort: 8088
+  to:
+    kind: Service
+    name: mcctl-f2cbc0fd-yarn-rm-ui
+---
+# Source: hadoop-charts/templates/yarn-route.yaml
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mcctl-f2cbc0fd-yarn-nm-node-0
+  namespace: beaver-ui
+spec:
+  host: mcctl-f2cbc0fd-yarn-nm-node-0.apps.csc.ivan-beaver-test.cfhlab.studio
+  port:
+    targetPort: 8042
+  to:
+    kind: Service
+    name: mcctl-f2cbc0fd-yarn-nm-node-0-ui
+---
+# Source: hadoop-charts/templates/yarn-route.yaml
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mcctl-f2cbc0fd-yarn-nm-node-1
+  namespace: beaver-ui
+spec:
+  host: mcctl-f2cbc0fd-yarn-nm-node-1.apps.csc.ivan-beaver-test.cfhlab.studio
+  port:
+    targetPort: 8042
+  to:
+    kind: Service
+    name: mcctl-f2cbc0fd-yarn-nm-node-1-ui
+---
+# Source: hadoop-charts/templates/yarn-route.yaml
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mcctl-f2cbc0fd-yarn-nm-node-2
+  namespace: beaver-ui
+spec:
+  host: mcctl-f2cbc0fd-yarn-nm-node-2.apps.csc.ivan-beaver-test.cfhlab.studio
+  port:
+    targetPort: 8042
+  to:
+    kind: Service
+    name: mcctl-f2cbc0fd-yarn-nm-node-2-ui

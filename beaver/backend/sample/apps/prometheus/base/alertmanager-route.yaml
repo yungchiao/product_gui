@@ -1,0 +1,14 @@
+---
+# Source: prometheus-charts/templates/alertmanager-route.yaml
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mcctl-f2cbc0fd-alertmanager
+  namespace: beaver-ui
+spec:
+  host: mcctl-f2cbc0fd-alertmanager.apps.csc.ivan-beaver-test.cfhlab.studio
+  port:
+    targetPort: 9093
+  to:
+    kind: Service
+    name: mcctl-f2cbc0fd-alertmanager

@@ -1,0 +1,80 @@
+---
+# Source: hadoop-charts/templates/yarn-nm-statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mcctl-f2cbc0fd-yarn-nodemanager
+  namespace: beaver-ui
+  labels:
+    name: mcctl-f2cbc0fd
+    app: mcctl-f2cbc0fd-yarn-nodemanager
+    component: beaver-hadoop-charts
+spec:
+  serviceName: mcctl-f2cbc0fd-nodemanager
+  replicas: 3
+  selector:
+    matchLabels:
+      name: mcctl-f2cbc0fd
+      app: mcctl-f2cbc0fd-yarn-nodemanager
+      component: beaver-hadoop-charts
+  template:
+    metadata:
+      labels:
+        name: mcctl-f2cbc0fd
+        app: mcctl-f2cbc0fd-yarn-nodemanager
+        component: beaver-hadoop-charts
+    spec:
+      serviceAccount: beaver
+      initContainers:
+      - name: wait-resourcemanager
+        image: busybox:1.28
+        command: 
+        - "sh"
+        - "-c"
+        - |
+          until nslookup mcctl-f2cbc0fd-yarn-resourcemanager-0.mcctl-f2cbc0fd-resourcemanager.beaver-ui.svc.cluster.local
+          do 
+            echo "waiting yarn resourcemanager"
+            sleep 5
+          done
+      containers:
+      - name: yarn-nodemanager
+        image: "image-registry.openshift-image-registry.svc:5000/beaver/hadoop-base:2.6.0"
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          runAsUser: 0
+        command:
+        - "/bin/bash"
+        - "-c"
+        - | 
+          echo "start nade manager ..."
+          yarn nodemanager
+        readinessProbe:
+          httpGet:
+            path: /node
+            port: 8042
+          initialDelaySeconds: 10
+          timeoutSeconds: 300
+        livenessProbe:
+          httpGet:
+            path: /node
+            port: 8042
+          initialDelaySeconds: 30
+          timeoutSeconds: 300
+        volumeMounts:
+        - name: hadoop-xml
+          mountPath: /opt/hadoop/etc/hadoop/core-site.xml
+          subPath: core-site.xml
+        - name: hadoop-xml
+          mountPath: /opt/hadoop/etc/hadoop/hdfs-site.xml
+          subPath: hdfs-site.xml
+        - name: hadoop-xml
+          mountPath: /opt/hadoop/etc/hadoop/mapred-site.xml
+          subPath: mapred-site.xml
+        - name: hadoop-xml
+          mountPath: /opt/hadoop/etc/hadoop/yarn-site.xml
+          subPath: yarn-site.xml
+      volumes:
+        - name: hadoop-xml
+          configMap:
+            name: mcctl-f2cbc0fd-beaver-configmap
