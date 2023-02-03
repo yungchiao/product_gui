@@ -7,7 +7,7 @@
       rounded box-border"
     :class="[
       [isChecked ? `${checkedColor} border-0 isChecked` : 'border border-black'],
-      [isDisabled ? 'bg-enabled pointer-events-none' : '']
+      [isDisabled ? 'bg-gray-500 pointer-events-none border-gray-500' : '']
     ]"
   >
     <svg
@@ -17,7 +17,7 @@
       stroke="currentColor"
       stroke-width="2"
       class="stroke-white"
-      :class="[isChecked ? 'opacity-100' : 'opacity-0']"
+      :class="[(isChecked || isDisabled) ? 'opacity-100' : 'opacity-0']"
     >
       <path
         stroke-linecap="round"
