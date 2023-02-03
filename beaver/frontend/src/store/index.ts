@@ -65,7 +65,7 @@ export const useBeaverStore = defineStore('beaver', {
     isNotificationVisible: false,
     notificationMessage: "",
     notificationType: "normal",
-    isK8sConnected: true,
+    isK8sConnected: false,
     overviewData: {
       "main": {}
     },
