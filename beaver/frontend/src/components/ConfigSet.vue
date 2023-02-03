@@ -24,30 +24,67 @@
           leave-from="opacity-100"
           leave-to="opacity-0"
         >
-          <DialogPanel class="rounded-md max-w-[33rem] relative flex flex-col bg-white shadow-lg pt-5 pb-10 px-6">
+          <DialogPanel class="rounded-md max-w-[43rem] relative flex flex-col bg-white shadow-lg pt-5 pb-10 px-6">
             <DialogTitle
               class="text-center mb-3"
             >
-              <p class="mb-2 text-lg font-medium text-gray-900">Choose Your Components</p>
-              <p class="text-base text-gray-500">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam id elit et felis vehicula fermentum. In suscipit arcu ac nunc faucibus finibus. Praesent pulvinar lorem augue.</p>
+              <p class="mb-4 text-lg font-medium text-gray-900">k8s 主要設定與相關服務</p>
+              <p class="text-sm text-gray-500 mb-6">請選定資料叢集的服務</p>
             </DialogTitle>
-            <DialogDescription class="px-12">
-              <div class="flex flex-col items-start mb-6">
-                <Checkbox name="Hadoop" :defVal="isHadoopChecked" checkedColor="bg-yellow-700" @changed="updateHadoop" />
-                <p class="text-base text-gray-500 ml-8 text-left">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam id elit et felis vehicula fermentum. In suscipit arcu ac nunc faucibus finibus. Praesent pulvinar lorem augue.</p>
+            <DialogDescription class="px-12 max-w-[25rem] m-auto">
+              <div class="mb-4">
+                <div class="py-2 px-3 border border-gray-300 shadow-sm rounded-md text-left">
+                  <p class="text-xs">domain name</p>
+                  <p class="text-base text-gray-500">{{ "csc.ivan-beaver-test.cfhlab.studio" }}</p>
+                </div>
+                <div class="py-2 px-3 border border-gray-300 shadow-sm rounded-md text-left my-4">
+                  <p class="text-xs">namespace</p>
+                  <p class="text-base text-gray-500">{{ "beaver-ui" }}</p>
+                </div>
+                <div class="py-2 px-3 border border-gray-300 shadow-sm rounded-md text-left">
+                  <p class="text-xs">reference image stream</p>
+                  <p class="text-base text-gray-500">{{ "image-registry.openshift-image-registry.svc:5000/beaver/" }}</p>
+                </div>
               </div>
-              <div class="flex flex-col items-start mb-6">
-                <Checkbox name="Prometheus" :defVal="isPrometheusChecked" checkedColor="bg-yellow-700" @changed="updatePrometheus" />
-                <p class="text-base text-gray-500 ml-8 text-left">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam id elit et felis vehicula fermentum. In suscipit arcu ac nunc faucibus finibus. Praesent pulvinar lorem augue.</p>
-              </div>
-              <div class="flex flex-col items-start mb-6">
-                <Checkbox name="Grafana" :defVal="isGrafanaChecked" checkedColor="bg-yellow-700" @changed="updateGrafana" />
-                <p class="text-base text-gray-500 ml-8 text-left">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam id elit et felis vehicula fermentum. In suscipit arcu ac nunc faucibus finibus. Praesent pulvinar lorem augue.</p>
+              <div>
+                <div class="flex flex-col items-start mb-6">
+                  <Checkbox
+                    class="text-sm"
+                    name="Hadoop"
+                    checkedColor="bg-yellow-700"
+                    :defVal="isHadoopChecked"
+                    :isDisabled="!beaver.isK8sConnected"
+                    @changed="updateHadoop"
+                  />
+                  <p class="text-sm text-gray-500 ml-7 text-left">分散式的大數據資料分析系統</p>
+                </div>
+                <div class="flex flex-col items-start mb-6">
+                  <Checkbox
+                    class="text-sm"
+                    name="Prometheus"
+                    checkedColor="bg-yellow-700"
+                    :defVal="isPrometheusChecked"
+                    :isDisabled="!beaver.isK8sConnected"
+                    @changed="updatePrometheus"
+                  />
+                  <p class="text-sm text-gray-500 ml-7 text-left">資料叢集的監控服務</p>
+                </div>
+                <div class="flex flex-col items-start mb-6">
+                  <Checkbox
+                    class="text-sm"
+                    name="Grafana"
+                    checkedColor="bg-yellow-700"
+                    :defVal="isGrafanaChecked"
+                    :isDisabled="!beaver.isK8sConnected"
+                    @changed="updateGrafana"
+                  />
+                  <p class="text-sm text-gray-500 ml-7 text-left">資料叢集的觀測與視覺顯示服務</p>
+                </div>
               </div>
             </DialogDescription>
             <div class="w-full flex justify-between">
-              <button @click="cancel" class="w-full max-w-[14.5rem] text-base border border-gray-300 rounded py-2">Cancel</button>
-              <button @click="confirm" class="w-full max-w-[14.5rem] text-base bg-yellow-700 rounded py-2 text-white">Confirm</button>
+              <button @click="cancel" class="w-[19.5rem] text-sm border border-gray-300 rounded py-2 mr-1.5">取消</button>
+              <button @click="confirm" class="w-[19.5rem] text-sm bg-yellow-700 rounded py-2 text-white ml-1.5">確認</button>
             </div>
           </DialogPanel>
         </TransitionChild>
@@ -68,7 +105,10 @@ import {
   TransitionChild
 } from '@headlessui/vue'
 
-import { Checkbox } from '../../../../common/frontend/src/components' 
+import { Checkbox } from '../../../../common/frontend/src/components'
+import { useBeaverStore } from '../store'
+
+const beaver = useBeaverStore()
 
 const props = defineProps({
   isOpen: {

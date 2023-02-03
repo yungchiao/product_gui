@@ -40,6 +40,7 @@ type Beaver = {
   isNotificationVisible: boolean,
   notificationMessage: string,
   notificationType: "normal" | "alert",
+  isK8sConnected: boolean,
   overviewData: {
     "main": OverviewData
   },
@@ -64,6 +65,7 @@ export const useBeaverStore = defineStore('beaver', {
     isNotificationVisible: false,
     notificationMessage: "",
     notificationType: "normal",
+    isK8sConnected: true,
     overviewData: {
       "main": {}
     },
@@ -103,6 +105,7 @@ export const useBeaverStore = defineStore('beaver', {
     ]
   }),
   actions: {
+    getConfiguration() {},
     getCustomAutoCompleteList() {},
     getOverviewData() {},
     getEditorViewData() {
