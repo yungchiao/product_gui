@@ -11,8 +11,12 @@ clean-venv:
 	deactivate
 	rm -rf venv
 
+clean-all: clean-venv
+	rm -rf workspaces
+
 run-dev:
 	pip install -e .
+	LOG_LEVEL=DEBUG \
 	DEPLOYMENT_MODE=standalone \
 	DEPLOYMENT_TARGET=development \
 	APP_SECRET_KEY=4ec5993381b652e1443414d98bcfa3f8b6bca7414fc73ea46455c743b214a906 \

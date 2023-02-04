@@ -4,13 +4,14 @@ REQUIRES = [
     "Flask >= 1.1.1",
     "Flask-API >= 2.0",
     "Flask-Login >= 0.6.1",
-    "kubernetes >= 10.0.1, < 11.0.0",
+    "kubernetes==21.7.0",
     "requests >= 2.22.0",
     "urllib3 >= 1.25.7",
     "Werkzeug >= 0.16.0",
     "Flask-Cors >= 3.0.8",
     "Jinja2 == 3.1.*",
-    "GitPython == 3.1.29"
+    "GitPython == 3.1.29",
+    "pyyaml"
 ]
 
 setuptools.setup(
