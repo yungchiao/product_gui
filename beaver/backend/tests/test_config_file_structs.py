@@ -1,8 +1,11 @@
 import pytest
 import os
 from beaver_api import get_file_tree_map
+import logging
 
-def test_file_tree_construction():
+logger = logging.getLogger(__name__)
+
+def test_file_tree_construction(caplog):
     target = "sample"
     o = get_file_tree_map(target, is_content_filled=True)
     assert o.get("name") == target
@@ -10,7 +13,8 @@ def test_file_tree_construction():
     assert o.get("content") is None
     assert o.get("children")[3]["content"] is not None
     assert o.get("children")[3]["content"] != "FILE_CONTENT"
-    print(o.get("children")[3]["content"])
+    logger.debug(o.get("children")[3]["content"][:200] + "...(skipped)\n")
+    # print(o.get("children")[3]["content"])
 
     """ SAMPLE data
     sample/['apps', 'services']/['logs', 'cluster-config.yaml']
@@ -29,5 +33,5 @@ def test_file_tree_to_json():
     o = get_file_tree_map(target, is_content_filled=True)
     import json
     j = json.dumps(o)
-    print(f"output json = \n ${j}")
+    # print(f"output json = \n ${j}")
     assert j

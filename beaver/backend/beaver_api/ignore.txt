@@ -1,0 +1,16 @@
+.DS_Store
+.git
+.idea
+.pytest_cache
+.Python
+.eggs
+.ipynb_checkpoints
+.mcctl
+ca.crt
+token.key
+info.yaml
+logs
+ipython_config.py
+__pypackages__
+.venv
+venv

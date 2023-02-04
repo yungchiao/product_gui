@@ -1,54 +1,158 @@
 import os
-from flask import Blueprint, Flask
+from flask import Blueprint, Flask, current_app, g, session, request
 import json
+import subprocess
+import logging
+import secrets
+import yaml
 
+LOG_FORMAT = "%(asctime)s | %(name)s | %(levelname)s | %(message)s"
+logging.basicConfig(format=LOG_FORMAT, level=logging.getLevelName(os.getenv("LOG_LEVEL", "INFO")))
+logger = logging.getLogger(__name__)
 beaver_bp = Blueprint("beaver", __name__, url_prefix="beaver")
 
+def get_ignore_file():
+    with open( os.path.join( os.path.dirname(__file__), './ignore.txt') , "r") as file:
+        return file.read().splitlines()
+    
 # server 是否連線特定的 k8s cluster 
 K8S_ENALBED = os.getenv("K8S_ENALBED", "false").lower() == "true"
 K8S_DOMAIN_NAME = os.getenv("K8S_DOMAIN_NAME")
 K8S_NAMESPACE = os.getenv("K8S_NAMESPACE")
 K8S_K8S_REFERENCE_IMAGE_STREAM = os.getenv("K8S_REFERENCE_IMAGE_STREAM")
-
+IGNORED_SYSTEM_FILES = get_ignore_file()
+SUBPROCESS_COUNT = 1
+WORKSPACE_DIRNAME = "workspaces"
+MAIN_CLUSTER_CONF_NAME = "cluster-config.yaml"
 
 @beaver_bp.route("/init_cluster_config", methods=["POST"])
 def init_cluster_config():
-    if K8S_ENALBED is False:
+    if K8S_ENALBED is True:
+        main_conf = get_or_create_beaver_process()
+        logger.debug("a new cluster-config.yaml(template) created.")
+        logger.debug("-" * 20)
+        logger.debug(main_conf[:100])
+        logger.debug("-" * 20)
+        return create_main_cluster_config(main_config=main_conf)
+    else:
         return create_main_cluster_config()
-    
-    get_or_create_beaver_process()
-    return create_main_cluster_config()
-    # return { "domain": 'example.com', "namespace":'example_namespace', "referenceImageStream": 'xxx.com.'  }
 
 
 @beaver_bp.route("/service_configs", methods=["POST"])
 def service_config():
     if K8S_ENALBED is False:
         return get_default_service_configs()
-    return create_service_configs(None)
+    
+    # incoming: dict = request.get_json()
+    cluster_config = request.get_data(cache=False, as_text=True)
+    doc = yaml.safe_load(cluster_config)
+    logger.debug(doc)
+    is_hadoop_enabled = doc["HADOOP"]["enable"]
+    is_promethues_enabled = doc.get("PROMETHEUS")["enable"]
+    is_grafana_enabled = doc.get("GRAFANA")["enable"]
+    logger.debug(f"is_hadoop_enabled={is_hadoop_enabled}, is_promethues_enabled={is_promethues_enabled}, is_grafana_enabled={is_grafana_enabled}")
+    return create_service_configs(yaml_text=cluster_config)
 
 @beaver_bp.route("/k8s_status")
 def get_k8s_status():
     if K8S_ENALBED is False:
         return { "connected": False }
-    return {"connected": get_k8s_connected() }
+    
+    if session.modified or "is_k8s_connected" not in session:
+        session["is_k8s_connected"] = get_k8s_connected()
+    return {"connected": session["is_k8s_connected"]}
+    
+
+
 
 def get_or_create_beaver_process():
-    pass
+    get_k8s_status()
+    if not session["is_k8s_connected"]:
+        logger.info("k8s not connected.")
+        return None
+    
+    try:
+        tmp_dir = f"ws_{secrets.token_hex()[:4]}"
+        command = f"mkdir -p ./{WORKSPACE_DIRNAME}/{tmp_dir}"
+        subprocess.run(command, check=True, shell=True, capture_output=True)
+        logger.info(f"mcctl workspace created...OK. ws=./{WORKSPACE_DIRNAME}/{os.path.abspath(tmp_dir)}")
+
+        command = f"cd ./{WORKSPACE_DIRNAME}/{tmp_dir} && mcctl init -d k8s"
+        subprocess.run(command, check=True, shell=True, capture_output=True)
+        logger.info("mcctl workspace init...OK")
+
+        session["mcctl_ws"] = os.path.abspath(f"./{WORKSPACE_DIRNAME}/{tmp_dir}")
+
+        with open(f"{session['mcctl_ws']}/{MAIN_CLUSTER_CONF_NAME}", "r") as config_file:
+            return config_file.read()
+
+    except subprocess.CalledProcessError:
+        logger.error("unable to run mcctl")
+        raise
+    except Exception:
+        logger.error("when process the config files, something bad happened.")
+        raise
 
 
 def create_main_cluster_config(**kwargs):
-    return { "domain": K8S_DOMAIN_NAME, "namespace": K8S_NAMESPACE, "referenceImageStream": K8S_K8S_REFERENCE_IMAGE_STREAM }
+    return dict({ "domain": K8S_DOMAIN_NAME, 
+                 "namespace": K8S_NAMESPACE, 
+                 "referenceImageStream": K8S_K8S_REFERENCE_IMAGE_STREAM },
+                 **kwargs)
 
 def get_default_service_configs():
     map = get_file_tree_map(path="sample", is_content_filled=True)
     return json.dumps(map), 200
 
-def create_service_configs(**kwargs):
-    return { "file_tree": [], "file_contents": [] }
+def create_service_configs(yaml_text, *args, **kwargs):
+    if "mcctl_ws" not in session:
+        get_or_create_beaver_process()
+    
+    ws = session["mcctl_ws"]
+    config_path = f"{ws}/{MAIN_CLUSTER_CONF_NAME}"
+    logger.debug(f"updating {MAIN_CLUSTER_CONF_NAME} at {config_path}")
+    with open( config_path, "w" )  as main_conf:
+        main_conf.write(yaml_text)
+        logger.debug(f"update {MAIN_CLUSTER_CONF_NAME} with incoming data...ok")
+    
+    try:
+        command = f"cd {ws} && mcctl configure"
+        logging.info(f"configuring with mcctl ... command => {command}")
+        subprocess.run(command, capture_output=True, check=True, shell=True)
+        logging.info("configuring with mcctl ... ok")
+    except subprocess.CalledProcessError as error:
+        logger.error(error)
+        return {"result": "failed", "reason": "mcctl configure can not finish due to config error"}
+
+    try:
+        map = get_file_tree_map(path=os.path.relpath(ws), is_content_filled=True)
+        return json.dumps(map), 200
+    except:
+        raise
 
 
 def get_k8s_connected():
+    """
+    Try to connect remote cluster if env vars have valid credentials and path.
+
+    """
+    OC_LOGIN_CREDENTIALS = os.getenv("OC_LOGIN_CREDENTIALS")
+    OC_LOGIN_ENDPOINT = os.getenv("OC_LOGIN_ENDPOINT")
+    logger.debug(f"LOGIN={OC_LOGIN_CREDENTIALS} and ENDPOINT={OC_LOGIN_ENDPOINT}")
+    if not (OC_LOGIN_CREDENTIALS and OC_LOGIN_ENDPOINT):
+        logger.info(f"Can not find oc credentials or endpoint.")
+        return False
+    
+    try:
+        logger.info("found credentials and endpoint. Do oc loggning...")
+        command  = f"oc login --insecure-skip-tls-verify=true -u kubeadmin -p {OC_LOGIN_CREDENTIALS} {OC_LOGIN_ENDPOINT}"
+        subprocess.run( command , check=True, shell=True, capture_output=True) 
+        logger.info("oc login... ok.")
+        return True
+    except subprocess.CalledProcessError as error:
+        logging.error(error)
+        return False
+
     return False
 
 
@@ -73,7 +177,7 @@ def get_file_tree_map(path, record={}, is_content_filled=False):
     current = None
     pathMap = {}
     for dirpath, dirnames, filenames in os.walk(path, True):
-        if not current:
+        if not current and os.path.basename(dirpath) not in IGNORED_SYSTEM_FILES:
             record["name"] = dirpath
             record["full_path"] = dirpath
             if len(dirnames) > 0:
@@ -83,21 +187,24 @@ def get_file_tree_map(path, record={}, is_content_filled=False):
             pathMap[dirpath] = record
             current = record
         else:
-            current = pathMap[dirpath]
-
-        # print(f"{dirpath} | {dirnames} | {filenames}")
-        # print(pathMap)
+            if os.path.basename(dirpath) not in IGNORED_SYSTEM_FILES:
+                current = pathMap[dirpath]
 
         if "children" in current:
             for dirname in dirnames:
+                if dirname in IGNORED_SYSTEM_FILES:
+                    continue
                 d = { "name": dirname, "children": [], "full_path": os.path.join(dirpath, dirname)}
                 current.get("children").append(d)
                 pathMap[d["full_path"]] = d
             for filename in filenames:
+                if filename in IGNORED_SYSTEM_FILES:
+                    continue
                 f = { "name": filename, "content": "FILE_CONTENT", "full_path": os.path.join(dirpath, filename)}
                 current.get("children").append( f)
                 pathMap[f["full_path"]] = f
                 if is_content_filled:
+                    # print(f"reading file={f.get('full_path')}")
                     with open(f.get("full_path"), 'r') as fs:
                         f["content"] = fs.read()
 
