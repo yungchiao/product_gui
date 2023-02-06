@@ -12,6 +12,7 @@ logger = logging.getLogger(__name__)
 beaver_bp = Blueprint("beaver", __name__, url_prefix="beaver")
 
 def get_ignore_file():
+    """gets a list of files or directory names which should be ignored when walk through config files."""
     with open( os.path.join( os.path.dirname(__file__), './ignore.txt') , "r") as file:
         return file.read().splitlines()
     
@@ -21,7 +22,6 @@ K8S_DOMAIN_NAME = os.getenv("K8S_DOMAIN_NAME")
 K8S_NAMESPACE = os.getenv("K8S_NAMESPACE")
 K8S_K8S_REFERENCE_IMAGE_STREAM = os.getenv("K8S_REFERENCE_IMAGE_STREAM")
 IGNORED_SYSTEM_FILES = get_ignore_file()
-SUBPROCESS_COUNT = 1
 WORKSPACE_DIRNAME = "workspaces"
 MAIN_CLUSTER_CONF_NAME = "cluster-config.yaml"
 
@@ -38,12 +38,36 @@ def init_cluster_config():
         return create_main_cluster_config()
 
 
-@beaver_bp.route("/service_configs", methods=["POST"])
-def service_config():
+@beaver_bp.route("/init_service_configs", methods=["POST"])
+def init_service_configs_by_json():
+    """用 JSON 帶參數去建構完整的 cluster config set.
+    (目前只支援三個參數)
+    """
     if K8S_ENALBED is False:
         return get_default_service_configs()
     
-    # incoming: dict = request.get_json()
+    cluster_config: dict = request.get_json()
+    is_hadoop_enabled = cluster_config["is_hadoop_enabled"]
+    is_prometheus_enabled = cluster_config["is_prometheus_enabled"]
+    is_grafana_enabled = cluster_config["is_grafana_enabled"]
+
+    with open("sample/cluster-config.yaml", "r") as template:
+        conf = yaml.safe_load( template.read() )
+        conf["HADOOP"]["enable"] = is_hadoop_enabled
+        conf["PROMETHEUS"]["enable"] = is_prometheus_enabled
+        conf["GRAFANA"]["enable"] = is_grafana_enabled
+        yaml_doc = yaml.dump(conf)
+        return create_service_configs(yaml_text=yaml_doc)
+    
+
+
+@beaver_bp.route("/init_custom_service_configs", methods=["POST"])
+def init_service_configs_by_yaml():
+    """用一個 cluster-config.yaml 為樣板的 yaml 來創造 config set.
+    這個方式最具彈性"""
+    if K8S_ENALBED is False:
+        return get_default_service_configs()
+    
     cluster_config = request.get_data(cache=False, as_text=True)
     doc = yaml.safe_load(cluster_config)
     logger.debug(doc)
@@ -157,7 +181,7 @@ def get_k8s_connected():
 
 
 def get_file_tree_map(path, record={}, is_content_filled=False):
-    """
+    """generates nested map of target directory content
     {
         name:"{path}",
         children: [
