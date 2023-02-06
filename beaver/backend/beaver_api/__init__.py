@@ -6,7 +6,15 @@ import logging
 import secrets
 import yaml
 
+# server 是否連線特定的 k8s cluster 
+K8S_ENALBED = os.getenv("K8S_ENALBED", "false").lower() == "true"
+K8S_DOMAIN_NAME = os.getenv("K8S_DOMAIN_NAME")
+K8S_NAMESPACE = os.getenv("K8S_NAMESPACE")
+K8S_K8S_REFERENCE_IMAGE_STREAM = os.getenv("K8S_REFERENCE_IMAGE_STREAM")
+WORKSPACE_DIRNAME = "workspaces"
+MAIN_CLUSTER_CONF_NAME = "cluster-config.yaml"
 LOG_FORMAT = "%(asctime)s | %(name)s | %(levelname)s | %(message)s"
+
 logging.basicConfig(format=LOG_FORMAT, level=logging.getLevelName(os.getenv("LOG_LEVEL", "INFO")))
 logger = logging.getLogger(__name__)
 beaver_bp = Blueprint("beaver", __name__, url_prefix="beaver")
@@ -16,14 +24,17 @@ def get_ignore_file():
     with open( os.path.join( os.path.dirname(__file__), './ignore.txt') , "r") as file:
         return file.read().splitlines()
     
-# server 是否連線特定的 k8s cluster 
-K8S_ENALBED = os.getenv("K8S_ENALBED", "false").lower() == "true"
-K8S_DOMAIN_NAME = os.getenv("K8S_DOMAIN_NAME")
-K8S_NAMESPACE = os.getenv("K8S_NAMESPACE")
-K8S_K8S_REFERENCE_IMAGE_STREAM = os.getenv("K8S_REFERENCE_IMAGE_STREAM")
 IGNORED_SYSTEM_FILES = get_ignore_file()
-WORKSPACE_DIRNAME = "workspaces"
-MAIN_CLUSTER_CONF_NAME = "cluster-config.yaml"
+
+def get_custom_keywords():
+    """gets a list of keywords in Beaver domain."""
+    with open(os.path.join( os.path.dirname(__file__), './beaver_keywords.txt'), "r") as file:
+        return file.read().splitlines()
+
+
+@beaver_bp.route("/keywords", methods=["GET"])
+def beaver_keywords():
+    return { "keywords":  get_custom_keywords() } , 200
 
 @beaver_bp.route("/init_cluster_config", methods=["POST"])
 def init_cluster_config():
