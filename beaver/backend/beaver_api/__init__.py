@@ -6,6 +6,7 @@ import logging
 import secrets
 import yaml
 from werkzeug.utils import secure_filename
+from pathlib import Path
 import zipfile
 
 
@@ -119,12 +120,9 @@ def upload_config_set():
         return {"result": "error", "reason": "file name is not valid"}
 
     tmp_dir = f"./{WORKSPACE_DIRNAME}/ws_{secrets.token_hex()[:4]}"
+    Path(tmp_dir).mkdir(parents=True, exist_ok=True)
+    
     logger.debug(f"writing zip data to {tmp_dir}")
-    try:
-        os.mkdir(tmp_dir)
-    except FileExistsError:
-        logger.error(f"this dir {tmp_dir} exists alreaady.")
-        return {"result": "error", "reason": "internal file system error."}
     
     dest = os.path.abspath( f"{tmp_dir}/{secure_filename(file.filename)}" )
     file.save( dest )
