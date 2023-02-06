@@ -51,6 +51,9 @@ docker-build-gui-tumblebug-ds:
 docker-build-gui-mole:
 	docker build . -f ci/Dockerfile-ui-mole -t ${IMG_ID_MOLE}:${TAG} --build-arg VITE_VERSION_STRING=${TAG}
 
+docker-build-gui-beaver:
+	docker build . -f ci/Dockerfile-ui-beaver -t ${IMG_ID_BEAVER}:${TAG} --build-arg VITE_VERSION_STRING=${TAG}
+
 docker-run-gui-tumblebug:
 	docker run -p 8080:8080 ${IMG_ID_TUMBLEBUG}:${TAG}
 
