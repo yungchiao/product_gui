@@ -5,6 +5,9 @@ import subprocess
 import logging
 import secrets
 import yaml
+from werkzeug.utils import secure_filename
+import zipfile
+
 
 # server 是否連線特定的 k8s cluster 
 K8S_ENALBED = os.getenv("K8S_ENALBED", "false").lower() == "true"
@@ -88,7 +91,7 @@ def init_service_configs_by_yaml():
     logger.debug(f"is_hadoop_enabled={is_hadoop_enabled}, is_promethues_enabled={is_promethues_enabled}, is_grafana_enabled={is_grafana_enabled}")
     return create_service_configs(yaml_text=cluster_config)
 
-@beaver_bp.route("/k8s_status")
+@beaver_bp.route("/k8s_status", methods=["GET"])
 def get_k8s_status():
     if K8S_ENALBED is False:
         return { "connected": False }
@@ -97,7 +100,46 @@ def get_k8s_status():
         session["is_k8s_connected"] = get_k8s_connected()
     return {"connected": session["is_k8s_connected"]}
     
+@beaver_bp.route("/upload", methods=["POST"])
+def upload_config_set():
+    """uploads a zip archive to the server and return the complete file tree in JSON to the client.
+    """
+    file = None
 
+    if "file" in request.files:
+        file = request.files['file']
+        if file.filename == "":
+            return {"result": "error", "reason": "no file selected"}
+    
+    if file is None:
+        return {"result": "error", "reason": "no file uploaded"}
+    
+    fn = secure_filename(file.filename)
+    if fn == "":
+        return {"result": "error", "reason": "file name is not valid"}
+
+    tmp_dir = f"./{WORKSPACE_DIRNAME}/ws_{secrets.token_hex()[:4]}"
+    logger.debug(f"writing zip data to {tmp_dir}")
+    try:
+        os.mkdir(tmp_dir)
+    except FileExistsError:
+        logger.error(f"this dir {tmp_dir} exists alreaady.")
+        return {"result": "error", "reason": "internal file system error."}
+    
+    dest = os.path.abspath( f"{tmp_dir}/{secure_filename(file.filename)}" )
+    file.save( dest )
+    file.close()
+
+    zip_namelist = []
+    with zipfile.ZipFile( dest, "r") as zf:
+        zip_namelist = zf.namelist()
+        # logger.debug(f"zf name list => {zip_namelist}")
+        zf.extractall(f"{tmp_dir}")
+
+    os.remove(dest)
+    map = get_file_tree_map( tmp_dir, is_content_filled=True)
+
+    return json.dumps(map), 200 
 
 
 def get_or_create_beaver_process():
