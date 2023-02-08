@@ -49,6 +49,7 @@ type Configuration = {
 }
 
 type Beaver = {
+  isLoadingIndicator: boolean,
   tabSelectedIndex: number,
   isNotificationVisible: boolean,
   notificationMessage: string,
@@ -77,6 +78,7 @@ type Beaver = {
 
 export const useBeaverStore = defineStore('beaver', {
   state: (): Beaver => ({
+    isLoadingIndicator: false,
     tabSelectedIndex: 0,
     isNotificationVisible: false,
     notificationMessage: "",
@@ -253,35 +255,43 @@ export const useBeaverStore = defineStore('beaver', {
       return time
     },
     async getCustomAutoCompleteList() {
+      this.isLoadingIndicator = true
+
       try {
         const res = await axios.get("v1/beaver/keywords")
 
         if (res.data.result !== "failed") {
           this.customAutoCompleteList = res.data.keywords
+          this.isLoadingIndicator = false
         } else throw new Error(res.data.reason)
       } catch(e) {
         console.log("error", e)
       }
     },
     async getConfiguration() {
-      this.isOpenConfigSet = true
+      this.isLoadingIndicator = true
 
       try {
         const res = await axios.post("v1/beaver/init_cluster_config")
 
         if (res.data.result !== "failed") {
           this.configuration = res.data
+          this.isLoadingIndicator = false
+          this.isOpenConfigSet = true
         } else throw new Error(res.data.reason)
       } catch(e) {
         console.log("error", e)
       }
     },
     async getK8sConnectedStatus() {
+      this.isLoadingIndicator = true
+
       try {
         const res = await axios.get("v1/beaver/k8s_status")
 
         if (res.data.result !== "failed") {
           this.isK8sConnected = res.data.connected
+          this.isLoadingIndicator = false
         } else throw new Error(res.data.reason)
       } catch(e) {
         console.log("error", e)
@@ -294,12 +304,15 @@ export const useBeaverStore = defineStore('beaver', {
         is_grafana_enabled: boolean
       }
     ) {
-      const res = await axios.post("v1/beaver/init_service_configs", config)
+      this.isLoadingIndicator = true
 
       try {
+        const res = await axios.post("v1/beaver/init_service_configs", config)
+
         if (res.data.result !== "failed") {
           this.originalData = res.data.children
           this.getRenderViewData(this.originalData)
+          this.isLoadingIndicator = false
           this.isOpenConfigSet = false
         }
       } catch(e) {

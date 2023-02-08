@@ -6,6 +6,8 @@
   :onClickClosed="onClickClosed"
 />
 
+<LoadingIndicator :isVisible="beaver.isLoadingIndicator" />
+
 <div>
   <TabGroup
     :selectedIndex="beaver.tabSelectedIndex"
@@ -89,7 +91,7 @@ import {
   TabPanels,
   TabPanel
 } from '@headlessui/vue'
-import { SimpleNotification } from '../../../../common/frontend/src/components'
+import { SimpleNotification, LoadingIndicator } from '../../../../common/frontend/src/components'
 
 import {
   StartView,
