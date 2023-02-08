@@ -5,62 +5,88 @@
   @close="beaver.isOpenConfigSet = false"
 />
 
-<div class="px-28 py-28 flex h-[90vh] overflow-auto">
-  <div class="flex">
+<div class="px-28 py-28 flex overflow-auto h-[86vh]">
+  <div class="flex justify-between">
     <div>
-      <div class="mb-20 flex items-start">
-        <button
-          @click="beaver.getConfiguration"
-          class="
-            mr-16 box-border border border-gray-700
-            rounded-md	text-base font-medium text-white
-            bg-yellow-700 px-5 py-3"
-          >
-          Create Configuration Set
-        </button>
-        <div class="w-1/2">
-          <p class="mb-2 text-lg font-medium text-gray-900">What is configuration set</p>
-          <p class="text-sm text-gray-500">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam id elit et felis vehicula fermentum. In suscipit arcu ac nunc faucibus finibus. Praesent pulvinar lorem augue. Integer sit amet eros congue orci porta suscipit a eget dui. Mauris fringilla, massa auctor congue posuere, augue sapien suscipit est, ac facilisis elit mauris vel odio. Nulla auctor quam at molestie consectetur. Suspendisse consequat dolor ipsum, et lacinia neque gravida ut. Duis convallis tellus id erat aliquet tincidunt. Vivamus et est metus.</p>
-          <div class="w-full border border-gray-200 mt-12"></div>
-        </div>
-      </div>
-      <div>
-        <div class="flex items-start">
-          <div
-            class="
-              mr-16 whitespace-nowrap text-left relative
-              box-border border border-yellow-900
-              rounded-md	text-base font-medium
-              text-blue-800 bg-blue-50 px-5 py-3"
-          >
-            Upload Configuration Set<br />(Choose a folder)
-            <SingleFileUpload
-              class="w-full h-full absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-              form-label=""
-              extensions=""
-              :onInputFile="onFileInput"
-              :onInputFilter="onFileFilter"
-              :onTriggerUpload="onTriggerUpload"
-            />
-          </div>
-          <div class="w-1/2">
-            <p class="mb-2 text-lg font-medium text-gray-900">Edit your existed configurations</p>
-            <p class="text-sm text-gray-500">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam id elit et felis vehicula fermentum. In suscipit arcu ac nunc faucibus finibus. Praesent pulvinar lorem augue. Integer sit amet eros congue orci porta suscipit a eget dui. Mauris fringilla, massa auctor congue posuere, augue sapien suscipit est, ac facilisis elit mauris vel odio. Nulla auctor quam at molestie consectetur. Suspendisse consequat dolor ipsum, et lacinia neque gravida ut. Duis convallis tellus id erat aliquet tincidunt. Vivamus et est metus.</p>
-            <div class="w-full border border-gray-200 mt-12"></div>
-          </div>
-        </div>
+      <button
+        @click="beaver.getConfiguration"
+        class="
+          box-border border border-gray-700
+          rounded-md text-base font-medium text-white
+          bg-yellow-700 px-10 py-7 mb-[14rem]"
+        >
+          建立新叢集設定
+      </button>
+
+      <div
+        class="
+          whitespace-nowrap relative text-center
+          box-border border border-yellow-900
+          rounded-md	text-base font-medium
+          text-blue-800 bg-blue-50 px-10 py-5"
+      >
+        上傳叢集設定<br />(zip 壓縮檔)
+        <SingleFileUpload
+          class="w-full h-full absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+          form-label=""
+          extensions=""
+          :onInputFile="onFileInput"
+          :onInputFilter="onFileFilter"
+          :onTriggerUpload="onTriggerUpload"
+        />
       </div>
     </div>
 
-    <div class="border border-black h-full mx-14"></div>
+    <div class="flex flex-col w-[85%]">
+      <div class="flex justify-between w-full mb-8">
+        <div class="w-[45%]">
+          <div class="mb-20 flex items-start">
+            <div>
+              <p class="mb-2 text-lg font-medium text-gray-900">關於叢集設定</p>
+              <div class="text-sm text-gray-500">
+                <p class="mb-5">
+                  設計您在 K8S 叢集需要的各項服務的版本，網路設定，和各項應用程式的細節環境定義，例如：需要的
+                  實體數量，敏感資料的儲存等等。
+                </p>
+                <p>
+                  Beaver 會讀取您的設定，部署需要的服務並且串連好之間的網路關係，讓您輕鬆地建構和關閉一個資料叢集
+                </p>
+              </div>
+              <div class="w-full border border-gray-200 mt-12"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-start">
+              <div>
+                <p class="mb-2 text-lg font-medium text-gray-900">編輯既有的叢集設定</p>
+                <p class="text-sm text-gray-500">您可以上傳之前 Beaver 的設定檔案集合，讓 GUI 協助您編輯</p>
+                <div class="w-full border border-gray-200 mt-12"></div>
+              </div>
+            </div>
+          </div>
+        </div>
 
-    <div>
-      <div>
-        <p class="mb-2 text-lg font-medium text-gray-900">Welcome to Beaver GUI!</p>
-        <p class="text-sm text-gray-500">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam id elit et felis vehicula fermentum. In suscipit arcu ac nunc faucibus finibus. Praesent pulvinar lorem augue. Integer sit amet eros congue orci porta suscipit a eget dui. Mauris fringilla, massa auctor congue posuere, augue sapien suscipit est, ac facilisis elit mauris vel odio. Nulla auctor quam at molestie consectetur. Suspendisse consequat dolor ipsum, et lacinia neque gravida ut. Duis convallis tellus id erat aliquet tincidunt. Vivamus et est metus.</p>
-        <div class="w-full border border-gray-200 mt-12 mb-7"></div>
+        <div class="w-[1px] h-full bg-black"></div>
+
+        <div class="w-[45%]">
+          <div>
+            <p class="mb-2 text-lg font-medium text-gray-900">歡迎來到 Beaver GUI</p>
+            <div class="text-sm text-gray-500">
+              <p class="mb-5">
+                Beaver (http://beaver.cfhlab.studio)是一個簡單好用的叢集建置工具，為了讓系統工程師能夠輕鬆地架設複雜、彈性的資料叢集。
+              </p>
+              <p>
+                Beaver GUI 協助您了解 Beaver 的設計概念，與設定檔的編輯和下載，方便您查找複雜的設定文件和定義， 能快速上手 Beaver 工具
+              </p>
+            </div>
+            <div class="w-full border border-gray-200 mt-12 mb-7"></div>
+          </div>
+        </div>
       </div>
-      <img src="../../assets/icons.png" alt="">
+
+      <div class="-ml-[4rem]">
+        <img src="../../assets/beaver-pic-gui-overview.png" alt="beaver-pic-gui">
+      </div>
     </div>
   </div>
 </div>
