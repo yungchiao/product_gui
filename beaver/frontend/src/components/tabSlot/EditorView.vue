@@ -84,8 +84,10 @@
           @change="beaver.fileChange"
         />
         <div class="w-1/4 ml-5">
-          <div class="flex items-center justify-center w-full h-full border border-black">
-            <p>Beaver Detail Description</p>
+          <div class="flex items-center justify-center w-full h-full border border-black overflow-auto">
+            <div class="overflow-auto h-full">
+              <img class="min-w-[34.2rem]" src="../../assets/beaver_remarks.png" alt="beaver_remarks">
+            </div>
           </div>
         </div>
       </div>
