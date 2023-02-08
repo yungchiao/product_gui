@@ -13,7 +13,7 @@
         class="
           box-border border border-gray-700
           rounded-md text-base font-medium text-white
-          bg-yellow-700 px-10 py-7 mb-[14rem]"
+          bg-yellow-700 px-5 py-3 mb-[14rem]"
         >
           建立新叢集設定
       </button>
@@ -23,7 +23,7 @@
           whitespace-nowrap relative text-center
           box-border border border-yellow-900
           rounded-md	text-base font-medium
-          text-blue-800 bg-blue-50 px-10 py-5"
+          text-blue-800 bg-blue-50 px-5 py-3"
       >
         上傳叢集設定<br />(zip 壓縮檔)
         <SingleFileUpload
