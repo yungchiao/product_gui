@@ -149,7 +149,7 @@ export const useBeaverStore = defineStore('beaver', {
     },
     jumpToTargetPos(val: { name: string, id: string }) {
       const editorTabIdx = this.tabList.findIndex((item: any) => item.id === "editor")
-      this.tabSelectedIndex = editorTabIdx
+      this.updateCurTabIndex(editorTabIdx)
 
       const isFolder = val.name.split(".").length === 1
       this.menuTreeSearchVal = val.id
@@ -312,6 +312,10 @@ export const useBeaverStore = defineStore('beaver', {
         if (res.data.result !== "failed") {
           this.originalData = res.data.children
           this.getRenderViewData(this.originalData)
+
+          const editorTabIdx = this.tabList.findIndex((item: any) => item.id === "overview")
+          this.updateCurTabIndex(editorTabIdx)
+
           this.isLoadingIndicator = false
           this.isOpenConfigSet = false
         }
