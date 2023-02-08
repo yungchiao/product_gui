@@ -43,10 +43,16 @@ type OverviewData = {
   children?: Array<OverviewData>
 }
 
-type Configuration = {
+type ConfigurationRes = {
   domain: string,
   namespace: string,
   referenceImageStream: string
+}
+
+type Configuration = {
+  is_hadoop_enabled: boolean,
+  is_prometheus_enabled: boolean,
+  is_grafana_enabled: boolean
 }
 
 type Beaver = {
@@ -58,6 +64,7 @@ type Beaver = {
   isK8sConnected: boolean,
   isOpenConfigSet: boolean,
   configuration: Configuration,
+  configurationRes: ConfigurationRes,
   overviewData: Array<OverviewData>,
   menuTreeSearchVal: string,
   expandedKeys: Array<string | number | null | undefined>,
@@ -87,6 +94,11 @@ export const useBeaverStore = defineStore('beaver', {
     isK8sConnected: false,
     isOpenConfigSet: false,
     configuration: {
+      is_hadoop_enabled: false,
+      is_prometheus_enabled: false,
+      is_grafana_enabled: false
+    },
+    configurationRes: {
       domain: "",
       namespace: "",
       referenceImageStream: ""
@@ -150,6 +162,15 @@ export const useBeaverStore = defineStore('beaver', {
     },
     updateMenuTreeSearchVal(val: string) {
       this.menuTreeSearchVal = val
+    },
+    updateConfigurationHadoop(val: boolean) {
+      this.configuration.is_hadoop_enabled = val
+    },
+    updateConfigurationPrometheus(val: boolean) {
+      this.configuration.is_prometheus_enabled = val
+    },
+    updateConfigurationGrafana(val: boolean) {
+      this.configuration.is_grafana_enabled = val
     },
     jumpToTargetPos(val: { name: string, id: string }) {
       const editorTabIdx = this.tabList.findIndex((item: any) => item.id === "editor")
@@ -272,14 +293,14 @@ export const useBeaverStore = defineStore('beaver', {
         console.log("error", e)
       }
     },
-    async getConfiguration() {
+    async getConfigurationRes() {
       this.isLoadingIndicator = true
 
       try {
         const res = await axios.post("v1/beaver/init_cluster_config")
 
         if (res.data.result !== "failed") {
-          this.configuration = res.data
+          this.configurationRes = res.data
           this.isLoadingIndicator = false
           this.isOpenConfigSet = true
         } else throw new Error(res.data.reason)
@@ -301,17 +322,11 @@ export const useBeaverStore = defineStore('beaver', {
         console.log("error", e)
       }
     },
-    async getEditorViewData(
-      config: {
-        is_hadoop_enabled: boolean,
-        is_prometheus_enabled: boolean,
-        is_grafana_enabled: boolean
-      }
-    ) {
+    async getEditorViewData() {
       this.isLoadingIndicator = true
 
       try {
-        const res = await axios.post("v1/beaver/init_service_configs", config)
+        const res = await axios.post("v1/beaver/init_service_configs", this.configuration)
 
         if (res.data.result !== "failed") {
           this.originalData = res.data.children
@@ -440,5 +455,19 @@ export const useBeaverStore = defineStore('beaver', {
       }
     }
   },
-  getters: {}
+  getters: {
+    configurationIsPass(): boolean {
+      const ary = []
+
+      if (this.isK8sConnected) {
+        for (const value of Object.values(this.configuration)) {
+          ary.push(value)
+        }
+      }
+
+      const isPass = ary.every(item => item)
+
+      return this.isK8sConnected ? isPass : true
+    }
+  }
 })

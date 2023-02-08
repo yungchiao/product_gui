@@ -9,7 +9,7 @@
   <div class="flex justify-between">
     <div>
       <button
-        @click="beaver.getConfiguration"
+        @click="beaver.getConfigurationRes"
         class="
           box-border border border-gray-700
           rounded-md text-base font-medium text-white
