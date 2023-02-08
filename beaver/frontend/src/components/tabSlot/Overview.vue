@@ -1,83 +1,87 @@
 <template>
-<div v-for="item in beaver.overviewData" class="py-7 h-[86vh] w-[90vw] mx-auto overflow-auto">
+<div class="py-7 h-[86vh] w-[90vw] mx-auto overflow-auto">
   <div id="overview" ref="overview" class="flex justify-between w-[1720px] mx-auto relative">
-    <div class="flex flex-col">
-      <template v-if="item.children">
-        <div
-          ref="leftBlock"
-          class="mb-16 border border-gray-700 py-9 px-7"
-          v-for="childStep1 in item.children.slice(0, Math.round(item.children.length / 2))"
-        >
-          <div class="w-[18rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 mb-8">
-            <div class="text-sm font-medium text-white bg-green-500 py-5 px-3 min-w-[4rem] text-center self-start">{{ childStep1.tag }}</div>
-            <div class="inline-bolck px-4">
-              <p class="text-sm font-medium text-gray-900">{{ childStep1.title }}</p>
-              <p class="text-sm text-gray-500" v-for="name in (childStep1.contents)">{{ name }}</p>
-            </div>
-          </div>
-
-          <template v-if="childStep1.children">
-            <div
-              v-for="(childStep2, idx) in childStep1.children"
-              class="w-[18rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 ml-16"
-              :class="{ 'mb-5': idx === 0 }"
-            >
-              <div
-                class="self-start text-sm font-medium text-white bg-green-500 py-5 px-3 min-w-[4rem] text-center"
-                :class="[{ 'bg-yellow-500': idx === 0 }, { 'bg-purple-600': idx === 1 }]"
-              >{{ childStep2.tag }}</div>
-              <div class="inline-bolck px-4 py-4">
-                <p class="text-sm font-medium text-gray-900">{{ childStep2.title }}</p>
-                <p class="text-sm text-gray-500" v-for="name in childStep2.contents">{{ name }}</p>
+    <template v-for="item in beaver.overviewData">
+      <template v-if="item.children && item.name === 'apps'">
+        <div class="flex flex-col">
+          <div
+            ref="leftBlock"
+            class="mb-16 border border-gray-700 py-9 px-7"
+            v-for="childStep1 in item.children"
+          >
+            <div class="w-[18rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 mb-8">
+              <div class="text-sm font-medium text-white bg-green-500 py-5 px-3 min-w-[4rem] text-center self-start">{{ getBlockPrefix(childStep1.name) }}</div>
+              <div class="inline-bolck px-4">
+                <p class="text-sm font-medium text-gray-900">{{ childStep1.name }}</p>
+                <!-- <p class="text-sm text-gray-500" v-for="name in (childStep1.content)">{{ name }}</p> -->
               </div>
             </div>
-          </template>
+
+            <template v-if="childStep1.children">
+              <div
+                v-for="(childStep2, idx) in childStep1.children"
+                @click="beaver.jumpToTargetPos({ name: childStep2.name, id: childStep2.full_path })"
+                class="w-[18rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 ml-16"
+                :class="{ 'mb-5': idx === 0 }"
+              >
+                <div
+                  class="self-start text-sm font-medium text-white bg-green-500 py-5 px-3 min-w-[4rem] text-center"
+                  :class="[{ 'bg-yellow-500': idx === 0 }, { 'bg-purple-600': idx === 1 }]"
+                >{{ getBlockPrefix(childStep2.name) }}</div>
+                <div class="inline-bolck px-4 py-4">
+                  <p class="text-sm font-medium text-gray-900">{{ childStep2.name }}</p>
+                  <!-- <p class="text-sm text-gray-500" v-for="name in childStep2.content">{{ name }}</p> -->
+                </div>
+              </div>
+            </template>
+          </div>
         </div>
       </template>
-    </div>
 
-    <div ref="mainBlock" class="w-[18rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 self-center">
-      <div class="self-start text-sm font-medium text-white bg-pink-600 py-5 px-3 max-w-[4rem]">{{ item.tag }}</div>
-      <div class="inline-bolck px-4">
-        <p class="text-sm font-medium text-gray-900">{{ item.title }}</p>
-        <p class="text-sm text-gray-500" v-for="name in item.contents">{{ name }}</p>
+      <div @click="beaver.jumpToTargetPos({ name: item.name, id: item.full_path })" v-if="item.name === 'cluster-config.yaml'" ref="mainBlock" class="w-[18rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 self-center">
+        <div class="self-start text-sm font-medium text-white bg-pink-600 py-5 px-3 max-w-[4rem]">MAIN</div>
+        <div class="inline-bolck px-4">
+          <p class="text-sm font-medium text-gray-900">Main Cluster Config</p>
+          <!-- <p class="text-sm text-gray-500" v-for="name in item.content">{{ item.name }}</p> -->
+        </div>
       </div>
-    </div>
 
-    <div class="flex flex-col">
-      <template v-if="item.children">
-        <div
-          ref="rightBlock"
-          class="mb-16 border border-gray-700 py-9 px-7"
-          v-for="childStep1 in item.children.slice(Math.round(item.children.length / 2), item.children.length)"
-        >
-          <div class="w-[18rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 mb-8">
-            <div class="self-start text-sm font-medium text-white bg-green-500 py-5 px-3 min-w-[4rem] text-center">{{ childStep1.tag }}</div>
-            <div class="inline-bolck px-4">
-              <p class="text-sm font-medium text-gray-900">{{ childStep1.title }}</p>
-              <p class="text-sm text-gray-500" v-for="name in childStep1.contents">{{ name }}</p>
-            </div>
-          </div>
-
-          <template v-if="childStep1.children">
-            <div
-              v-for="(childStep2, idx) in childStep1.children"
-              class="w-[18rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 ml-16"
-              :class="{ 'mb-5': idx === 0 }"
-            >
-              <div
-                class="self-start text-sm font-medium text-white bg-green-500 py-5 px-3 min-w-[4rem] text-center"
-                :class="[{ 'bg-yellow-500': idx === 0 }, { 'bg-purple-600': idx === 1 }]"
-              >{{ childStep2.tag }}</div>
-              <div class="inline-bolck px-4 py-4">
-                <p class="text-sm font-medium text-gray-900">{{ childStep2.title }}</p>
-                <p class="text-sm text-gray-500" v-for="name in childStep2.contents">{{ name }}</p>
+      <template v-if="item.children && item.name === 'services'">
+        <div class="flex flex-col">
+          <div
+            ref="rightBlock"
+            class="mb-16 border border-gray-700 py-9 px-7"
+            v-for="childStep1 in item.children"
+          >
+            <div class="w-[18rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 mb-8">
+              <div class="self-start text-sm font-medium text-white bg-green-500 py-5 px-3 min-w-[4rem] text-center">{{ getBlockPrefix(childStep1.name) }}</div>
+              <div class="inline-bolck px-4">
+                <p class="text-sm font-medium text-gray-900">{{ childStep1.name }}</p>
+                <!-- <p class="text-sm text-gray-500" v-for="name in childStep1.content">{{ name }}</p> -->
               </div>
             </div>
-          </template>
+
+            <template v-if="childStep1.children">
+              <div
+                v-for="(childStep2, idx) in childStep1.children"
+                @click="beaver.jumpToTargetPos({ name: childStep2.name, id: childStep2.full_path })"
+                class="w-[18rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 ml-16"
+                :class="{ 'mb-5': idx === 0 }"
+              >
+                <div
+                  class="self-start text-sm font-medium text-white bg-green-500 py-5 px-3 min-w-[4rem] text-center"
+                  :class="[{ 'bg-yellow-500': idx === 0 }, { 'bg-purple-600': idx === 1 }]"
+                >{{ getBlockPrefix(childStep2.name) }}</div>
+                <div class="inline-bolck px-4 py-4">
+                  <p class="text-sm font-medium text-gray-900">{{ childStep2.name }}</p>
+                  <!-- <p class="text-sm text-gray-500" v-for="name in childStep2.content">{{ name }}</p> -->
+                </div>
+              </div>
+            </template>
+          </div>
         </div>
       </template>
-    </div>
+    </template>
   </div>
 </div>
 </template>
@@ -90,7 +94,7 @@ import * as d3 from "d3"
 
 const beaver = useBeaverStore()
 
-const overview: any = ref<HTMLCanvasElement>()
+const overview: any = ref<HTMLElement>()
 const mainBlock: any = ref<HTMLElement>()
 const leftBlock: any = ref<HTMLElement>()
 const rightBlock: any = ref<HTMLElement>()
@@ -99,24 +103,39 @@ let svgWidth = ref<number>(0)
 let svgHeight = ref<number>(0)
 let target: any
 
+// 取得區塊名稱
+const getBlockPrefix = (val: string) => val.slice(0, 2).toUpperCase()
+
 // 初始化Svg
 const initSvg = () => {
-  const getOverviewRect = overview.value[0].getBoundingClientRect()
+  const getOverviewRect = overview.value.getBoundingClientRect()
   target = d3.select("#overview")
   svgWidth.value = 1720
   svgHeight.value = getOverviewRect.height
 }
 
 // 取得各個區塊的詳細資料(getBoundingClientRect)
-const getBlockRectMap = (target: any) => target.map((item: any) => item.getBoundingClientRect())
+const getBlockRectMap = (blocks: HTMLElement | undefined | null): Array<DOMRect> | [] => {
+  if (blocks === undefined || blocks === null) {
+    return []
+  }
+
+  let ary = []
+  for (const val of Object?.values(blocks) as any) {
+    const blockRect = val.getBoundingClientRect()
+    ary.push(blockRect)
+  }
+
+  return ary
+}
 
 // 取得overview的詳細資料
 const getOverviewRect = () => {
-  const overviewRect: any = getBlockRectMap(overview.value)[0]
+  const overviewRect: any = overview.value.getBoundingClientRect()
   const fixedOverviewDistanceOfY: number = 93
 
   return {
-    overviewRect: getBlockRectMap(overview.value)[0],
+    overviewRect: overviewRect,
     fixedOverviewDistanceOfY: 93,
     overviewScrollDistance: Math.abs(overviewRect.y) + fixedOverviewDistanceOfY
   }

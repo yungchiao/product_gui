@@ -8,9 +8,11 @@ import yaml
 from werkzeug.utils import secure_filename
 from pathlib import Path
 import zipfile
+import time
 
 
 # server 是否連線特定的 k8s cluster 
+FAKE_SLEEP_TIME = int( os.getenv("FAKE_SLEEP_TIME", 0) )
 K8S_ENALBED = os.getenv("K8S_ENALBED", "false").lower() == "true"
 K8S_DOMAIN_NAME = os.getenv("K8S_DOMAIN_NAME")
 K8S_NAMESPACE = os.getenv("K8S_NAMESPACE")
@@ -50,6 +52,7 @@ def init_cluster_config():
         logger.debug("-" * 20)
         return create_main_cluster_config(main_config=main_conf)
     else:
+        time.sleep(FAKE_SLEEP_TIME)
         return create_main_cluster_config()
 
 
@@ -59,6 +62,7 @@ def init_service_configs_by_json():
     (目前只支援三個參數)
     """
     if K8S_ENALBED is False:
+        time.sleep(FAKE_SLEEP_TIME)
         return get_default_service_configs()
     
     cluster_config: dict = request.get_json()
@@ -81,6 +85,7 @@ def init_service_configs_by_yaml():
     """用一個 cluster-config.yaml 為樣板的 yaml 來創造 config set.
     這個方式最具彈性"""
     if K8S_ENALBED is False:
+        time.sleep(FAKE_SLEEP_TIME)
         return get_default_service_configs()
     
     cluster_config = request.get_data(cache=False, as_text=True)
@@ -95,6 +100,7 @@ def init_service_configs_by_yaml():
 @beaver_bp.route("/k8s_status", methods=["GET"])
 def get_k8s_status():
     if K8S_ENALBED is False:
+        time.sleep(FAKE_SLEEP_TIME)
         return { "connected": False }
     
     if session.modified or "is_k8s_connected" not in session:

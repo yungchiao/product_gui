@@ -7,7 +7,10 @@
 />
 
 <div>
-  <TabGroup>
+  <TabGroup
+    :selectedIndex="beaver.tabSelectedIndex"
+    @change="beaver.updateCurTabIndex"
+  >
     <TabList
       class="
         bg-gray-800 px-14
@@ -95,6 +98,8 @@ import {
 } from './tabSlot'
 
 const beaver = useBeaverStore()
+beaver.getK8sConnectedStatus()
+
 const { notificationMessage, notificationType, isNotificationVisible } = storeToRefs(beaver)
 const onClickClosed = (e: any): void => beaver.displayNotification(false)
 

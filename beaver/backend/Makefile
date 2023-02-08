@@ -29,5 +29,6 @@ run-dev:
 	K8S_DOMAIN_NAME=csc.ivan-beaver-test.cfhlab.studio \
 	K8S_NAMESPACE=beaver-ui \
 	K8S_REFERENCE_IMAGE_STREAM=image-registry.openshift-image-registry.svc:5000/beaver/ \
+	FAKE_SLEEP_TIME=5 \
     python3 -m gunicorn -w 1 --bind 0.0.0.0:4400 --access-logfile - beaver_entrypoint:app --timeout 240
 

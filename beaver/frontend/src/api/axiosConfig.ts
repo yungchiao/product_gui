@@ -21,7 +21,8 @@ const getBaseUrl = ():string =>{
 // axios instance
 const axiosInstance = axios.create({
   baseURL: getBaseUrl(),
-  timeout: 5000
+  // Beaver 跟真實 k8s cluster 連線時，回應速度肯定多於 5 秒，所以我先改成 24 秒 timeout
+  timeout: 240000 
 })
 
 

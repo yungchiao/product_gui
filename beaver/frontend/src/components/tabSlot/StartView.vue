@@ -1,15 +1,23 @@
 <template>
 <ConfigSet
-  :isOpen="isOpenConfigSet"
-  @confirm="getConfig"
-  @close="isOpenConfigSet = false"
+  :isOpen="beaver.isOpenConfigSet"
+  @confirm="beaver.getEditorViewData"
+  @close="beaver.isOpenConfigSet = false"
 />
 
 <div class="px-28 py-28 flex h-[90vh] overflow-auto">
   <div class="flex">
     <div>
       <div class="mb-20 flex items-start">
-        <button @click="isOpenConfigSet = true" class="mr-16 box-border border border-gray-700 rounded-md	text-base font-medium text-white bg-yellow-700 px-5 py-3">Create Configuration Set</button>
+        <button
+          @click="beaver.getConfiguration"
+          class="
+            mr-16 box-border border border-gray-700
+            rounded-md	text-base font-medium text-white
+            bg-yellow-700 px-5 py-3"
+          >
+          Create Configuration Set
+        </button>
         <div class="w-1/2">
           <p class="mb-2 text-lg font-medium text-gray-900">What is configuration set</p>
           <p class="text-sm text-gray-500">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam id elit et felis vehicula fermentum. In suscipit arcu ac nunc faucibus finibus. Praesent pulvinar lorem augue. Integer sit amet eros congue orci porta suscipit a eget dui. Mauris fringilla, massa auctor congue posuere, augue sapien suscipit est, ac facilisis elit mauris vel odio. Nulla auctor quam at molestie consectetur. Suspendisse consequat dolor ipsum, et lacinia neque gravida ut. Duis convallis tellus id erat aliquet tincidunt. Vivamus et est metus.</p>
@@ -65,12 +73,6 @@ import ConfigSet from '../ConfigSet.vue'
 import { SingleFileUpload } from '../../../../../common/frontend/src/components'
 
 const beaver = useBeaverStore()
-
-const isOpenConfigSet = ref<boolean>(false)
-const getConfig = (val: object) => {
-  console.log("val", val)
-  isOpenConfigSet.value = false
-}
 
 const isUploading = ref<boolean>(false)
 const onFileInput = async (newFile: any, oldFile: any) => {

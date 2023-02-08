@@ -10,7 +10,7 @@ type TabItem = {
 }
 
 type EditorLangs = {
-  name: "yaml" | "xml",
+  name: "yaml" | "json" | "xml" | "conf" | "properties",
   id: string,
   unavailable: boolean
 }
@@ -21,31 +21,46 @@ type EditorThemes = {
   unavailable: boolean
 }
 
-type EditorData = {
+type OriginalData = {
+  name: string,
+  full_path: string,
+  content?: string,
+  children?: Array<OriginalData>
+}
+
+type EditorMenuTreeData = {
   title: string,
   key: string,
-  selectable?: boolean,
   content?: string,
-  children?: Array<EditorData>
+  children?: Array<EditorMenuTreeData>
 }
 
 type OverviewData = {
-  tag?: string,
-  title?: string,
-  contents?: Array<string>,
+  name: string,
+  full_path: string,
+  content?: Array<string>,
   children?: Array<OverviewData>
 }
 
+type Configuration = {
+  domain: string,
+  namespace: string,
+  referenceImageStream: string
+}
+
 type Beaver = {
+  tabSelectedIndex: number,
   isNotificationVisible: boolean,
   notificationMessage: string,
   notificationType: "normal" | "alert",
   isK8sConnected: boolean,
-  overviewData: {
-    "main": OverviewData
-  },
-  editorData: Array<EditorData>,
-  editorMenuTreeData: Array<EditorData>,
+  isOpenConfigSet: boolean,
+  configuration: Configuration,
+  overviewData: Array<OverviewData>,
+  menuTreeSearchVal: string,
+  expandedKeys: Array<string | number | null | undefined>,
+  originalData: Array<OriginalData>,
+  editorMenuTreeData: Array<EditorMenuTreeData>,
   customAutoCompleteList: Array<string>,
   curEditFileKey: string,
   editorLangs: Array<EditorLangs>,
@@ -62,14 +77,21 @@ type Beaver = {
 
 export const useBeaverStore = defineStore('beaver', {
   state: (): Beaver => ({
+    tabSelectedIndex: 0,
     isNotificationVisible: false,
     notificationMessage: "",
     notificationType: "normal",
     isK8sConnected: false,
-    overviewData: {
-      "main": {}
+    isOpenConfigSet: false,
+    configuration: {
+      domain: "",
+      namespace: "",
+      referenceImageStream: ""
     },
-    editorData: [],
+    overviewData: [],
+    menuTreeSearchVal: "",
+    expandedKeys: [],
+    originalData: [],
     editorMenuTreeData: [],
     customAutoCompleteList: [],
     curEditFileKey: "",
@@ -96,7 +118,9 @@ export const useBeaverStore = defineStore('beaver', {
     ],
     editorLangs: [
       { name: "yaml", id: "", unavailable: false },
-      { name: "xml", id: "", unavailable: false }
+      { name: "xml", id: "", unavailable: false },
+      { name: "conf", id: "", unavailable: false },
+      { name: "properties", id: "", unavailable: false }
     ],
     editorThemes: [
       { name: "github", id: "", unavailable: false },
@@ -105,14 +129,36 @@ export const useBeaverStore = defineStore('beaver', {
     ]
   }),
   actions: {
-    getConfiguration() {},
-    getCustomAutoCompleteList() {},
-    getOverviewData() {},
-    getEditorViewData() {
-      const copyEditorViewData = JSON.parse(JSON.stringify(this.editorData))
-      this.editorMenuTreeData = this.handleEditorViewData(copyEditorViewData)
+    handleOverviewData(data: Array<OriginalData>) {
+      data.forEach((item: any) => {
+        if (item.name === "apps") this.overviewData[0] = item
+        if (item.name === "cluster-config.yaml") this.overviewData[1] = item
+        if (item.name === "services") this.overviewData[2] = item
+      })
     },
-    handleEditorViewData(data: any) {
+    updateExpandedKeys(val: Array<string | number | null | undefined>) {
+      this.expandedKeys = val
+    },
+    updateCurTabIndex(val: number) {
+      this.tabSelectedIndex = val
+    },
+    updateMenuTreeSearchVal(val: string) {
+      this.menuTreeSearchVal = val
+    },
+    jumpToTargetPos(val: { name: string, id: string }) {
+      const editorTabIdx = this.tabList.findIndex((item: any) => item.id === "editor")
+      this.tabSelectedIndex = editorTabIdx
+
+      const isFolder = val.name.split(".").length === 1
+      this.menuTreeSearchVal = val.id
+
+      if (!isFolder) {
+        this.setEditFile([val.id])
+      } else {
+        this.setEditFile([])
+      }
+    },
+    handleEditorViewData(data: Array<OriginalData>) {
       return data.map((item: any) => {
         if (!item.content) {
           item.selectable = false
@@ -121,7 +167,12 @@ export const useBeaverStore = defineStore('beaver', {
         if (item.content) {
           delete item.content
         }
-    
+
+        item.title = item.name
+        item.key = item.full_path
+        delete item.name
+        delete item.full_path
+
         if (item.children && item.children.length !== 0) {
           this.handleEditorViewData(item.children)
         }
@@ -129,39 +180,54 @@ export const useBeaverStore = defineStore('beaver', {
         return item
       })
     },
-    setEditFile(val: string) {
-      this.curEditFileKey = val[0]
+    setEditFile(val: Array<string>) {
+      if (val.length > 0) {
+        this.curEditFileKey = val[0]
+        this.menuTreeSearchVal = this.curEditFileKey
 
-      const getCurFileSuffix = (val: string) => val.split('.')
-      const searchMappingFile = (data: any) => {
-        data.forEach((item: any) => {
-          if (item && item.key !== val[0] && item.children) {
-            searchMappingFile(item.children)
-          }
-
-          if (item && item.key === val[0]) {
-            this.editorStates.file = item.content
-            this.editorStates.lang = getCurFileSuffix(val[0])[1]
-          }
-        })
+        const getCurFileSuffix = (val: Array<string>) => {
+          const handleVal = val[0].split("/")
+          const targetFileName = handleVal[handleVal.length - 1]
+          const targetFileNameAry = targetFileName.split(".")
+          const fileNamefileSuffix = targetFileNameAry[targetFileNameAry.length - 1]
+  
+          return fileNamefileSuffix
+        }
+  
+        const searchMappingFile = (data: any) => {
+          data.forEach((item: any) => {
+            if (item && item.full_path !== val[0] && item.children) {
+              searchMappingFile(item.children)
+            }
+  
+            if (item && item.full_path === val[0]) {
+              this.editorStates.file = item.content
+              this.editorStates.lang = getCurFileSuffix(val)
+            }
+          })
+        }
+  
+        searchMappingFile(this.originalData)
+      } else {
+        this.editorStates.file = ""
+        this.editorStates.lang = ""
+        this.curEditFileKey = ""
       }
-
-      searchMappingFile(this.editorData)
     },
     fileChange() {
-      this.updateCurEditFile(this.editorData)
+      this.updateCurEditFile(this.originalData)
     },
     updateCurEditFile(data: any) {
       data.forEach((item: any) => {
         if (
-          this.curEditFileKey !== item.key &&
+          this.curEditFileKey !== item.full_path &&
           item.children &&
           item.children.length > 0
         ) {
           this.updateCurEditFile(item.children)
         }
 
-        if (this.curEditFileKey === item.key) {
+        if (this.curEditFileKey === item.full_path) {
           item.content = this.editorStates.file
         }
       })
@@ -180,76 +246,118 @@ export const useBeaverStore = defineStore('beaver', {
     setEditLangIndex(val: number) {
       this.editorLangIndex = val
     },
-    setUploadOverview(kv: any) {},
+    getCurDate() {
+      const date = new Date()
+      const time = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`
+
+      return time
+    },
+    async getCustomAutoCompleteList() {
+      try {
+        const res = await axios.get("v1/beaver/keywords")
+
+        if (res.data.result !== "failed") {
+          this.customAutoCompleteList = res.data.keywords
+        } else throw new Error(res.data.reason)
+      } catch(e) {
+        console.log("error", e)
+      }
+    },
+    async getConfiguration() {
+      this.isOpenConfigSet = true
+
+      try {
+        const res = await axios.post("v1/beaver/init_cluster_config")
+
+        if (res.data.result !== "failed") {
+          this.configuration = res.data
+        } else throw new Error(res.data.reason)
+      } catch(e) {
+        console.log("error", e)
+      }
+    },
+    async getK8sConnectedStatus() {
+      try {
+        const res = await axios.get("v1/beaver/k8s_status")
+
+        if (res.data.result !== "failed") {
+          this.isK8sConnected = res.data.connected
+        } else throw new Error(res.data.reason)
+      } catch(e) {
+        console.log("error", e)
+      }
+    },
+    async getEditorViewData(
+      config: {
+        is_hadoop_enabled: boolean,
+        is_prometheus_enabled: boolean,
+        is_grafana_enabled: boolean
+      }
+    ) {
+      const res = await axios.post("v1/beaver/init_service_configs", config)
+
+      try {
+        if (res.data.result !== "failed") {
+          this.originalData = res.data.children
+          this.getRenderViewData(this.originalData)
+          this.isOpenConfigSet = false
+        }
+      } catch(e) {
+        console.log("error", e)
+      }
+    },
     async getDownloadFile() {
-      // try {
-      //   const res = await axios.get(``, { responseType: "blob" })
-
-      //   if (res.data.result !== "failed") {
-      //     let url = window.URL.createObjectURL(new Blob([res.data]))
-      //     let link = document.createElement("a")
-      //     link.style.display = "none"
-      //     link.href = url
-      //     link.setAttribute("download", `beaver_file.yaml`)
-
-      //     document.body.appendChild(link)
-      //     link.click()
-      //   } else throw new Error(res.data.reason)
-      // } catch(e) {
-      //   console.log("error", e)
-      // }
-
       const zip = new JSZip()
-      const beaverResultFolder = zip.folder("BeaverResultFolder")
+      const beaverResultFolder = zip.folder(`BeaverConfigs_${this.getCurDate()}`)
 
       const createResultStructure = (data: Array<any>, rootFolder: any) => {
         let folderStructure
 
         data.forEach((item: any) => {
-          const isFolder = item.key.split('.').length === 1
+          const isFolder = item.name.split('.').length === 1
 
           if (isFolder) {
-            folderStructure = rootFolder?.folder(item.title)
+            folderStructure = rootFolder?.folder(item.name)
 
             if (!item.content) {
               createResultStructure(item.children, folderStructure)
             } else {
               item.children.forEach((file: any) => {
-                rootFolder?.file(file.title, file.content)
+                rootFolder?.file(file.name, file.content)
               })
             }
           } else {
-            folderStructure = rootFolder?.file(item.title, item.content)
+            folderStructure = rootFolder?.file(item.name, item.content)
           }
         })
       }
 
-      createResultStructure(this.editorData, beaverResultFolder)
+      createResultStructure(this.originalData, beaverResultFolder)
 
       zip.generateAsync({ type: "blob" }).then((content) => {
-        const date = new Date()
-        const time = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`
-
         let link = document.createElement("a")
         link.style.display = "none"
         link.href = window.URL.createObjectURL(content)
-        link.setAttribute("download", `BeaverConfigs_${time}.zip`)
+        link.setAttribute("download", `BeaverConfigs_${this.getCurDate()}.zip`)
         document.body.appendChild(link)
         link.click()
       })
     },
     async uploadUserFile(files: any): Promise<boolean> {
       try {
+        const fd = new FormData()
+        fd.append("file", files.file)
         console.log(`try to upload ${files}`)
-        const res = await axios.post("", files, {
+        const res = await axios.post("v1/beaver/upload", fd, {
           timeout: 120 * 1000,
           headers: { "Content-Type": "multipart/form-data" }
         })
 
-        if (res.data.result === "ok") {
+        if (res.status === 200) {
           console.log("OK, upload completed")
-          const params = JSON.parse(res.data.params).beaver
-          this.setUploadOverview(params)
+          this.originalData = res.data.children[0].children
+          this.getRenderViewData(this.originalData)
+
           return true
         } else {
           console.log("upload failed...", res.data.reason)
@@ -260,6 +368,15 @@ export const useBeaverStore = defineStore('beaver', {
         // rethrows, let the UI handle.
         throw e
       }
+    },
+    deepCloneData(data: any) {
+      return JSON.parse(JSON.stringify(data))
+    },
+    getRenderViewData(data: Array<OriginalData>) {
+      const editorData = this.deepCloneData(data)
+      const overviewData = this.deepCloneData(data)
+      this.editorMenuTreeData = this.handleEditorViewData(editorData)
+      this.handleOverviewData(overviewData)
     },
     displayNotification(
       show: boolean,
