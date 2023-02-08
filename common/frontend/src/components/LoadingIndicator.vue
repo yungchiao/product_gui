@@ -3,10 +3,11 @@
 <div
   class="
     w-screen h-screen fixed top-0 left-0
-    opacity-0 invisible duration-300"
-  :class="{ 'opacity-100 visible': isVisible }"
+    opacity-0 duration-300 z-50"
+  :class="[isVisible ? 'opacity-100 visible' : 'invisible']"
 >
-  <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+  <div class="w-full h-full bg-black opacity-30 absolute z-10"></div>
+  <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20">
     <svg
       version="1.1"
       xmlns="http://www.w3.org/2000/svg"
