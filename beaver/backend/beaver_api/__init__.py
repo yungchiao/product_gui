@@ -75,7 +75,7 @@ def init_service_configs_by_json():
         conf["HADOOP"]["enable"] = is_hadoop_enabled
         conf["PROMETHEUS"]["enable"] = is_prometheus_enabled
         conf["GRAFANA"]["enable"] = is_grafana_enabled
-        yaml_doc = yaml.dump(conf)
+        yaml_doc = yaml.dump(conf, default_flow_style=False)
         return create_service_configs(yaml_text=yaml_doc)
     
 
