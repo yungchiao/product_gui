@@ -35,15 +35,15 @@
               <div class="mb-4">
                 <div class="py-2 px-3 border border-gray-300 shadow-sm rounded-md text-left">
                   <p class="text-xs">domain name</p>
-                  <p class="text-base text-gray-500">{{ beaver.configuration.domain }}</p>
+                  <p class="text-base text-gray-500">{{ beaver.configurationRes.domain }}</p>
                 </div>
                 <div class="py-2 px-3 border border-gray-300 shadow-sm rounded-md text-left my-4">
                   <p class="text-xs">namespace</p>
-                  <p class="text-base text-gray-500">{{ beaver.configuration.namespace }}</p>
+                  <p class="text-base text-gray-500">{{ beaver.configurationRes.namespace }}</p>
                 </div>
                 <div class="py-2 px-3 border border-gray-300 shadow-sm rounded-md text-left">
                   <p class="text-xs">reference image stream</p>
-                  <p class="text-base text-gray-500">{{ beaver.configuration.referenceImageStream }}</p>
+                  <p class="text-base text-gray-500">{{ beaver.configurationRes.referenceImageStream }}</p>
                 </div>
               </div>
               <div>
@@ -52,9 +52,9 @@
                     class="text-sm"
                     name="Hadoop"
                     checkedColor="bg-yellow-700"
-                    :defVal="isHadoopChecked"
+                    :defVal="beaver.configuration.is_hadoop_enabled"
                     :isDisabled="!beaver.isK8sConnected"
-                    @changed="updateHadoop"
+                    @changed="beaver.updateConfigurationHadoop"
                   />
                   <p class="text-sm text-gray-500 ml-7 text-left">分散式的大數據資料分析系統</p>
                 </div>
@@ -63,9 +63,9 @@
                     class="text-sm"
                     name="Prometheus"
                     checkedColor="bg-yellow-700"
-                    :defVal="isPrometheusChecked"
+                    :defVal="beaver.configuration.is_prometheus_enabled"
                     :isDisabled="!beaver.isK8sConnected"
-                    @changed="updatePrometheus"
+                    @changed="beaver.updateConfigurationPrometheus"
                   />
                   <p class="text-sm text-gray-500 ml-7 text-left">資料叢集的監控服務</p>
                 </div>
@@ -74,9 +74,9 @@
                     class="text-sm"
                     name="Grafana"
                     checkedColor="bg-yellow-700"
-                    :defVal="isGrafanaChecked"
+                    :defVal="beaver.configuration.is_grafana_enabled"
                     :isDisabled="!beaver.isK8sConnected"
-                    @changed="updateGrafana"
+                    @changed="beaver.updateConfigurationGrafana"
                   />
                   <p class="text-sm text-gray-500 ml-7 text-left">資料叢集的觀測與視覺顯示服務</p>
                 </div>
@@ -84,7 +84,13 @@
             </DialogDescription>
             <div class="w-full flex justify-between">
               <button @click="cancel" class="w-[19.5rem] text-sm border border-gray-300 rounded py-2 mr-1.5">取消</button>
-              <button @click="confirm" class="w-[19.5rem] text-sm bg-yellow-700 rounded py-2 text-white ml-1.5">確認</button>
+              <button
+                @click="confirm"
+                class="w-[19.5rem] text-sm rounded py-2 text-white ml-1.5 duration-300"
+                :class="[beaver.configurationIsPass ? 'bg-yellow-700' : 'bg-gray-500 pointer-events-none']"
+              >
+                確認
+              </button>
             </div>
           </DialogPanel>
         </TransitionChild>
@@ -119,23 +125,7 @@ const props = defineProps({
 
 const { isOpen } = toRefs(props)
 const emits = defineEmits(["close", "confirm"])
-
-const isHadoopChecked = ref<boolean>(false)
-const isPrometheusChecked = ref<boolean>(false)
-const isGrafanaChecked = ref<boolean>(false)
-
-const updateHadoop = (val: boolean) => isHadoopChecked.value = val
-const updatePrometheus = (val: boolean) => isPrometheusChecked.value = val
-const updateGrafana = (val: boolean) => isGrafanaChecked.value = val
-
 const cancel = () => emits("close")
-const confirm = () => emits(
-  "confirm",
-  {
-    is_hadoop_enabled: isHadoopChecked.value,
-    is_prometheus_enabled: isPrometheusChecked.value,
-    is_grafana_enabled: isGrafanaChecked.value
-  }
-)
+const confirm = () => emits("confirm")
 
 </script>
