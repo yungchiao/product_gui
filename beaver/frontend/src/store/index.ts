@@ -6,7 +6,8 @@ let _notificationCloseTimeoutId: number = NaN
 
 type TabItem = {
   id: "start" | "overview" | "editor",
-  name: "Start" | "Overview" | "Editor"
+  name: "Start" | "Overview" | "Editor",
+  isEnabled: boolean
 }
 
 type EditorLangs = {
@@ -107,15 +108,18 @@ export const useBeaverStore = defineStore('beaver', {
     tabList: [
       {
         id: "start",
-        name: "Start"
+        name: "Start",
+        isEnabled: true
       },
       {
         id: "overview",
-        name: "Overview"
+        name: "Overview",
+        isEnabled: false
       },
       {
         id: "editor",
-        name: "Editor"
+        name: "Editor",
+        isEnabled: false
       }
     ],
     editorLangs: [
@@ -318,6 +322,12 @@ export const useBeaverStore = defineStore('beaver', {
 
           this.isLoadingIndicator = false
           this.isOpenConfigSet = false
+
+          this.tabList.forEach(item => {
+            if (item.id !== "start") {
+              item.isEnabled = true
+            }
+          })
         }
       } catch(e) {
         console.log("error", e)
@@ -374,6 +384,12 @@ export const useBeaverStore = defineStore('beaver', {
           console.log("OK, upload completed")
           this.originalData = res.data.children[0].children
           this.getRenderViewData(this.originalData)
+
+          this.tabList.forEach(item => {
+            if (item.id !== "start") {
+              item.isEnabled = true
+            }
+          })
 
           return true
         } else {

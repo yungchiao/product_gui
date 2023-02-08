@@ -35,10 +35,13 @@
           >
             <button
               class="
-                outline-none leading-4 text-white mr-4
+                outline-none leading-4 mr-4
                 last-of-type:mr-0 text-sm font-medium
                 py-2 px-3 rounded-md flex"
-              :class="[selected ? 'bg-gray-900' : '']"
+              :class="[
+                [selected ? 'bg-gray-900' : ''],
+                [tab.isEnabled ? 'text-white' : 'text-gray-500 pointer-events-none']
+              ]"
             >
               <p class="leading-snug">{{ tab.name }}</p>
             </button>
