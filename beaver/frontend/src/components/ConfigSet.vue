@@ -35,15 +35,15 @@
               <div class="mb-4">
                 <div class="py-2 px-3 border border-gray-300 shadow-sm rounded-md text-left">
                   <p class="text-xs">domain name</p>
-                  <p class="text-base text-gray-500">{{ "csc.ivan-beaver-test.cfhlab.studio" }}</p>
+                  <p class="text-base text-gray-500">{{ beaver.configuration.domain }}</p>
                 </div>
                 <div class="py-2 px-3 border border-gray-300 shadow-sm rounded-md text-left my-4">
                   <p class="text-xs">namespace</p>
-                  <p class="text-base text-gray-500">{{ "beaver-ui" }}</p>
+                  <p class="text-base text-gray-500">{{ beaver.configuration.namespace }}</p>
                 </div>
                 <div class="py-2 px-3 border border-gray-300 shadow-sm rounded-md text-left">
                   <p class="text-xs">reference image stream</p>
-                  <p class="text-base text-gray-500">{{ "image-registry.openshift-image-registry.svc:5000/beaver/" }}</p>
+                  <p class="text-base text-gray-500">{{ beaver.configuration.referenceImageStream }}</p>
                 </div>
               </div>
               <div>
@@ -132,9 +132,9 @@ const cancel = () => emits("close")
 const confirm = () => emits(
   "confirm",
   {
-    hadoop: isHadoopChecked.value,
-    prometheus: isPrometheusChecked.value,
-    grafana: isGrafanaChecked.value
+    is_hadoop_enabled: isHadoopChecked.value,
+    is_prometheus_enabled: isPrometheusChecked.value,
+    is_grafana_enabled: isGrafanaChecked.value
   }
 )
 

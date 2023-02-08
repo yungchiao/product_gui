@@ -1,22 +1,22 @@
 <template>
 <div class="flex ml-7 mr-3 my-7">
   <div class="w-1/5">
-    <p class="font-bold text-md mb-4">curEditFile: {{ beaver.curEditFileKey }}</p>
-    <a-input-search class="mb-5" v-model:value="searchValue" placeholder="Files Filter" />
+    <a-input-search class="mb-5" v-model:value="beaver.menuTreeSearchVal" placeholder="Files Filter" />
     <div class="w-full h-[76vh] overflow-auto pr-6">
       <a-directory-tree
         show-icon
-        :expanded-keys="expandedKeys"
+        :expanded-keys="beaver.expandedKeys"
         :auto-expand-parent="autoExpandParent"
         :tree-data="data"
+        :selectedKeys="[beaver.curEditFileKey]"
         @expand="onExpand"
         @select="beaver.setEditFile"
       >
         <template #title="{ title }">
-          <span v-if="title.indexOf(searchValue) > -1">
-            {{ title.substr(0, title.indexOf(searchValue)) }}
+          <span v-if="title?.indexOf(searchValue) > -1">
+            {{ title.substr(0, title?.indexOf(searchValue)) }}
             <span class="text-pink-600 font-bold">{{ searchValue }}</span>
-            {{ title.substr(title.indexOf(searchValue) + searchValue.length) }}
+            {{ title.substr(title?.indexOf(searchValue) + searchValue.length) }}
           </span>
           <span v-else>{{ title }}</span>
         </template>
@@ -43,19 +43,11 @@
 
   <div class="w-4/5 flex">
     <div class="w-full mr-4">
-      <div class="flex border-b-1 pb-2 mb-4">
-        <div class="flex mr-6">
-          <p class="mr-2">lang:</p>
-          <select class="border border-black outline-none" v-model="beaver.editorStates.lang">
-            <option v-for="lang in beaver.editorLangs" :value="lang.name">{{ lang.name }}</option>
-          </select>
-        </div>
-        <div class="flex">
-          <p class="mr-2">theme:</p>
-          <select class="border border-black outline-none" v-model="beaver.editorStates.theme">
-            <option v-for="theme in beaver.editorThemes" :value="theme.name">{{ theme.name }}</option>
-          </select>
-        </div>
+      <div class="flex mb-4">
+        <p class="mr-2 font-bold">Theme:</p>
+        <select class="border px-1 border-black outline-none" v-model="beaver.editorStates.theme">
+          <option v-for="theme in beaver.editorThemes" :value="theme.name">{{ theme.name }}</option>
+        </select>
       </div>
 
       <div class="flex items-center justify-between mb-4 pr-5">
@@ -103,7 +95,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, watch, reactive } from 'vue'
+import { ref, watch, reactive, computed } from 'vue'
 import { PlayIcon, ExclamationCircleIcon } from '@heroicons/vue/20/solid'
 import { useBeaverStore } from '../../store'
 
@@ -115,6 +107,7 @@ import extSearchbox from 'ace-builds/src-noconflict/ext-searchbox';
 import '../aceConfig'
 
 const beaver = useBeaverStore()
+beaver.getCustomAutoCompleteList()
 
 const initCustomEditor = (editor: any) => {
   const customCompleter = {
@@ -129,7 +122,7 @@ const initCustomEditor = (editor: any) => {
           return {
             caption: word,
             value: word,
-            meta: "custom"
+            meta: "customWord"
           }
         })
       )
@@ -142,7 +135,7 @@ const initCustomEditor = (editor: any) => {
 const editorTextSearch = () => extSearchbox.Search()
 
 // 原始資料
-const data = ref<TreeProps['treeData']>(beaver.editorData)
+const data = ref<TreeProps['treeData']>(beaver.editorMenuTreeData)
 // 攤平後的原始資料
 const flatDataList: TreeProps['treeData'] = reactive([])
 
@@ -181,14 +174,9 @@ const getParentKey = (
   return parentKey;
 };
 
-const expandedKeys = ref<(string | number | any)[]>([]);
-const searchValue = ref<string>('');
+const searchValue = computed(() => beaver.menuTreeSearchVal)
 const autoExpandParent = ref<boolean>(true);
-
-const onExpand = (keys: string[]) => {
-  expandedKeys.value = keys;
-  autoExpandParent.value = false;
-};
+const onExpand = (keys: string[]) => beaver.updateExpandedKeys(keys)
 
 watch(searchValue, value => {
   const expanded = flatDataList
@@ -199,11 +187,13 @@ watch(searchValue, value => {
       return null;
     })
     .filter((item, i, self) => item && self.indexOf(item) === i);
-
-  expandedKeys.value = expanded;
-  searchValue.value = value;
-  autoExpandParent.value = true;
-});
+  
+  if (value.length !== 0) {
+    beaver.updateExpandedKeys(expanded)
+    beaver.updateMenuTreeSearchVal(value);
+    autoExpandParent.value = true;
+  }
+}, { immediate: true, deep: true });
 
 </script>
 
