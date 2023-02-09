@@ -1,6 +1,6 @@
 <template>
 <div class="py-7 h-[86vh] w-[90vw] mx-auto overflow-auto">
-  <div id="overview" ref="overview" class="flex justify-between w-[1720px] mx-auto relative">
+  <div id="overview" ref="overview" class="flex justify-between w-[1120px] mx-auto relative">
     <template v-for="item in beaver.overviewData">
       <template v-if="item.children && item.name === 'apps'">
         <div class="flex flex-col">
@@ -9,7 +9,7 @@
             class="mb-16 border border-gray-700 py-9 px-7"
             v-for="childStep1 in item.children"
           >
-            <div class="w-[18rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 mb-8">
+            <div class="w-[15rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 mb-8">
               <div class="text-sm font-medium text-white bg-green-500 py-5 px-3 min-w-[4rem] text-center self-start">{{ getBlockPrefix(childStep1.name) }}</div>
               <div class="inline-bolck px-4">
                 <p class="text-sm font-medium text-gray-900">{{ childStep1.name }}</p>
@@ -21,7 +21,7 @@
               <div
                 v-for="(childStep2, idx) in childStep1.children"
                 @click="beaver.jumpToTargetPos({ name: childStep2.name, id: childStep2.full_path })"
-                class="w-[18rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 ml-16"
+                class="w-[15rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 ml-16"
                 :class="{ 'mb-5': idx === 0 }"
               >
                 <div
@@ -38,7 +38,7 @@
         </div>
       </template>
 
-      <div @click="beaver.jumpToTargetPos({ name: item.name, id: item.full_path })" v-if="item.name === 'cluster-config.yaml'" ref="mainBlock" class="w-[18rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 self-center">
+      <div @click="beaver.jumpToTargetPos({ name: item.name, id: item.full_path })" v-if="item.name === 'cluster-config.yaml'" ref="mainBlock" class="w-[15rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 self-center">
         <div class="self-start text-sm font-medium text-white bg-pink-600 py-5 px-3 max-w-[4rem]">MAIN</div>
         <div class="inline-bolck px-4">
           <p class="text-sm font-medium text-gray-900">Main Cluster Config</p>
@@ -53,7 +53,7 @@
             class="mb-16 border border-gray-700 py-9 px-7"
             v-for="childStep1 in item.children"
           >
-            <div class="w-[18rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 mb-8">
+            <div class="w-[15rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 mb-8">
               <div class="self-start text-sm font-medium text-white bg-green-500 py-5 px-3 min-w-[4rem] text-center">{{ getBlockPrefix(childStep1.name) }}</div>
               <div class="inline-bolck px-4">
                 <p class="text-sm font-medium text-gray-900">{{ childStep1.name }}</p>
@@ -65,7 +65,7 @@
               <div
                 v-for="(childStep2, idx) in childStep1.children"
                 @click="beaver.jumpToTargetPos({ name: childStep2.name, id: childStep2.full_path })"
-                class="w-[18rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 ml-16"
+                class="w-[15rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 ml-16"
                 :class="{ 'mb-5': idx === 0 }"
               >
                 <div
@@ -110,7 +110,7 @@ const getBlockPrefix = (val: string) => val.slice(0, 2).toUpperCase()
 const initSvg = () => {
   const getOverviewRect = overview.value.getBoundingClientRect()
   target = d3.select("#overview")
-  svgWidth.value = 1720
+  svgWidth.value = 1120
   svgHeight.value = getOverviewRect.height
 }
 
@@ -250,15 +250,15 @@ const drawLeftBlockLine = (getLeftBlocksPos: any, getMainBlockPos: any) => {
 
       return {
         "point1": {
-          x: (getMainBlockPos.x + getMainBlockPos.width) - (item.width / 1.43 + item.x),
+          x: (getMainBlockPos.x + getMainBlockPos.width) - (item.width / 1.52 + item.x),
           y: getResizPosOfY(getMainBlockPos) - (getMainBlockPos.height * 1.5) + extraSpaceOfY
         },
         "point2": {
-          x: (getMainBlockPos.x + getMainBlockPos.width) - (item.width + item.x) + extraSpaceOfX,
+          x: (getMainBlockPos.x + getMainBlockPos.width) - (item.width + item.x / 1.6) + extraSpaceOfX,
           y: getResizPosOfY(getMainBlockPos) - (getMainBlockPos.height * 1.5) + extraSpaceOfY
         },
         "point3": {
-          x: (getMainBlockPos.x + getMainBlockPos.width) - (item.width + item.x) + extraSpaceOfX,
+          x: (getMainBlockPos.x + getMainBlockPos.width) - (item.width + item.x / 1.6) + extraSpaceOfX,
           y: getResizPosOfY(item) + item.height / 4.5
         },
         "point4": {
@@ -282,30 +282,30 @@ const drawRightBlockLine = (getRighttBlocksPos: any, getMainBlockPos: any) => {
     if (idx === 0) {
       return {
         "point1": {
-          x: getMainBlockPos.x + getMainBlockPos.width + (overviewRect.width - (getMainBlockPos.x + getMainBlockPos.width) - item.width * 1.87),
+          x: getMainBlockPos.x + getMainBlockPos.width + (overviewRect.width - (getMainBlockPos.x + getMainBlockPos.width) - item.width * 1.3),
           y: getResizPosOfY(getMainBlockPos) - getMainBlockPos.height * 1.5
         },
         "point2": {
-          x: getMainBlockPos.x + getMainBlockPos.width + (overviewRect.width - (getMainBlockPos.x + getMainBlockPos.width) - item.width * 1.87),
+          x: getMainBlockPos.x + getMainBlockPos.width + (overviewRect.width - (getMainBlockPos.x + getMainBlockPos.width) - item.width * 1.3),
           y: fixedOverviewDistanceOfY + item.height / 2 - fixedOverviewDistanceOfY
         },
         "point3": {
-          x: item.x + item.width + (overviewRect.width - (getMainBlockPos.x + getMainBlockPos.width) - item.width * 2.745),
+          x: item.x + item.width + (overviewRect.width - (getMainBlockPos.x + getMainBlockPos.width) - item.width * 2.215),
           y: fixedOverviewDistanceOfY + item.height / 2 - fixedOverviewDistanceOfY
         }
       }
     } else if (idx === getRighttBlocksPos.length - 1) {
       return {
         "point1": {
-          x: getMainBlockPos.x + getMainBlockPos.width + (overviewRect.width - (getMainBlockPos.x + getMainBlockPos.width) - item.width * 1.87),
+          x: getMainBlockPos.x + getMainBlockPos.width + (overviewRect.width - (getMainBlockPos.x + getMainBlockPos.width) - item.width * 1.3),
           y: getResizPosOfY(getMainBlockPos) - getMainBlockPos.height / 2
         },
         "point2": {
-          x: getMainBlockPos.x + getMainBlockPos.width + (overviewRect.width - (getMainBlockPos.x + getMainBlockPos.width) - item.width * 1.87),
+          x: getMainBlockPos.x + getMainBlockPos.width + (overviewRect.width - (getMainBlockPos.x + getMainBlockPos.width) - item.width * 1.3),
           y: getResizPosOfY(item) + item.height / 2 - fixedOverviewDistanceOfY
         },
         "point3": {
-          x: item.x + item.width + (overviewRect.width - (getMainBlockPos.x + getMainBlockPos.width) - item.width * 2.745),
+          x: item.x + item.width + (overviewRect.width - (getMainBlockPos.x + getMainBlockPos.width) - item.width * 2.215),
           y: getResizPosOfY(item) + item.height / 2 - fixedOverviewDistanceOfY
         }
       }
@@ -315,19 +315,19 @@ const drawRightBlockLine = (getRighttBlocksPos: any, getMainBlockPos: any) => {
 
       return {
         "point1": {
-          x: getMainBlockPos.x + getMainBlockPos.width + (overviewRect.width - (getMainBlockPos.x + getMainBlockPos.width) - item.width * 1.745),
+          x: getMainBlockPos.x + getMainBlockPos.width + (overviewRect.width - (getMainBlockPos.x + getMainBlockPos.width) - item.width * 1.219),
           y: getResizPosOfY(getMainBlockPos) - (getMainBlockPos.height * 1.5) + extraSpaceOfY
         },
         "point2": {
-          x: getMainBlockPos.x + getMainBlockPos.width + (overviewRect.width - (getMainBlockPos.x + getMainBlockPos.width) - item.width * 1.745) + extraSpaceOfX,
+          x: getMainBlockPos.x + getMainBlockPos.width + (overviewRect.width - (getMainBlockPos.x + getMainBlockPos.width) - item.width * 1.219) + extraSpaceOfX,
           y: getResizPosOfY(getMainBlockPos) - (getMainBlockPos.height * 1.5) + extraSpaceOfY
         },
         "point3": {
-          x: getMainBlockPos.x + getMainBlockPos.width + (overviewRect.width - (getMainBlockPos.x + getMainBlockPos.width) - item.width * 1.745) + extraSpaceOfX,
+          x: getMainBlockPos.x + getMainBlockPos.width + (overviewRect.width - (getMainBlockPos.x + getMainBlockPos.width) - item.width * 1.219) + extraSpaceOfX,
           y: getResizPosOfY(item) + item.height / 4.5
         },
         "point4": {
-          x: item.x + item.width + (overviewRect.width - (getMainBlockPos.x + getMainBlockPos.width) - item.width * 2.745),
+          x: item.x + item.width + (overviewRect.width - (getMainBlockPos.x + getMainBlockPos.width) - item.width * 2.215),
           y: getResizPosOfY(item) + item.height / 4.5
         }
       }
