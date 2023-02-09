@@ -254,11 +254,11 @@ const drawLeftBlockLine = (getLeftBlocksPos: any, getMainBlockPos: any) => {
           y: getResizPosOfY(getMainBlockPos) - (getMainBlockPos.height * 1.5) + extraSpaceOfY
         },
         "point2": {
-          x: (getMainBlockPos.x + getMainBlockPos.width) - (item.width + item.x / 1.6) + extraSpaceOfX,
+          x: (getMainBlockPos.x + getMainBlockPos.width) - (item.width / 1.25 + item.x) + extraSpaceOfX,
           y: getResizPosOfY(getMainBlockPos) - (getMainBlockPos.height * 1.5) + extraSpaceOfY
         },
         "point3": {
-          x: (getMainBlockPos.x + getMainBlockPos.width) - (item.width + item.x / 1.6) + extraSpaceOfX,
+          x: (getMainBlockPos.x + getMainBlockPos.width) - (item.width / 1.25 + item.x) + extraSpaceOfX,
           y: getResizPosOfY(item) + item.height / 4.5
         },
         "point4": {
