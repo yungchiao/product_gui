@@ -218,7 +218,7 @@ const drawLeftBlockLine = (getLeftBlocksPos: any, getMainBlockPos: any) => {
       return {
         "point1": {
           x: (getMainBlockPos.x + getMainBlockPos.width) - ((item.width / 1.75) + item.x),
-          y: getResizPosOfY(getMainBlockPos) - getMainBlockPos.height * 1.75
+          y: getResizPosOfY(getMainBlockPos) - getMainBlockPos.height * 1.5
         },
         "point2": {
           x: (getMainBlockPos.x + getMainBlockPos.width) - ((item.width / 1.75) + item.x),
@@ -233,7 +233,7 @@ const drawLeftBlockLine = (getLeftBlocksPos: any, getMainBlockPos: any) => {
       return {
         "point1": {
           x: (getMainBlockPos.x + getMainBlockPos.width) - ((item.width / 1.75) + item.x),
-          y: getResizPosOfY(getMainBlockPos) - getMainBlockPos.height / 1.3
+          y: getResizPosOfY(getMainBlockPos) - getMainBlockPos.height / 2
         },
         "point2": {
           x: (getMainBlockPos.x + getMainBlockPos.width) - ((item.width / 1.75) + item.x),
@@ -283,7 +283,7 @@ const drawRightBlockLine = (getRighttBlocksPos: any, getMainBlockPos: any) => {
       return {
         "point1": {
           x: getMainBlockPos.x + getMainBlockPos.width + (overviewRect.width - (getMainBlockPos.x + getMainBlockPos.width) - item.width * 1.3),
-          y: getResizPosOfY(getMainBlockPos) - getMainBlockPos.height * 1.75
+          y: getResizPosOfY(getMainBlockPos) - getMainBlockPos.height * 1.5
         },
         "point2": {
           x: getMainBlockPos.x + getMainBlockPos.width + (overviewRect.width - (getMainBlockPos.x + getMainBlockPos.width) - item.width * 1.3),
@@ -298,7 +298,7 @@ const drawRightBlockLine = (getRighttBlocksPos: any, getMainBlockPos: any) => {
       return {
         "point1": {
           x: getMainBlockPos.x + getMainBlockPos.width + (overviewRect.width - (getMainBlockPos.x + getMainBlockPos.width) - item.width * 1.3),
-          y: getResizPosOfY(getMainBlockPos) - getMainBlockPos.height / 1.3
+          y: getResizPosOfY(getMainBlockPos) - getMainBlockPos.height / 2
         },
         "point2": {
           x: getMainBlockPos.x + getMainBlockPos.width + (overviewRect.width - (getMainBlockPos.x + getMainBlockPos.width) - item.width * 1.3),
