@@ -1,7 +1,18 @@
 <template>
-<MainView />
+<router-view v-slot="{ Component }">
+  <transition name="fade">
+    <div>
+      <component :is="Component" />
+    </div>
+  </transition>
+</router-view>
+
 </template>
 
 <script setup lang="ts">
-import MainView from './components/MainView.vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+router.push("/main/startView")
+
 </script>

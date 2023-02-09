@@ -1,11 +1,13 @@
 import { defineStore } from 'pinia'
 import axios from '../api/axiosConfig'
 import JSZip from 'jszip'
+import { useRouter, Router } from 'vue-router'
+import { viewStacks } from '../router'
 
 let _notificationCloseTimeoutId: number = NaN
 
 type TabItem = {
-  id: "start" | "overview" | "editor",
+  id: "startView" | "overview" | "editorView",
   name: "Start" | "Overview" | "Editor",
   isEnabled: boolean
 }
@@ -56,6 +58,7 @@ type Configuration = {
 }
 
 type Beaver = {
+  router: Router,
   isLoadingIndicator: boolean,
   tabSelectedIndex: number,
   isNotificationVisible: boolean,
@@ -86,6 +89,7 @@ type Beaver = {
 
 export const useBeaverStore = defineStore('beaver', {
   state: (): Beaver => ({
+    router: useRouter(),
     isLoadingIndicator: false,
     tabSelectedIndex: 0,
     isNotificationVisible: false,
@@ -119,7 +123,7 @@ export const useBeaverStore = defineStore('beaver', {
     editorThemeIndex: 0,
     tabList: [
       {
-        id: "start",
+        id: "startView",
         name: "Start",
         isEnabled: true
       },
@@ -129,7 +133,7 @@ export const useBeaverStore = defineStore('beaver', {
         isEnabled: false
       },
       {
-        id: "editor",
+        id: "editorView",
         name: "Editor",
         isEnabled: false
       }
@@ -159,6 +163,7 @@ export const useBeaverStore = defineStore('beaver', {
     },
     updateCurTabIndex(val: number) {
       this.tabSelectedIndex = val
+      this.router.push({ path: `/main/${this.getCurRoute}` })
     },
     updateMenuTreeSearchVal(val: string) {
       this.menuTreeSearchVal = val
@@ -173,8 +178,9 @@ export const useBeaverStore = defineStore('beaver', {
       this.configuration.is_grafana_enabled = val
     },
     jumpToTargetPos(val: { name: string, id: string }) {
-      const editorTabIdx = this.tabList.findIndex((item: any) => item.id === "editor")
+      const editorTabIdx = this.tabList.findIndex((item: any) => item.id === "editorView")
       this.updateCurTabIndex(editorTabIdx)
+      this.router.push({ path: `/main/${this.getCurRoute}` })
 
       const isFolder = val.name.split(".").length === 1
       this.menuTreeSearchVal = val.id
@@ -334,15 +340,16 @@ export const useBeaverStore = defineStore('beaver', {
 
           const editorTabIdx = this.tabList.findIndex((item: any) => item.id === "overview")
           this.updateCurTabIndex(editorTabIdx)
-
-          this.isLoadingIndicator = false
-          this.isOpenConfigSet = false
+          this.router.push({ path: `/main/${this.getCurRoute}` })
 
           this.tabList.forEach(item => {
-            if (item.id !== "start") {
+            if (item.id !== "startView") {
               item.isEnabled = true
             }
           })
+
+          this.isLoadingIndicator = false
+          this.isOpenConfigSet = false
         }
       } catch(e) {
         console.log("error", e)
@@ -401,7 +408,7 @@ export const useBeaverStore = defineStore('beaver', {
           this.getRenderViewData(this.originalData)
 
           this.tabList.forEach(item => {
-            if (item.id !== "start") {
+            if (item.id !== "startView") {
               item.isEnabled = true
             }
           })
@@ -456,6 +463,18 @@ export const useBeaverStore = defineStore('beaver', {
     }
   },
   getters: {
+    getCurTabName(): string {
+      return this.tabList[this.tabSelectedIndex].id
+    },
+    getCurRoute(): string {
+      const target = viewStacks.find(item => item.displayName === this.getCurTabName)
+
+      if (target) {
+        return target.path
+      } else {
+        return ""
+      }
+    },
     configurationIsPass(): boolean {
       const ary = []
 

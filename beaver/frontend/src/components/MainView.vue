@@ -66,26 +66,16 @@
         <p class="text-white text-xs">K8S {{ beaver.isK8sConnected ? "connected" : "disconnected" }}</p>
       </div>
     </TabList>
-
-    <TabPanels>
-      <TabPanel v-for="(_, idx) in beaver.tabList">
-        <template v-if="idx === 0">
-          <StartView />
-        </template>
-        <template v-if="idx === 1">
-          <Overview />
-        </template>
-        <template v-if="idx === 2">
-          <EditorView />
-        </template>
-      </TabPanel>
-    </TabPanels>
   </TabGroup>
+
+  <router-view></router-view>
 </div>
 </template>
 
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
+import { watch, computed } from 'vue'
+import { useRoute } from 'vue-router'
 import { useBeaverStore } from '../store'
 import {
   TabGroup,
@@ -96,16 +86,20 @@ import {
 } from '@headlessui/vue'
 import { SimpleNotification, LoadingIndicator } from '../../../../common/frontend/src/components'
 
-import {
-  StartView,
-  Overview,
-  EditorView
-} from './tabSlot'
-
 const beaver = useBeaverStore()
 beaver.getK8sConnectedStatus()
 
 const { notificationMessage, notificationType, isNotificationVisible } = storeToRefs(beaver)
 const onClickClosed = (e: any): void => beaver.displayNotification(false)
+
+const route = useRoute()
+const getRoute = computed(() => route.name)
+
+watch(getRoute, (val) => {
+  if (val) {
+    const editorTabIdx = beaver.tabList.findIndex((item: any) => item.id === val)
+    beaver.updateCurTabIndex(editorTabIdx)
+  }
+})
 
 </script>

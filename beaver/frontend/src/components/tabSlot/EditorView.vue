@@ -68,13 +68,6 @@
           class="w-3/4 h-full border border-black overflow-auto"
           :lang="beaver.editorStates.lang"
           :theme="beaver.editorStates.theme"
-          :options="{
-            useWorker: true,
-            enableBasicAutocompletion: true,
-            enableSnippets: true,
-            enableLiveAutocompletion: true,
-            showPrintMargin: false
-          }"
           :commands="{
             name: 'searchCommond',
             bindKey: {win: 'Ctrl-F',  mac: 'Command-F'},
@@ -130,6 +123,14 @@ const initCustomEditor = (editor: any) => {
       )
     }
   }
+  editor.setOptions({
+    useWorker: true,
+    enableBasicAutocompletion: true,
+    enableSnippets: true,
+    enableLiveAutocompletion: true,
+    showPrintMargin: false
+  })
+
   editor.completers = [customCompleter]
 }
 
