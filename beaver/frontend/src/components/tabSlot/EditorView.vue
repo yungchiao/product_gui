@@ -202,6 +202,10 @@ watch(searchValue, value => {
 
 <style>
 /* ant-design: 自訂樣式(用tailwind覆蓋ant design) */
+p {
+  @apply mb-0;
+}
+
 .ant-tree.ant-tree-directory .ant-tree-treenode .ant-tree-node-content-wrapper.ant-tree-node-selected {
   @apply text-black bg-amber-400 rounded-md;
 }
