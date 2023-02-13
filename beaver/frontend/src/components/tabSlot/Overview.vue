@@ -21,7 +21,9 @@
               <div
                 v-for="(childStep2, idx) in childStep1.children"
                 @click="beaver.jumpToTargetPos({ name: childStep2.name, id: childStep2.full_path })"
-                class="w-[15rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 ml-16"
+                class="
+                  w-[15rem] flex justify-start items-center shadow-sm rounded
+                  overflow-hidden border border-gray-300 ml-16 cursor-pointer"
                 :class="{ 'mb-5': idx === 0 }"
               >
                 <div
@@ -38,7 +40,16 @@
         </div>
       </template>
 
-      <div @click="beaver.jumpToTargetPos({ name: item.name, id: item.full_path })" v-if="item.name === 'cluster-config.yaml'" ref="mainBlock" class="w-[15rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 self-center">
+      <div
+        @click="beaver.jumpToTargetPos({ name: item.name, id: item.full_path })"
+        v-if="item.name === 'cluster-config.yaml'"
+        ref="mainBlock"
+        class="
+          w-[15rem] flex justify-start items-center shadow-sm
+          rounded overflow-hidden border border-gray-300
+          self-center cursor-pointer
+        "
+      >
         <div class="self-start text-sm font-medium text-white bg-pink-600 py-5 px-3 max-w-[4rem]">MAIN</div>
         <div class="inline-bolck px-4">
           <p class="text-sm font-medium text-gray-900">Main Cluster Config</p>
@@ -65,7 +76,8 @@
               <div
                 v-for="(childStep2, idx) in childStep1.children"
                 @click="beaver.jumpToTargetPos({ name: childStep2.name, id: childStep2.full_path })"
-                class="w-[15rem] flex justify-start items-center shadow-sm rounded overflow-hidden border border-gray-300 ml-16"
+                class="w-[15rem] flex justify-start items-center shadow-sm rounded
+                overflow-hidden border border-gray-300 ml-16 cursor-pointer"
                 :class="{ 'mb-5': idx === 0 }"
               >
                 <div
