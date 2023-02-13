@@ -59,7 +59,7 @@
             border border-gray-700
           "
           @click="beaver.getDownloadFile"
-        >Save As...</button>
+        >Download</button>
       </div>
 
       <div class="flex w-full h-[73vh] overflow-auto pr-5">
