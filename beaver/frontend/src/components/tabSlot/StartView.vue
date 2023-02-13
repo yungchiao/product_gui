@@ -139,3 +139,10 @@ const handleFileUpload = async (fd: unknown) => {
 }
 
 </script>
+
+<style>
+/** 改變upload元件的cursor屬性 **/
+.file-uploads.file-uploads-html5 label {
+  @apply cursor-pointer !important;
+}
+</style>
