@@ -413,6 +413,10 @@ export const useBeaverStore = defineStore('beaver', {
             }
           })
 
+          const editorTabIdx = this.tabList.findIndex((item: any) => item.id === "overview")
+          this.updateCurTabIndex(editorTabIdx)
+          this.router.push({ path: `/main/${this.getCurRoute}` })
+
           return true
         } else {
           console.log("upload failed...", res.data.reason)
