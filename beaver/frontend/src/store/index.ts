@@ -323,7 +323,10 @@ export const useBeaverStore = defineStore('beaver', {
         if (res.data.result !== "failed") {
           this.isK8sConnected = res.data.connected
           this.isLoadingIndicator = false
-        } else throw new Error(res.data.reason)
+        } else {
+          this.displayNotification(true, "alert", "K8S 連線失敗，請聯繫系統管理員", true,  5000)
+          throw new Error(res.data.reason)
+        }
       } catch(e) {
         console.log("error", e)
       }
