@@ -280,10 +280,16 @@ export const useBeaverStore = defineStore('beaver', {
       this.editorLangIndex = val
     },
     getCurDate() {
-      const date = new Date()
-      const time = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`
+      const fullDate = new Date()
+      const handleDateData = (val: number): string => val <= 9 ? `0${val}` : `${val}`
 
-      return time
+      const month = handleDateData(fullDate.getMonth() + 1)
+      const date = handleDateData(fullDate.getDate())
+      const hours = handleDateData(fullDate.getHours())
+      const minutes = handleDateData(fullDate.getMinutes())
+      const seconds = handleDateData(fullDate.getSeconds())
+
+      return `${fullDate.getFullYear()}-${month}-${date}_${hours}-${minutes}-${seconds}`
     },
     async getCustomAutoCompleteList() {
       this.isLoadingIndicator = true
