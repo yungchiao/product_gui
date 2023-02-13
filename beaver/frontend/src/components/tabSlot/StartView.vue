@@ -27,7 +27,7 @@
       >
         上傳叢集設定<br />(zip 壓縮檔)
         <SingleFileUpload
-          class="w-full h-full absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+          class="w-full h-full !absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
           form-label=""
           extensions=""
           :onInputFile="onFileInput"
