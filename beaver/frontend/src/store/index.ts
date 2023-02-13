@@ -484,7 +484,7 @@ export const useBeaverStore = defineStore('beaver', {
         }
       }
 
-      const isPass = ary.every(item => item)
+      const isPass = ary.some(item => item)
 
       return this.isK8sConnected ? isPass : true
     }
