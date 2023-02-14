@@ -76,6 +76,9 @@ docker-push-gui-tumblebug:
 docker-push-gui-mole:
 	docker push ${IMG_ID_MOLE}:${TAG}
 
+docker-push-gui-beaver:
+	docker push ${IMG_ID_BEAVER}:${TAG}
+
 # ============  Deploy and run on AWS with App Runner  ============ 
 # Visit AWS AppRunner doc: https://docs.aws.amazon.com/apprunner/latest/dg/manage-deploy.html for more info
 

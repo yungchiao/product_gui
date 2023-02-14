@@ -46,6 +46,8 @@ def beaver_keywords():
 def init_cluster_config():
     if K8S_ENALBED is True:
         main_conf = get_or_create_beaver_process()
+        if main_conf is None:
+            return {"result":"failed", "reason":"can not connect k8s"}
         logger.debug("a new cluster-config.yaml(template) created.")
         logger.debug("-" * 20)
         logger.debug(main_conf[:100])
@@ -148,26 +150,54 @@ def upload_config_set():
 
 def get_or_create_beaver_process():
     get_k8s_status()
-    if not session["is_k8s_connected"]:
+    if not session["is_k8s_connected"] or session["is_k8s_connected"] is None:
         logger.info("k8s not connected.")
         return None
     
     try:
         tmp_dir = f"ws_{secrets.token_hex()[:4]}"
-        command = f"mkdir -p ./{WORKSPACE_DIRNAME}/{tmp_dir}"
-        subprocess.run(command, check=True, shell=True, capture_output=True)
-        logger.info(f"mcctl workspace created...OK. ws=./{WORKSPACE_DIRNAME}/{os.path.abspath(tmp_dir)}")
+        # command = f"mkdir -p ./{WORKSPACE_DIRNAME}/{tmp_dir}"
+        # subprocess.run(command, check=True, shell=True, capture_output=True)
+        tmp_ws_dir = f"./{WORKSPACE_DIRNAME}/{tmp_dir}"
+        Path(tmp_ws_dir).mkdir(parents=True, exist_ok=True)
+        abs_tmp_ws_dir = os.path.abspath(tmp_ws_dir)
+        logger.info(f"mcctl workspace created...OK. ws={abs_tmp_ws_dir}")
 
-        command = f"cd ./{WORKSPACE_DIRNAME}/{tmp_dir} && mcctl init -d k8s"
-        subprocess.run(command, check=True, shell=True, capture_output=True)
+        logger.debug("test running mcctl...")
+        subprocess.run(f"mcctl --help", shell=True, capture_output=True)
+
+        command = f"cd {Path(tmp_ws_dir).absolute()} && mcctl init -d k8s"
+        logger.debug(f"running command = {command}")
+        # subprocess.check_output(command)
+        # process = subprocess.run(command, check=False, shell=True,stderr=subprocess.STDOUT, stdout=subprocess.STDOUT, capture_output=False, text=True)
+        process = subprocess.run(command, check=True, shell=True,stderr=subprocess.PIPE, stdout=subprocess.PIPE, capture_output=False, text=True)
+        logger.info("process details: ")
+        logger.info(process)
+        logger.info("stderr: \n")
+        logger.info(process.stderr)
+        logger.info("stdout: \n")
+        logger.info(process.stdout)
         logger.info("mcctl workspace init...OK")
 
-        session["mcctl_ws"] = os.path.abspath(f"./{WORKSPACE_DIRNAME}/{tmp_dir}")
+        # session["mcctl_ws"] = os.path.abspath(f"./{WORKSPACE_DIRNAME}/{tmp_dir}")
+        session["mcctl_ws"] = abs_tmp_ws_dir
 
+        if not Path(f"{abs_tmp_ws_dir}/{MAIN_CLUSTER_CONF_NAME}").exists():
+            raise ValueError("main config file not found")
         with open(f"{session['mcctl_ws']}/{MAIN_CLUSTER_CONF_NAME}", "r") as config_file:
             return config_file.read()
 
-    except subprocess.CalledProcessError:
+    except subprocess.CalledProcessError as error:
+        logger.info(error.stderr)
+        logger.info(error.stdout)
+
+        err_stderr = error.stderr
+        err_stdout = error.stdout 
+
+        if "You might have permission issues on using docker service." in err_stdout or \
+        "You might have permission issues on using docker service." in err_stderr:
+            logger.error("docker service is not running or you have no permissions.")
+        
         logger.error("unable to run mcctl")
         raise
     except Exception:
@@ -203,6 +233,8 @@ def create_service_configs(yaml_text, *args, **kwargs):
         logging.info("configuring with mcctl ... ok")
     except subprocess.CalledProcessError as error:
         logger.error(error)
+        logger.info(error.stderr)
+        logger.info(error.stdout)
         return {"result": "failed", "reason": "mcctl configure can not finish due to config error"}
 
     try:
