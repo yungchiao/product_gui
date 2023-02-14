@@ -27,10 +27,6 @@ RUN cd ./common/frontend; npm run build
 RUN cd ./beaver/frontend; npm install
 RUN cd ./beaver/frontend; npm run build production
 
-# ------ Java Runtime - we're using `java cp ...` behind the API so JRE is required here.
-
-FROM eclipse-temurin:11
-
 # ------ Built Flask and deploy frontend build into Flask static website ---------
 FROM python:3.7-slim-buster as web-server
 
@@ -52,12 +48,25 @@ COPY --from=frontend src/beaver/frontend/dist ./static
 COPY ./beaver/backend/mcctl ./mcctl
 COPY ./beaver/backend/sample ./sample
 COPY ./beaver/backend/beaver_api ./beaver_api
+# install beaver(mcctl) library
+RUN pip3 install ./mcctl/mcctl-2.0.0-py3-none-any.whl
+
+# copy helm
+COPY ./beaver/backend/cli/helm/helm /usr/local/bin/helm
+# copy the open-shift cli shit
+COPY ./beaver/backend/cli/openshift/oc /usr/local/bin/oc
+COPY ./beaver/backend/cli/openshift/kubectl /usr/local/bin/kubectl
+# copy the kubectl config
+COPY ./beaver/backend/cli/openshift/config /usr/local/bin/kubeconfig
 
 # default values w/o K8S integration
 ENV K8S_ENALBED="false"
 ENV K8S_DOMAIN_NAME="csc.ivan-beaver-test.cfhlab.studio"
 ENV K8S_NAMESPACE="beaver-ui"
 ENV K8S_REFERENCE_IMAGE_STREAM="image-registry.openshift-image-registry.svc:5000/beaver/"
+# set KUBECONFIG for kubectl. refer to: https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/#set-the-kubeconfig-environment-variable
+ENV KUBECONFIG=/usr/local/bin/kubeconfig
+RUN echo ${KUBECONFIG}
 
 # start gunicorn
 # the default PORT to be listened is 8080 by Cloud Run
