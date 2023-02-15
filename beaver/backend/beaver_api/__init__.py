@@ -65,18 +65,25 @@ def init_service_configs_by_json():
     """
     if K8S_ENALBED is False:
         time.sleep(FAKE_SLEEP_TIME)
-        return get_default_service_configs()
+        return get_default_service_configs(**request.get_json())
     
     cluster_config: dict = request.get_json()
     is_hadoop_enabled = cluster_config["is_hadoop_enabled"]
     is_prometheus_enabled = cluster_config["is_prometheus_enabled"]
     is_grafana_enabled = cluster_config["is_grafana_enabled"]
-
+    domain_name = cluster_config["domain"]
+    namespace = cluster_config["namespace"]
+    ref_img_repo = cluster_config["referenceImageStream"]
+    logger.debug(f"is_hadoop_enabled={is_hadoop_enabled}, is_prometheus_enabled={is_prometheus_enabled}, is_grafana_enabled={is_grafana_enabled}")
+    logger.debug(f"domain_name={domain_name}, namespace={namespace}, ref_img_repo={ref_img_repo}")
     with open("sample/cluster-config.yaml", "r") as template:
         conf = yaml.safe_load( template.read() )
         conf["HADOOP"]["enable"] = is_hadoop_enabled
         conf["PROMETHEUS"]["enable"] = is_prometheus_enabled
-        conf["GRAFANA"]["enable"] = is_grafana_enabled
+        conf["GRAFANA"]["enable"]= is_grafana_enabled
+        conf["domain_name"] = domain_name
+        conf["namespace"] = namespace
+        conf["referenceImageStream"] = ref_img_repo
         yaml_doc = yaml.dump(conf, default_flow_style=False)
         return create_service_configs(yaml_text=yaml_doc)
     
@@ -103,10 +110,10 @@ def init_service_configs_by_yaml():
 def get_k8s_status():
     if K8S_ENALBED is False:
         time.sleep(FAKE_SLEEP_TIME)
+        logger.info("k8s is disabled, return fake k8s status.")
         return { "connected": False }
     
-    if session.modified or "is_k8s_connected" not in session:
-        session["is_k8s_connected"] = get_k8s_connected()
+    session["is_k8s_connected"] = get_k8s_connected()
     return {"connected": session["is_k8s_connected"]}
     
 @beaver_bp.route("/upload", methods=["POST"])
@@ -147,6 +154,18 @@ def upload_config_set():
 
     return json.dumps(map), 200 
 
+@beaver_bp.route("/set_kubeconfig", methods=["POST"])
+def set_kubeconfig():
+    """sets kubeconfig file from the client side.
+    you'll have to call k8s_status if the kubeconfig is changed"""
+    config_raw = request.get_json()["config"]
+    conf_file = f"{os.path.expanduser('~')}/.kube/config_tmp_{secrets.token_hex()[:4]}"
+    with open(conf_file, "w") as f:
+        f.write(config_raw)
+        logger.info(f"write kubeconfig to {conf_file}")
+        os.environ["KUBECONFIG"] = conf_file
+        return {"result": "ok"}, 200
+    
 
 def get_or_create_beaver_process():
     get_k8s_status()
@@ -211,8 +230,19 @@ def create_main_cluster_config(**kwargs):
                  "referenceImageStream": K8S_K8S_REFERENCE_IMAGE_STREAM },
                  **kwargs)
 
-def get_default_service_configs():
+def get_default_service_configs(**kwargs):
     map = get_file_tree_map(path="sample", is_content_filled=True)
+    for item in map["children"]:
+        if item["name"] == "cluster-config.yaml":
+            content = item["content"]
+            data = yaml.safe_load(content)
+            data["namespace"] = kwargs["namespace"]
+            data["domain_name"] = kwargs["domain"]
+            data["referenceImageStream"] = kwargs["referenceImageStream"]
+            item["content"] = yaml.dump(data, default_flow_style=False)
+            logger.info(f"cluster-config.yaml updated with {kwargs}")
+            break
+           
     return json.dumps(map), 200
 
 def create_service_configs(yaml_text, *args, **kwargs):
