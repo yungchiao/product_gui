@@ -117,7 +117,7 @@ const initCustomEditor = (editor: any) => {
           return {
             caption: word,
             value: word,
-            meta: "customWord"
+            meta: "system"
           }
         })
       )
@@ -131,7 +131,7 @@ const initCustomEditor = (editor: any) => {
     showPrintMargin: false
   })
 
-  editor.completers = [customCompleter]
+  editor.completers?.push(customCompleter)
 }
 
 // 開啟editor search

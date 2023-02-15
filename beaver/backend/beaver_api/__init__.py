@@ -236,9 +236,11 @@ def get_default_service_configs(**kwargs):
         if item["name"] == "cluster-config.yaml":
             content = item["content"]
             data = yaml.safe_load(content)
-            data["namespace"] = kwargs["namespace"]
-            data["domain_name"] = kwargs["domain"]
-            data["referenceImageStream"] = kwargs["referenceImageStream"]
+            if "namespace" not in kwargs or "domain" not in kwargs or "referenceImageStream" not in kwargs:
+                return "namespace, domain, referenceImageStream is required", 400
+            data["namespace"] = kwargs.get("namespace")
+            data["domain_name"] = kwargs.get("domain")
+            data["referenceImageStream"] = kwargs.get("referenceImageStream")
             item["content"] = yaml.dump(data, default_flow_style=False)
             logger.info(f"cluster-config.yaml updated with {kwargs}")
             break

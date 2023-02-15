@@ -16,3 +16,16 @@ beaver-prometheus-charts
 alertmanager
 ivan
 jacky
+nfs
+json
+patch
+apiVersion
+kind
+metadata
+spec
+image
+resources
+configurations
+path
+selector
+matchLabels
