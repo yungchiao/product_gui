@@ -4,7 +4,7 @@
   class="
     w-screen h-screen fixed top-0 left-0
     opacity-0 duration-300 z-50"
-  :class="[isVisible ? 'opacity-100 visible' : 'invisible']"
+  :class="[props.isVisible ? 'opacity-100 visible' : 'invisible']"
 >
   <div class="w-full h-full bg-black opacity-30 absolute z-10"></div>
   <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20">
@@ -34,7 +34,6 @@
 </template>
 
 <script lang="ts" setup>
-import { toRefs } from 'vue'
 
 const props = defineProps({
   isVisible: {
@@ -42,7 +41,5 @@ const props = defineProps({
     default: false
   }
 })
-
-const { isVisible } = toRefs(props)
 
 </script>
