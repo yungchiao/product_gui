@@ -43,11 +43,33 @@
 
   <div class="w-4/5 flex">
     <div class="w-full mr-4">
-      <div class="flex mb-4">
-        <p class="mr-2 font-bold">Theme:</p>
-        <select class="border px-1 border-black outline-none" v-model="beaver.editorStates.theme">
-          <option v-for="theme in beaver.editorThemes" :value="theme.name">{{ theme.name }}</option>
-        </select>
+      <div class="flex mb-4 items-center">
+        <div class="flex items-center mr-14">
+          <p class="mr-3 font-normal text-lg">Theme</p>
+          <div class="shadow-sm border px-3 py-1.5 border-gray-300 text-sm font-medium rounded-md">
+            <select class="outline-none" v-model="beaver.editorStates.theme">
+              <option v-for="theme in beaver.editorThemes" :value="theme.name">{{ theme.name }}</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center">
+          <p class="text-lg font-normal mr-3">字型大小</p>
+          <div>
+            <button
+              class="rounded-l-md border border-gray-300 text-lg px-2 py-2"
+              @click="fontSizePlus"
+            >
+              <PlusIcon class="w-4 h-4 text-black" />
+            </button>
+            <button
+              class="rounded-r-md border border-gray-300 border-l-0 text-lg px-2 py-2"
+              :class="[editorFonSize <= 12 ? 'pointer-events-none' : '']"
+              @click="fontSizeMinus"
+            >
+              <MinusIcon class="w-4 h-4 duration-150" :class="[editorFonSize <= 12 ? 'text-gray-300' : 'text-black']" />
+            </button>
+          </div>
+        </div>
       </div>
 
       <div class="flex items-center justify-between mb-4 pr-5">
@@ -91,7 +113,7 @@
 
 <script lang="ts" setup>
 import { ref, watch, reactive, computed } from 'vue'
-import { PlayIcon, ExclamationCircleIcon } from '@heroicons/vue/20/solid'
+import { PlayIcon, ExclamationCircleIcon, PlusIcon, MinusIcon } from '@heroicons/vue/20/solid'
 import { useBeaverStore } from '../../store'
 
 import 'ant-design-vue/dist/antd.css'
@@ -104,7 +126,20 @@ import '../aceConfig'
 const beaver = useBeaverStore()
 beaver.getCustomAutoCompleteList()
 
+const editorInstance = ref<any>()
+const editorFonSize = ref<number>(12)
+const fontSizePlus = () => editorInstance.value.setFontSize(++editorFonSize.value)
+const fontSizeMinus = () => {
+  if (editorFonSize.value <= 12) {
+    return
+  }
+  
+  editorInstance.value.setFontSize(--editorFonSize.value)
+}
+
 const initCustomEditor = (editor: any) => {
+  editorInstance.value = editor
+
   const customCompleter = {
     getCompletions: (
       editor: any,
