@@ -48,7 +48,21 @@ type OverviewData = {
 type ConfigurationRes = {
   domain: string,
   namespace: string,
-  referenceImageStream: string
+  referenceImageStream: string,
+  errors: {
+    domain: {
+      isError: boolean,
+      errorRes: string
+    },
+    namespace: {
+      isError: boolean,
+      errorRes: string
+    },
+    referenceImageStream: {
+      isError: boolean,
+      errorRes: string
+    }
+  }
 }
 
 type Configuration = {
@@ -103,9 +117,23 @@ export const useBeaverStore = defineStore('beaver', {
       is_grafana_enabled: false
     },
     configurationRes: {
-      domain: "",
-      namespace: "",
-      referenceImageStream: ""
+      domain: "csc.ivan-beaver-test.cfhlab.studio",
+      namespace: "beaver-ui",
+      referenceImageStream: "image-registry.openshift-image-registry.svc:5000/beaver/",
+      errors: {
+        domain: {
+          isError: false,
+          errorRes: ""
+        },
+        namespace: {
+          isError: false,
+          errorRes: ""
+        },
+        referenceImageStream: {
+          isError: false,
+          errorRes: ""
+        }
+      }
     },
     overviewData: [],
     menuTreeSearchVal: "",
@@ -176,6 +204,21 @@ export const useBeaverStore = defineStore('beaver', {
     },
     updateConfigurationGrafana(val: boolean) {
       this.configuration.is_grafana_enabled = val
+    },
+    updateConfigurationResDomain(val: string) {
+      this.configurationRes.domain = val
+      this.configurationRes.errors!.domain.isError = val.length === 0
+      this.configurationRes.errors!.domain.errorRes = "欄位不得為空值"
+    },
+    updateConfigurationResNamespace(val: string) {
+      this.configurationRes.namespace = val
+      this.configurationRes.errors!.namespace.isError = val.length === 0
+      this.configurationRes.errors!.namespace.errorRes = "欄位不得為空值"
+    },
+    updateConfigurationResReferenceImageStream(val: string) {
+      this.configurationRes.referenceImageStream = val
+      this.configurationRes.errors!.referenceImageStream.isError = val.length === 0
+      this.configurationRes.errors!.referenceImageStream.errorRes = "欄位不得為空值"
     },
     jumpToTargetPos(val: { name: string, id: string }) {
       const editorTabIdx = this.tabList.findIndex((item: any) => item.id === "editorView")
@@ -312,7 +355,11 @@ export const useBeaverStore = defineStore('beaver', {
         const res = await axios.post("v1/beaver/init_cluster_config")
 
         if (res.data.result !== "failed") {
-          this.configurationRes = res.data
+          const { domain, namespace, referenceImageStream } = res.data
+          this.configurationRes.domain = domain
+          this.configurationRes.namespace = namespace
+          this.configurationRes.referenceImageStream = referenceImageStream
+
           this.isLoadingIndicator = false
           this.isOpenConfigSet = true
         } else throw new Error(res.data.reason)
@@ -339,9 +386,14 @@ export const useBeaverStore = defineStore('beaver', {
     },
     async getEditorViewData() {
       this.isLoadingIndicator = true
+      const cloneConfigurationRes = this.deepCloneData(this.configurationRes)
+      delete cloneConfigurationRes.errors
 
       try {
-        const res = await axios.post("v1/beaver/init_service_configs", this.configuration)
+        const res = await axios.post(
+          "v1/beaver/init_service_configs",
+          { ...this.configuration, ...cloneConfigurationRes }
+        )
 
         if (res.data.result !== "failed") {
           this.originalData = res.data.children
@@ -489,17 +541,26 @@ export const useBeaverStore = defineStore('beaver', {
       }
     },
     configurationIsPass(): boolean {
+      let isPass = false
       const ary = []
+      const configurationHasEmpty =
+        this.configurationRes.errors.domain.isError ||
+        this.configurationRes.errors.namespace.isError ||
+        this.configurationRes.errors.referenceImageStream.isError
 
       if (this.isK8sConnected) {
         for (const value of Object.values(this.configuration)) {
           ary.push(value)
         }
+
+        const hasSelectService = ary.some(item => item)
+
+        isPass = hasSelectService && !configurationHasEmpty
+      } else {
+        isPass = !configurationHasEmpty
       }
 
-      const isPass = ary.some(item => item)
-
-      return this.isK8sConnected ? isPass : true
+      return isPass
     }
   }
 })
