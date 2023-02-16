@@ -34,16 +34,34 @@
             <DialogDescription class="px-12 max-w-[25rem] m-auto">
               <div class="mb-4">
                 <div class="py-2 px-3 border border-gray-300 shadow-sm rounded-md text-left">
-                  <p class="text-xs">domain name</p>
-                  <p class="text-base text-gray-500">{{ beaver.configurationRes.domain }}</p>
+                  <p class="text-xs mb-1">domain name</p>
+                  <TextInput
+                    class="w-full !max-w-full"
+                    :defVal="beaver.configurationRes.domain"
+                    :isError="beaver.configurationRes.errors.domain?.isError"
+                    :errorMessage="beaver.configurationRes.errors.domain?.errorRes"
+                    @changed="beaver.updateConfigurationResDomain"
+                  />
                 </div>
                 <div class="py-2 px-3 border border-gray-300 shadow-sm rounded-md text-left my-4">
-                  <p class="text-xs">namespace</p>
-                  <p class="text-base text-gray-500">{{ beaver.configurationRes.namespace }}</p>
+                  <p class="text-xs mb-1">namespace</p>
+                  <TextInput
+                    class="w-full !max-w-full"
+                    :defVal="beaver.configurationRes.namespace"
+                    :isError="beaver.configurationRes.errors.namespace?.isError"
+                    :errorMessage="beaver.configurationRes.errors.namespace?.errorRes"
+                    @changed="beaver.updateConfigurationResNamespace"
+                  />
                 </div>
                 <div class="py-2 px-3 border border-gray-300 shadow-sm rounded-md text-left">
-                  <p class="text-xs">reference image stream</p>
-                  <p class="text-base text-gray-500">{{ beaver.configurationRes.referenceImageStream }}</p>
+                  <p class="text-xs mb-1">reference image stream</p>
+                  <TextInput
+                    class="w-full !max-w-full"
+                    :defVal="beaver.configurationRes.referenceImageStream"
+                    :isError="beaver.configurationRes.errors.referenceImageStream?.isError"
+                    :errorMessage="beaver.configurationRes.errors.referenceImageStream?.errorRes"
+                    @changed="beaver.updateConfigurationResReferenceImageStream"
+                  />
                 </div>
               </div>
               <div>
@@ -101,7 +119,7 @@
 </template>
 
 <script setup lang="ts">
-import { toRefs, ref } from 'vue'
+import { toRefs } from 'vue'
 import {
   Dialog,
   DialogPanel,
@@ -111,7 +129,7 @@ import {
   TransitionChild
 } from '@headlessui/vue'
 
-import { Checkbox } from '../../../../common/frontend/src/components'
+import { Checkbox, TextInput } from '../../../../common/frontend/src/components'
 import { useBeaverStore } from '../store'
 
 const beaver = useBeaverStore()
