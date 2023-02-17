@@ -93,7 +93,7 @@ type Beaver = {
   editorThemes: Array<EditorThemes>,
   editorStates: {
     file: string,
-    lang: string,
+    lang: string | undefined,
     theme: string
   },
   editorLangIndex: number,
@@ -262,12 +262,9 @@ export const useBeaverStore = defineStore('beaver', {
         this.menuTreeSearchVal = this.curEditFileKey
 
         const getCurFileSuffix = (val: Array<string>) => {
-          const handleVal = val[0].split("/")
-          const targetFileName = handleVal[handleVal.length - 1]
-          const targetFileNameAry = targetFileName.split(".")
-          const fileNamefileSuffix = targetFileNameAry[targetFileNameAry.length - 1]
+          const targetFileName = val[0].split("/").pop()
   
-          return fileNamefileSuffix
+          return targetFileName?.split(".").pop()
         }
   
         const searchMappingFile = (data: any) => {
