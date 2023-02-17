@@ -57,16 +57,16 @@
           <div>
             <button
               class="rounded-l-md border border-gray-300 text-lg px-2 py-2"
-              @click="fontSizePlus"
-            >
-              <PlusIcon class="w-4 h-4 text-black" />
-            </button>
-            <button
-              class="rounded-r-md border border-gray-300 border-l-0 text-lg px-2 py-2"
               :class="[editorFonSize <= 12 ? 'pointer-events-none' : '']"
               @click="fontSizeMinus"
             >
               <MinusIcon class="w-4 h-4 duration-150" :class="[editorFonSize <= 12 ? 'text-gray-300' : 'text-black']" />
+            </button>
+            <button
+              class="rounded-r-md border border-gray-300 border-l-0 text-lg px-2 py-2"
+              @click="fontSizePlus"
+            >
+              <PlusIcon class="w-4 h-4 text-black" />
             </button>
           </div>
         </div>
