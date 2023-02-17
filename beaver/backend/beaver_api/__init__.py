@@ -1,4 +1,5 @@
 import os
+import shutil
 from flask import Blueprint, Flask, current_app, g, session, request
 import json
 import subprocess
@@ -63,17 +64,20 @@ def init_service_configs_by_json():
     """用 JSON 帶參數去建構完整的 cluster config set.
     (目前只支援三個參數)
     """
-    if K8S_ENALBED is False:
-        time.sleep(FAKE_SLEEP_TIME)
-        return get_default_service_configs(**request.get_json())
-    
     cluster_config: dict = request.get_json()
-    is_hadoop_enabled = cluster_config["is_hadoop_enabled"]
-    is_prometheus_enabled = cluster_config["is_prometheus_enabled"]
-    is_grafana_enabled = cluster_config["is_grafana_enabled"]
     domain_name = cluster_config["domain"]
     namespace = cluster_config["namespace"]
     ref_img_repo = cluster_config["referenceImageStream"]
+    if K8S_ENALBED is False:
+        time.sleep(FAKE_SLEEP_TIME)
+        samples = [K8S_DOMAIN_NAME, K8S_NAMESPACE, K8S_K8S_REFERENCE_IMAGE_STREAM]
+        repls = [domain_name, namespace, ref_img_repo]
+        return get_copy_of_service_configs(samples, repls)
+    
+    is_hadoop_enabled = cluster_config["is_hadoop_enabled"]
+    is_prometheus_enabled = cluster_config["is_prometheus_enabled"]
+    is_grafana_enabled = cluster_config["is_grafana_enabled"]
+    
     logger.debug(f"is_hadoop_enabled={is_hadoop_enabled}, is_prometheus_enabled={is_prometheus_enabled}, is_grafana_enabled={is_grafana_enabled}")
     logger.debug(f"domain_name={domain_name}, namespace={namespace}, ref_img_repo={ref_img_repo}")
     with open("sample/cluster-config.yaml", "r") as template:
@@ -86,25 +90,7 @@ def init_service_configs_by_json():
         conf["referenceImageStream"] = ref_img_repo
         yaml_doc = yaml.dump(conf, default_flow_style=False)
         return create_service_configs(yaml_text=yaml_doc)
-    
 
-
-@beaver_bp.route("/init_custom_service_configs", methods=["POST"])
-def init_service_configs_by_yaml():
-    """用一個 cluster-config.yaml 為樣板的 yaml 來創造 config set.
-    這個方式最具彈性"""
-    if K8S_ENALBED is False:
-        time.sleep(FAKE_SLEEP_TIME)
-        return get_default_service_configs()
-    
-    cluster_config = request.get_data(cache=False, as_text=True)
-    doc = yaml.safe_load(cluster_config)
-    logger.debug(doc)
-    is_hadoop_enabled = doc["HADOOP"]["enable"]
-    is_promethues_enabled = doc.get("PROMETHEUS")["enable"]
-    is_grafana_enabled = doc.get("GRAFANA")["enable"]
-    logger.debug(f"is_hadoop_enabled={is_hadoop_enabled}, is_promethues_enabled={is_promethues_enabled}, is_grafana_enabled={is_grafana_enabled}")
-    return create_service_configs(yaml_text=cluster_config)
 
 @beaver_bp.route("/k8s_status", methods=["GET"])
 def get_k8s_status():
@@ -230,22 +216,57 @@ def create_main_cluster_config(**kwargs):
                  "referenceImageStream": K8S_K8S_REFERENCE_IMAGE_STREAM },
                  **kwargs)
 
-def get_default_service_configs(**kwargs):
-    map = get_file_tree_map(path="sample", is_content_filled=True)
-    for item in map["children"]:
-        if item["name"] == "cluster-config.yaml":
-            content = item["content"]
-            data = yaml.safe_load(content)
-            if "namespace" not in kwargs or "domain" not in kwargs or "referenceImageStream" not in kwargs:
-                return "namespace, domain, referenceImageStream is required", 400
-            data["namespace"] = kwargs.get("namespace")
-            data["domain_name"] = kwargs.get("domain")
-            data["referenceImageStream"] = kwargs.get("referenceImageStream")
-            item["content"] = yaml.dump(data, default_flow_style=False)
-            logger.info(f"cluster-config.yaml updated with {kwargs}")
-            break
-           
-    return json.dumps(map), 200
+def get_copy_of_service_configs(targets, repls):
+    """copy the sample file tree.
+    replace the values in the copied files with inputs from the user.
+    return a JSON string of entire sample file tree and contents.
+    """
+
+    # copy sample dir to a temp dir
+    tmp_dir = f"./{WORKSPACE_DIRNAME}/ws_{secrets.token_hex()[:4]}"
+    logger.debug(f"copying sample dir to {tmp_dir}")
+    shutil.copytree("sample", tmp_dir)
+    logger.debug(f"copying sample dir to {tmp_dir}...OK")
+
+    # replace values in the temp dir
+    replace_value_in_dir(targets, repls, tmp_dir)
+    logger.debug(f"replacing values in {tmp_dir}...OK")
+
+    # get the file tree map
+    map = get_file_tree_map(tmp_dir, is_content_filled=True)
+    logger.debug(f"getting file tree map...OK")
+
+    return json.dumps(map)
+
+
+def replace_value_in_dir(targets, replace_values, dir_path):
+    """replaces all targets by replace_values in all files under dir_path"""
+    
+    # compare targets and replace_values contents.
+    # if they are the same, return.
+    if len(targets) != len(replace_values):
+        raise ValueError("targets and replace_values must have the same length")
+    
+    if set(targets) == set(replace_values):
+        return
+    
+    for root, dirs, files in os.walk(dir_path):
+        for file in files:
+            if file.endswith( (".yaml", "json", "xml") ):
+                file_path = os.path.join(root, file)
+                with open(file_path, "r") as f:
+                    content = f.read()
+                    has_replaced = False
+                    for target, replace_value in zip(targets, replace_values):
+                        if target == replace_value:
+                            continue
+                        logger.info(f"replaced {target} -> {replace_value} of {file_path}")
+                        content = content.replace(target, replace_value)
+                        has_replaced = True
+                    
+                    if has_replaced:
+                        with open(file_path, "w") as f:
+                            f.write(content)
 
 def create_service_configs(yaml_text, *args, **kwargs):
     if "mcctl_ws" not in session:
@@ -352,6 +373,8 @@ def get_file_tree_map(path, record={}, is_content_filled=False):
                     # print(f"reading file={f.get('full_path')}")
                     with open(f.get("full_path"), 'r') as fs:
                         f["content"] = fs.read()
+                        c = f["content"]
+                        
 
     return record
         
