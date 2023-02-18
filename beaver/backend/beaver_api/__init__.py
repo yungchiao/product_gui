@@ -10,6 +10,7 @@ from werkzeug.utils import secure_filename
 from pathlib import Path
 import zipfile
 import time
+from beaver_api.user_content import UserContentController
 
 
 # server 是否連線特定的 k8s cluster 
@@ -21,6 +22,8 @@ K8S_K8S_REFERENCE_IMAGE_STREAM = os.getenv("K8S_REFERENCE_IMAGE_STREAM")
 WORKSPACE_DIRNAME = "workspaces"
 MAIN_CLUSTER_CONF_NAME = "cluster-config.yaml"
 LOG_FORMAT = "%(asctime)s | %(name)s | %(levelname)s | %(message)s"
+USER_CONTENT_BUCKET_NAME = os.getenv("USER_CONTENT_BUCKET_NAME", "beaver-user-content.cfhlab.studio")
+FILE_EXPIRES_TIME = int( os.getenv("FILE_EXPIRES_TIME", 86400) ) # 24 hours by default
 
 logging.basicConfig(format=LOG_FORMAT, level=logging.getLevelName(os.getenv("LOG_LEVEL", "INFO")))
 logger = logging.getLogger(__name__)
@@ -377,5 +380,37 @@ def get_file_tree_map(path, record={}, is_content_filled=False):
                         
 
     return record
-        
+
+@beaver_bp.route("/generate_download_url", methods=["POST"])
+def generate_download_url():
+    """Gets user uploaded file via POST request.
+    import UserContentController from user_content.py
+    Upload the file to s3 and return the download url by UserContentController.generate_download_url()
+    """
+    if "file" not in request.files:
+        return "No file part", 400
+    
+    file = request.files["file"]
+    if file.filename == "":
+        return "No selected file", 400
+    
+    if file:
+        filename = secure_filename(file.filename)
+        filepath = os.path.join(current_app.config["SHARED_UPLOADS_FOLDER"], filename) 
+        file.save(filepath)
+        controller = UserContentController.get_default(USER_CONTENT_BUCKET_NAME)
+        with open(filepath, "rb") as data:
+            if not controller.upload_file(data, filename):
+                return {"result": "failed", "reason": "failed to upload file to remote bucket"}, 200
+            
+            url = controller.generate_download_url(filename, expires_in=FILE_EXPIRES_TIME)
+            if url is None:
+                logger.error(f"failed to generate url for {filepath}.")
+                return {"result": "failed", "reason": "failed to generate url"}, 200
+
+        os.remove(filepath) # remove the uploads when completed.
+        return { "result": "ok", "url": url }, 200
+    else:
+        return "file is not uploaded", 400
+
 

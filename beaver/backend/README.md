@@ -18,6 +18,14 @@ and
 
 Ensure you've toggle `K8S_ENALBED=true` in the makefile.
 
+To test the share link(S3 bucket) function, you need to export S3 keys as well:
+
+`export S3_ACCESS_KEY=KEY1`
+
+and 
+
+`export S3_SECRET_KEY=KEY2`
+
 2.
 `make run-dev`
 
