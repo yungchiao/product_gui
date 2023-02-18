@@ -45,7 +45,7 @@
     <div class="w-full mr-4">
       <div class="flex mb-4 items-center">
         <div class="flex items-center mr-14">
-          <p class="mr-3 font-normal text-lg">Theme</p>
+          <p class="mr-3 font-normal text-lg">佈景主題</p>
           <div class="shadow-sm border px-3 py-1.5 border-gray-300 text-sm font-medium rounded-md">
             <select class="outline-none" v-model="beaver.editorStates.theme">
               <option v-for="theme in beaver.editorThemes" :value="theme.name">{{ theme.name }}</option>
@@ -72,16 +72,29 @@
         </div>
       </div>
 
-      <div class="flex items-center justify-between mb-4 pr-5">
-        <p class="text-lg font-normal">編輯 Beaver 設定檔</p>
-        <button
-          class="
-            bg-yellow-700 text-sm font-medium
-            text-white px-20 py-3 rounded-md
-            border border-gray-700
-          "
-          @click="beaver.getDownloadFile"
-        >Download</button>
+      <div class="flex items-end justify-between mb-3 pr-5">
+        <div class="w-3/4 flex justify-between mr-6">
+          <p class="text-lg font-normal">編輯 Beaver 設定檔</p>
+          <div class="flex items-center">
+            <div class="border-2 border-green-500 rounded-full w-4 h-4 flex items-center justify-center mr-1">
+              <CheckIcon class="w-2.5 text-green-500" />
+            </div>
+            <p class="text-sm text-gray-400">您的修改會自動儲存，除非您關閉視窗或重建設定</p>
+          </div>
+        </div>
+        <div class="w-1/4 flex justify-end">
+          <button
+            class="
+              bg-yellow-700 text-sm font-medium
+              text-white px-8 py-3 rounded-md
+              border border-gray-700 flex items-center
+            "
+            @click="beaver.getDownloadFile"
+          >
+            <ArrowDownTrayIcon class="text-gray-50 w-4 mr-2" />
+            <p>下載叢集設定包</p>
+          </button>
+        </div>
       </div>
 
       <div class="flex w-full h-[73vh] overflow-auto pr-5">
@@ -113,7 +126,13 @@
 
 <script lang="ts" setup>
 import { ref, watch, reactive, computed } from 'vue'
-import { PlayIcon, ExclamationCircleIcon, PlusIcon, MinusIcon } from '@heroicons/vue/20/solid'
+import {
+  PlayIcon,
+  ExclamationCircleIcon,
+  PlusIcon, MinusIcon,
+  CheckIcon, ArrowDownTrayIcon
+} from '@heroicons/vue/20/solid'
+
 import { useBeaverStore } from '../../store'
 
 import 'ant-design-vue/dist/antd.css'
