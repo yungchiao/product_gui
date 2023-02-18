@@ -3,6 +3,7 @@ import axios from '../api/axiosConfig'
 import JSZip from 'jszip'
 import { useRouter, Router } from 'vue-router'
 import { viewStacks } from '../router'
+import { copyFileSync } from 'fs'
 
 let _notificationCloseTimeoutId: number = NaN
 
@@ -98,7 +99,9 @@ type Beaver = {
   },
   editorLangIndex: number,
   editorThemeIndex: number,
-  tabList: Readonly<Array<TabItem>>
+  tabList: Readonly<Array<TabItem>>,
+  generatedUrl: string,
+  generatedSnippet: string,
 }
 
 export const useBeaverStore = defineStore('beaver', {
@@ -176,7 +179,9 @@ export const useBeaverStore = defineStore('beaver', {
       { name: "github", id: "", unavailable: false },
       { name: "chrome", id: "", unavailable: false },
       { name: "monokai", id: "", unavailable: false }
-    ]
+    ],
+    generatedUrl: "",
+    generatedSnippet: ""
   }),
   actions: {
     handleOverviewData(data: Array<OriginalData>) {
@@ -522,6 +527,58 @@ export const useBeaverStore = defineStore('beaver', {
           this.isNotificationVisible = false
         }, timeoutInMilliseconds)
       }
+    },
+    // upload zip and gets the shared link
+    async getSharedLink(): Promise<boolean> {
+      this.isLoadingIndicator = true
+      const zip = new JSZip()
+      const beaverResultFolder = zip.folder(`BeaverConfigs_${this.getCurDate()}`)
+
+      const createResultStructure = (data: Array<any>, rootFolder: any) => {
+        let folderStructure
+
+        data.forEach((item: any) => {
+          const isFolder = item.name.split('.').length === 1
+
+          if (isFolder) {
+            folderStructure = rootFolder?.folder(item.name)
+
+            if (!item.content) {
+              createResultStructure(item.children, folderStructure)
+            } else {
+              item.children.forEach((file: any) => {
+                rootFolder?.file(file.name, file.content)
+              })
+            }
+          } else {
+            folderStructure = rootFolder?.file(item.name, item.content)
+          }
+        })
+      }
+
+      createResultStructure(this.originalData, beaverResultFolder)
+      const zipArchive = await zip.generateAsync({ type: "blob" });
+      if(zipArchive){
+        const fd = new FormData()
+        const filename = `BeaverConfigs_${this.getCurDate()}.zip`
+        fd.append("file", zipArchive, filename)
+        console.log(`try to upload ${filename}`)
+        const res = await axios.post<{result:string, url:string}>("v1/beaver/generate_download_url", fd, {
+          timeout: 120 * 1000,
+          headers: { "Content-Type": "multipart/form-data" }
+        })
+        
+        if (res.status == 200) {
+          this.generatedUrl = res.data.url
+          this.generatedSnippet = `curl -L ${res.data.url} | tar -xz`
+          this.isLoadingIndicator = false
+          return true
+        }else{
+          console.error("error", res)
+        }
+      }
+      this.isLoadingIndicator = false
+      return false
     }
   },
   getters: {

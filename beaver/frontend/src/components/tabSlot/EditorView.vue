@@ -1,138 +1,115 @@
 <template>
-<div class="flex ml-7 mr-3 my-7">
-  <div class="w-1/5">
-    <a-input-search class="mb-5" v-model:value="beaver.menuTreeSearchVal" placeholder="Files Filter" />
-    <div class="w-full h-[76vh] overflow-auto pr-6">
-      <a-directory-tree
-        show-icon
-        :expanded-keys="beaver.expandedKeys"
-        :auto-expand-parent="autoExpandParent"
-        :tree-data="data"
-        :selectedKeys="[beaver.curEditFileKey]"
-        @expand="onExpand"
-        @select="beaver.setEditFile"
-      >
-        <template #title="{ title }">
-          <span v-if="title?.indexOf(searchValue) > -1">
-            {{ title.substr(0, title?.indexOf(searchValue)) }}
-            <span class="text-pink-600 font-bold">{{ searchValue }}</span>
-            {{ title.substr(title?.indexOf(searchValue) + searchValue.length) }}
-          </span>
-          <span v-else>{{ title }}</span>
-        </template>
+  <div class="flex ml-7 mr-3 my-7">
+    <div class="w-1/5">
+      <a-input-search class="mb-5" v-model:value="beaver.menuTreeSearchVal" placeholder="Files Filter" />
+      <div class="w-full h-[76vh] overflow-auto pr-6">
+        <a-directory-tree show-icon :expanded-keys="beaver.expandedKeys" :auto-expand-parent="autoExpandParent"
+          :tree-data="data" :selectedKeys="[beaver.curEditFileKey]" @expand="onExpand" @select="beaver.setEditFile">
+          <template #title="{ title }">
+            <span v-if="title?.indexOf(searchValue) > -1">
+              {{ title.substr(0, title?.indexOf(searchValue)) }}
+              <span class="text-pink-600 font-bold">{{ searchValue }}</span>
+              {{ title.substr(title?.indexOf(searchValue) + searchValue.length) }}
+            </span>
+            <span v-else>{{ title }}</span>
+          </template>
 
-        <template #switcherIcon="{ expanded, children }">
-          <div v-if="(children?.length > 0)" class="h-full flex items-center justify-center">
-            <PlayIcon
-              class="text-gray-300 h-3 w-3 duration-150"
-              :class="[expanded ? 'rotate-90' : '']"
-            />
-          </div>
-        </template>
+          <template #switcherIcon="{ expanded, children }">
+            <div v-if="(children?.length > 0)" class="h-full flex items-center justify-center">
+              <PlayIcon class="text-gray-300 h-3 w-3 duration-150" :class="[expanded ? 'rotate-90' : '']" />
+            </div>
+          </template>
 
-        <template #icon="{ children }">
-          <div v-if="(children?.length === 0)" class="h-full flex items-center justify-center">
-            <ExclamationCircleIcon class="w-4 h-4 text-red-700" />
-          </div>
-        </template>
-      </a-directory-tree>
-    </div>
-  </div>
-
-  <div class="bg-black w-[1px] h-[86vh] mr-6 ml-3"></div>
-
-  <div class="w-4/5 flex">
-    <div class="w-full mr-4">
-      <div class="flex mb-4 items-center">
-        <div class="flex items-center mr-14">
-          <p class="mr-3 font-normal text-lg">佈景主題</p>
-          <div class="shadow-sm border px-3 py-1.5 border-gray-300 text-sm font-medium rounded-md">
-            <select class="outline-none" v-model="beaver.editorStates.theme">
-              <option v-for="theme in beaver.editorThemes" :value="theme.name">{{ theme.name }}</option>
-            </select>
-          </div>
-        </div>
-        <div class="flex items-center">
-          <p class="text-lg font-normal mr-3">字型大小</p>
-          <div>
-            <button
-              class="rounded-l-md border border-gray-300 text-lg px-2 py-2"
-              :class="[editorFonSize <= 12 ? 'pointer-events-none' : '']"
-              @click="fontSizeMinus"
-            >
-              <MinusIcon class="w-4 h-4 duration-150" :class="[editorFonSize <= 12 ? 'text-gray-300' : 'text-black']" />
-            </button>
-            <button
-              class="rounded-r-md border border-gray-300 border-l-0 text-lg px-2 py-2"
-              @click="fontSizePlus"
-            >
-              <PlusIcon class="w-4 h-4 text-black" />
-            </button>
-          </div>
-        </div>
+          <template #icon="{ children }">
+            <div v-if="(children?.length === 0)" class="h-full flex items-center justify-center">
+              <ExclamationCircleIcon class="w-4 h-4 text-red-700" />
+            </div>
+          </template>
+        </a-directory-tree>
       </div>
+    </div>
 
-      <div class="flex items-end justify-between mb-3 pr-5">
-        <div class="w-3/4 flex justify-between mr-6">
-          <p class="text-lg font-normal">編輯 Beaver 設定檔</p>
+    <div class="bg-black w-[1px] h-[86vh] mr-6 ml-3"></div>
+
+    <div class="w-4/5 flex">
+      <div class="w-full mr-4">
+        <div class="flex mb-4 items-center">
+          <div class="flex items-center mr-14">
+            <p class="mr-3 font-normal text-lg">佈景主題</p>
+            <div class="shadow-sm border px-3 py-1.5 border-gray-300 text-sm font-medium rounded-md">
+              <select class="outline-none" v-model="beaver.editorStates.theme">
+                <option v-for="theme in beaver.editorThemes" :value="theme.name">{{ theme.name }}</option>
+              </select>
+            </div>
+          </div>
           <div class="flex items-center">
+            <p class="text-lg font-normal mr-3">字型大小</p>
+            <div>
+              <button class="rounded-l-md border border-gray-300 text-lg px-2 py-2"
+                :class="[editorFonSize <= 12 ? 'pointer-events-none' : '']" @click="fontSizeMinus">
+                <MinusIcon class="w-4 h-4 duration-150" :class="[editorFonSize <= 12 ? 'text-gray-300' : 'text-black']" />
+              </button>
+              <button class="rounded-r-md border border-gray-300 border-l-0 text-lg px-2 py-2" @click="fontSizePlus">
+                <PlusIcon class="w-4 h-4 text-black" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-row mb-3 pr-5 gap-4 items-center">
+          <p class="flex-1 text-lg font-normal">編輯 Beaver 設定檔</p>
+          <div class="flex grow-0 items-center">
             <div class="border-2 border-green-500 rounded-full w-4 h-4 flex items-center justify-center mr-1">
               <CheckIcon class="w-2.5 text-green-500" />
             </div>
             <p class="text-sm text-gray-400">您的修改會自動儲存，除非您關閉視窗或重建設定</p>
           </div>
-        </div>
-        <div class="w-1/4 flex justify-end">
-          <button
-            class="
-              bg-yellow-700 text-sm font-medium
-              text-white px-8 py-3 rounded-md
-              border border-gray-700 flex items-center
-            "
-            @click="beaver.getDownloadFile"
-          >
-            <ArrowDownTrayIcon class="text-gray-50 w-4 mr-2" />
+          <button type="button"
+            class="grow-0 px-8 py-3 inline-flex items-center rounded-md border border-transparent 
+            bg-yellow-200 text-sm font-medium leading-4 text-gray-600 
+            hover:bg-product-500 focus:outline-none focus:ring-2 focus:ring-product-500 
+            focus:ring-offset-0"
+            @click="triggerGetSharableLink">
+            <ShareIcon class="-ml-0.5 mr-2 h-4 w-4" />
+            分享設定檔
+          </button>
+          <button type="button" class="grow-0
+                      bg-yellow-700 text-sm font-medium
+                      text-white px-8 py-3 rounded-md
+                      border border-gray-700 flex items-center
+                      hover:bg-yellow-900" @click="beaver.getDownloadFile">
+            <ArrowDownTrayIcon class="text-gray-50 -ml-0.5 w-4 h-4 mr-2" />
             <p>下載叢集設定包</p>
           </button>
-        </div>
-      </div>
 
-      <div class="flex w-full h-[73vh] overflow-auto pr-5">
-        <VAceEditor
-          v-model:value="beaver.editorStates.file"
-          class="w-3/4 h-full border border-black overflow-auto"
-          :lang="beaver.editorStates.lang"
-          :theme="beaver.editorStates.theme"
-          :commands="{
-            name: 'searchCommond',
-            bindKey: {win: 'Ctrl-F',  mac: 'Command-F'},
-            exec: editorTextSearch
-          }"
-          @init="initCustomEditor"
-          @change="beaver.fileChange"
-        />
-        <div class="w-1/4 ml-5">
-          <div class="flex items-center justify-center w-full h-full border border-black overflow-auto">
-            <div class="overflow-auto h-full">
-              <img class="min-w-[34.2rem]" src="../../assets/beaver_remarks.png" alt="beaver_remarks">
+        </div>
+
+        <div class="flex w-full h-[73vh] overflow-auto pr-5">
+          <VAceEditor v-model:value="beaver.editorStates.file" class="w-3/4 h-full border border-black overflow-auto"
+            :lang="beaver.editorStates.lang" :theme="beaver.editorStates.theme" :commands="{
+              name: 'searchCommond',
+              bindKey: { win: 'Ctrl-F', mac: 'Command-F' },
+              exec: editorTextSearch
+            }" @init="initCustomEditor" @change="beaver.fileChange" />
+          <div class="w-1/4 ml-5">
+            <div class="flex items-center justify-center w-full h-full border border-black overflow-auto">
+              <div class="overflow-auto h-full">
+                <img class="min-w-[34.2rem]" src="../../assets/beaver_remarks.png" alt="beaver_remarks">
+              </div>
             </div>
           </div>
         </div>
       </div>
     </div>
   </div>
-</div>
+
+<SharableLinkWindow :is-open="isSharableWindowOpen" :url="beaver.generatedUrl" :snippet="beaver.generatedSnippet"
+  @close="isSharableWindowOpen = false"></SharableLinkWindow>
 </template>
 
 <script lang="ts" setup>
 import { ref, watch, reactive, computed } from 'vue'
-import {
-  PlayIcon,
-  ExclamationCircleIcon,
-  PlusIcon, MinusIcon,
-  CheckIcon, ArrowDownTrayIcon
-} from '@heroicons/vue/20/solid'
-
+import { PlayIcon, ExclamationCircleIcon, PlusIcon, MinusIcon, CheckIcon, ArrowDownTrayIcon, ShareIcon } from '@heroicons/vue/20/solid'
 import { useBeaverStore } from '../../store'
 
 import 'ant-design-vue/dist/antd.css'
@@ -141,18 +118,28 @@ import type { TreeProps } from 'ant-design-vue'
 import { VAceEditor } from 'vue3-ace-editor';
 import extSearchbox from 'ace-builds/src-noconflict/ext-searchbox';
 import '../aceConfig'
+import SharableLinkWindow from '../SharableLinkWindow.vue'
 
 const beaver = useBeaverStore()
 beaver.getCustomAutoCompleteList()
 
+const isSharableWindowOpen = ref<boolean>(false)
 const editorInstance = ref<any>()
 const editorFonSize = ref<number>(12)
+const triggerGetSharableLink = async () => {
+  const isSuccess = await beaver.getSharedLink()
+  if (isSuccess)
+    isSharableWindowOpen.value = true
+  else
+    beaver.displayNotification(true, 'alert', '無法取得分享連結', true, 5000)
+}
+
 const fontSizePlus = () => editorInstance.value.setFontSize(++editorFonSize.value)
 const fontSizeMinus = () => {
   if (editorFonSize.value <= 12) {
     return
   }
-  
+
   editorInstance.value.setFontSize(--editorFonSize.value)
 }
 
@@ -168,12 +155,12 @@ const initCustomEditor = (editor: any) => {
       callback: any
     ) => {
       callback(null, beaver.customAutoCompleteList.map((word: string) => {
-          return {
-            caption: word,
-            value: word,
-            meta: "system"
-          }
-        })
+        return {
+          caption: word,
+          value: word,
+          meta: "system"
+        }
+      })
       )
     }
   }
@@ -244,7 +231,7 @@ watch(searchValue, value => {
       return null;
     })
     .filter((item, i, self) => item && self.indexOf(item) === i);
-  
+
   if (value.length !== 0) {
     beaver.updateExpandedKeys(expanded)
     beaver.updateMenuTreeSearchVal(value);
@@ -279,5 +266,4 @@ p {
 .ant-tree-title {
   @apply text-base my-2 whitespace-nowrap;
 }
-
 </style>

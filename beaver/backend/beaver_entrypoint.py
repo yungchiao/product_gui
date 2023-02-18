@@ -6,6 +6,7 @@ from api.base_app import create_app
 from api.config import Config
 from flask import Flask
 from beaver_api import beaver_bp
+from pathlib import Path
 
 """
 Creates product specified API endpoints
@@ -33,6 +34,10 @@ def create_beaver_app(config: Config):
 # corrent location for the related files. Please refer to the Dockfile for more details.
 static_dir = os.path.join(os.path.abspath(os.path.dirname(__file__)), "static")
 config.static_folder = static_dir
+shared_folder = os.path.join(os.path.abspath(os.path.dirname(__file__)), "user_shared_uploads")
+Path(shared_folder).mkdir(parents=True, exist_ok=True)
+config.SHARED_UPLOADS_FOLDER = shared_folder
+
 app = create_beaver_app(config=config)
 
 if __name__ == "__main__":
