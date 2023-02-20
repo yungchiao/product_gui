@@ -21,10 +21,10 @@
         py-2 border-b border-white"
     >
       <div class="flex">
-        <div class="flex">
+        <router-link to="startView" class="flex">
           <img class="w-12 h-12 mr-2" src="../assets/logo.png" alt="beaver logo">
           <p class="mr-4 text-base text-white">Beaver Config<br />Editor</p>
-        </div>
+        </router-link>
         <div class="flex">
           <Tab
             class="flex items-center"
