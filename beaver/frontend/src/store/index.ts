@@ -557,7 +557,7 @@ export const useBeaverStore = defineStore('beaver', {
       }
 
       createResultStructure(this.originalData, beaverResultFolder)
-      const zipArchive = await zip.generateAsync({ type: "blob" });
+      const zipArchive = await zip.generateAsync({ type: "blob", compression: "STORE", platform: "UNIX" });
       if(zipArchive){
         const fd = new FormData()
         const filename = `BeaverConfigs_${this.getCurDate()}.zip`
@@ -570,7 +570,7 @@ export const useBeaverStore = defineStore('beaver', {
         
         if (res.status == 200) {
           this.generatedUrl = res.data.url
-          this.generatedSnippet = `curl -L ${res.data.url} | tar -xz`
+          this.generatedSnippet = `curl -L '${res.data.url}' | tar -xz`
           this.isLoadingIndicator = false
           return true
         }else{

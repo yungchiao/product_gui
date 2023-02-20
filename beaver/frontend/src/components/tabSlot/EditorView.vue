@@ -62,7 +62,7 @@
             <div class="border-2 border-green-500 rounded-full w-4 h-4 flex items-center justify-center mr-1">
               <CheckIcon class="w-2.5 text-green-500" />
             </div>
-            <p class="text-sm text-gray-400">您的修改會自動儲存，除非您關閉視窗或重建設定</p>
+            <p class="text-xs text-gray-400">您的修改會自動儲存，除非您關閉視窗或重建設定</p>
           </div>
           <button type="button"
             class="grow-0 px-8 py-3 inline-flex items-center rounded-md border border-transparent 
