@@ -71,13 +71,13 @@
             focus:ring-offset-0"
             @click="triggerGetSharableLink">
             <ShareIcon class="-ml-0.5 mr-2 h-4 w-4" />
-            分享設定檔
+            分享叢集設定包
           </button>
           <button type="button" class="grow-0
                       bg-yellow-700 text-sm font-medium
                       text-white px-8 py-3 rounded-md
-                      border border-gray-700 flex items-center
-                      hover:bg-yellow-900" @click="beaver.getDownloadFile">
+                      border border-gray-700 inline-flex items-center
+                      hover:bg-yellow-900 leading-4" @click="beaver.getDownloadFile">
             <ArrowDownTrayIcon class="text-gray-50 -ml-0.5 w-4 h-4 mr-2" />
             <p>下載叢集設定包</p>
           </button>
@@ -92,11 +92,7 @@
               exec: editorTextSearch
             }" @init="initCustomEditor" @change="beaver.fileChange" />
           <div class="w-1/4 ml-5">
-            <div class="flex items-center justify-center w-full h-full border border-black overflow-auto">
-              <div class="overflow-auto h-full">
-                <img class="min-w-[34.2rem]" src="../../assets/beaver_remarks.png" alt="beaver_remarks">
-              </div>
-            </div>
+            <Remarks class="w-full h-full border border-gray-500 overflow-auto"></Remarks>
           </div>
         </div>
       </div>
@@ -119,6 +115,7 @@ import { VAceEditor } from 'vue3-ace-editor';
 import extSearchbox from 'ace-builds/src-noconflict/ext-searchbox';
 import '../aceConfig'
 import SharableLinkWindow from '../SharableLinkWindow.vue'
+import Remarks from '../Remarks.vue'
 
 const beaver = useBeaverStore()
 beaver.getCustomAutoCompleteList()
