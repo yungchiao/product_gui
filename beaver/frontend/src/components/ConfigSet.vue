@@ -28,13 +28,14 @@
             <DialogTitle
               class="text-center mb-3"
             >
-              <p class="mb-4 text-lg font-medium text-gray-900">k8s 主要設定與相關服務</p>
-              <p class="text-sm text-gray-500 mb-6">請選定資料叢集的服務</p>
+              <p class="mb-4 text-lg font-medium text-gray-900">K8S 主要環境設定與選擇相關服務</p>
+              <p class="text-sm text-gray-500">請選定要佈署的資料叢集服務</p>
+              <p class="text-sm text-gray-500 mb-6">(若您不確定這些值，請跟您的 K8S 管理員聯繫)</p>
             </DialogTitle>
             <DialogDescription class="px-12 max-w-[25rem] m-auto">
               <div class="mb-4">
                 <div class="py-2 px-3 border border-gray-300 shadow-sm rounded-md text-left">
-                  <p class="text-xs mb-1">domain name</p>
+                  <p class="text-xs mb-1">DOMAIN NAME</p>
                   <TextInput
                     class="w-full !max-w-full"
                     :defVal="beaver.configurationRes.domain"
@@ -44,7 +45,7 @@
                   />
                 </div>
                 <div class="py-2 px-3 border border-gray-300 shadow-sm rounded-md text-left my-4">
-                  <p class="text-xs mb-1">namespace</p>
+                  <p class="text-xs mb-1">NAMESPACE</p>
                   <TextInput
                     class="w-full !max-w-full"
                     :defVal="beaver.configurationRes.namespace"
@@ -54,7 +55,7 @@
                   />
                 </div>
                 <div class="py-2 px-3 border border-gray-300 shadow-sm rounded-md text-left">
-                  <p class="text-xs mb-1">reference image stream</p>
+                  <p class="text-xs mb-1">REFERENCE IMAGE STREAM</p>
                   <TextInput
                     class="w-full !max-w-full"
                     :defVal="beaver.configurationRes.referenceImageStream"
@@ -101,10 +102,14 @@
               </div>
             </DialogDescription>
             <div class="w-full flex justify-between">
-              <button @click="cancel" class="w-[19.5rem] text-sm border border-gray-300 rounded py-2 mr-1.5">取消</button>
+              <button @click="cancel" 
+              class="w-[19.5rem] text-sm border border-gray-300 
+              hover:bg-gray-300
+              rounded py-2 mr-1.5">取消</button>
               <button
                 @click="confirm"
-                class="w-[19.5rem] text-sm rounded py-2 text-white ml-1.5 duration-300"
+                class="w-[19.5rem] text-sm rounded py-2 text-white ml-1.5 duration-300
+                hover:bg-product-900"
                 :class="[beaver.configurationIsPass ? 'bg-yellow-700' : 'bg-gray-500 pointer-events-none']"
               >
                 確認

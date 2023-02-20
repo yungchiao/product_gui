@@ -4,9 +4,10 @@ import {
   RouteRecordRaw
 } from 'vue-router'
 
-import { StartView, Overview, EditorView } from '../components/tabSlot'
+import { Overview, EditorView } from '../components/tabSlot'
 import MainView from '../components/MainView.vue'
 import AppView from '../App.vue'
+import StartView2 from '../components/tabSlot/StartView2.vue'
 
 export type ViewNames = "startView" | "overview" | "editorView"
 type CustomRouterRecord = { name: ViewNames, displayName: string } & RouteRecordRaw
@@ -16,7 +17,7 @@ export const viewStacks: Array<CustomRouterRecord> = [
     displayName: "startView",
     name: "startView",
     path: "startView",
-    component: StartView
+    component: StartView2
   },
   {
     displayName: "overview",
@@ -49,11 +50,6 @@ const routes: Array<RouteRecordRaw> = [
 const router = createRouter({
   history: createWebHistory(),
   routes
-})
-
-router.beforeEach((to, from) => {
-  // console.log("to", to)
-  // console.log("from", from)
 })
 
 export default router
