@@ -26,8 +26,8 @@
                   v-for="(childStep2, idx) in childStep1.children"
                   @click="beaver.jumpToTargetPos({ name: childStep2.name, id: childStep2.full_path })"
                   class="
-                    min-w-[15rem] flex justify-start items-center shadow-sm rounded
-                    overflow-hidden border border-gray-300 cursor-pointer"
+                    min-w-[15rem] flex justify-start items-center shadow-sm rounded duration-300
+                    overflow-hidden border border-gray-300 cursor-pointer hover:bg-yellow-200"
                   :class="{ 'mb-5': idx !== childStep1.children.length }"
                 >
                   <div class="flex justify-center self-start text-sm font-medium text-white bg-green-500 py-5 px-3 min-w-[4rem] text-center">
@@ -44,8 +44,8 @@
                 <div
                   @click="beaver.jumpToTargetPos({ name: childStep1.name, id: childStep1.full_path })"
                   class="
-                    min-w-[15rem] flex justify-start items-center shadow-sm rounded
-                    overflow-hidden border border-gray-300 cursor-pointer"
+                    min-w-[15rem] flex justify-start items-center shadow-sm rounded duration-300
+                    overflow-hidden border border-gray-300 cursor-pointer hover:bg-yellow-200"
                 >
                   <div class="flex justify-center self-start text-sm font-medium text-white bg-green-500 py-5 px-3 min-w-[4rem] text-center">
                     <FolderIcon class="w-5" v-if="isFolder(childStep1.name)" />
@@ -69,7 +69,7 @@
         class="
           w-[15rem] h-full flex justify-start items-center shadow-sm
           rounded overflow-hidden border border-gray-300
-          cursor-pointer
+          cursor-pointer hover:bg-yellow-200 duration-300
         "
       >
         <div class="self-start text-sm font-medium text-white bg-pink-600 py-5 px-3 max-w-[4rem]">MAIN</div>
@@ -103,8 +103,8 @@
                   v-for="(childStep2, idx) in childStep1.children"
                   @click="beaver.jumpToTargetPos({ name: childStep2.name, id: childStep2.full_path })"
                   class="
-                    min-w-[15rem] flex justify-start items-center shadow-sm rounded
-                    overflow-hidden border border-gray-300 cursor-pointer"
+                    min-w-[15rem] flex justify-start items-center shadow-sm rounded duration-300
+                    overflow-hidden border border-gray-300 cursor-pointer hover:bg-yellow-200"
                   :class="{ 'mb-5': idx !== childStep1.children.length }"
                 >
                   <div class="flex justify-center self-start text-sm font-medium text-white bg-green-500 py-5 px-3 min-w-[4rem] text-center">
@@ -121,8 +121,8 @@
                 <div
                   @click="beaver.jumpToTargetPos({ name: childStep1.name, id: childStep1.full_path })"
                   class="
-                    min-w-[15rem] flex justify-start items-center shadow-sm rounded
-                    overflow-hidden border border-gray-300 cursor-pointer"
+                    min-w-[15rem] flex justify-start items-center shadow-sm rounded duration-300
+                    overflow-hidden border border-gray-300 cursor-pointer hover:bg-yellow-200"
                 >
                   <div class="flex justify-center self-start text-sm font-medium text-white bg-green-500 py-5 px-3 min-w-[4rem] text-center">
                     <FolderIcon class="w-5" v-if="isFolder(childStep1.name)" />
