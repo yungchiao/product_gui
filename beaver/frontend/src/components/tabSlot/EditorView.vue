@@ -1,7 +1,7 @@
 <template>
   <div class="flex ml-7 mr-3 my-7">
     <div class="w-1/5">
-      <a-input-search class="mb-5" v-model:value="beaver.menuTreeSearchVal" placeholder="Files Filter" />
+      <a-input-search class="mb-5" v-model:value="beaver.menuTreeSearchVal" placeholder="搜尋檔案名稱..." />
       <div class="w-full h-[76vh] overflow-auto pr-6">
         <a-directory-tree show-icon :expanded-keys="beaver.expandedKeys" :auto-expand-parent="autoExpandParent"
           :tree-data="data" :selectedKeys="[beaver.curEditFileKey]" @expand="onExpand" @select="beaver.setEditFile">
@@ -219,21 +219,33 @@ const getParentKey = (
 };
 
 const searchValue = computed(() => beaver.menuTreeSearchVal)
+const expandedId = computed(() => beaver.expandedId)
 const autoExpandParent = ref<boolean>(true);
+
 const onExpand = (keys: string[]) => beaver.updateExpandedKeys(keys)
+const expanded = (val: string) => {
+  return flatDataList
+    .map((item: { [key: string]: any }) => {
+      if (item.title.indexOf(val) > -1) {
+        return getParentKey(item.key, data.value)
+      }
+      return null
+    })
+    .filter((item, i, self) => item && self.indexOf(item) === i)
+}
+
+watch(expandedId, val => {
+  if (val) {
+    const expandedKeys = expanded(val)
+    beaver.updateExpandedKeys(expandedKeys)
+  }
+}, { immediate: true, deep: true })
 
 watch(searchValue, value => {
-  const expanded = flatDataList
-    .map((item: { [key: string]: any }) => {
-      if (item.title.indexOf(value) > -1) {
-        return getParentKey(item.key, data.value);
-      }
-      return null;
-    })
-    .filter((item, i, self) => item && self.indexOf(item) === i);
+  const expandedKeys = expanded(value)
 
   if (value.length !== 0) {
-    beaver.updateExpandedKeys(expanded)
+    beaver.updateExpandedKeys(expandedKeys)
     beaver.updateMenuTreeSearchVal(value);
     autoExpandParent.value = true;
   }
