@@ -85,12 +85,33 @@
         </div>
 
         <div class="flex w-full h-[73vh] overflow-auto pr-5">
-          <VAceEditor v-model:value="beaver.editorStates.file" class="w-3/4 h-full border border-black overflow-auto"
-            :lang="beaver.editorStates.lang" :theme="beaver.editorStates.theme" :commands="{
-              name: 'searchCommond',
-              bindKey: { win: 'Ctrl-F', mac: 'Command-F' },
-              exec: editorTextSearch
-            }" @init="initCustomEditor" @change="beaver.fileChange" />
+          <div class="w-full relative">
+            <button
+              class="
+                absolute right-0 top-0 text-sm z-10 mt-3
+                font-medium border mr-3 justify-center
+                px-3 py-3 rounded-md flex items-center duration-100"
+              :class="[isCopySuccess ? 'text-lime-400 border-lime-400' : 'text-gray-100 border-gray-100']"
+              @click="copyCurEditFile"
+            >
+              <DocumentDuplicateIcon
+                class="w-5 text-gray-100 mr-2 duration-100"
+                :class="[isCopySuccess ? 'text-lime-400' : 'text-gray-100']"
+              />
+              <p>Copy</p>
+            </button>
+            <VAceEditor v-model:value="beaver.editorStates.file" class="w-full h-full border border-black overflow-auto"
+              :lang="beaver.editorStates.lang"
+              :theme="beaver.editorStates.theme"
+              :commands="{
+                name: 'searchCommond',
+                bindKey: { win: 'Ctrl-F', mac: 'Command-F' },
+                exec: editorTextSearch
+              }"
+              @init="initCustomEditor"
+              @change="beaver.fileChange"
+            />
+          </div>
           <div class="w-1/4 ml-5">
             <Remarks class="w-full h-full border border-gray-500 overflow-auto"></Remarks>
           </div>
@@ -106,6 +127,7 @@
 <script lang="ts" setup>
 import { ref, watch, reactive, computed } from 'vue'
 import { PlayIcon, ExclamationCircleIcon, PlusIcon, MinusIcon, CheckIcon, ArrowDownTrayIcon, ShareIcon } from '@heroicons/vue/20/solid'
+import { DocumentDuplicateIcon } from '@heroicons/vue/24/outline'
 import { useBeaverStore } from '../../store'
 
 import 'ant-design-vue/dist/antd.css'
@@ -117,8 +139,25 @@ import '../aceConfig'
 import SharableLinkWindow from '../SharableLinkWindow.vue'
 import Remarks from '../Remarks.vue'
 
+import useClipboard from 'vue-clipboard3'
+
 const beaver = useBeaverStore()
 beaver.getCustomAutoCompleteList()
+
+const { toClipboard } = useClipboard()
+const isCopySuccess = ref<boolean>(false)
+const copyCurEditFile = async () => {
+  try {
+    await toClipboard(beaver.editorStates.file)
+    isCopySuccess.value = true
+  } catch(e) {
+    console.log("copy error", e)
+  }
+
+  setTimeout(() => {
+    isCopySuccess.value = false
+  }, 1000)
+}
 
 const isSharableWindowOpen = ref<boolean>(false)
 const editorInstance = ref<any>()

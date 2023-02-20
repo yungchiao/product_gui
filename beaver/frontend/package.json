@@ -19,6 +19,7 @@
     "pinia": "^2.0.21",
     "prismjs": "^1.29.0",
     "vue": "^3.2.41",
+    "vue-clipboard3": "^2.0.0",
     "vue-router": "^4.1.6",
     "vue3-ace-editor": "^2.2.2"
   },
