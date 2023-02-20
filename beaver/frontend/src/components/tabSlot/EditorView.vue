@@ -4,7 +4,7 @@
       <a-input-search class="mb-5" v-model:value="beaver.menuTreeSearchVal" placeholder="搜尋檔案名稱..." />
       <div class="w-full h-[76vh] overflow-auto pr-6">
         <a-directory-tree show-icon :expanded-keys="beaver.expandedKeys" :auto-expand-parent="autoExpandParent"
-          :tree-data="data" :selectedKeys="[beaver.curEditFileKey]" @expand="onExpand" @select="beaver.setEditFile">
+          :tree-data="data" :selectedKeys="[beaver.curEditorSelectedKeys]" @expand="onExpand" @select="beaver.setEditFile">
           <template #title="{ title }">
             <span v-if="title?.indexOf(searchValue) > -1">
               {{ title.substr(0, title?.indexOf(searchValue)) }}

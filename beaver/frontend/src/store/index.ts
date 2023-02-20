@@ -90,7 +90,7 @@ type Beaver = {
   originalData: Array<OriginalData>,
   editorMenuTreeData: Array<EditorMenuTreeData>,
   customAutoCompleteList: Array<string>,
-  curEditFileKey: string,
+  curEditorSelectedKeys: string,
   editorLangs: Array<EditorLangs>,
   editorThemes: Array<EditorThemes>,
   editorStates: {
@@ -146,7 +146,7 @@ export const useBeaverStore = defineStore('beaver', {
     originalData: [],
     editorMenuTreeData: [],
     customAutoCompleteList: [],
-    curEditFileKey: "",
+    curEditorSelectedKeys: "",
     editorStates: {
       file: "",
       lang: "yaml",
@@ -238,18 +238,12 @@ export const useBeaverStore = defineStore('beaver', {
       if (!isFolder) {
         this.setEditFile([val.id])
       } else {
-        this.setEditFile([])
+        this.curEditorSelectedKeys = val.id
       }
     },
     handleEditorViewData(data: Array<OriginalData>) {
       return data.map((item: any) => {
-        if (!item.content) {
-          item.selectable = false
-        }
-    
-        if (item.content) {
-          delete item.content
-        }
+        delete item.content
 
         item.title = item.name
         item.key = item.full_path
@@ -264,9 +258,11 @@ export const useBeaverStore = defineStore('beaver', {
       })
     },
     setEditFile(val: Array<string>) {
-      if (val.length > 0) {
-        this.curEditFileKey = val[0]
-        this.expandedId = this.curEditFileKey
+      const isFolder = val[0].split("/").pop()?.split(".").length === 1
+      this.curEditorSelectedKeys = val[0]
+
+      if (!isFolder) {
+        this.expandedId = this.curEditorSelectedKeys
 
         const getCurFileSuffix = (val: Array<string>) => {
           const targetFileName = val[0].split("/").pop()
@@ -291,7 +287,6 @@ export const useBeaverStore = defineStore('beaver', {
       } else {
         this.editorStates.file = ""
         this.editorStates.lang = ""
-        this.curEditFileKey = ""
       }
     },
     fileChange() {
@@ -300,14 +295,14 @@ export const useBeaverStore = defineStore('beaver', {
     updateCurEditFile(data: any) {
       data.forEach((item: any) => {
         if (
-          this.curEditFileKey !== item.full_path &&
+          this.curEditorSelectedKeys !== item.full_path &&
           item.children &&
           item.children.length > 0
         ) {
           this.updateCurEditFile(item.children)
         }
 
-        if (this.curEditFileKey === item.full_path) {
+        if (this.curEditorSelectedKeys === item.full_path) {
           item.content = this.editorStates.file
         }
       })
