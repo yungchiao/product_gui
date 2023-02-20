@@ -85,6 +85,7 @@ type Beaver = {
   configurationRes: ConfigurationRes,
   overviewData: Array<OverviewData>,
   menuTreeSearchVal: string,
+  expandedId: string,
   expandedKeys: Array<string | number | null | undefined>,
   originalData: Array<OriginalData>,
   editorMenuTreeData: Array<EditorMenuTreeData>,
@@ -140,6 +141,7 @@ export const useBeaverStore = defineStore('beaver', {
     },
     overviewData: [],
     menuTreeSearchVal: "",
+    expandedId: "",
     expandedKeys: [],
     originalData: [],
     editorMenuTreeData: [],
@@ -231,7 +233,7 @@ export const useBeaverStore = defineStore('beaver', {
       this.router.push({ path: `/main/${this.getCurRoute}` })
 
       const isFolder = val.name.split(".").length === 1
-      this.menuTreeSearchVal = val.id
+      this.expandedId = val.id
 
       if (!isFolder) {
         this.setEditFile([val.id])
@@ -264,7 +266,7 @@ export const useBeaverStore = defineStore('beaver', {
     setEditFile(val: Array<string>) {
       if (val.length > 0) {
         this.curEditFileKey = val[0]
-        this.menuTreeSearchVal = this.curEditFileKey
+        this.expandedId = this.curEditFileKey
 
         const getCurFileSuffix = (val: Array<string>) => {
           const targetFileName = val[0].split("/").pop()
