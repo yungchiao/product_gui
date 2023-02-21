@@ -384,6 +384,8 @@ export const useBeaverStore = defineStore('beaver', {
       }
     },
     async getEditorViewData() {
+      this.isLoadingIndicator = true
+
       const cloneConfigurationRes = this.deepCloneData(this.configurationRes)
       delete cloneConfigurationRes.errors
 
@@ -407,8 +409,10 @@ export const useBeaverStore = defineStore('beaver', {
             }
           })
 
+          this.isLoadingIndicator = false
           this.isOpenConfigSet = false
         } else {
+          this.isLoadingIndicator = false
           this.displayNotification(true, "alert", "叢集設定有誤，請確認您具有權限，或是設定值有無錯誤", true, 5000)
         }
       } catch(e) {

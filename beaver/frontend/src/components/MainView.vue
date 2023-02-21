@@ -1,5 +1,6 @@
 <template>
 <SimpleNotification
+  class="z-50"
   :isShow="isNotificationVisible"
   :message="notificationMessage"
   :notificationType="notificationType"
