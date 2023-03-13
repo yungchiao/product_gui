@@ -4,12 +4,12 @@ import {
   RouteRecordRaw
 } from 'vue-router'
 
-import { Overview, EditorView } from '../components/tabSlot'
+import { ServiceSetting, EditorView } from '../components/tabSlot'
 import MainView from '../components/MainView.vue'
 import AppView from '../App.vue'
 import StartView2 from '../components/tabSlot/StartView2.vue'
 
-export type ViewNames = "startView" | "overview" | "editorView"
+export type ViewNames = "startView" | "serviceSetting" | "editorView"
 type CustomRouterRecord = { name: ViewNames, displayName: string } & RouteRecordRaw
 
 export const viewStacks: Array<CustomRouterRecord> = [
@@ -20,10 +20,10 @@ export const viewStacks: Array<CustomRouterRecord> = [
     component: StartView2
   },
   {
-    displayName: "overview",
-    name: "overview",
-    path: "overview",
-    component: Overview
+    displayName: "serviceSetting",
+    name: "serviceSetting",
+    path: "serviceSetting",
+    component: ServiceSetting
   },
   {
     displayName: "editorView",

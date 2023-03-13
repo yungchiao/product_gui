@@ -64,24 +64,6 @@
             </div>
             <p class="text-xs text-gray-400">您的修改會自動儲存，除非您關閉視窗或重建設定</p>
           </div>
-          <button type="button"
-            class="grow-0 px-8 py-3 inline-flex items-center rounded-md border border-transparent 
-            bg-yellow-200 text-sm font-medium leading-4 text-gray-600 
-            hover:bg-product-500 focus:outline-none focus:ring-2 focus:ring-product-500 
-            focus:ring-offset-0"
-            @click="triggerGetSharableLink">
-            <ShareIcon class="-ml-0.5 mr-2 h-4 w-4" />
-            分享叢集設定包
-          </button>
-          <button type="button" class="grow-0
-                      bg-yellow-700 text-sm font-medium
-                      text-white px-8 py-3 rounded-md
-                      border border-gray-700 inline-flex items-center
-                      hover:bg-yellow-900 leading-4" @click="beaver.getDownloadFile">
-            <ArrowDownTrayIcon class="text-gray-50 -ml-0.5 w-4 h-4 mr-2" />
-            <p>下載叢集設定包</p>
-          </button>
-
         </div>
 
         <div class="flex w-full h-[73vh] overflow-auto pr-5">
@@ -119,9 +101,6 @@
       </div>
     </div>
   </div>
-
-<SharableLinkWindow :is-open="isSharableWindowOpen" :url="beaver.generatedUrl" :snippet="beaver.generatedSnippet"
-  @close="isSharableWindowOpen = false"></SharableLinkWindow>
 </template>
 
 <script lang="ts" setup>
@@ -136,7 +115,6 @@ import type { TreeProps } from 'ant-design-vue'
 import { VAceEditor } from 'vue3-ace-editor';
 import extSearchbox from 'ace-builds/src-noconflict/ext-searchbox';
 import '../aceConfig'
-import SharableLinkWindow from '../SharableLinkWindow.vue'
 import Remarks from '../Remarks.vue'
 
 import useClipboard from 'vue-clipboard3'
@@ -159,16 +137,8 @@ const copyCurEditFile = async () => {
   }, 1000)
 }
 
-const isSharableWindowOpen = ref<boolean>(false)
 const editorInstance = ref<any>()
 const editorFonSize = ref<number>(12)
-const triggerGetSharableLink = async () => {
-  const isSuccess = await beaver.getSharedLink()
-  if (isSuccess)
-    isSharableWindowOpen.value = true
-  else
-    beaver.displayNotification(true, 'alert', '無法取得分享連結', true, 5000)
-}
 
 const fontSizePlus = () => editorInstance.value.setFontSize(++editorFonSize.value)
 const fontSizeMinus = () => {

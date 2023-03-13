@@ -1,4 +1,6 @@
 <template>
+<LoadingIndicator :isVisible="beaver.isLoadingIndicator" />
+
 <SimpleNotification
   class="z-50"
   :isShow="isNotificationVisible"
@@ -7,7 +9,12 @@
   :onClickClosed="onClickClosed"
 />
 
-<LoadingIndicator :isVisible="beaver.isLoadingIndicator" />
+<SharableLinkWindow
+  :is-open="isSharableWindowOpen"
+  :url="beaver.generatedUrl"
+  :snippet="beaver.generatedSnippet"
+  @close="isSharableWindowOpen = false"
+/>
 
 <div>
   <TabGroup
@@ -49,22 +56,37 @@
           </Tab>
         </div>
       </div>
-      <div class="flex items-center">
-        <svg
-          class="mr-2"
-          width="30"
-          height="22"
-          viewBox="0 0 30 22"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
+      <div
+        v-if="beaver.getCurRoute === 'serviceSetting' || beaver.getCurRoute === 'editorView'"
+        class="flex items-center"
+      >
+        <button
+          type="button"
+          class="
+            mr-4 grow-0 px-8 py-3 inline-flex items-center rounded-md border
+            border-transparent bg-yellow-200 text-sm font-medium leading-4
+            text-gray-600 hover:bg-product-500 focus:outline-none
+            focus:ring-2 focus:ring-product-500 focus:ring-offset-0
+          "
+          @click="triggerGetSharableLink"
         >
-          <path
-            class="duration-700"
-            :class="[beaver.isK8sConnected ? 'fill-green-500' : 'fill-gray-400']"
-            d="M6.9001 21.7999C3.4207 21.7999 0.600098 18.9793 0.600098 15.4999C0.600098 12.2449 3.06873 9.56639 6.23593 9.23454C6.08205 8.64883 6.0001 8.03396 6.0001 7.39995C6.0001 3.4235 9.22365 0.199951 13.2001 0.199951C16.582 0.199951 19.4193 2.53163 20.1922 5.67509C20.5544 5.62555 20.9243 5.59995 21.3001 5.59995C25.7736 5.59995 29.4001 9.22644 29.4001 13.7C29.4001 18.1735 25.7736 21.7999 21.3001 21.7999H6.9001Z"
-          />
-        </svg>
-        <p class="text-white text-xs">K8S {{ beaver.isK8sConnected ? "connected" : "disconnected" }}</p>
+          <ShareIcon class="-ml-0.5 mr-2 h-4 w-4" />
+          <p>分享叢集設定包</p>
+        </button>
+          <button
+            type="button"
+            class="
+              grow-0 inline-flex items-center
+              bg-yellow-700 text-sm font-medium
+              text-white px-8 py-3 rounded-md
+              border border-gray-700
+              hover:bg-yellow-900 leading-4
+            "
+            @click="beaver.getDownloadFile"
+          >
+            <ArrowDownTrayIcon class="text-gray-50 -ml-0.5 w-4 h-4 mr-2" />
+            <p>下載叢集設定包</p>
+          </button>
       </div>
     </TabList>
   </TabGroup>
@@ -75,17 +97,17 @@
 
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import { watch, computed } from 'vue'
+import { watch, computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useBeaverStore } from '../store'
 import {
   TabGroup,
   TabList,
-  Tab,
-  TabPanels,
-  TabPanel
+  Tab
 } from '@headlessui/vue'
+import SharableLinkWindow from './SharableLinkWindow.vue'
 import { SimpleNotification, LoadingIndicator } from '../../../../common/frontend/src/components'
+import { ArrowDownTrayIcon, ShareIcon } from '@heroicons/vue/20/solid'
 
 const beaver = useBeaverStore()
 beaver.getK8sConnectedStatus()
@@ -102,5 +124,14 @@ watch(getRoute, (val) => {
     beaver.updateCurTabIndex(editorTabIdx)
   }
 })
+
+const isSharableWindowOpen = ref<boolean>(false)
+const triggerGetSharableLink = async () => {
+  const isSuccess = await beaver.getSharedLink()
+  if (isSuccess)
+    isSharableWindowOpen.value = true
+  else
+    beaver.displayNotification(true, 'alert', '無法取得分享連結', true, 5000)
+}
 
 </script>
