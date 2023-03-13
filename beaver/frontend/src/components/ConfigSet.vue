@@ -32,7 +32,7 @@
               <p class="text-sm text-gray-500">請選定要佈署的資料叢集服務</p>
               <p class="text-sm text-gray-500 mb-6">(若您不確定這些值，請跟您的 K8S 管理員聯繫)</p>
             </DialogTitle>
-            <DialogDescription class="px-12 max-w-[25rem] m-auto">
+            <DialogDescription class="px-12 max-w-[25rem] m-auto mb-6">
               <div class="mb-4">
                 <div class="py-2 px-3 border border-gray-300 shadow-sm rounded-md text-left">
                   <p class="text-xs mb-1">DOMAIN NAME</p>
@@ -63,41 +63,6 @@
                     :errorMessage="beaver.configurationRes.errors.referenceImageStream?.errorRes"
                     @changed="beaver.updateConfigurationResReferenceImageStream"
                   />
-                </div>
-              </div>
-              <div>
-                <div class="flex flex-col items-start mb-6">
-                  <Checkbox
-                    class="text-sm"
-                    name="Hadoop"
-                    checkedColor="bg-yellow-700"
-                    :defVal="beaver.configuration.is_hadoop_enabled"
-                    :isDisabled="!beaver.isK8sConnected"
-                    @changed="beaver.updateConfigurationHadoop"
-                  />
-                  <p class="text-sm text-gray-500 ml-7 text-left">分散式的大數據資料分析系統</p>
-                </div>
-                <div class="flex flex-col items-start mb-6">
-                  <Checkbox
-                    class="text-sm"
-                    name="Prometheus"
-                    checkedColor="bg-yellow-700"
-                    :defVal="beaver.configuration.is_prometheus_enabled"
-                    :isDisabled="!beaver.isK8sConnected"
-                    @changed="beaver.updateConfigurationPrometheus"
-                  />
-                  <p class="text-sm text-gray-500 ml-7 text-left">資料叢集的監控服務</p>
-                </div>
-                <div class="flex flex-col items-start mb-6">
-                  <Checkbox
-                    class="text-sm"
-                    name="Grafana"
-                    checkedColor="bg-yellow-700"
-                    :defVal="beaver.configuration.is_grafana_enabled"
-                    :isDisabled="!beaver.isK8sConnected"
-                    @changed="beaver.updateConfigurationGrafana"
-                  />
-                  <p class="text-sm text-gray-500 ml-7 text-left">資料叢集的觀測與視覺顯示服務</p>
                 </div>
               </div>
             </DialogDescription>
