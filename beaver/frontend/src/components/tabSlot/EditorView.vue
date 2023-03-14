@@ -1,6 +1,18 @@
 <template>
   <div class="flex ml-7 mr-3 my-7">
     <div class="w-1/5">
+      <button
+        class="
+          mb-2 py-2 px-10 text-base rounded-md font-medium
+          flex justify-center items-center bg-sky-600
+          text-white shadow-sm
+        "
+        @click="beaver.setCurTabPos('serviceSetting')"
+      >
+        <ArrowLeftIcon class="w-5 mr-4" />
+        <p>回到服務設定</p>
+      </button>
+
       <a-input-search class="mb-5" v-model:value="beaver.menuTreeSearchVal" placeholder="搜尋檔案名稱..." />
       <div class="w-full h-[76vh] overflow-auto pr-6">
         <a-directory-tree show-icon :expanded-keys="beaver.expandedKeys" :auto-expand-parent="autoExpandParent"
@@ -91,7 +103,7 @@
                 exec: editorTextSearch
               }"
               @init="initCustomEditor"
-              @change="beaver.fileChange"
+              @change="beaver.updateCurEditFile(beaver.originalData)"
             />
           </div>
           <div class="w-1/4 ml-5">
@@ -105,7 +117,7 @@
 
 <script lang="ts" setup>
 import { ref, watch, reactive, computed } from 'vue'
-import { PlayIcon, ExclamationCircleIcon, PlusIcon, MinusIcon, CheckIcon, ArrowDownTrayIcon, ShareIcon } from '@heroicons/vue/20/solid'
+import { PlayIcon, ExclamationCircleIcon, PlusIcon, MinusIcon, CheckIcon, ArrowLeftIcon } from '@heroicons/vue/20/solid'
 import { DocumentDuplicateIcon } from '@heroicons/vue/24/outline'
 import { useBeaverStore } from '../../store'
 

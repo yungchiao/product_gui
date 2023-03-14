@@ -1,3 +1,4 @@
+import { markRaw } from 'vue'
 import { defineStore } from 'pinia'
 import axios from '../api/axiosConfig'
 import JSZip from 'jszip'
@@ -7,7 +8,23 @@ import { copyFileSync } from 'fs'
 import YAMLParser from 'yaml'
 import fastXMLParser from 'fast-xml-parser'
 import xmlFormat from 'xml-formatter'
+import {
+  HadoopSpark,
+  HadoopHive,
+  HadoopYarn,
+  HadoopHdfs,
+  Prometheus,
+  Grafana
+} from '../components/serviceSettingModals'
 
+type ServiceSettingModalComponentMap = {
+  "HadoopSpark": typeof HadoopSpark,
+  "HadoopHive": typeof HadoopHive,
+  "HadoopYarn": typeof HadoopYarn,
+  "HadoopHdfs": typeof HadoopHdfs,
+  "Prometheus": typeof Prometheus,
+  "Grafana": typeof Grafana
+}
 
 let _notificationCloseTimeoutId: number = NaN
 
@@ -43,13 +60,6 @@ type EditorMenuTreeData = {
   children?: Array<EditorMenuTreeData>
 }
 
-// type OverviewData = {
-//   name: string,
-//   full_path: string,
-//   content?: Array<string>,
-//   children?: Array<OverviewData>
-// }
-
 type ConfigurationRes = {
   domain: string,
   namespace: string,
@@ -70,10 +80,24 @@ type ConfigurationRes = {
   }
 }
 
-type Configuration = {
-  is_hadoop_enabled: boolean,
-  is_prometheus_enabled: boolean,
-  is_grafana_enabled: boolean
+type YamlFileSource = {
+  doc: any,
+  ob: any,
+  full_path: string
+}
+
+type XmlFileSource = {
+  array: Array<any>,
+  keys: { [key: string]: any },
+  full_path: string
+}
+
+type ExecutionEngineList = {
+  name: "mr" | "tez" | "spark"
+}
+
+type SparkMasterList = {
+  name: "yarn"
 }
 
 type Beaver = {
@@ -83,17 +107,14 @@ type Beaver = {
   isNotificationVisible: boolean,
   notificationMessage: string,
   notificationType: "normal" | "alert",
-  isK8sConnected: boolean,
   isOpenConfigSet: boolean,
-  configuration: Configuration,
   configurationRes: ConfigurationRes,
-  // overviewData: Array<OverviewData>,
   menuTreeSearchVal: string,
   expandedId: string,
   expandedKeys: Array<string | number | null | undefined>,
   originalData: Array<OriginalData>,
   editorMenuTreeData: Array<EditorMenuTreeData>,
-  customAutoCompleteList: Array<string>,
+  customAutoCompleteList: Readonly<Array<string>>,
   curEditorSelectedKeys: string,
   editorLangs: Array<EditorLangs>,
   editorThemes: Array<EditorThemes>,
@@ -107,16 +128,24 @@ type Beaver = {
   tabList: Readonly<Array<TabItem>>,
   generatedUrl: string,
   generatedSnippet: string,
+  isOpenServiceSettingModal: boolean,
+  serviceSettingModalName: string,
+  serviceSettingModalDes: string,
+  serviceSettingModalComponent: any
+  serviceSettingModalComponentMap: ServiceSettingModalComponentMap,
   xmlParser: fastXMLParser.XMLParser,
   xmlBuilder: fastXMLParser.XMLBuilder,
-  clusterConfigDoc: any,
-  clusterConfigOb: any,
-  servicesPrometheusDoc: any,
-  servicesPrometheusOb: any,
-  servicesGrafanaDoc: any,
-  servicesGrafanaOb: any,
-  servicesHadoopYarnSiteOb: any,
-  servicesHadoopYarnSiteKeys: any,
+  clusterConfig: YamlFileSource,
+  servicesPrometheus: YamlFileSource
+  servicesGrafana: YamlFileSource,
+  servicesHadoopYarnSite: XmlFileSource,
+  servicesHadoopHdfsSite: XmlFileSource,
+  servicesHadoopMapredSite: XmlFileSource,
+  servicesHiveHiveSite: XmlFileSource,
+  executionEngineList: Readonly<Array<ExecutionEngineList>>,
+  executionEngineListActiveIndex: number,
+  sparkMasterList: Readonly<Array<SparkMasterList>>,
+  sparkMasterListActiveIndex: number,
 }
 
 export const useBeaverStore = defineStore('beaver', {
@@ -127,13 +156,7 @@ export const useBeaverStore = defineStore('beaver', {
     isNotificationVisible: false,
     notificationMessage: "",
     notificationType: "normal",
-    isK8sConnected: false,
     isOpenConfigSet: false,
-    configuration: {
-      is_hadoop_enabled: false,
-      is_prometheus_enabled: false,
-      is_grafana_enabled: false
-    },
     configurationRes: {
       domain: "csc.ivan-beaver-test.cfhlab.studio",
       namespace: "beaver-ui",
@@ -153,7 +176,6 @@ export const useBeaverStore = defineStore('beaver', {
         }
       }
     },
-    // overviewData: [],
     menuTreeSearchVal: "",
     expandedId: "",
     expandedKeys: [],
@@ -198,6 +220,18 @@ export const useBeaverStore = defineStore('beaver', {
     ],
     generatedUrl: "",
     generatedSnippet: "",
+    isOpenServiceSettingModal: false,
+    serviceSettingModalName: "",
+    serviceSettingModalDes: "",
+    serviceSettingModalComponent: null,
+    serviceSettingModalComponentMap: {
+      "HadoopSpark": markRaw(HadoopSpark),
+      "HadoopHive": markRaw(HadoopHive),
+      "HadoopYarn": markRaw(HadoopYarn),
+      "HadoopHdfs": markRaw(HadoopHdfs),
+      "Prometheus": markRaw(Prometheus),
+      "Grafana": markRaw(Grafana)
+    },
     xmlParser: new fastXMLParser.XMLParser({
       ignoreAttributes: false,
       ignorePiTags: false,
@@ -213,37 +247,82 @@ export const useBeaverStore = defineStore('beaver', {
       suppressEmptyNode: true,
       commentPropName: "#comment"
     }),
+    executionEngineList: [
+      { name: "mr" },
+      { name: "tez" },
+      { name: "spark" }
+    ],
+    executionEngineListActiveIndex: 0,
+    sparkMasterList: [
+      { name: "yarn" }
+    ],
+    sparkMasterListActiveIndex: 0,
     // yaml
-    clusterConfigDoc: {},
-    clusterConfigOb: {},
-    servicesPrometheusDoc: {},
-    servicesPrometheusOb: {},
-    servicesGrafanaDoc: {},
-    servicesGrafanaOb: {},
+    clusterConfig: {
+      doc: {},
+      ob: {},
+      full_path: ""
+    },
+    servicesPrometheus: {
+      doc: {},
+      ob: {},
+      full_path: ""
+    },
+    servicesGrafana: {
+      doc: {},
+      ob: {},
+      full_path: ""
+    },
     // xml
-    servicesHadoopYarnSiteOb: {},
-    servicesHadoopYarnSiteKeys: {
-      "yarn.nodemanager.resource.cpu-vcores": "",
-      "yarn.nodemanager.resource.memory-mb": ""
+    servicesHadoopYarnSite: {
+      array: [],
+      keys: {
+        "yarn.nodemanager.resource.cpu-vcores": "",
+        "yarn.nodemanager.resource.memory-mb": "",
+        "yarn.scheduler.maximum-allocation-mb": "",
+        "yarn.scheduler.minimum-allocation-mb": ""
+      },
+      full_path: ""
+    },
+    servicesHadoopHdfsSite: {
+      array: [],
+      keys: {
+        "dfs.replication": "",
+      },
+      full_path: ""
+    },
+    servicesHadoopMapredSite: {
+      array: [],
+      keys: {
+        "yarn.app.mapreduce.am.resource.mb": "",
+        "mapreduce.map.memory.mb": ""
+      },
+      full_path: ""
+    },
+    servicesHiveHiveSite: {
+      array: [],
+      keys: {
+        "javax.jdo.option.ConnectionUserName": "",
+        "javax.jdo.option.ConnectionPassword": "",
+        "hive.execution.engine": ""
+      },
+      full_path: ""
     }
   }),
   actions: {
-    // handleOverviewData(data: Array<OriginalData>) {
-    //   data.forEach((item: any) => {
-    //     if (item.name === "apps") this.overviewData[0] = item
-    //     if (item.name === "cluster-config.yaml") this.overviewData[1] = item
-    //     if (item.name === "services") this.overviewData[2] = item
-    //   })
-    // },
     getPathFile(data: Array<any>, path: Array<string>) {
-      let fileStr = ""
+      const fileResult = {
+        str: "",
+        full_path: ""
+      }
 
       const searchPathFile = (data: Array<any>, path: Array<string>) => {
         if (path.length >= 1) {
           data.forEach((item: any) => {
             path.forEach((name: any) => {
               if (item.name === name && path.length === 1) {
-                fileStr = item.content
+                fileResult.str = item.content
+                fileResult.full_path = item.full_path
               } else if (item.name === name && path.length > 1) {
                 path.shift()
                 searchPathFile(item.children, path)
@@ -254,7 +333,7 @@ export const useBeaverStore = defineStore('beaver', {
       }
       searchPathFile(data, path)
 
-      return fileStr
+      return fileResult
     },
     handleYamlStr(val: string) {
       return {
@@ -262,8 +341,18 @@ export const useBeaverStore = defineStore('beaver', {
         ob: YAMLParser.parse(val)
       }
     },
+    assignYamlFileSource(target: any, targetFile: { str: string, full_path: string }) {
+      const { doc, ob } = this.handleYamlStr(targetFile.str)
+      target.doc = doc
+      target.ob = ob
+      target.full_path = targetFile.full_path
+    },
+    assignXmlFileSource(target: any, targetFile: { str: string, full_path: string }) {
+      target.array = this.xmlParser.parse(targetFile.str)
+      target.full_path = targetFile.full_path
+    },
     updateXmlFileValue(target: any, key: string, val?: string | number | boolean) {
-      target.forEach((item: any) => {
+      target.array.forEach((item: any) => {
         if (item.configuration) {
           item.configuration.forEach((group: any) => {
             if (
@@ -272,9 +361,10 @@ export const useBeaverStore = defineStore('beaver', {
             ) {
               if (val) {
                 group.property[1].value[0]["#text"] = val
-                this.servicesHadoopYarnSiteKeys[key] = val
+                target.keys[key] = val
               } else {
-                this.servicesHadoopYarnSiteKeys[key] = group.property[1].value[0]["#text"]
+                // console.log("assign val", group.property[1].value[0]["#text"])
+                target.keys[key] = group.property[1].value[0]["#text"]
               }
             }
           })
@@ -307,89 +397,193 @@ export const useBeaverStore = defineStore('beaver', {
 
       updateFile(this.originalData, file)
     },
-    // conf file parser not done
+    // Hadoop/Spark modal methods(conf)
     setServicesSparkDriverMemory(val: string) {
 
     },
-    // conf file parser not done
     setServicesSparkExecutorMemory(val: string) {
 
     },
-    setServicesHadoopNodemanagerResourceCpuVcores(val: string) {
-      this.updateXmlFileValue(this.servicesHadoopYarnSiteOb, "yarn.nodemanager.resource.cpu-vcores", val)
+    setSparkMasterListActiveIndex(val: number) {
+      this.sparkMasterListActiveIndex = val
+    },
+    updateSparkMasterType(val: { name: string, index: number }) {
+      this.setSparkMasterListActiveIndex(val.index)
+    },
+    // Hadoop/HDFS modal methods(xml)
+    saveServicesHdfsModalSetting() {
+      const hdfsFile = {
+        name: "hdfs-site.xml",
+        content: this.buildXmlFile(this.servicesHadoopHdfsSite.array)
+      }
+      const mapredFile = {
+        name: "mapred-site.xml",
+        content: this.buildXmlFile(this.servicesHadoopMapredSite.array)
+      }
+      this.updateChangedFile(hdfsFile)
+      this.updateChangedFile(mapredFile)
+    },
+    updateServicesHadoopHdfsSiteDfsReplication(val: string) {
+      this.updateXmlFileValue(this.servicesHadoopHdfsSite, "dfs.replication", val)
+    },
+    updateServicesHadoopMapredSiteYarnAppMapreduceAmResourceMb(val: string) {
+      this.updateXmlFileValue(this.servicesHadoopMapredSite, "yarn.app.mapreduce.am.resource.mb", val)
+    },
+    updateServicesHadoopMapredSiteMapreduceMapMemoryMb(val: string) {
+      this.updateXmlFileValue(this.servicesHadoopMapredSite, "mapreduce.map.memory.mb", val)
+    },
+    // Hadoop/Yarn modal methods(xml)
+    saveServicesYarnModalSetting() {
       const file = {
         name: "yarn-site.xml",
-        content: this.buildXmlFile(this.servicesHadoopYarnSiteOb)
+        content: this.buildXmlFile(this.servicesHadoopYarnSite.array)
       }
       this.updateChangedFile(file)
     },
-    setServicesHadoopNodemanagerResourceMemoryMb(val: string) {
-      this.updateXmlFileValue(this.servicesHadoopYarnSiteOb, "yarn.nodemanager.resource.memory-mb", val)
+    setServicesHadoopYarnSiteNodemanagerResourceCpuVcores(val: string) {
+      this.updateXmlFileValue(this.servicesHadoopYarnSite, "yarn.nodemanager.resource.cpu-vcores", val)
+      this.saveServicesYarnModalSetting()
+    },
+    setServicesHadoopYarnSiteNodemanagerResourceMemoryMb(val: string) {
+      this.updateXmlFileValue(this.servicesHadoopYarnSite, "yarn.nodemanager.resource.memory-mb", val)
+      this.saveServicesYarnModalSetting()
+    },
+    updateServicesHadoopYarnSiteNodemanagerResourceCpuVcores(val: string) {
+      this.updateXmlFileValue(this.servicesHadoopYarnSite, "yarn.nodemanager.resource.cpu-vcores", val)
+    },
+    updateServicesHadoopYarnSiteNodemanagerResourceMemoryMb(val: string) {
+      this.updateXmlFileValue(this.servicesHadoopYarnSite, "yarn.nodemanager.resource.memory-mb", val)
+    },
+    updateServicesHadoopYarnSiteShedulerMaximumAllocationMb(val: string) {
+      this.updateXmlFileValue(this.servicesHadoopYarnSite, "yarn.scheduler.maximum-allocation-mb", val)
+    },
+    updateServicesHadoopYarnSiteShedulerMinimumAllocationMb(val: string) {
+      this.updateXmlFileValue(this.servicesHadoopYarnSite, "yarn.scheduler.minimum-allocation-mb", val)
+    },
+    // Hadoop/Hive modal methods(xml)
+    saveServicesHiveModalSetting() {
       const file = {
-        name: "yarn-site.xml",
-        content: this.buildXmlFile(this.servicesHadoopYarnSiteOb)
+        name: "hive-site.xml",
+        content: this.buildXmlFile(this.servicesHiveHiveSite.array)
       }
       this.updateChangedFile(file)
     },
-    setServicesPrometheusGlobalScrapeInterval(val: string) {
-      this.servicesPrometheusOb.global.scrape_interval = val
-      this.servicesPrometheusDoc.setIn(["global", "scrape_interval"], val)
+    updateServicesHiveHiveSiteJavaxJdoOptoinConnectionUserName(val: string) {
+      this.updateXmlFileValue(this.servicesHiveHiveSite, "javax.jdo.option.ConnectionUserName", val)
+    },
+    updateServicesHiveHiveSiteJavaxJdoOptoinConnectionPassword(val: string) {
+      this.updateXmlFileValue(this.servicesHiveHiveSite, "javax.jdo.option.ConnectionPassword", val)
+    },
+    setExecutionEngineListActiveIndex(val: number) {
+      this.executionEngineListActiveIndex = val
+    },
+    updateServicesHiveHiveSiteExecutionEngine(val: { name: string, index: number }) {
+      this.setExecutionEngineListActiveIndex(val.index)
+      this.updateXmlFileValue(this.servicesHiveHiveSite, "hive.execution.engine", val.name)
+    },
+    // Prometheus modal methods(yaml)
+    saveServicesPrometheusModalSetting() {
       const file = {
         name: "prometheus.yaml",
-        content: this.servicesPrometheusDoc.toString()
+        content: this.servicesPrometheus.doc.toString()
       }
       this.updateChangedFile(file)
     },
-    setServicesGrafanaDatasourdcesType(val: string) {
-      this.servicesGrafanaOb.datasources[0].type = val
-      this.servicesGrafanaDoc.setIn(["datasources", 0, "type"], val)
+    updateServicesPrometheusGlobalScrapeInterval(val: string) {
+      this.servicesPrometheus.ob.global.scrape_interval = val
+      this.servicesPrometheus.doc.setIn(["global", "scrape_interval"], val)
+    },
+    setServicesPrometheusGlobalScrapeInterval(val: string) {
+      this.servicesPrometheus.ob.global.scrape_interval = val
+      this.servicesPrometheus.doc.setIn(["global", "scrape_interval"], val)
+      this.saveServicesPrometheusModalSetting()
+    },
+    updateServicesPrometheusGlobalEvaluationInterval(val: string) {
+      this.servicesPrometheus.ob.global.evaluation_interval = val
+      this.servicesPrometheus.doc.setIn(["global", "evaluation_interval"], val)
+    },
+    // Grafana modal methods(yaml)
+    saveServicesGrafanaModalSetting() {
       const file = {
         name: "datasource.yaml",
-        content: this.servicesGrafanaDoc.toString()
+        content: this.servicesGrafana.doc.toString()
       }
       this.updateChangedFile(file)
     },
+    updateServicesGrafanaDatasourcesType(val: string) {
+      this.servicesGrafana.ob.datasources[0].type = val
+      this.servicesGrafana.doc.setIn(["datasources", 0, "type"], val)
+    },
+    setServicesGrafanaDatasourcesType(val: string) {
+      this.servicesGrafana.ob.datasources[0].type = val
+      this.servicesGrafana.doc.setIn(["datasources", 0, "type"], val)
+      this.saveServicesGrafanaModalSetting()
+    },
+    updateServicesGrafanaDatasourcesAccess(val: string) {
+      this.servicesGrafana.ob.datasources[0].access = val
+      this.servicesGrafana.doc.setIn(["datasources", 0, "access"], val)
+    },
+    updateServicesGrafanaDatasourcesEditable(val: boolean) {
+      this.servicesGrafana.ob.datasources[0].editable = val
+      this.servicesGrafana.doc.setIn(["datasources", 0, "editable"], val)
+    },
+    // cluster-config(yaml)
     setClusterPrometheusEnable(val: boolean) {
-      this.clusterConfigOb.PROMETHEUS.enable = val
-      this.clusterConfigDoc.setIn(["PROMETHEUS", "enable"], val)
+      this.clusterConfig.ob.PROMETHEUS.enable = val
+      this.clusterConfig.doc.setIn(["PROMETHEUS", "enable"], val)
       const file = {
         name: "cluster-config.yaml",
-        content: this.clusterConfigDoc.toString()
+        content: this.clusterConfig.doc.toString()
       }
       this.updateChangedFile(file)
     },
     setClusterGrafanaEnable(val: boolean) {
-      this.clusterConfigOb.GRAFANA.enable = val
-      this.clusterConfigDoc.setIn(["GRAFANA", "enable"], val)
+      this.clusterConfig.ob.GRAFANA.enable = val
+      this.clusterConfig.doc.setIn(["GRAFANA", "enable"], val)
       const file = {
         name: "cluster-config.yaml",
-        content: this.clusterConfigDoc.toString()
+        content: this.clusterConfig.doc.toString()
       }
       this.updateChangedFile(file)
     },
     setClusterConfigHadoopHdfsDataNode(val: number) {
-      this.clusterConfigOb.HADOOP.hdfs.datanode.replicas = val
-      this.clusterConfigDoc.setIn(["HADOOP", "hdfs", "datanode", "replicas"], Number(val))
+      this.clusterConfig.ob.HADOOP.hdfs.datanode.replicas = val
+      this.clusterConfig.doc.setIn(["HADOOP", "hdfs", "datanode", "replicas"], Number(val))
       const file = {
         name: "cluster-config.yaml",
-        content: this.clusterConfigDoc.toString()
+        content: this.clusterConfig.doc.toString()
       }
       this.updateChangedFile(file)
     },
-    getClusterConfigYamlSource(fileStr: string) {
-      const clusterConfingYaml = this.handleYamlStr(fileStr)
-      this.clusterConfigDoc = clusterConfingYaml.doc
-      this.clusterConfigOb = clusterConfingYaml.ob
+    openServiceSettingModal(name: string, des: string, component: any) {
+      this.isOpenServiceSettingModal = true
+      this.serviceSettingModalName = name
+      this.serviceSettingModalDes = des
+      this.serviceSettingModalComponent = component
     },
-    getSservicesPrometheusYamlSource(fileStr: string) {
-      const servicesPrometheusYaml = this.handleYamlStr(fileStr)
-      this.servicesPrometheusDoc = servicesPrometheusYaml.doc
-      this.servicesPrometheusOb = servicesPrometheusYaml.ob
+    saveServiceSettingModalChange(type: string) {
+      const settingSaveMap = {
+        "Prometheus": this.saveServicesPrometheusModalSetting,
+        "Grafana": this.saveServicesGrafanaModalSetting,
+        "Hadoop/Hive": this.saveServicesHiveModalSetting,
+        "Hadoop/Yarn": this.saveServicesYarnModalSetting,
+        "Hadoop/HDFS": this.saveServicesHdfsModalSetting
+      }
+
+      for (const [modalType, save] of Object.entries(settingSaveMap)) {
+        if (modalType === type) {
+          save()
+        }
+      }
+
+      this.isOpenServiceSettingModal = false
     },
-    getServicesGrafanaYamlSource(fileStr: string) {
-      const servicesGrafanaYaml = this.handleYamlStr(fileStr)
-      this.servicesGrafanaDoc = servicesGrafanaYaml.doc
-      this.servicesGrafanaOb = servicesGrafanaYaml.ob
+    getSettingModalComponent(name: string) {
+      for (const [key, com] of Object.entries(this.serviceSettingModalComponentMap)) {
+        if (key === name) {
+          return com
+        }
+      }
     },
     updateExpandedKeys(val: Array<string | number | null | undefined>) {
       this.expandedKeys = val
@@ -400,15 +594,6 @@ export const useBeaverStore = defineStore('beaver', {
     },
     updateMenuTreeSearchVal(val: string) {
       this.menuTreeSearchVal = val
-    },
-    updateConfigurationHadoop(val: boolean) {
-      this.configuration.is_hadoop_enabled = val
-    },
-    updateConfigurationPrometheus(val: boolean) {
-      this.configuration.is_prometheus_enabled = val
-    },
-    updateConfigurationGrafana(val: boolean) {
-      this.configuration.is_grafana_enabled = val
     },
     updateConfigurationResDomain(val: string) {
       this.configurationRes.domain = val
@@ -425,19 +610,46 @@ export const useBeaverStore = defineStore('beaver', {
       this.configurationRes.errors!.referenceImageStream.isError = val.length === 0
       this.configurationRes.errors!.referenceImageStream.errorRes = "欄位不得為空值"
     },
-    jumpToTargetPos(val: { name: string, id: string }) {
-      const editorTabIdx = this.tabList.findIndex((item: any) => item.id === "editorView")
-      this.updateCurTabIndex(editorTabIdx)
-      this.router.push({ path: `/main/${this.getCurRoute}` })
+    setCurTabPos(name: string) {
+      const targetIdx = this.tabList.findIndex((item: any) => item.id === name)
+      this.updateCurTabIndex(targetIdx)
+    },
+    jumpToTargetPos(name: string) {
+      this.setCurTabPos("editorView")
 
-      const isFolder = val.name.split(".").length === 1
-      this.expandedId = val.id
+      const handlePath = (path: string) => {
+        let pathAry = path.split("/")
+        pathAry.pop()
 
-      if (!isFolder) {
-        this.setEditFile([val.id])
-      } else {
-        this.curEditorSelectedKeys = val.id
+        return pathAry.join("/")
       }
+
+      const setExpandedIdAndKeys = (path: string) => {
+        const newPath = handlePath(path)
+
+        this.expandedId = newPath
+        this.curEditorSelectedKeys = newPath
+      }
+
+      switch (name) {
+        case "Prometheus":
+          setExpandedIdAndKeys(this.servicesPrometheus.full_path)
+          break
+        case "Grafana":
+          setExpandedIdAndKeys(this.servicesGrafana.full_path)
+          break
+        case "Hadoop/Hive":
+          setExpandedIdAndKeys(this.servicesHiveHiveSite.full_path)
+          break
+        case "Hadoop/Yarn":
+          setExpandedIdAndKeys(this.servicesHadoopYarnSite.full_path)
+          break
+        case "Hadoop/HDFS":
+          setExpandedIdAndKeys(this.servicesHadoopHdfsSite.full_path)
+          break
+      }
+
+      this.isOpenServiceSettingModal = false
     },
     handleEditorViewData(data: Array<OriginalData>) {
       return data.map((item: any) => {
@@ -486,9 +698,6 @@ export const useBeaverStore = defineStore('beaver', {
         this.editorStates.file = ""
         this.editorStates.lang = ""
       }
-    },
-    fileChange() {
-      this.updateCurEditFile(this.originalData)
     },
     updateCurEditFile(data: any) {
       data.forEach((item: any) => {
@@ -564,22 +773,36 @@ export const useBeaverStore = defineStore('beaver', {
         console.log("error", e)
       }
     },
-    async getK8sConnectedStatus() {
-      this.isLoadingIndicator = true
+    getInitSettingViewResult(data: Array<OriginalData>) {
+      const copyOriginData = this.deepCloneData(data)
 
-      try {
-        const res = await axios.get("v1/beaver/k8s_status")
+      const clusterConfigYamlResult = this.getPathFile(copyOriginData, ["cluster-config.yaml"])
+      this.assignYamlFileSource(this.clusterConfig, clusterConfigYamlResult)
+      // console.log("clusterConfig", this.clusterConfig)
 
-        if (res.data.result !== "failed") {
-          this.isK8sConnected = res.data.connected
-          this.isLoadingIndicator = false
-        } else {
-          this.displayNotification(true, "alert", "K8S 連線失敗，請聯繫系統管理員", true,  5000)
-          throw new Error(res.data.reason)
-        }
-      } catch(e) {
-        console.log("error", e)
-      }
+      const servicesPrometheusYamlResult = this.getPathFile(copyOriginData, ["services", "prometheus", "prometheus", "prometheus.yaml"])
+      this.assignYamlFileSource(this.servicesPrometheus, servicesPrometheusYamlResult)
+      // console.log("servicesPrometheus", this.servicesPrometheus)
+
+      const servicesGrafanaYamlResult = this.getPathFile(copyOriginData, ["services", "grafana", "datasource.yaml"])
+      this.assignYamlFileSource(this.servicesGrafana, servicesGrafanaYamlResult)
+      // console.log("servicesGrafana", this.servicesGrafana)
+
+      const servicesHadoopYarnSiteXmlResult = this.getPathFile(copyOriginData, ["services", "hadoop", "yarn-site.xml"])
+      this.assignXmlFileSource(this.servicesHadoopYarnSite, servicesHadoopYarnSiteXmlResult)
+      // console.log("servicesHadoopYarnSite", this.servicesHadoopYarnSite)
+
+      const servicesHiveHiveSiteXmlResult = this.getPathFile(copyOriginData, ["services", "hive", "hive-site.xml"])
+      this.assignXmlFileSource(this.servicesHiveHiveSite, servicesHiveHiveSiteXmlResult)
+      // console.log("servicesHiveHiveSite", this.servicesHiveHiveSite)
+
+      const servicesHadoopHdfsSiteXmlResult = this.getPathFile(copyOriginData, ["services", "hadoop", "hdfs-site.xml"])
+      this.assignXmlFileSource(this.servicesHadoopHdfsSite, servicesHadoopHdfsSiteXmlResult)
+      // console.log("servicesHadoopHdfsSite", this.servicesHadoopHdfsSite)
+
+      const servicesHadoopMapredSiteXmlResult = this.getPathFile(copyOriginData, ["services", "hadoop", "mapred-site.xml"])
+      this.assignXmlFileSource(this.servicesHadoopMapredSite, servicesHadoopMapredSiteXmlResult)
+      // console.log("servicesHadoopMapredSite", this.servicesHadoopMapredSite)
     },
     async getEditorViewData() {
       this.isLoadingIndicator = true
@@ -590,35 +813,15 @@ export const useBeaverStore = defineStore('beaver', {
       try {
         const res = await axios.post(
           "v1/beaver/init_service_configs",
-          { ...this.configuration, ...cloneConfigurationRes }
+          { ...cloneConfigurationRes }
         )
 
         if (res.data.result !== "failed") {
           this.originalData = res.data.children
           console.log("originData", this.originalData)
-          this.getRenderViewData(this.originalData)
-
-          const copyOriginData = this.deepCloneData(this.originalData)
-
-          const clusterConfigYamlStr = copyOriginData.filter((item: any) => item.name === "cluster-config.yaml")[0].content
-          this.getClusterConfigYamlSource(clusterConfigYamlStr)
-          // console.log("clusterOb", this.clusterConfigOb)
-
-          const servicesPrometheusYamlStr = this.getPathFile(copyOriginData, ["services", "prometheus", "prometheus", "prometheus.yaml"])
-          this.getSservicesPrometheusYamlSource(servicesPrometheusYamlStr)
-          // console.log("servicesPrometheusOb", this.servicesPrometheusOb)
-
-          const servicesGrafanaYamlStr = this.getPathFile(copyOriginData, ["services", "grafana", "datasource.yaml"])
-          this.getServicesGrafanaYamlSource(servicesGrafanaYamlStr)
-          // console.log("servicesGrafanaOb", this.servicesGrafanaOb)
-
-          const servicesHadoopYarnSiteXmlString = this.getPathFile(copyOriginData, ["services", "hadoop", "yarn-site.xml"])
-          this.servicesHadoopYarnSiteOb = this.xmlParser.parse(servicesHadoopYarnSiteXmlString)
-          // console.log("servicesHadoopYarnSiteOb", this.servicesHadoopYarnSiteOb)
-
-          const editorTabIdx = this.tabList.findIndex((item: any) => item.id === "serviceSetting")
-          this.updateCurTabIndex(editorTabIdx)
-          this.router.push({ path: `/main/${this.getCurRoute}` })
+          this.getEditorViewTreeMenuData(this.originalData)
+          this.getInitSettingViewResult(this.originalData)
+          this.setCurTabPos("serviceSetting")
 
           this.tabList.forEach(item => {
             if (item.id !== "startView") {
@@ -636,33 +839,31 @@ export const useBeaverStore = defineStore('beaver', {
         console.log("error", e)
       }
     },
+    createResultStructure(data: Array<any>, rootFolder: any) {
+      let folderStructure
+
+      data.forEach((item: any) => {
+        const isFolder = item.name.split('.').length === 1
+
+        if (isFolder) {
+          folderStructure = rootFolder?.folder(item.name)
+
+          if (!item.content) {
+            this.createResultStructure(item.children, folderStructure)
+          } else {
+            item.children.forEach((file: any) => {
+              rootFolder?.file(file.name, file.content)
+            })
+          }
+        } else {
+          folderStructure = rootFolder?.file(item.name, item.content)
+        }
+      })
+    },
     async getDownloadFile() {
       const zip = new JSZip()
       const beaverResultFolder = zip.folder(`BeaverConfigs_${this.getCurDate()}`)
-
-      const createResultStructure = (data: Array<any>, rootFolder: any) => {
-        let folderStructure
-
-        data.forEach((item: any) => {
-          const isFolder = item.name.split('.').length === 1
-
-          if (isFolder) {
-            folderStructure = rootFolder?.folder(item.name)
-
-            if (!item.content) {
-              createResultStructure(item.children, folderStructure)
-            } else {
-              item.children.forEach((file: any) => {
-                rootFolder?.file(file.name, file.content)
-              })
-            }
-          } else {
-            folderStructure = rootFolder?.file(item.name, item.content)
-          }
-        })
-      }
-
-      createResultStructure(this.originalData, beaverResultFolder)
+      this.createResultStructure(this.originalData, beaverResultFolder)
 
       zip.generateAsync({ type: "blob" }).then((content) => {
         let link = document.createElement("a")
@@ -686,17 +887,15 @@ export const useBeaverStore = defineStore('beaver', {
         if (res.status === 200) {
           console.log("OK, upload completed")
           this.originalData = res.data.children[0].children
-          this.getRenderViewData(this.originalData)
+          this.getEditorViewTreeMenuData(this.originalData)
+          this.getInitSettingViewResult(this.originalData)
 
           this.tabList.forEach(item => {
             if (item.id !== "startView") {
               item.isEnabled = true
             }
           })
-
-          const editorTabIdx = this.tabList.findIndex((item: any) => item.id === "serviceSetting")
-          this.updateCurTabIndex(editorTabIdx)
-          this.router.push({ path: `/main/${this.getCurRoute}` })
+          this.setCurTabPos("serviceSetting")
 
           return true
         } else {
@@ -712,11 +911,8 @@ export const useBeaverStore = defineStore('beaver', {
     deepCloneData(data: any) {
       return JSON.parse(JSON.stringify(data))
     },
-    getRenderViewData(data: Array<OriginalData>) {
-      const editorData = this.deepCloneData(data)
-      // const overviewData = this.deepCloneData(data)
-      this.editorMenuTreeData = this.handleEditorViewData(editorData)
-      // this.handleOverviewData(overviewData)
+    getEditorViewTreeMenuData(data: Array<OriginalData>) {
+      this.editorMenuTreeData = this.handleEditorViewData(this.deepCloneData(data))
     },
     displayNotification(
       show: boolean,
@@ -751,30 +947,8 @@ export const useBeaverStore = defineStore('beaver', {
       this.isLoadingIndicator = true
       const zip = new JSZip()
       const beaverResultFolder = zip.folder(`BeaverConfigs_${this.getCurDate()}`)
+      this.createResultStructure(this.originalData, beaverResultFolder)
 
-      const createResultStructure = (data: Array<any>, rootFolder: any) => {
-        let folderStructure
-
-        data.forEach((item: any) => {
-          const isFolder = item.name.split('.').length === 1
-
-          if (isFolder) {
-            folderStructure = rootFolder?.folder(item.name)
-
-            if (!item.content) {
-              createResultStructure(item.children, folderStructure)
-            } else {
-              item.children.forEach((file: any) => {
-                rootFolder?.file(file.name, file.content)
-              })
-            }
-          } else {
-            folderStructure = rootFolder?.file(item.name, item.content)
-          }
-        })
-      }
-
-      createResultStructure(this.originalData, beaverResultFolder)
       const zipArchive = await zip.generateAsync({ type: "blob", compression: "STORE", platform: "UNIX" });
       if(zipArchive){
         const fd = new FormData()
@@ -813,26 +987,12 @@ export const useBeaverStore = defineStore('beaver', {
       }
     },
     configurationIsPass(): boolean {
-      let isPass = false
-      const ary = []
       const configurationHasEmpty =
         this.configurationRes.errors.domain.isError ||
         this.configurationRes.errors.namespace.isError ||
         this.configurationRes.errors.referenceImageStream.isError
 
-      if (this.isK8sConnected) {
-        for (const value of Object.values(this.configuration)) {
-          ary.push(value)
-        }
-
-        const hasSelectService = ary.some(item => item)
-
-        isPass = hasSelectService && !configurationHasEmpty
-      } else {
-        isPass = !configurationHasEmpty
-      }
-
-      return isPass
+      return !configurationHasEmpty
     }
   }
 })

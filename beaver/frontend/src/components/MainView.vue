@@ -110,7 +110,6 @@ import { SimpleNotification, LoadingIndicator } from '../../../../common/fronten
 import { ArrowDownTrayIcon, ShareIcon } from '@heroicons/vue/20/solid'
 
 const beaver = useBeaverStore()
-beaver.getK8sConnectedStatus()
 
 const { notificationMessage, notificationType, isNotificationVisible } = storeToRefs(beaver)
 const onClickClosed = (e: any): void => beaver.displayNotification(false)
