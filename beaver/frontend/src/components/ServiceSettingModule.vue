@@ -33,6 +33,7 @@
         <button
           class="text-lg font-normal text-white rounded py-5 px-28 duration-300"
           :class="[isEnabled ? 'bg-yellow-600 cursor-pointer' : 'bg-gray-500 pointer-events-none']"
+          @click="openAdvanceModal"
         >
           進階設定
         </button>
@@ -63,10 +64,11 @@ const props = defineProps({
   }
 })
 
-const emits = defineEmits(["changed"])
+const emits = defineEmits(["changed", "openAdvanceModal"])
 
 const { moduleName, isEnabled } = toRefs(props)
 const enable = ref<boolean>(isEnabled.value)
 const switchState = () => emits("changed", enable.value = !enable.value)
+const openAdvanceModal = () => emits("openAdvanceModal")
 
 </script>
