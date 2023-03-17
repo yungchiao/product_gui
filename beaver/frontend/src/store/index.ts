@@ -16,6 +16,7 @@ import {
   Prometheus,
   Grafana
 } from '../components/serviceSettingModals'
+import getValidator, { type ErrorDetail } from '../../../../common/frontend/src/validator'
 
 type ServiceSettingModalComponentMap = {
   "HadoopSpark": typeof HadoopSpark,
@@ -86,10 +87,67 @@ type YamlFileSource = {
   full_path: string
 }
 
+type ClusterConfig = YamlFileSource & ClusterConfigErrors
+type ClusterConfigErrors = {
+  errors: {
+    datanode: ErrorDetail
+  }
+}
+
 type XmlFileSource = {
   array: Array<any>,
-  keys: { [key: string]: any },
   full_path: string
+}
+
+type XmlFilesKeys =
+  ServicesHadoopYarnSiteKeys["keys"] &
+  ServicesHadoopHdfsSiteKeys["keys"] &
+  ServicesHadoopMapredSiteKeys["keys"] &
+  ServicesHiveHiveSiteKeys["keys"]
+
+type ServicesHadoopYarnSite =
+  XmlFileSource &
+  ServicesHadoopYarnSiteKeys &
+  ServicesHadoopYarnSiteErrors
+
+type ServicesHadoopHdfsSite = XmlFileSource & ServicesHadoopHdfsSiteKeys
+type ServicesHadoopMapredSite = XmlFileSource & ServicesHadoopMapredSiteKeys
+type ServicesHiveHiveSite = XmlFileSource & ServicesHiveHiveSiteKeys
+
+type ServicesHadoopYarnSiteKeys = {
+  keys: {
+    "yarn.nodemanager.resource.cpu-vcores": string,
+    "yarn.nodemanager.resource.memory-mb": string,
+    "yarn.scheduler.maximum-allocation-mb": string,
+    "yarn.scheduler.minimum-allocation-mb": string
+  }
+}
+
+type ServicesHadoopHdfsSiteKeys = {
+  keys: {
+    "dfs.replication": string,
+  }
+}
+
+type ServicesHadoopMapredSiteKeys = {
+  keys: {
+    "yarn.app.mapreduce.am.resource.mb": string,
+    "mapreduce.map.memory.mb": string
+  }
+}
+
+type ServicesHiveHiveSiteKeys = {
+  keys: {
+    "javax.jdo.option.ConnectionUserName": string,
+    "javax.jdo.option.ConnectionPassword": string,
+    "hive.execution.engine": string
+  }
+}
+
+type ServicesHadoopYarnSiteErrors = {
+  errors: {
+    cpuVcores: ErrorDetail
+  }
 }
 
 type ExecutionEngineList = {
@@ -100,6 +158,26 @@ type SparkMasterList = {
   name: "yarn"
 }
 
+type SettingsReviewList = {
+  // yaml
+  "scrape_interval": "",
+  "evaluation_interval": "",
+  "datasourcesType": "",
+  "datasourcesAccess": "",
+  "datasourcesEditable": "",
+  // xml
+  "dfs.replication": "",
+  "yarn.app.mapreduce.am.resource.mb": "",
+  "mapreduce.map.memory.mb": "",
+  "yarn.nodemanager.resource.cpu-vcores": "",
+  "yarn.nodemanager.resource.memory-mb": "",
+  "yarn.scheduler.maximum-allocation-mb": "",
+  "yarn.scheduler.minimum-allocation-mb": "",
+  "javax.jdo.option.ConnectionUserName": "",
+  "javax.jdo.option.ConnectionPassword": "",
+  "hive.execution.engine": "",
+}
+
 type Beaver = {
   router: Router,
   isLoadingIndicator: boolean,
@@ -108,6 +186,7 @@ type Beaver = {
   notificationMessage: string,
   notificationType: "normal" | "alert",
   isOpenConfigSet: boolean,
+  isOpenServiceSettingReview: boolean,
   configurationRes: ConfigurationRes,
   menuTreeSearchVal: string,
   expandedId: string,
@@ -135,17 +214,18 @@ type Beaver = {
   serviceSettingModalComponentMap: ServiceSettingModalComponentMap,
   xmlParser: fastXMLParser.XMLParser,
   xmlBuilder: fastXMLParser.XMLBuilder,
-  clusterConfig: YamlFileSource,
+  clusterConfig: ClusterConfig,
   servicesPrometheus: YamlFileSource
   servicesGrafana: YamlFileSource,
-  servicesHadoopYarnSite: XmlFileSource,
-  servicesHadoopHdfsSite: XmlFileSource,
-  servicesHadoopMapredSite: XmlFileSource,
-  servicesHiveHiveSite: XmlFileSource,
+  servicesHadoopYarnSite: ServicesHadoopYarnSite,
+  servicesHadoopHdfsSite: ServicesHadoopHdfsSite,
+  servicesHadoopMapredSite: ServicesHadoopMapredSite,
+  servicesHiveHiveSite: ServicesHiveHiveSite,
   executionEngineList: Readonly<Array<ExecutionEngineList>>,
   executionEngineListActiveIndex: number,
   sparkMasterList: Readonly<Array<SparkMasterList>>,
   sparkMasterListActiveIndex: number,
+  settingsReviewList: SettingsReviewList
 }
 
 export const useBeaverStore = defineStore('beaver', {
@@ -157,6 +237,7 @@ export const useBeaverStore = defineStore('beaver', {
     notificationMessage: "",
     notificationType: "normal",
     isOpenConfigSet: false,
+    isOpenServiceSettingReview: false,
     configurationRes: {
       domain: "csc.ivan-beaver-test.cfhlab.studio",
       namespace: "beaver-ui",
@@ -261,7 +342,13 @@ export const useBeaverStore = defineStore('beaver', {
     clusterConfig: {
       doc: {},
       ob: {},
-      full_path: ""
+      full_path: "",
+      errors: {
+        datanode: {
+          isError: false,
+          errorRes: ""
+        }
+      }
     },
     servicesPrometheus: {
       doc: {},
@@ -282,7 +369,13 @@ export const useBeaverStore = defineStore('beaver', {
         "yarn.scheduler.maximum-allocation-mb": "",
         "yarn.scheduler.minimum-allocation-mb": ""
       },
-      full_path: ""
+      full_path: "",
+      errors: {
+        cpuVcores: {
+          isError: false,
+          errorRes: ""
+        }
+      }
     },
     servicesHadoopHdfsSite: {
       array: [],
@@ -307,9 +400,80 @@ export const useBeaverStore = defineStore('beaver', {
         "hive.execution.engine": ""
       },
       full_path: ""
+    },
+    settingsReviewList: {
+      // yaml
+      "scrape_interval": "",
+      "evaluation_interval": "",
+      "datasourcesType": "",
+      "datasourcesAccess": "",
+      "datasourcesEditable": "",
+      // xml
+      "dfs.replication": "",
+      "yarn.app.mapreduce.am.resource.mb": "",
+      "mapreduce.map.memory.mb": "",
+      "yarn.nodemanager.resource.cpu-vcores": "",
+      "yarn.nodemanager.resource.memory-mb": "",
+      "yarn.scheduler.maximum-allocation-mb": "",
+      "yarn.scheduler.minimum-allocation-mb": "",
+      "javax.jdo.option.ConnectionUserName": "",
+      "javax.jdo.option.ConnectionPassword": "",
+      "hive.execution.engine": "",
     }
   }),
   actions: {
+    updateGrafanaModalReview() {
+      const servicesGrafanaYamlResult = this.getPathFile(this.originalData, ["services", "grafana", "datasource.yaml"])
+      const ob = YAMLParser.parse(servicesGrafanaYamlResult.str)
+      const { type, access, editable } = ob.datasources[0]
+      this.settingsReviewList.datasourcesType = type
+      this.settingsReviewList.datasourcesAccess = access
+      this.settingsReviewList.datasourcesEditable = editable
+    },
+    updatePrometheusModalReview() {
+      const servicesPrometheusYamlResult = this.getPathFile(this.originalData, ["services", "prometheus", "prometheus", "prometheus.yaml"])
+      const ob = YAMLParser.parse(servicesPrometheusYamlResult.str)
+      this.settingsReviewList.scrape_interval = ob.global.scrape_interval
+      this.settingsReviewList.evaluation_interval = ob.global.evaluation_interval
+    },
+    updateHadoopHdfsModalReview() {
+      const servicesHadoopHdfsSiteXmlResult = this.getPathFile(this.originalData, ["services", "hadoop", "hdfs-site.xml"])
+      const servicesHadoopMapredSiteXmlResult = this.getPathFile(this.originalData, ["services", "hadoop", "mapred-site.xml"])
+      const hdfsAry = this.xmlParser.parse(servicesHadoopHdfsSiteXmlResult.str)
+      const mapredAry = this.xmlParser.parse(servicesHadoopMapredSiteXmlResult.str)
+
+      this.updateXmlFileReview(hdfsAry, ["dfs.replication"])
+      this.updateXmlFileReview(mapredAry,[
+        "yarn.app.mapreduce.am.resource.mb",
+        "mapreduce.map.memory.mb"
+        ]
+      )
+    },
+    updateHadoopYarnModalReview() {
+      const servicesHadoopYarnSiteXmlResult = this.getPathFile(this.originalData, ["services", "hadoop", "yarn-site.xml"])
+      const ary = this.xmlParser.parse(servicesHadoopYarnSiteXmlResult.str)
+
+      this.updateXmlFileReview(ary,
+        [
+          "yarn.nodemanager.resource.cpu-vcores",
+          "yarn.nodemanager.resource.memory-mb",
+          "yarn.scheduler.maximum-allocation-mb",
+          "yarn.scheduler.minimum-allocation-mb"
+        ]
+      )
+    },
+    updateHadoopHiveModalReview() {
+      const servicesHiveHiveSiteXmlResult = this.getPathFile(this.originalData, ["services", "hive", "hive-site.xml"])
+      const ary = this.xmlParser.parse(servicesHiveHiveSiteXmlResult.str)
+
+      this.updateXmlFileReview(ary,
+        [
+          "javax.jdo.option.ConnectionUserName",
+          "javax.jdo.option.ConnectionPassword",
+          "hive.execution.engine"
+        ]
+      )
+    },
     getPathFile(data: Array<any>, path: Array<string>) {
       const fileResult = {
         str: "",
@@ -351,24 +515,54 @@ export const useBeaverStore = defineStore('beaver', {
       target.array = this.xmlParser.parse(targetFile.str)
       target.full_path = targetFile.full_path
     },
-    updateXmlFileValue(target: any, key: string, val?: string | number | boolean) {
+    // ServiceSetting頁面初始化時綁定各個可以編輯的xml file裡的key value
+    initXmlFileValue(target: any, keys: Array<keyof XmlFilesKeys>) {
+      target.array.forEach((item: any) => {
+        if (item.configuration) {
+          item.configuration.forEach((group: any) => {
+            keys.forEach((key: keyof XmlFilesKeys) => {
+              if (
+                group.property[0].name[0]["#text"] === key &&
+                group.property[1].value[0]
+              ) {
+                target.keys[key] = group.property[1].value[0]["#text"]
+              }
+            })
+          })
+        }
+      })
+    },
+    // 更新單一xml file的key value
+    updateXmlFileValue(target: any, key: keyof XmlFilesKeys, val: string | number | boolean) {
       target.array.forEach((item: any) => {
         if (item.configuration) {
           item.configuration.forEach((group: any) => {
             if (
               group.property[0].name[0]["#text"] === key &&
-              group.property[1].value
+              group.property[1].value[0]
             ) {
-              if (val) {
-                group.property[1].value[0]["#text"] = val
-                target.keys[key] = val
-              } else {
-                // console.log("assign val", group.property[1].value[0]["#text"])
-                target.keys[key] = group.property[1].value[0]["#text"]
-              }
+              target.keys[key] = val
+              group.property[1].value[0]["#text"] = val
             }
           })
         }
+      })
+    },
+    // 更新review page的key value
+    updateXmlFileReview(fileAry: any, keys: Array<keyof SettingsReviewList>) {
+      fileAry.forEach((item: any) => {
+        keys.forEach((key: keyof SettingsReviewList) => {
+          if (item.configuration) {
+            item.configuration.forEach((group: any) => {
+              if (
+                group.property[0].name[0]["#text"] === key &&
+                group.property[1].value[0]
+              ) {
+                this.settingsReviewList[key] = group.property[1].value[0]["#text"]
+              }
+            })
+          }
+        })
       })
     },
     buildXmlFile(target: any) {
@@ -422,6 +616,7 @@ export const useBeaverStore = defineStore('beaver', {
       }
       this.updateChangedFile(hdfsFile)
       this.updateChangedFile(mapredFile)
+      this.updateHadoopHdfsModalReview()
     },
     updateServicesHadoopHdfsSiteDfsReplication(val: string) {
       this.updateXmlFileValue(this.servicesHadoopHdfsSite, "dfs.replication", val)
@@ -439,8 +634,13 @@ export const useBeaverStore = defineStore('beaver', {
         content: this.buildXmlFile(this.servicesHadoopYarnSite.array)
       }
       this.updateChangedFile(file)
+      this.updateHadoopYarnModalReview()
     },
     setServicesHadoopYarnSiteNodemanagerResourceCpuVcores(val: string) {
+      const errors = getValidator("NumberRange", { min: 1, max: 99 }).validate(val)
+      this.servicesHadoopYarnSite.errors.cpuVcores.isError = errors.length > 0
+      this.servicesHadoopYarnSite.errors.cpuVcores.errorRes = errors.map((e) => e.errorRes).join(",")
+
       this.updateXmlFileValue(this.servicesHadoopYarnSite, "yarn.nodemanager.resource.cpu-vcores", val)
       this.saveServicesYarnModalSetting()
     },
@@ -449,6 +649,10 @@ export const useBeaverStore = defineStore('beaver', {
       this.saveServicesYarnModalSetting()
     },
     updateServicesHadoopYarnSiteNodemanagerResourceCpuVcores(val: string) {
+      const errors = getValidator("NumberRange", { min: 1, max: 99 }).validate(val)
+      this.servicesHadoopYarnSite.errors.cpuVcores.isError = errors.length > 0
+      this.servicesHadoopYarnSite.errors.cpuVcores.errorRes = errors.map((e) => e.errorRes).join(",")
+
       this.updateXmlFileValue(this.servicesHadoopYarnSite, "yarn.nodemanager.resource.cpu-vcores", val)
     },
     updateServicesHadoopYarnSiteNodemanagerResourceMemoryMb(val: string) {
@@ -467,6 +671,7 @@ export const useBeaverStore = defineStore('beaver', {
         content: this.buildXmlFile(this.servicesHiveHiveSite.array)
       }
       this.updateChangedFile(file)
+      this.updateHadoopHiveModalReview()
     },
     updateServicesHiveHiveSiteJavaxJdoOptoinConnectionUserName(val: string) {
       this.updateXmlFileValue(this.servicesHiveHiveSite, "javax.jdo.option.ConnectionUserName", val)
@@ -476,6 +681,13 @@ export const useBeaverStore = defineStore('beaver', {
     },
     setExecutionEngineListActiveIndex(val: number) {
       this.executionEngineListActiveIndex = val
+    },
+    setUploadExecutionEngineListActiveIndex() {
+      const idx = this.executionEngineList
+        .findIndex((item: { name: string }) =>
+          item.name === this.servicesHiveHiveSite.keys['hive.execution.engine'])
+      
+      this.setExecutionEngineListActiveIndex(idx)
     },
     updateServicesHiveHiveSiteExecutionEngine(val: { name: string, index: number }) {
       this.setExecutionEngineListActiveIndex(val.index)
@@ -488,6 +700,7 @@ export const useBeaverStore = defineStore('beaver', {
         content: this.servicesPrometheus.doc.toString()
       }
       this.updateChangedFile(file)
+      this.updatePrometheusModalReview()
     },
     updateServicesPrometheusGlobalScrapeInterval(val: string) {
       this.servicesPrometheus.ob.global.scrape_interval = val
@@ -509,6 +722,7 @@ export const useBeaverStore = defineStore('beaver', {
         content: this.servicesGrafana.doc.toString()
       }
       this.updateChangedFile(file)
+      this.updateGrafanaModalReview()
     },
     updateServicesGrafanaDatasourcesType(val: string) {
       this.servicesGrafana.ob.datasources[0].type = val
@@ -548,6 +762,9 @@ export const useBeaverStore = defineStore('beaver', {
     },
     setClusterConfigHadoopHdfsDataNode(val: number) {
       this.clusterConfig.ob.HADOOP.hdfs.datanode.replicas = val
+      const errors = getValidator("NumberRange", { min: 1, max: 999 }).validate(val)
+      this.clusterConfig.errors.datanode.isError = errors.length > 0
+      this.clusterConfig.errors.datanode.errorRes = errors.map((e) => e.errorRes).join(",")
       this.clusterConfig.doc.setIn(["HADOOP", "hdfs", "datanode", "replicas"], Number(val))
       const file = {
         name: "cluster-config.yaml",
@@ -993,6 +1210,44 @@ export const useBeaverStore = defineStore('beaver', {
         this.configurationRes.errors.referenceImageStream.isError
 
       return !configurationHasEmpty
-    }
+    },
+    servicesHadoopYarnSiteHasError(): boolean {
+      let errorKeys: Array<string> = []
+
+      for (const [key, value] of Object.entries(this.servicesHadoopYarnSite.errors)) {
+        if (value.isError) {
+          errorKeys.push(key)
+        }
+      }
+
+      return errorKeys.length > 0
+    },
+    clusterConfigHasError(): boolean {
+      let errorKeys: Array<string> = []
+
+      for (const [key, value] of Object.entries(this.clusterConfig.errors)) {
+        if (value.isError) {
+          errorKeys.push(key)
+        }
+      }
+
+      return errorKeys.length > 0
+    },
+    servicesSettingHasError(): boolean {
+      const allErrors = [
+        this.servicesHadoopYarnSiteHasError,
+        this.clusterConfigHasError
+      ]
+
+      return allErrors.some((item: boolean) => item)
+    },
+    getCurModalHasError(): boolean {
+      switch (this.serviceSettingModalName) {
+        case "Hadoop/Yarn":
+          return this.servicesHadoopYarnSiteHasError
+        default:
+          return false
+      }
+    },
   }
 })

@@ -2,8 +2,8 @@
 <div>
   <div class="flex items-center">
     <div class="flex flex-col items-start w-2/5">
-      <p class="mb-6 text-sm text-black font-semibold">Type</p>
-      <p class="text-left text-sm text-gray-500 font-medium">
+      <p class="mb-6 text-sm text-black font-medium">Type</p>
+      <p class="text-left text-sm text-gray-500">
         數據源類型
       </p>
     </div>
@@ -18,8 +18,8 @@
 
   <div class="flex items-center">
     <div class="flex flex-col items-start w-2/5">
-      <p class="mb-6 text-sm text-black font-semibold">access</p>
-      <p class="text-left text-sm text-gray-500 font-medium">
+      <p class="mb-6 text-sm text-black font-medium">Access</p>
+      <p class="text-left text-sm text-gray-500">
         指用戶在訪問數據源時所使用的驗<br />
         證模式
       </p>
@@ -35,8 +35,8 @@
 
   <div class="flex items-center">
     <div class="flex flex-col items-start w-2/5">
-      <p class="mb-6 text-sm text-black font-semibold">editable</p>
-      <p class="text-left text-sm text-gray-500 font-medium">
+      <p class="mb-6 text-sm text-black font-medium">Editable</p>
+      <p class="text-left text-sm text-gray-500">
         當 editable 設置為 true 時，該資<br />
         料來源的面板和查詢可以被其他使<br />
         用者編輯和修改。如果設置為<br /> 

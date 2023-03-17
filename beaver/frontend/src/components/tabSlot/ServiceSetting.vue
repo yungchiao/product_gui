@@ -4,6 +4,7 @@
   :name="beaver.serviceSettingModalName"
   :des="beaver.serviceSettingModalDes"
   :componentType="beaver.serviceSettingModalComponent"
+  :hasError="beaver.getCurModalHasError"
   @cancel="beaver.isOpenServiceSettingModal = false"
   @save="beaver.saveServiceSettingModalChange"
   @advance="beaver.jumpToTargetPos"
@@ -16,7 +17,7 @@
   </div>
 
   <div class="flex">
-    <div class="border border-gray-500 pt-6 px-7 max-w-[37rem] mr-20">
+    <div class="border border-gray-500 pt-6 px-7 max-w-[38rem] mr-20">
       <p class="text-4xl mb-14">Hadoop</p>
       <div>
         <p class="text-2xl mb-5">常用設定</p>
@@ -26,8 +27,9 @@
               <p class="text-sm font-medium text-gray-700 mb-1">Data Node 數量</p>
               <TextInput
                 class="rounded-3xl w-full !max-w-full"
-                :isEnabled="true"
                 :defVal="beaver.clusterConfig.ob.HADOOP.hdfs.datanode.replicas"
+                :isError="beaver.clusterConfig.errors.datanode.isError"
+                :errorMessage="beaver.clusterConfig.errors.datanode.errorRes"
                 @changed="beaver.setClusterConfigHadoopHdfsDataNode"
               />
             </div>
@@ -48,11 +50,13 @@
               <TextInput
                 class="rounded-3xl w-full !max-w-full"
                 :defVal="beaver.servicesHadoopYarnSite.keys['yarn.nodemanager.resource.cpu-vcores']"
+                :isError="beaver.servicesHadoopYarnSite.errors.cpuVcores.isError"
+                :errorMessage="beaver.servicesHadoopYarnSite.errors.cpuVcores.errorRes"
                 @changed="beaver.setServicesHadoopYarnSiteNodemanagerResourceCpuVcores"
               />
             </div>
             <div>
-              <p class="text-sm font-medium text-gray-700 mb-1">Yarn Node Manager Memories</p>
+              <p class="text-sm font-medium text-gray-700 mb-1">Yarn Node Manager Memories (MB)</p>
               <TextInput
                 class="rounded-3xl w-full !max-w-full"
                 :defVal="beaver.servicesHadoopYarnSite.keys['yarn.nodemanager.resource.memory-mb']"
@@ -131,7 +135,11 @@
         >
           <template #moduleContent>
             <div class="flex justify-between w-[86%] my-10">
-              <p class="text-sm font-medium text-gray-700">scrape_interval<br />定義湊集目標的頻率</p>
+              <p class="text-sm">
+                <span class="text-gray-700 font-medium">Scrape Interval</span>
+                <br />
+                <span class="text-gray-500">定義湊集目標的頻率</span>
+              </p>
               <TextInput
                 class="w-1/2"
                 :isEnabled="beaver.clusterConfig.ob.PROMETHEUS.enable"
@@ -153,7 +161,11 @@
         >
           <template #moduleContent>
             <div class="flex justify-between w-[86%] my-10">
-              <p class="text-sm font-medium text-gray-700">Type<br />資料來源種類</p>
+              <p class="text-sm">
+                <span class="text-gray-700 font-medium">Type</span>
+                <br />
+                <span class="text-gray-500">資料來源種類</span>
+              </p>
               <TextInput
                 class="w-1/2"
                 :isEnabled="beaver.clusterConfig.ob.GRAFANA.enable"
@@ -177,7 +189,39 @@ import ServiceSettingModal from '../ServiceSettingModal.vue'
 import { useBeaverStore } from '../../store'
 
 const beaver = useBeaverStore()
-beaver.updateXmlFileValue(beaver.servicesHadoopYarnSite, "yarn.nodemanager.resource.cpu-vcores")
-beaver.updateXmlFileValue(beaver.servicesHadoopYarnSite, "yarn.nodemanager.resource.memory-mb")
+
+beaver.initXmlFileValue(
+  beaver.servicesHadoopYarnSite,
+  [
+    "yarn.nodemanager.resource.cpu-vcores",
+    "yarn.nodemanager.resource.memory-mb",
+    "yarn.scheduler.maximum-allocation-mb",
+    "yarn.scheduler.minimum-allocation-mb"
+  ]
+)
+beaver.initXmlFileValue(
+  beaver.servicesHadoopMapredSite,
+  [
+    "yarn.app.mapreduce.am.resource.mb",
+    "mapreduce.map.memory.mb"
+  ]
+)
+beaver.initXmlFileValue(
+  beaver.servicesHiveHiveSite,
+  [
+    "javax.jdo.option.ConnectionUserName",
+    "javax.jdo.option.ConnectionPassword",
+    "hive.execution.engine"
+  ]
+)
+beaver.initXmlFileValue(beaver.servicesHadoopHdfsSite, ["dfs.replication"])
+
+beaver.updateGrafanaModalReview()
+beaver.updatePrometheusModalReview()
+beaver.updateHadoopHdfsModalReview()
+beaver.updateHadoopYarnModalReview()
+beaver.updateHadoopHiveModalReview()
+
+beaver.setUploadExecutionEngineListActiveIndex()
 
 </script>

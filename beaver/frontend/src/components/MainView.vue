@@ -16,6 +16,12 @@
   @close="isSharableWindowOpen = false"
 />
 
+<ServiceSettingReview
+  :isOpen="beaver.isOpenServiceSettingReview"
+  @download="beaver.getDownloadFile"
+  @cancel="beaver.isOpenServiceSettingReview = false"
+/>
+
 <div>
   <TabGroup
     :selectedIndex="beaver.tabSelectedIndex"
@@ -82,7 +88,7 @@
               border border-gray-700
               hover:bg-yellow-900 leading-4
             "
-            @click="beaver.getDownloadFile"
+            @click="beaver.isOpenServiceSettingReview = true"
           >
             <ArrowDownTrayIcon class="text-gray-50 -ml-0.5 w-4 h-4 mr-2" />
             <p>下載叢集設定包</p>
@@ -106,6 +112,7 @@ import {
   Tab
 } from '@headlessui/vue'
 import SharableLinkWindow from './SharableLinkWindow.vue'
+import ServiceSettingReview from './ServiceSettingReview.vue'
 import { SimpleNotification, LoadingIndicator } from '../../../../common/frontend/src/components'
 import { ArrowDownTrayIcon, ShareIcon } from '@heroicons/vue/20/solid'
 
