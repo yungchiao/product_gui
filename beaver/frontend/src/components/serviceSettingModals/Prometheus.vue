@@ -2,8 +2,8 @@
 <div>
   <div class="flex items-center">
     <div class="flex flex-col items-start w-2/5">
-      <p class="mb-6 text-sm text-black font-semibold">scrape_interval</p>
-      <p class="text-left text-sm text-gray-500 font-medium">
+      <p class="mb-6 text-sm text-black font-medium">Scrape Interval</p>
+      <p class="text-left text-sm text-gray-500">
         從此任務中定期抓取目標的頻率是<br />
         多少。
       </p>
@@ -19,8 +19,8 @@
 
   <div class="flex items-center">
     <div class="flex flex-col items-start w-2/5">
-      <p class="mb-6 text-sm text-black font-semibold">evaluation_interval</p>
-      <p class="text-left text-sm text-gray-500 font-medium">
+      <p class="mb-6 text-sm text-black font-medium">Evaluation Interval</p>
+      <p class="text-left text-sm text-gray-500">
         評估規則的頻率是多少。
       </p>
     </div>

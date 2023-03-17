@@ -45,7 +45,8 @@
                 @click="closeDailog"
               >取消</button>
               <button
-                class="py-2 px-24 text-sm font-medium text-white bg-yellow-600 rounded-md"
+                class="py-2 px-24 text-sm font-medium text-white rounded-md duration-200"
+                :class="[hasError ? 'bg-gray-500 pointer-events-none' : 'bg-yellow-600']"
                 @click="saveChange"
               >儲存</button>
             </div>
@@ -74,6 +75,10 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
+  hasError: {
+    type: Boolean,
+    default: false
+  },
   name: {
     type: String,
     required: true
@@ -92,6 +97,6 @@ const closeDailog = () => emits("cancel")
 const saveChange = () => emits("save", name.value)
 const jumpToAdvance = () => emits("advance", name.value)
 
-const { isOpen, name, des, componentType } = toRefs(props)
+const { isOpen, name, des, componentType, hasError } = toRefs(props)
 
 </script>

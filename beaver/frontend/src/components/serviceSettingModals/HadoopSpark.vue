@@ -2,8 +2,8 @@
 <div>
   <div class="flex items-center">
     <div class="flex flex-col items-start w-2/5">
-      <p class="mb-6 text-sm text-black font-semibold">Driver Memory</p>
-      <p class="text-left text-sm text-gray-500 font-medium">
+      <p class="mb-6 text-sm text-black font-medium">Driver Memory</p>
+      <p class="text-left text-sm text-gray-500">
         初始化SparkContext 時， 程序使<br />
         用的記憶體量，使用相同的格式作<br />
         為JVM記憶體字符串，帶有大小單<br />
@@ -18,8 +18,8 @@
 
   <div class="flex items-center">
     <div class="flex flex-col items-start w-2/5">
-      <p class="mb-6 text-sm text-black font-semibold">Executor Cores</p>
-      <p class="text-left text-sm text-gray-500 font-medium">分配給每個執行程序的CPU核心數量</p>
+      <p class="mb-6 text-sm text-black font-medium">Executor Cores</p>
+      <p class="text-left text-sm text-gray-500">分配給每個執行程序的CPU核心數量</p>
     </div>
     <TextInput class="w-1/2" />
   </div>
@@ -28,8 +28,8 @@
 
   <div class="flex items-center">
     <div class="flex flex-col items-start w-2/5">
-      <p class="mb-6 text-sm text-black font-semibold">Executor Memory</p>
-      <p class="text-left text-sm text-gray-500 font-medium">
+      <p class="mb-6 text-sm text-black font-medium">Executor Memory</p>
+      <p class="text-left text-sm text-gray-500">
         每個 Executor 程序要使用的記憶<br />
         體量，使用相同的格式作為JVM記<br />
         憶體字符串，帶有大小單位後綴<br />
@@ -44,8 +44,8 @@
 
   <div class="flex items-center">
     <div class="flex flex-col items-start w-2/5">
-      <p class="mb-6 text-sm text-black font-semibold">Spark Master</p>
-      <p class="text-left text-sm text-gray-500 font-medium">
+      <p class="mb-6 text-sm text-black font-medium">Spark Master</p>
+      <p class="text-left text-sm text-gray-500">
         需要執行任務時，它會協商<br />
         資源或容器，並與Worker節點進行<br />
         協調以分配資源或容器。
@@ -64,8 +64,8 @@
 
   <div class="flex items-center">
     <div class="flex flex-col items-start w-2/5">
-      <p class="mb-6 text-sm text-black font-semibold">Event Log</p>
-      <p class="text-left text-sm text-gray-500 font-medium">
+      <p class="mb-6 text-sm text-black font-medium">Event Log</p>
+      <p class="text-left text-sm text-gray-500">
         事件日誌（Event Log）用於記錄<br />
         與Spark應用程序相關的所有事件<br />
         和度量。

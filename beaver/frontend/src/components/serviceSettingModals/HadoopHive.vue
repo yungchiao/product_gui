@@ -2,8 +2,8 @@
 <div>
   <div class="flex items-center">
     <div class="flex flex-col items-start w-2/5">
-      <p class="mb-6 text-sm text-black font-semibold">ConnectionUserName</p>
-      <p class="text-left text-sm text-gray-500 font-medium">
+      <p class="mb-6 text-sm text-black font-medium">Connection Username</p>
+      <p class="text-left text-sm text-gray-500">
         在 Hadoop 叢集上運行映射時，數<br />
         據叢集服務模擬的用戶名取決於您<br />
         在元數據連接字符串或本地環境的<br />
@@ -21,8 +21,8 @@
 
   <div class="flex items-center">
     <div class="flex flex-col items-start w-2/5">
-      <p class="mb-6 text-sm text-black font-semibold">ConnectionPassword</p>
-      <p class="text-left text-sm text-gray-500 font-medium">使用者密碼</p>
+      <p class="mb-6 text-sm text-black font-medium">Connection Password</p>
+      <p class="text-left text-sm text-gray-500">使用者密碼</p>
     </div>
     <TextInput
       class="w-1/2"
@@ -35,8 +35,8 @@
 
   <div class="flex items-center">
     <div class="flex flex-col items-start w-2/5">
-      <p class="mb-6 text-sm text-black font-semibold">Execution Engine</p>
-      <p class="text-left text-sm text-gray-500 font-medium">
+      <p class="mb-6 text-sm text-black font-medium">Execution Engine</p>
+      <p class="text-left text-sm text-gray-500">
         Hive Execution Engine是Apache<br /> 
         Hive的一個核心元件，用於執行<br />
         Hive查詢。它負責解析HiveQL查<br />
@@ -63,8 +63,5 @@ import { TextInput, Dropdown } from '../../../../../common/frontend/src/componen
 import { useBeaverStore } from '../../store'
 
 const beaver = useBeaverStore()
-beaver.updateXmlFileValue(beaver.servicesHiveHiveSite, "javax.jdo.option.ConnectionUserName")
-beaver.updateXmlFileValue(beaver.servicesHiveHiveSite, "javax.jdo.option.ConnectionPassword")
-beaver.updateXmlFileValue(beaver.servicesHiveHiveSite, "hive.execution.engine")
 
 </script>

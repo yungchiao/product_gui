@@ -1,0 +1,155 @@
+<template>
+<TransitionRoot :show="isOpen" as="template">
+  <Dialog as="div">
+    <TransitionChild
+      as="template"
+      enter="duration-300 ease-out"
+      enter-from="opacity-0"
+      enter-to="opacity-100"
+      leave="duration-200 ease-in"
+      leave-from="opacity-100"
+      leave-to="opacity-0"
+    >
+      <div class="fixed inset-0 bg-black bg-opacity-25"></div>
+    </TransitionChild>
+
+    <div class="fixed inset-0 overflow-y-auto">
+      <div class="flex min-h-full items-center justify-center text-center">
+        <TransitionChild
+          as="template"
+          enter="duration-300 ease-out"
+          enter-from="opacity-0"
+          enter-to="opacity-100"
+          leave="duration-200 ease-in"
+          leave-from="opacity-100"
+          leave-to="opacity-0"
+        >
+          <DialogPanel class="w-full rounded-md max-w-[50rem] relative flex flex-col bg-white shadow-lg py-6 px-6">
+            <DialogTitle class="text-center text-lg font-medium mb-20">檢視您的主要設定</DialogTitle>
+            <DialogDescription class="h-[60vh] overflow-scroll mb-12 px-5">
+              <div class="py-5 px-3 flex bg-gray-50">
+                <p
+                  class="text-lg font-normal w-1/4 text-left"
+                  :class="[beaver.clusterConfigHasError ? 'text-alert' : 'text-gray-500']"
+                >Hadoop</p>
+                <div class="text-left text-sm font-medium text-gray-700">
+                  <p>Spark Driver 記憶體: {{  }}</p>
+                  <p>Spark Executor 記憶體: {{  }}</p>
+                  <p>Yarn Node Manager CPU cores: {{ beaver.settingsReviewList['yarn.nodemanager.resource.cpu-vcores'] }}</p>
+                  <p>Yarn Node Manager Memories: {{ beaver.settingsReviewList['yarn.nodemanager.resource.memory-mb'] }}</p>
+                  <p
+                    :class="[beaver.clusterConfig.errors.datanode.isError ? 'text-alert' : '']"
+                  >Data Node 數量: {{ beaver.clusterConfig.ob.HADOOP.hdfs.datanode.replicas }}</p>
+                </div>
+              </div>
+
+              <div class="py-5 px-3 flex">
+                <p class="text-lg font-normal text-gray-500 w-1/4 text-left ml-2">Spark</p>
+                <div class="text-left text-sm font-medium text-gray-700">
+                  <p>Driver Memory: {{  }}</p>
+                  <p>Executor Cores: {{  }}</p>
+                  <p>Executor Memory: {{  }}</p>
+                  <p>Spark Master: {{  }}</p>
+                  <p>Event Log: {{  }}</p>
+                </div>
+              </div>
+
+              <div class="py-5 px-3 flex bg-gray-50">
+                <p class="text-lg font-normal text-gray-500 w-1/4 text-left ml-2">Hive</p>
+                <div class="text-left text-sm font-medium text-gray-700">
+                  <p>ConnectionUserName: {{ beaver.settingsReviewList['javax.jdo.option.ConnectionUserName'] }}</p>
+                  <p>ConnectionPassword: {{ beaver.settingsReviewList['javax.jdo.option.ConnectionPassword'] }}</p>
+                  <p>Execution Engine: {{ beaver.settingsReviewList['hive.execution.engine'] }}</p>
+                </div>
+              </div>
+
+              <div class="py-5 px-3 flex">
+                <p
+                  class="text-lg font-normal w-1/4 text-left ml-2"
+                  :class="[beaver.servicesHadoopYarnSiteHasError ? 'text-alert' : 'text-gray-500']"
+                >Yarn</p>
+                <div class="text-left text-sm font-medium text-gray-700">
+                  <p
+                    :class="[beaver.servicesHadoopYarnSite.errors.cpuVcores.isError ? 'text-alert' : '']"
+                  >Node Manager Cpu Cores: {{ beaver.settingsReviewList['yarn.nodemanager.resource.cpu-vcores'] }}</p>
+                  <p>Node Manager Memories(MB): {{ beaver.settingsReviewList['yarn.nodemanager.resource.memory-mb'] }}</p>
+                  <p>Max Allocation Memory(MB): {{ beaver.settingsReviewList['yarn.scheduler.maximum-allocation-mb'] }}</p>
+                  <p>Min Allocation Memory(MB): {{ beaver.settingsReviewList['yarn.scheduler.minimum-allocation-mb'] }}</p>
+                </div>
+              </div>
+
+              <div class="py-5 px-3 flex bg-gray-50">
+                <p class="text-lg font-normal text-gray-500 w-1/4 text-left ml-2">HDFS</p>
+                <div class="text-left text-sm font-medium text-gray-700">
+                  <p>dfs.replication: {{ beaver.settingsReviewList['dfs.replication'] }}</p>
+                  <p>yarn.app.mapreduce.am.resource.mb: {{ beaver.settingsReviewList['yarn.app.mapreduce.am.resource.mb'] }}</p>
+                  <p>mapreduce.map.memory.mb: {{ beaver.settingsReviewList['mapreduce.map.memory.mb'] }}</p>
+                </div>
+              </div>
+
+              <div class="py-5 px-3 flex">
+                <p class="text-lg font-normal text-gray-500 w-1/4 text-left">Grafana</p>
+                <div class="text-left text-sm font-medium text-gray-700">
+                  <p>enabled: {{ beaver.clusterConfig.ob.GRAFANA.enable }}</p>
+                  <p>type: {{ beaver.settingsReviewList['datasourcesType'] }}</p>
+                  <p>access: {{ beaver.settingsReviewList['datasourcesAccess'] }}</p>
+                  <p>editable: {{ beaver.settingsReviewList['datasourcesEditable'] }}</p>
+                </div>
+              </div>
+
+              <div class="py-5 px-3 flex bg-gray-50">
+                <p class="text-lg font-normal text-gray-500 w-1/4 text-left">Promethues</p>
+                <div class="text-left text-sm font-medium text-gray-700">
+                  <p>enabled: {{ beaver.clusterConfig.ob.PROMETHEUS.enable }}</p>
+                  <p>scrape_interval: {{ beaver.settingsReviewList['scrape_interval'] }}</p>
+                  <p>evaluation_interval: {{ beaver.settingsReviewList['evaluation_interval'] }}</p>
+                </div>
+              </div>
+            </DialogDescription>
+            <div class="flex justify-end">
+              <button
+                class="py-2 px-24 mr-3 text-sm font-medium text-gray-700 border-gray-300 border rounded-md"
+                @click="cancel"
+              >取消</button>
+              <button
+                class="py-2 px-24 text-sm font-medium text-white rounded-md"
+                :class="[beaver.servicesSettingHasError ? 'bg-gray-500 pointer-events-none' : 'bg-yellow-600']"
+                @click="download"
+              >下載</button>
+            </div>
+          </DialogPanel>
+        </TransitionChild>
+      </div>
+    </div>
+  </Dialog>
+</TransitionRoot>
+</template>
+
+<script lang="ts" setup>
+import { toRefs } from 'vue'
+import {
+  TransitionRoot,
+  TransitionChild,
+  Dialog,
+  DialogPanel,
+  DialogTitle,
+  DialogDescription
+} from '@headlessui/vue'
+import { useBeaverStore } from '../store'
+
+const beaver = useBeaverStore()
+
+const props = defineProps({
+  isOpen: {
+    type: Boolean,
+    default: false
+  }
+})
+
+const emits = defineEmits(["download", "cancel"])
+const { isOpen } = toRefs(props)
+
+const download = () => emits("download")
+const cancel = () => emits("cancel")
+
+</script>

@@ -2,8 +2,8 @@
 <div>
   <div class="flex items-center">
     <div class="flex flex-col items-start w-2/5">
-      <p class="mb-6 text-sm text-black font-semibold">dfs.replication</p>
-      <p class="text-left text-sm text-gray-500 font-medium">
+      <p class="mb-6 text-sm text-black font-medium">DFS Replication</p>
+      <p class="text-left text-sm text-gray-500">
         分佈式檔案系統（DFS）是一個邏<br />
         輯組織，可將多個伺服器上現有的<br />
         文件共享透明地分組成結構化的層<br />
@@ -22,8 +22,8 @@
 
   <div class="flex items-center">
     <div class="flex flex-col items-start w-2/5">
-      <p class="mb-6 text-sm text-black font-semibold">yarn.app.mapreduce.am.resource.mb</p>
-      <p class="text-left text-sm text-gray-500 font-medium">
+      <p class="mb-6 text-sm text-left text-black font-medium">Yarn App MapReduce Am<br /> Resource (MB)</p>
+      <p class="text-left text-sm text-gray-500">
         設置應用程序管理器容器所請求的<br />
         記憶體大小為以 MB 為單位的數<br />
         值。
@@ -40,8 +40,8 @@
 
   <div class="flex items-center">
     <div class="flex flex-col items-start w-2/5">
-      <p class="mb-6 text-sm text-black font-semibold">mapreduce.map.memory.mb</p>
-      <p class="text-left text-sm text-gray-500 font-medium">
+      <p class="mb-6 text-sm text-black font-medium">MapReduce Map Memory (MB)</p>
+      <p class="text-left text-sm text-gray-500">
         設置所有 Map 任務容器所請求的<br />
         記憶體大小為以 MB 為單位的數<br />
         值。
@@ -64,8 +64,5 @@ import { TextInput } from '../../../../../common/frontend/src/components'
 import { useBeaverStore } from '../../store'
 
 const beaver = useBeaverStore()
-beaver.updateXmlFileValue(beaver.servicesHadoopHdfsSite, "dfs.replication")
-beaver.updateXmlFileValue(beaver.servicesHadoopMapredSite, "yarn.app.mapreduce.am.resource.mb")
-beaver.updateXmlFileValue(beaver.servicesHadoopMapredSite, "mapreduce.map.memory.mb")
 
 </script>
