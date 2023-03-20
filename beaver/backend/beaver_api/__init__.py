@@ -11,6 +11,7 @@ from pathlib import Path
 import zipfile
 import time
 from beaver_api.user_content import UserContentController
+from beaver_api.property_file import get_properties_by_string
 
 
 # server 是否連線特定的 k8s cluster 
@@ -24,6 +25,7 @@ MAIN_CLUSTER_CONF_NAME = "cluster-config.yaml"
 LOG_FORMAT = "%(asctime)s | %(name)s | %(levelname)s | %(message)s"
 USER_CONTENT_BUCKET_NAME = os.getenv("USER_CONTENT_BUCKET_NAME", "beaver-user-content.cfhlab.studio")
 FILE_EXPIRES_TIME = int( os.getenv("FILE_EXPIRES_TIME", 86400) ) # 24 hours by default
+SAMPLE_CLUSTER_ID="mcctl-f2cbc0fd"
 
 logging.basicConfig(format=LOG_FORMAT, level=logging.getLevelName(os.getenv("LOG_LEVEL", "INFO")))
 logger = logging.getLogger(__name__)
@@ -73,8 +75,10 @@ def init_service_configs_by_json():
     ref_img_repo = cluster_config["referenceImageStream"]
     if K8S_ENALBED is False:
         time.sleep(FAKE_SLEEP_TIME)
-        samples = [K8S_DOMAIN_NAME, K8S_NAMESPACE, K8S_K8S_REFERENCE_IMAGE_STREAM]
-        repls = [domain_name, namespace, ref_img_repo]
+        samples = [K8S_DOMAIN_NAME, K8S_NAMESPACE, K8S_K8S_REFERENCE_IMAGE_STREAM, SAMPLE_CLUSTER_ID]
+        # create a new uid for the new cluster in hex format of length 8, and prefix is 'mcctl'
+        newUid = "mcctl-" + secrets.token_hex(4)[:8]
+        repls = [domain_name, namespace, ref_img_repo, newUid]
         return get_copy_of_service_configs(samples, repls)
     
     is_hadoop_enabled = cluster_config["is_hadoop_enabled"]
@@ -243,7 +247,14 @@ def get_copy_of_service_configs(targets, repls):
 
 
 def replace_value_in_dir(targets, replace_values, dir_path):
-    """replaces all targets by replace_values in all files under dir_path"""
+    """replaces all targets by replace_values in all files under dir_path.
+    params:
+
+        targets: list of strings to be replaced
+        replace_values: list of strings to replace targets
+        dir_path: directory path to replace values in all files under it.
+
+    """
     
     # compare targets and replace_values contents.
     # if they are the same, return.
@@ -413,4 +424,49 @@ def generate_download_url():
     else:
         return "file is not uploaded", 400
 
+
+@beaver_bp.route("/update_conf_file_content", methods=["POST"])
+def update_conf_file_content():
+    """gets the data from request object, should have:
+    - list of K-V pairs
+    - spark conf content(str)
+
+    use get_properties_by_string() to get the properties from the content
+
+    update the properties with the key and value. 
+    return the updated properties as string.
+    """
+    data = request.get_json()
+    if data is None:
+        return "No data", 400
+    
+    import json
+
+    kvs = data.get("kvs")
+    logger.debug(kvs)
+    # value = data.get("values")
+    content = data.get("content")
+    if not (kvs and content):
+        return "No k-v collection or content", 400
+
+    properties = get_properties_by_string(content)
+    for kv in kvs:
+        key = kv.get("key")
+        value = kv.get("value")
+        if not (key and value):
+            return {"result": "failed", "reason": "key or value is None in kvs list"}, 200
+        properties[key] = str(value)
+
+    # create temp file and write the updated properties to it. finally, return the content of the properties in plain text.
+    try:
+        import tempfile
+        with tempfile.TemporaryFile() as f:
+            properties.store(f, encoding= 'utf-8', strip_meta=False)
+            f.seek(0)
+            text = f.read().decode('utf-8')
+            return { "result": 'ok', "content": text }, 200
+    except BaseException as error:
+        # log the exception details 
+        logger.error(error)
+        return {"result": "failed", "reason": "failed to update spark conf"}, 200
 
