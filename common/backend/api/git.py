@@ -125,6 +125,8 @@ def get_git_config_from_secret():
         with open(file, 'r') as config:
             import json 
             data = json.load(config)
-    except:
+    except Exception as e:
+        logger.error(f"Error when loading git config file. tried path={os.getenv('GIT_CONFIG_FILE')}")
+        logger.error(e)
         return None
     return data
