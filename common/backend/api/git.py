@@ -80,8 +80,8 @@ def get_configs_from_env() -> Dict:
 
     ext_cfg = get_git_config_from_secret()
     if ext_cfg and username:
-        configs["GIT_URL"] = ext_cfg["org"]["data-studio-org"][username]
-        logger.info(f"git url updated via k8s secret")
+        configs["GIT_URI"] = ext_cfg["org"]["data-studio-org"][username]
+        logger.info(f"git url updated via k8s secret={configs['GIT_URI']}")
 
     return configs
 
