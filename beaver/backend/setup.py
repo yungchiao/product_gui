@@ -12,6 +12,7 @@ REQUIRES = [
     "Jinja2 == 3.1.*",
     "GitPython == 3.1.29",
     "boto3 == 1.26.*",
+    "jproperties == 2.1.*",
     "pyyaml"
 ]
 
