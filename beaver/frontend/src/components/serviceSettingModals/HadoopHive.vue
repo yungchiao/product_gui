@@ -6,8 +6,8 @@
       <p class="text-left text-sm text-gray-500">
         在 Hadoop 叢集上運行映射時，數<br />
         據叢集服務模擬的用戶名取決於您<br />
-        在元數據連接字符串或本地環境的<br />
-        數據訪問連接字符串中指定的<br /> JDBC 連接字符串。
+        本地環境的數據訪問連接字串中指<br />
+        定的 JDBC 連接字串。
       </p>
     </div>
     <TextInput

@@ -8,7 +8,7 @@
         輯組織，可將多個伺服器上現有的<br />
         文件共享透明地分組成結構化的層<br />
         次結構。此層次結構可使用DFS伺<br />
-        服器上的單個共享進行存取。
+        服器上的實體共享存取。
       </p>
     </div>
     <TextInput
@@ -25,7 +25,7 @@
       <p class="mb-6 text-sm text-left text-black font-medium">Yarn App MapReduce Am<br /> Resource (MB)</p>
       <p class="text-left text-sm text-gray-500">
         設置應用程序管理器容器所請求的<br />
-        記憶體大小為以 MB 為單位的數<br />
+        記憶體大小，以 MB 為單位的數<br />
         值。
       </p>
     </div>
@@ -43,7 +43,7 @@
       <p class="mb-6 text-sm text-black font-medium">MapReduce Map Memory (MB)</p>
       <p class="text-left text-sm text-gray-500">
         設置所有 Map 任務容器所請求的<br />
-        記憶體大小為以 MB 為單位的數<br />
+        記憶體大小，以 MB 為單位的數<br />
         值。
       </p>
     </div>
