@@ -8,6 +8,7 @@ import { copyFileSync } from 'fs'
 import YAMLParser from 'yaml'
 import fastXMLParser from 'fast-xml-parser'
 import xmlFormat from 'xml-formatter'
+import confParser from 'conf-cfg-ini'
 import {
   HadoopSpark,
   HadoopHive,
@@ -158,7 +159,26 @@ type SparkMasterList = {
   name: "yarn"
 }
 
+type ConfFileSource = {
+  ob: any,
+  full_path: string
+}
+
+type ServicesHadoopSparkSparkDefaultsErrors = {
+  errors: {
+    executorCores: ErrorDetail
+  }
+}
+
+type ServicesHadoopSparkSparkDefaults = ConfFileSource & ServicesHadoopSparkSparkDefaultsErrors
+
 type SettingsReviewList = {
+  // conf
+  "spark.driver.memory": "",
+  "spark.executor.cores": "",
+  "spark.executor.memory": "",
+  "spark.master": "",
+  "spark.eventLog.enabled": ""
   // yaml
   "scrape_interval": "",
   "evaluation_interval": "",
@@ -214,6 +234,7 @@ type Beaver = {
   serviceSettingModalComponentMap: ServiceSettingModalComponentMap,
   xmlParser: fastXMLParser.XMLParser,
   xmlBuilder: fastXMLParser.XMLBuilder,
+  confParser: any,
   clusterConfig: ClusterConfig,
   servicesPrometheus: YamlFileSource
   servicesGrafana: YamlFileSource,
@@ -225,7 +246,8 @@ type Beaver = {
   executionEngineListActiveIndex: number,
   sparkMasterList: Readonly<Array<SparkMasterList>>,
   sparkMasterListActiveIndex: number,
-  settingsReviewList: SettingsReviewList
+  settingsReviewList: SettingsReviewList,
+  servicesHadoopSparkSparkDefaults: ServicesHadoopSparkSparkDefaults
 }
 
 export const useBeaverStore = defineStore('beaver', {
@@ -313,6 +335,7 @@ export const useBeaverStore = defineStore('beaver', {
       "Prometheus": markRaw(Prometheus),
       "Grafana": markRaw(Grafana)
     },
+    confParser: new confParser({ defaultValue: "" }),
     xmlParser: new fastXMLParser.XMLParser({
       ignoreAttributes: false,
       ignorePiTags: false,
@@ -401,7 +424,24 @@ export const useBeaverStore = defineStore('beaver', {
       },
       full_path: ""
     },
+    // conf
+    servicesHadoopSparkSparkDefaults: {
+      ob: {},
+      full_path: "",
+      errors: {
+        executorCores: {
+          isError: false,
+          errorRes: ""
+        }
+      }
+    },
     settingsReviewList: {
+      // conf
+      "spark.driver.memory": "",
+      "spark.executor.cores": "",
+      "spark.executor.memory": "",
+      "spark.master": "",
+      "spark.eventLog.enabled": "",
       // yaml
       "scrape_interval": "",
       "evaluation_interval": "",
@@ -422,6 +462,26 @@ export const useBeaverStore = defineStore('beaver', {
     }
   }),
   actions: {
+    updateK8sChangedToServicesSetting(id: string) {
+      const data = this.deepCloneData(this.originalData)
+
+      const assignFileSourceMap = {
+        "spark-defaults.conf": this.initSparkSparkDefaults,
+        "cluster-config.yaml": this.initClusterConfig,
+        "prometheus.yaml": this.initPrometheus,
+        "datasource.yaml": this.initGrafana,
+        "yarn-site.xml": this.initHadoopYarnSite,
+        "hive-site.xml": this.initHiveHiveSite,
+        "hdfs-site.xml": this.initHadoopHdfsSite,
+        "mapred-site.xml": this.initHadoopMapredSite
+      }
+
+      for (const [key, updateTargetFile] of Object.entries(assignFileSourceMap)) {
+        if (key === id) {
+          updateTargetFile(data)
+        }
+      }
+    },
     updateGrafanaModalReview() {
       const servicesGrafanaYamlResult = this.getPathFile(this.originalData, ["services", "grafana", "datasource.yaml"])
       const ob = YAMLParser.parse(servicesGrafanaYamlResult.str)
@@ -435,6 +495,14 @@ export const useBeaverStore = defineStore('beaver', {
       const ob = YAMLParser.parse(servicesPrometheusYamlResult.str)
       this.settingsReviewList.scrape_interval = ob.global.scrape_interval
       this.settingsReviewList.evaluation_interval = ob.global.evaluation_interval
+    },
+    updateHadoopSparkModalReview() {
+      const servicesSparkSparkDefaultConfResult = this.getPathFile(this.originalData, ["services", "spark", "spark-defaults.conf"])
+      const ob = this.confParser.decode(servicesSparkSparkDefaultConfResult.str)
+
+      for (const [key, value] of Object.entries(ob) as any) {
+        this.settingsReviewList[key as keyof SettingsReviewList] = value
+      }
     },
     updateHadoopHdfsModalReview() {
       const servicesHadoopHdfsSiteXmlResult = this.getPathFile(this.originalData, ["services", "hadoop", "hdfs-site.xml"])
@@ -504,6 +572,12 @@ export const useBeaverStore = defineStore('beaver', {
         doc: YAMLParser.parseDocument(val),
         ob: YAMLParser.parse(val)
       }
+    },
+    assignConfFileSource(target: any, targetFile: { str: string, full_path: string }) {
+      const { str, full_path } = targetFile
+      this.confParser.options.lineEnding = this.confParser.detectLineEnding(str)
+      target.ob = this.confParser.decode(str)
+      target.full_path = full_path
     },
     assignYamlFileSource(target: any, targetFile: { str: string, full_path: string }) {
       const { doc, ob } = this.handleYamlStr(targetFile.str)
@@ -592,17 +666,50 @@ export const useBeaverStore = defineStore('beaver', {
       updateFile(this.originalData, file)
     },
     // Hadoop/Spark modal methods(conf)
-    setServicesSparkDriverMemory(val: string) {
+    saveServicesSparkSparkDefaultsModal() {
+      const file = {
+        name: "spark-defaults.conf",
+        content: this.confParser.encode(this.servicesHadoopSparkSparkDefaults.ob)
+      }
 
+      this.updateChangedFile(file)
+      this.updateHadoopSparkModalReview()
     },
-    setServicesSparkExecutorMemory(val: string) {
-
+    setServicesSparkSparkDefaultsDriverMemory(val: string) {
+      this.servicesHadoopSparkSparkDefaults.ob['spark.driver.memory'] = val
+      this.saveServicesSparkSparkDefaultsModal()
+    },
+    setServicesSparkSparkDefaultExecutorMemory(val: string) {
+      this.servicesHadoopSparkSparkDefaults.ob['spark.executor.memory'] = val
+      this.saveServicesSparkSparkDefaultsModal()
+    },
+    updateServicesSparkSparkDefaultDriverMemory(val: string) {
+      this.servicesHadoopSparkSparkDefaults.ob["spark.driver.memory"] = val
+    },
+    updateServicesSparkSparkDefaultsExecutorCores(val: string) {
+      this.servicesHadoopSparkSparkDefaults.ob["spark.executor.cores"] = val
+      const errors = getValidator("NumberRange", { min: 1, max: 99 }).validate(val)
+      this.servicesHadoopSparkSparkDefaults.errors.executorCores.isError = errors.length > 0
+      this.servicesHadoopSparkSparkDefaults.errors.executorCores.errorRes = errors.map((e) => e.errorRes).join(",")
+    },
+    updateServicesSparkSparkDefaultsExecutorMemory(val: string) {
+      this.servicesHadoopSparkSparkDefaults.ob["spark.executor.memory"] = val
     },
     setSparkMasterListActiveIndex(val: number) {
       this.sparkMasterListActiveIndex = val
     },
-    updateSparkMasterType(val: { name: string, index: number }) {
+    setUploadMasterListActiveIndex() {
+      const idx = this.sparkMasterList
+        .findIndex((item: { name: string }) => item.name === this.servicesHadoopSparkSparkDefaults.ob['spark.master'])
+
+      this.setSparkMasterListActiveIndex(idx)
+    },
+    updateServicesSparkSparkDefaultsSparkMaster(val: { name: string, index: number }) {
       this.setSparkMasterListActiveIndex(val.index)
+      this.servicesHadoopSparkSparkDefaults.ob["spark.master"] = val.name
+    },
+    updateServicesSparkSparkDefaultsEventLog(val: boolean) {
+      this.servicesHadoopSparkSparkDefaults.ob["spark.eventLog.enabled"] = val
     },
     // Hadoop/HDFS modal methods(xml)
     saveServicesHdfsModalSetting() {
@@ -784,7 +891,8 @@ export const useBeaverStore = defineStore('beaver', {
         "Grafana": this.saveServicesGrafanaModalSetting,
         "Hadoop/Hive": this.saveServicesHiveModalSetting,
         "Hadoop/Yarn": this.saveServicesYarnModalSetting,
-        "Hadoop/HDFS": this.saveServicesHdfsModalSetting
+        "Hadoop/HDFS": this.saveServicesHdfsModalSetting,
+        "Hadoop/Spark": this.saveServicesSparkSparkDefaultsModal
       }
 
       for (const [modalType, save] of Object.entries(settingSaveMap)) {
@@ -864,6 +972,8 @@ export const useBeaverStore = defineStore('beaver', {
         case "Hadoop/HDFS":
           setExpandedIdAndKeys(this.servicesHadoopHdfsSite.full_path)
           break
+        case "Hadoop/Spark":
+          setExpandedIdAndKeys(this.servicesHadoopSparkSparkDefaults.full_path)
       }
 
       this.isOpenServiceSettingModal = false
@@ -928,6 +1038,27 @@ export const useBeaverStore = defineStore('beaver', {
 
         if (this.curEditorSelectedKeys === item.full_path) {
           item.content = this.editorStates.file
+
+          const strAry = this.deepCloneData(this.curEditorSelectedKeys).split("/")
+          const curEditFileName = strAry.pop()
+
+          const servicesSettingFileNames = [
+            "spark-defaults.conf",
+            "cluster-config.yaml",
+            "prometheus.yaml",
+            "datasource.yaml",
+            "yarn-site.xml",
+            "hive-site.xml",
+            "hdfs-site.xml",
+            "mapred-site.xml"
+          ]
+
+          const needToUpdateServicesSettingPage =
+            servicesSettingFileNames.includes(curEditFileName)
+
+          if (needToUpdateServicesSettingPage) {
+            this.updateK8sChangedToServicesSetting(curEditFileName)
+          }
         }
       })
     },
@@ -990,36 +1121,57 @@ export const useBeaverStore = defineStore('beaver', {
         console.log("error", e)
       }
     },
+    initSparkSparkDefaults(data: Array<OriginalData>) {
+      const servicesSparkSparkDefaultConfResult = this.getPathFile(data, ["services", "spark", "spark-defaults.conf"])
+      this.assignConfFileSource(this.servicesHadoopSparkSparkDefaults, servicesSparkSparkDefaultConfResult)
+      // console.log("sparkDefault", this.servicesSparkSparkDefault)
+    },
+    initClusterConfig(data: Array<OriginalData>) {
+      const clusterConfigYamlResult = this.getPathFile(data, ["cluster-config.yaml"])
+      this.assignYamlFileSource(this.clusterConfig, clusterConfigYamlResult)
+      // console.log("clusterConfig", this.clusterConfig)
+    },
+    initPrometheus(data: Array<OriginalData>) {
+      const servicesPrometheusYamlResult = this.getPathFile(data, ["services", "prometheus", "prometheus", "prometheus.yaml"])
+      this.assignYamlFileSource(this.servicesPrometheus, servicesPrometheusYamlResult)
+      // console.log("servicesPrometheus", this.servicesPrometheus)
+    },
+    initGrafana(data: Array<OriginalData>) {
+      const servicesGrafanaYamlResult = this.getPathFile(data, ["services", "grafana", "datasource.yaml"])
+      this.assignYamlFileSource(this.servicesGrafana, servicesGrafanaYamlResult)
+      // console.log("servicesGrafana", this.servicesGrafana)
+    },
+    initHadoopYarnSite(data: Array<OriginalData>) {
+      const servicesHadoopYarnSiteXmlResult = this.getPathFile(data, ["services", "hadoop", "yarn-site.xml"])
+      this.assignXmlFileSource(this.servicesHadoopYarnSite, servicesHadoopYarnSiteXmlResult)
+      // console.log("servicesHadoopYarnSite", this.servicesHadoopYarnSite)
+    },
+    initHiveHiveSite(data: Array<OriginalData>) {
+      const servicesHiveHiveSiteXmlResult = this.getPathFile(data, ["services", "hive", "hive-site.xml"])
+      this.assignXmlFileSource(this.servicesHiveHiveSite, servicesHiveHiveSiteXmlResult)
+      // console.log("servicesHiveHiveSite", this.servicesHiveHiveSite)
+    },
+    initHadoopHdfsSite(data: Array<OriginalData>) {
+      const servicesHadoopHdfsSiteXmlResult = this.getPathFile(data, ["services", "hadoop", "hdfs-site.xml"])
+      this.assignXmlFileSource(this.servicesHadoopHdfsSite, servicesHadoopHdfsSiteXmlResult)
+      // console.log("servicesHadoopHdfsSite", this.servicesHadoopHdfsSite)
+    },
+    initHadoopMapredSite(data: Array<OriginalData>) {
+      const servicesHadoopMapredSiteXmlResult = this.getPathFile(data, ["services", "hadoop", "mapred-site.xml"])
+      this.assignXmlFileSource(this.servicesHadoopMapredSite, servicesHadoopMapredSiteXmlResult)
+      // console.log("servicesHadoopMapredSite", this.servicesHadoopMapredSite)
+    },
     getInitSettingViewResult(data: Array<OriginalData>) {
       const copyOriginData = this.deepCloneData(data)
 
-      const clusterConfigYamlResult = this.getPathFile(copyOriginData, ["cluster-config.yaml"])
-      this.assignYamlFileSource(this.clusterConfig, clusterConfigYamlResult)
-      // console.log("clusterConfig", this.clusterConfig)
-
-      const servicesPrometheusYamlResult = this.getPathFile(copyOriginData, ["services", "prometheus", "prometheus", "prometheus.yaml"])
-      this.assignYamlFileSource(this.servicesPrometheus, servicesPrometheusYamlResult)
-      // console.log("servicesPrometheus", this.servicesPrometheus)
-
-      const servicesGrafanaYamlResult = this.getPathFile(copyOriginData, ["services", "grafana", "datasource.yaml"])
-      this.assignYamlFileSource(this.servicesGrafana, servicesGrafanaYamlResult)
-      // console.log("servicesGrafana", this.servicesGrafana)
-
-      const servicesHadoopYarnSiteXmlResult = this.getPathFile(copyOriginData, ["services", "hadoop", "yarn-site.xml"])
-      this.assignXmlFileSource(this.servicesHadoopYarnSite, servicesHadoopYarnSiteXmlResult)
-      // console.log("servicesHadoopYarnSite", this.servicesHadoopYarnSite)
-
-      const servicesHiveHiveSiteXmlResult = this.getPathFile(copyOriginData, ["services", "hive", "hive-site.xml"])
-      this.assignXmlFileSource(this.servicesHiveHiveSite, servicesHiveHiveSiteXmlResult)
-      // console.log("servicesHiveHiveSite", this.servicesHiveHiveSite)
-
-      const servicesHadoopHdfsSiteXmlResult = this.getPathFile(copyOriginData, ["services", "hadoop", "hdfs-site.xml"])
-      this.assignXmlFileSource(this.servicesHadoopHdfsSite, servicesHadoopHdfsSiteXmlResult)
-      // console.log("servicesHadoopHdfsSite", this.servicesHadoopHdfsSite)
-
-      const servicesHadoopMapredSiteXmlResult = this.getPathFile(copyOriginData, ["services", "hadoop", "mapred-site.xml"])
-      this.assignXmlFileSource(this.servicesHadoopMapredSite, servicesHadoopMapredSiteXmlResult)
-      // console.log("servicesHadoopMapredSite", this.servicesHadoopMapredSite)
+      this.initSparkSparkDefaults(copyOriginData)
+      this.initClusterConfig(copyOriginData)
+      this.initPrometheus(copyOriginData)
+      this.initGrafana(copyOriginData)
+      this.initHadoopYarnSite(copyOriginData)
+      this.initHiveHiveSite(copyOriginData)
+      this.initHadoopHdfsSite(copyOriginData)
+      this.initHadoopMapredSite(copyOriginData)
     },
     async getEditorViewData() {
       this.isLoadingIndicator = true
@@ -1233,10 +1385,22 @@ export const useBeaverStore = defineStore('beaver', {
 
       return errorKeys.length > 0
     },
+    servicesHadoopSparkDefaultsHasError(): boolean {
+      let errorKeys: Array<string> = []
+
+      for (const [key, value] of Object.entries(this.servicesHadoopSparkSparkDefaults.errors)) {
+        if (value.isError) {
+          errorKeys.push(key)
+        }
+      }
+
+      return errorKeys.length > 0
+    },
     servicesSettingHasError(): boolean {
       const allErrors = [
         this.servicesHadoopYarnSiteHasError,
-        this.clusterConfigHasError
+        this.clusterConfigHasError,
+        this.servicesHadoopSparkDefaultsHasError
       ]
 
       return allErrors.some((item: boolean) => item)
@@ -1245,6 +1409,8 @@ export const useBeaverStore = defineStore('beaver', {
       switch (this.serviceSettingModalName) {
         case "Hadoop/Yarn":
           return this.servicesHadoopYarnSiteHasError
+        case "Hadoop/Spark":
+          return this.servicesHadoopSparkDefaultsHasError
         default:
           return false
       }

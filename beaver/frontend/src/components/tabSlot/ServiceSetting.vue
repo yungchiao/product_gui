@@ -37,11 +37,19 @@
           <div class="flex flex-col mx-8">
             <div class="mb-5">
               <p class="text-sm font-medium text-gray-700 mb-1">Spark Driver 記憶體</p>
-              <TextInput class="rounded-3xl w-full !max-w-full" />
+              <TextInput
+                class="rounded-3xl w-full !max-w-full"
+                :defVal="beaver.servicesHadoopSparkSparkDefaults.ob['spark.driver.memory']"
+                @changed="beaver.setServicesSparkSparkDefaultsDriverMemory"
+              />
             </div>
             <div>
               <p class="text-sm font-medium text-gray-700 mb-1">Spark Executor 記憶體</p>
-              <TextInput class="rounded-3xl w-full !max-w-full" />
+              <TextInput
+                class="rounded-3xl w-full !max-w-full"
+                :defVal="beaver.servicesHadoopSparkSparkDefaults.ob['spark.executor.memory']"
+                @changed="beaver.setServicesSparkSparkDefaultExecutorMemory"
+              />
             </div>
           </div>
           <div class="flex flex-col">
@@ -218,10 +226,12 @@ beaver.initXmlFileValue(beaver.servicesHadoopHdfsSite, ["dfs.replication"])
 
 beaver.updateGrafanaModalReview()
 beaver.updatePrometheusModalReview()
+beaver.updateHadoopSparkModalReview()
 beaver.updateHadoopHdfsModalReview()
 beaver.updateHadoopYarnModalReview()
 beaver.updateHadoopHiveModalReview()
 
 beaver.setUploadExecutionEngineListActiveIndex()
+beaver.setUploadMasterListActiveIndex()
 
 </script>

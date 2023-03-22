@@ -11,7 +11,11 @@
         如512m，2g）
       </p>
     </div>
-    <TextInput class="w-1/2" />
+    <TextInput
+      class="w-1/2"
+      :defVal="beaver.servicesHadoopSparkSparkDefaults.ob['spark.driver.memory']"
+      @changed="beaver.updateServicesSparkSparkDefaultDriverMemory"
+    />
   </div>
 
   <div class="bg-gray-200 h-[1px] w-full my-5"></div>
@@ -21,7 +25,13 @@
       <p class="mb-6 text-sm text-black font-medium">Executor Cores</p>
       <p class="text-left text-sm text-gray-500">分配給每個執行程序的CPU核心數量</p>
     </div>
-    <TextInput class="w-1/2" />
+    <TextInput
+      class="w-1/2 text-left"
+      :defVal="beaver.servicesHadoopSparkSparkDefaults.ob['spark.executor.cores']"
+      :isError="beaver.servicesHadoopSparkSparkDefaults.errors.executorCores.isError"
+      :errorMessage="beaver.servicesHadoopSparkSparkDefaults.errors.executorCores.errorRes"
+      @changed="beaver.updateServicesSparkSparkDefaultsExecutorCores"
+    />
   </div>
 
   <div class="bg-gray-200 h-[1px] w-full my-5"></div>
@@ -37,7 +47,11 @@
         512m，2g）
       </p>
     </div>
-    <TextInput class="w-1/2" />
+    <TextInput
+      class="w-1/2"
+      :defVal="beaver.servicesHadoopSparkSparkDefaults.ob['spark.executor.memory']"
+      @changed="beaver.updateServicesSparkSparkDefaultsExecutorMemory"
+    />
   </div>
 
   <div class="bg-gray-200 h-[1px] w-full my-5"></div>
@@ -56,7 +70,7 @@
       :list="beaver.sparkMasterList"
       :selectedIndex="beaver.sparkMasterListActiveIndex"
       :isDisabled="true"
-      @changed="beaver.updateSparkMasterType"
+      @changed="beaver.updateServicesSparkSparkDefaultsSparkMaster"
     />
   </div>
 
@@ -72,9 +86,8 @@
       </p>
     </div>
     <Switcher
-      :defVal="true"
-      :isEnabled="true"
-      @changed=""
+      :defVal="beaver.servicesHadoopSparkSparkDefaults.ob['spark.eventLog.enabled'] === 'false' ? false : true"
+      @changed="beaver.updateServicesSparkSparkDefaultsEventLog"
     />
   </div>
 
