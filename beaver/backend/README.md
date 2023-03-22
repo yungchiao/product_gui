@@ -3,6 +3,12 @@
 API 詳細說明:
 
 https://gitlab.com/cathay-lab-ui-team/product-gui/-/wikis/API-%E6%96%87%E4%BB%B6#beaver
+
+# Maintainance
+`sample` 目錄下的檔案結構跟 mcctl (beaverctl) 有依賴，當 mcctl 自動產製的檔案結構有變化時，這個目錄需要同步更新。
+
+2023-03-17 當前的 API 取消了直連 k8s 做 mcctl init 的程序。
+
 # Build(DEV)
 
 1.

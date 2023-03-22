@@ -1212,7 +1212,10 @@ export const useBeaverStore = defineStore('beaver', {
       let folderStructure
 
       data.forEach((item: any) => {
-        const isFolder = item.name.split('.').length === 1
+        if(!item)
+          throw new Error("item can not be null")
+        
+        const isFolder = item.hasOwnProperty("children")
 
         if (isFolder) {
           folderStructure = rootFolder?.folder(item.name)

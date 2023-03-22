@@ -25,7 +25,8 @@ MAIN_CLUSTER_CONF_NAME = "cluster-config.yaml"
 LOG_FORMAT = "%(asctime)s | %(name)s | %(levelname)s | %(message)s"
 USER_CONTENT_BUCKET_NAME = os.getenv("USER_CONTENT_BUCKET_NAME", "beaver-user-content.cfhlab.studio")
 FILE_EXPIRES_TIME = int( os.getenv("FILE_EXPIRES_TIME", 86400) ) # 24 hours by default
-SAMPLE_CLUSTER_ID="mcctl-f2cbc0fd"
+SAMPLE_CLUSTER_ID="mcctl-f2cbc0fd" # the uid cluster id to be replaced by a new one
+SAMPLE_DIR = "sample"
 
 logging.basicConfig(format=LOG_FORMAT, level=logging.getLevelName(os.getenv("LOG_LEVEL", "INFO")))
 logger = logging.getLogger(__name__)
@@ -77,8 +78,8 @@ def init_service_configs_by_json():
         time.sleep(FAKE_SLEEP_TIME)
         samples = [K8S_DOMAIN_NAME, K8S_NAMESPACE, K8S_K8S_REFERENCE_IMAGE_STREAM, SAMPLE_CLUSTER_ID]
         # create a new uid for the new cluster in hex format of length 8, and prefix is 'mcctl'
-        newUid = "mcctl-" + secrets.token_hex(4)[:8]
-        repls = [domain_name, namespace, ref_img_repo, newUid]
+        new_cluster_uid = "mcctl-" + secrets.token_hex(4)[:8]
+        repls = [domain_name, namespace, ref_img_repo, new_cluster_uid]
         return get_copy_of_service_configs(samples, repls)
     
     is_hadoop_enabled = cluster_config["is_hadoop_enabled"]
@@ -87,7 +88,7 @@ def init_service_configs_by_json():
     
     logger.debug(f"is_hadoop_enabled={is_hadoop_enabled}, is_prometheus_enabled={is_prometheus_enabled}, is_grafana_enabled={is_grafana_enabled}")
     logger.debug(f"domain_name={domain_name}, namespace={namespace}, ref_img_repo={ref_img_repo}")
-    with open("sample/cluster-config.yaml", "r") as template:
+    with open(f"{SAMPLE_DIR}/cluster-config.yaml", "r") as template:
         conf = yaml.safe_load( template.read() )
         conf["HADOOP"]["enable"] = is_hadoop_enabled
         conf["PROMETHEUS"]["enable"] = is_prometheus_enabled
@@ -232,7 +233,7 @@ def get_copy_of_service_configs(targets, repls):
     # copy sample dir to a temp dir
     tmp_dir = f"./{WORKSPACE_DIRNAME}/ws_{secrets.token_hex()[:4]}"
     logger.debug(f"copying sample dir to {tmp_dir}")
-    shutil.copytree("sample", tmp_dir)
+    shutil.copytree(SAMPLE_DIR, tmp_dir)
     logger.debug(f"copying sample dir to {tmp_dir}...OK")
 
     # replace values in the temp dir
