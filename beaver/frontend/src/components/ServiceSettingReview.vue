@@ -27,16 +27,12 @@
           <DialogPanel class="w-full rounded-md max-w-[50rem] relative flex flex-col bg-white shadow-lg py-6 px-6">
             <DialogTitle class="text-center text-lg font-medium mb-20">檢視您的主要設定</DialogTitle>
             <DialogDescription class="h-[60vh] overflow-scroll mb-12 px-5">
-              <div class="py-5 px-3 flex bg-gray-50">
+              <div class="py-5 px-3 flex bg-gray-50 items-center">
                 <p
                   class="text-lg font-normal w-1/4 text-left"
                   :class="[beaver.clusterConfigHasError ? 'text-alert' : 'text-gray-500']"
                 >Hadoop</p>
                 <div class="text-left text-sm font-medium text-gray-700">
-                  <p>Spark Driver 記憶體: {{  }}</p>
-                  <p>Spark Executor 記憶體: {{  }}</p>
-                  <p>Yarn Node Manager CPU cores: {{ beaver.settingsReviewList['yarn.nodemanager.resource.cpu-vcores'] }}</p>
-                  <p>Yarn Node Manager Memories: {{ beaver.settingsReviewList['yarn.nodemanager.resource.memory-mb'] }}</p>
                   <p
                     :class="[beaver.clusterConfig.errors.datanode.isError ? 'text-alert' : '']"
                   >Data Node 數量: {{ beaver.clusterConfig.ob.HADOOP.hdfs.datanode.replicas }}</p>
@@ -44,13 +40,18 @@
               </div>
 
               <div class="py-5 px-3 flex">
-                <p class="text-lg font-normal text-gray-500 w-1/4 text-left ml-2">Spark</p>
+                <p
+                  class="text-lg font-normal w-1/4 text-left ml-2"
+                  :class="[beaver.servicesHadoopSparkDefaultsHasError ? 'text-alert' : 'text-gray-500']"
+                >Spark</p>
                 <div class="text-left text-sm font-medium text-gray-700">
-                  <p>Driver Memory: {{  }}</p>
-                  <p>Executor Cores: {{  }}</p>
-                  <p>Executor Memory: {{  }}</p>
-                  <p>Spark Master: {{  }}</p>
-                  <p>Event Log: {{  }}</p>
+                  <p>Driver Memory: {{ beaver.settingsReviewList['spark.driver.memory'] }}</p>
+                  <p
+                    :class="[beaver.servicesHadoopSparkSparkDefaults.errors.executorCores.isError ? 'text-alert' : '']"
+                  >Executor Cores: {{ beaver.settingsReviewList['spark.executor.cores'] }}</p>
+                  <p>Executor Memory: {{ beaver.settingsReviewList['spark.executor.memory'] }}</p>
+                  <p>Spark Master: {{ beaver.settingsReviewList['spark.master'] }}</p>
+                  <p>Event Log: {{ beaver.settingsReviewList['spark.eventLog.enabled'] }}</p>
                 </div>
               </div>
 
