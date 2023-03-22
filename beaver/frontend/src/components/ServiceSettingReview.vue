@@ -13,7 +13,7 @@
       <div class="fixed inset-0 bg-black bg-opacity-25"></div>
     </TransitionChild>
 
-    <div class="fixed inset-0 overflow-y-auto">
+    <div class="fixed inset-0 overflow-y-auto z-50">
       <div class="flex min-h-full items-center justify-center text-center">
         <TransitionChild
           as="template"
