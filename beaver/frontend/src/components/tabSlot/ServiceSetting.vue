@@ -12,15 +12,15 @@
 
 <div class="py-4 px-7">
   <div class="mb-8">
-    <p class="text-5xl mb-5">編輯資料平台相關服務</p>
+    <p class="text-4xl mb-5">編輯資料平台相關服務</p>
     <p class="font-medium text-sm text-gray-500">所有服務設定均有預設值，您可以依據環境自訂，也可以直接下載設定包</p>
   </div>
 
   <div class="flex">
     <div class="border border-gray-500 pt-6 px-7 max-w-[38rem] mr-20">
-      <p class="text-4xl mb-14">Hadoop</p>
+      <p class="text-3xl mb-2">Hadoop</p>
       <div>
-        <p class="text-2xl mb-5">常用設定</p>
+        <p class="text-xl mb-5">常用設定</p>
         <div class="flex justify-between">
           <div class="flex flex-col">
             <div>
@@ -54,7 +54,7 @@
           </div>
           <div class="flex flex-col">
             <div class="mb-5">
-              <p class="text-sm font-medium text-gray-700 mb-1">Yarn Node Manager CPU cores</p>
+              <p class="text-sm font-medium text-gray-700 mb-1">Yarn Node Manager CPU 核心數</p>
               <TextInput
                 class="rounded-3xl w-full !max-w-full"
                 :defVal="beaver.servicesHadoopYarnSite.keys['yarn.nodemanager.resource.cpu-vcores']"
@@ -64,7 +64,7 @@
               />
             </div>
             <div>
-              <p class="text-sm font-medium text-gray-700 mb-1">Yarn Node Manager Memories (MB)</p>
+              <p class="text-sm font-medium text-gray-700 mb-1">Yarn Node Manager 記憶體 (MB)</p>
               <TextInput
                 class="rounded-3xl w-full !max-w-full"
                 :defVal="beaver.servicesHadoopYarnSite.keys['yarn.nodemanager.resource.memory-mb']"
@@ -78,7 +78,7 @@
       <div class="w-full bg-gray-400 h-[2px] mt-12 mb-7"></div>
 
       <div class="w-full mb-16">
-        <p class="text-2xl mb-4">更多模組設定</p>
+        <p class="text-xl mb-4">更多模組設定</p>
         <div class="ml-7">
           <div class="flex w-4/5 justify-between mb-4">
             <p class="text-2xl">Spark</p>

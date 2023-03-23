@@ -3,29 +3,31 @@
   <div class="border border-gray-700 min-w-[25rem] pt-[1rem] pb-[1rem] px-8">
     <Disclosure v-slot="{ open }">
       <DisclosureButton class="py-2 flex items-center justify-between w-full">
-        <p class="text-2xl">{{ moduleName }}</p>
-        <Switch
-          @click="switchState"
-          v-model="enable"
-          :class="enable ? 'bg-yellow-600' : 'bg-gray-200'"
-          class="
-            relative inline-flex h-[1.5rem] w-[2.8rem] shrink-0
-            cursor-pointer rounded-full border-2 border-transparent
-            transition-colors duration-200 ease-in-out focus:outline-none
-            focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-opacity-75
-          "
-        >
-          <span
-            aria-hidden="true"
-            :class="enable ? 'translate-x-[1.3rem]' : 'translate-x-0'"
+        <div class="w-5/6 flex justify-between items-center">
+          <p class="text-2xl">{{ moduleName }}</p>
+          <Switch
+            @click="switchState"
+            v-model="enable"
+            :class="enable ? 'bg-yellow-600' : 'bg-gray-200'"
             class="
-              pointer-events-none flex h-[1.2rem] w-[1.2rem] transform rounded-full items-center
-              bg-white shadow-lg ring-0 transition duration-200 ease-in-out justify-center"
+              relative inline-flex h-[1.5rem] w-[2.8rem] shrink-0
+              cursor-pointer rounded-full border-2 border-transparent
+              transition-colors duration-200 ease-in-out focus:outline-none
+              focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-opacity-75
+            "
           >
-            <CheckIcon v-if="enable" class="w-3 text-gray-400" />
-            <XMarkIcon v-else class="w-3 text-gray-400" />
-          </span>
-        </Switch>
+            <span
+              aria-hidden="true"
+              :class="enable ? 'translate-x-[1.3rem]' : 'translate-x-0'"
+              class="
+                pointer-events-none flex h-[1.2rem] w-[1.2rem] transform rounded-full items-center
+                bg-white shadow-lg ring-0 transition duration-200 ease-in-out justify-center"
+            >
+              <CheckIcon v-if="enable" class="w-3 text-gray-400" />
+              <XMarkIcon v-else class="w-3 text-gray-400" />
+            </span>
+          </Switch>
+        </div>
         <ChevronUpIcon class="w-6" :class="open && 'rotate-180 transform'" />
       </DisclosureButton>
       <DisclosurePanel>
