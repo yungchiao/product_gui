@@ -55,7 +55,7 @@ def get_configs_from_env() -> Dict:
         user_repo_uri = ext_cfg["org"]["data-studio-org"][username]
         logger.info(f"git url updated via k8s secret={user_repo_uri}")
         configs["GIT_URI"] = user_repo_uri
-        configs["GIT_LOCAL_DIR"] = get_user_repo_name(user_repo_uri)
+        configs["GIT_LOCAL_DIR"] = "/tmp/" + get_user_repo_name(user_repo_uri)
         logger.info(f"user repo name to use={configs['GIT_LOCAL_DIR']}")
 
     return configs
@@ -67,7 +67,6 @@ def get_user_repo_name(repo_url:str) -> str :
     
     """
     return repo_url.split("/")[-1]
-    # return repo_url.split("/")[-1].split(".")[0]
 
 @git_bp.route("/configs", methods=["GET"])
 def get_git_configs():
@@ -90,6 +89,7 @@ def init_repo():
         
     else:
         logger.info("repo not existed, start cloning...")
+        # path.mkdir(parents=True, exist_ok=True)
         repo = Repo.clone_from(url = url, to_path = cfg["GIT_LOCAL_DIR"])
         git_repos[url] = repo
 
