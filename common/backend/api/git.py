@@ -6,36 +6,9 @@ import logging
 import os
 
 logger = logging.getLogger(__name__)
-
 git_bp = Blueprint("snippet_git", __name__)
-
+# internal map to store the git repo by its url
 git_repos = {}
-
-# def clone_with_http(http_uri:str, local_dir:str, username, user_email) -> bool:
-
-#     if not assert_read_write_to_dir(local_dir):
-#         logger.warn(f'you have no permission to read-write this dir {local_dir}. This operation aborted')
-#         return False
-
-#     # TODO: move to params
-#     os.environ['GIT_AUTHOR_EMAIL'] = user_email
-#     os.environ['GIT_AUTHOR_NAME'] = username
-#     os.environ['GIT_COMMITTER_EMAIL'] = user_email
-#     os.environ['GIT_COMMITTER_NAME'] = username
-
-#     repo = Repo.clone_from(url = http_uri, to_path = local_dir)
-#     git_repos[http_uri] = repo
-
-#     return True
-
-# def set_existed_repo(http_uri, local_dir, username, user_email):
-#     git_repos[http_uri] = Repo(local_dir)
-#     os.environ['GIT_AUTHOR_EMAIL'] = user_email
-#     os.environ['GIT_AUTHOR_NAME'] = username
-#     os.environ['GIT_COMMITTER_EMAIL'] = user_email
-#     os.environ['GIT_COMMITTER_NAME'] = username
-
-
 
 def push_all_changes(repoId, commit_msg:str, push:bool=False):
     """把當前 git 專案下的變更全部 commit & push"""
@@ -71,20 +44,30 @@ def get_configs_from_env() -> Dict:
 
     # !!DEV ONLY!! the token should be passed via environment variables
     configs["GIT_ACCESS_TOKEN"] =  os.getenv("GIT_ACCESS_TOKEN", "7f70dcac620672bf330d783f0f46994b75e6b415")
-    # gitea-http-kubeflow.apps-crc.testing
     configs["GIT_REPO_URL"] =  os.getenv("GIT_REPO_URL", "gitea-http-kubeflow.apps-crc.testing/data-studio-org/alice.git")
     configs["GIT_LOCAL_DIR"] =  os.getenv("GIT_LOCAL_DIR", "/tmp/datastudio-git")
-    # configs["GIT_LOCAL_DIR"] =  os.getenv("GIT_LOCAL_DIR", "/Users/rshiue/projects/foobar2023/")
     configs["PRODUCT_NAME"] = os.getenv("PRODUCT_NAME", "tumblebug")
     configs["GIT_URI"] = f'{configs["GIT_REPO_SCHEME"]}{configs["GIT_ACCESS_TOKEN"]}@{configs["GIT_REPO_URL"]}'
 
+    # the user can be vary and maps to different git repo
     ext_cfg = get_git_config_from_secret()
     if ext_cfg and username:
-        configs["GIT_URI"] = ext_cfg["org"]["data-studio-org"][username]
-        logger.info(f"git url updated via k8s secret={configs['GIT_URI']}")
+        user_repo_uri = ext_cfg["org"]["data-studio-org"][username]
+        logger.info(f"git url updated via k8s secret={user_repo_uri}")
+        configs["GIT_URI"] = user_repo_uri
+        configs["GIT_LOCAL_DIR"] = get_user_repo_name(user_repo_uri)
+        logger.info(f"user repo name to use={configs['GIT_LOCAL_DIR']}")
 
     return configs
 
+def get_user_repo_name(repo_url:str) -> str :
+    """get the repo name from the repo url.
+    example: "http://338d41f797acace953c3bac0ae474d676e6be1b2@gitea-http-kubeflow.apps-crc.testing/data-studio-org/lab-user1.git"
+    will returns "lab-user1.git"
+    
+    """
+    return repo_url.split("/")[-1]
+    # return repo_url.split("/")[-1].split(".")[0]
 
 @git_bp.route("/configs", methods=["GET"])
 def get_git_configs():
@@ -106,6 +89,7 @@ def init_repo():
             git_repos[url] = Repo(cfg["GIT_LOCAL_DIR"])
         
     else:
+        logger.info("repo not existed, start cloning...")
         repo = Repo.clone_from(url = url, to_path = cfg["GIT_LOCAL_DIR"])
         git_repos[url] = repo
 
