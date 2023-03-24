@@ -956,6 +956,8 @@ export const useBeaverStore = defineStore('beaver', {
         this.curEditorSelectedKeys = newPath
       }
 
+      this.saveServiceSettingModalChange(name)
+
       switch (name) {
         case "Prometheus":
           setExpandedIdAndKeys(this.servicesPrometheus.full_path)
