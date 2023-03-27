@@ -1,0 +1,97 @@
+{
+    "source_type": "kafka",
+    "source_info": {
+        "kafka_connect_info": {
+            "//_main_options": "kafka source 必填參數, 'kafka.bootstrap.servers', 'topic', 'startingOffsets'",
+            "main_options": {
+                "kafka.bootstrap.servers": "zzz-test-root-broker-1:9092",
+                "topic": "jerry_csv",
+                "startingOffsets": "earliest"
+            },
+            "//_extra_options": "額外要加入 kafka source 的參數",
+            "extra_options": {}
+        },
+        "kafka_source_format": {
+            "data_type": "csv",
+            "//_delimiter": "如 data_type 為 csv 格式, 需提供分隔符號",
+            "delimiter": "@!",
+            "//_replacement_rules": "轉換成 table 前需要對字串做的 replace string 規則, 一種規則新增一個 list, list 中第一個值需被替換值, 第二個值為替換值, 可參考以下範例",
+            "replacement_rules": {
+                "//_enable": "是否啟用 replacement_rules, true or false",
+                "enable": true,
+                "rules": [
+                    [
+                        "^\"|\"$",
+                        ""
+                    ]
+                ]
+            },
+            "//_assign_colname": "csv 格式資料解析成 table 後為所有欄位命名, 型態為 list, 可參考一下範例做修改",
+            "assign_colname": [
+                "a",
+                "b",
+                "c",
+                "event_time"
+            ]
+        }
+    },
+    "checker": {
+        "//_event_time_delay": "確認 event_time 和 ingestion time 是否差距過大",
+        "event_time_delay": {
+            "//_enable": "是否啟用 event_time_delay, true or false",
+            "enable": true,
+            "//_default_handle": "是否開啟自動刪除遲到資料機制, true or false",
+            "default_handle": false,
+            "//_colname": "event time 欄位名稱",
+            "colname": "event_time",
+            "//_type": "event time 欄位型態, 'string' or 'unixtime'",
+            "type": "string",
+            "//_format": "如果 type 是 'string' 則需填 format, 'unixtime'則不需填, format 形式為 java date format: https://docs.oracle.com/javase/7/docs/api/java/text/SimpleDateFormat.html",
+            "format": "yyyy-MM-dd HH:mm:ss",
+            "//_threshold": "event time 和 ingestion time 差距應在幾秒內, 為 int type",
+            "threshold": 60
+        },
+        "//_csv_field_count_mismatch": "當 source 來源為 csv parse 後檢查是否欄位個數與使用者定義的欄位個數一致, 並將不一致的資料寫出至指定的 kafka topic 中",
+        "csv_field_count_mismatch": {
+            "//_enable": "是否啟用 csv_field_count_mismatch, true or false",
+            "enable": true,
+            "//_main_options": "格式有誤資料寫出 kafka 必填參數, 'kafka.bootstrap.servers', 'checkpointLocation', 'topic', 可參考一下自行替換值",
+            "main_options": {
+                "kafka.bootstrap.servers": "zzz-test-root-broker-1:9092",
+                "//_checkpointLocation": "error data 需指定 checkpoint 路徑, 為 hdfs 路徑, 可參考以下做修改",
+                "checkpointLocation": "hdfs://zzz-test-root-hdfs-namenode:9000/user/jerry/csv_error",
+                "//_topic": "需指定寫入的 kafka topic",
+                "topic": "csv_error"
+            },
+            "//_extra_options": "格式有誤資料寫出 kafka 額外要加入的參數",
+            "extra_options": {},
+            "//_error_condition": "exact -> field count 值不對稱就錯誤, less-> field count 太少時才算錯誤",
+            "error_condition": "exact",
+            "//_stop_process": "如遇到錯誤格式資料時是否中斷 process, true or false",
+            "stop_process": true
+        }
+    },
+    "extra_features": {
+        "//_add_start_time": "新增一欄位: 當下開始處理時間",
+        "add_start_time": {
+            "//_enable": "是否啟用 add_start_time, true or false",
+            "enable": true,
+            "//_format": "format 形式為 java date format: https://docs.oracle.com/javase/7/docs/api/java/text/SimpleDateFormat.html",
+            "format": "yyyy-MM-dd HH:mm:ss",
+            "//_colname": "欄位名稱",
+            "colname": "start_time"
+        },
+        "//_hash_tag": "使用特定欄位值合併再一起進行 MD5 hash",
+        "hash_tag": {
+            "//_enable": "是否啟用 hash_tag, true or false",
+            "enable": true,
+            "//_use_columns": "使用哪些欄位做 md5 hash, 需使用全部欄位則填空 list [], 可參考以下做修改",
+            "use_columns": [
+                "a",
+                "b"
+            ],
+            "//_colname": "命名此欄位名稱",
+            "colname": "hash_col"
+        }
+    }
+}

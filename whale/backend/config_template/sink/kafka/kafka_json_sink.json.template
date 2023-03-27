@@ -1,0 +1,21 @@
+{
+    "sink_type": "kafka",
+    "sink_info": {
+        "//_data_type": "寫入格式, 'json' or 'csv' ",
+        "data_type": "json",
+        "//_output_mode": "資料寫入模式, 'append','update','complete' ",
+        "output_mode": "append",
+        "//_main_options": "主要 output option, 當 destination 為kafka時, 'kafka.bootstrap.servers','checkpointLocation','topic'為必填 ",
+        "main_options": {
+            "kafka.bootstrap.servers": "zzz-test-root-broker-1:9092",
+            "//_checkpointLocation": "sink 端需指定 checkpoint 路徑, 為 hdfs 路徑, 可參考以下做修改",
+            "checkpointLocation": "hdfs://zzz-test-root-hdfs-namenode:9000/user/jerry/kafka_json_dest1",
+            "//_topic": "寫入的 kafka topic",
+            "topic": "kafka_json_dest1"
+        },
+        "//_extra_options": "寫入 kafka 額外要加入的參數",
+        "extra_options": {},
+        "//_batch_period": "整個 streaming process trigger 頻率, 0 = ASAP, 1 = 1 秒, 2 = 2 秒, 以此類推, 此值型態為 int",
+        "batch_period": 0
+    }
+}

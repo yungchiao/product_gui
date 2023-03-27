@@ -1,0 +1,13 @@
+{
+    "sink_type": "foreach",
+    "sink_info": {
+        "//_output_mode": "資料寫入模式, 'append','update','complete' ",
+        "output_mode": "append",
+        "//_main_options": "主要 output option, 無指定必填, 當使用 foreach sink 時, 'checkpointLocation' 為非必要, 如 streaming 需要有 recovery 機制還是需要填",
+        "main_options": {},
+        "//_extra_options": "foreach sink 額外要加入的參數",
+        "extra_options": {},
+        "//_batch_period": "整個 streaming process trigger 頻率, 0 = ASAP, 1 = 1 秒, 2 = 2 秒, 以此類推, 此值型態為 int",
+        "batch_period": 0
+    }
+}
