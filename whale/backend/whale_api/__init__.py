@@ -37,10 +37,8 @@ def get_template_location(config_type:str, impl_type:str):
             template_path = f"{tmp_dir}/sink/kafka/kafka_json_sink.json.template"
         elif impl_type == "es":
             template_path = f"{tmp_dir}/sink/es/es_sink.json.template"
-        elif impl_type == "foreach":
-            template_path = f"{tmp_dir}/sink/foreach/foreach_sink.json.template"
-        elif impl_type == "foreach_batch":
-            template_path = f"{tmp_dir}/sink/foreach_batch/foreach_batch_sink.json.template"
+        elif impl_type == "mongo":
+            template_path = f"{tmp_dir}/sink/mongo/mongo_sink.json.template"
 
     if not template_path:
         raise Exception(f"template not found for {config_type} and {impl_type}")
