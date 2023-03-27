@@ -1,0 +1,94 @@
+{
+    "source_type": "kafka",
+    "source_info": {
+        "kafka_connect_info": {
+            "//_main_options": "kafka source 必填參數, 'kafka.bootstrap.servers', 'topic', 'startingOffsets'",
+            "main_options": {
+                "kafka.bootstrap.servers": "zzz-test-root-broker-1:9092",
+                "topic": "jerry_json",
+                "startingOffsets": "earliest"
+            },
+            "//_extra_options": "額外要加入 kafka source 的參數",
+            "extra_options": {
+                "maxOffsetsPerTrigger": 1000
+            }
+        },
+        "kafka_source_format": {
+            "data_type": "cdc_json",
+            "//_data_format": "如 data_type 為 'cdc_json' 時, 支援讀取經由 debezium 即時偵測特定資料庫的資料表異動狀態並即時發送至 kafka 後的 json 格式, 使用者可提供來源資料庫的資料表欄位以 json format 字串形式表示範例資料, 如需資料表的 'a', 'b', 'event_time' 欄位值則可用以下範例表示",
+            "data_format": "{\"a\":\"n\",\"b\":\"k\",\"event_time\":\"2020-03-01 12:33:44\"}",
+            "//_replacement_rules": "轉換成 table 前需要對字串做的 replace string 規則, 一種規則新增一個 list, list 中第一個值需被替換值, 第二個值為替換值, 可參考以下範例",
+            "replacement_rules": {
+                "//_enable": "是否啟用 replacement_rules, true or false",
+                "enable": true,
+                "rules": [
+                    [
+                        "^\"|\"$",
+                        ""
+                    ],
+                    [
+                        "\\\\",
+                        ""
+                    ]
+                ]
+            }
+        }
+    },
+    "checker": {
+        "//_event_time_delay": "確認 event_time 和 ingestion time 是否差距過大",
+        "event_time_delay": {
+            "//_enable": "是否啟用 event_time_delay, true or false",
+            "enable": true,
+            "//_default_handle": "是否開啟自動刪除遲到資料機制, true or false",
+            "default_handle": false,
+            "//_colname": "event time 欄位名稱",
+            "colname": "event_time",
+            "//_type": "event time 欄位型態, 'string' or 'unixtime'",
+            "type": "string",
+            "//_format": "如果 type 是 'string' 則需填 format, 'unixtime'則不需填, format 形式為 java date format: https://docs.oracle.com/javase/7/docs/api/java/text/SimpleDateFormat.html",
+            "format": "yyyy-MM-dd HH:mm:ss",
+            "//_threshold": "event time 和 ingestion time 差距應在幾秒內, 為 int type",
+            "threshold": 60
+        },
+        "//_json_parse_all_null": "當 source 來源為 json, parse 後檢查是否所有欄位值皆為 null, 並將所有欄位為 null 的該筆資料寫出至指定的 kafka topic 中",
+        "json_parse_all_null": {
+            "//_enable": "是否啟用 json_parse_all_null, true or false",
+            "enable": true,
+            "//_main_options": "格式有誤資料寫出 kafka 必填參數, 'kafka.bootstrap.servers', 'checkpointLocation', 'topic', 可參考一下自行替換值",
+            "main_options": {
+                "kafka.bootstrap.servers": "zzz-test-root-broker-1:9092",
+                "//_checkpointLocation": "error data 需指定 checkpoint 路徑, 為 hdfs 路徑, 可參考以下做修改",
+                "checkpointLocation": "hdfs://zzz-test-root-hdfs-namenode:9000/user/jerry/json_error",
+                "//_topic": "需指定寫入的 kafka topic",
+                "topic": "json_error"
+            },
+            "//_extra_options": "格式有誤資料寫出 kafka 額外要加入的參數",
+            "extra_options": {},
+            "//_stop_process": "如遇到錯誤格式資料時是否中斷 process, true or false",
+            "stop_process": true
+        }
+    },
+    "extra_features": {
+        "//_add_start_time": "新增一欄位: 當下開始處理時間",
+        "add_start_time": {
+            "//_enable": "是否啟用 add_start_time, true or false",
+            "enable": true,
+            "//_format": "format 形式為 java date format: https://docs.oracle.com/javase/7/docs/api/java/text/SimpleDateFormat.html",
+            "format": "yyyy-MM-dd HH:mm:ss",
+            "//_colname": "欄位名稱",
+            "colname": "start_time"
+        },
+        "//_hash_tag": "使用特定欄位值合併再一起進行 MD5 hash",
+        "hash_tag": {
+            "//_enable": "是否啟用 hash_tag, true or false",
+            "enable": true,
+            "//_use_columns": "使用哪些欄位做 md5 hash, 需使用全部欄位則填空 list [], 可參考以下做修改",
+            "use_columns": [
+                "a",
+                "b"
+            ],
+            "//_colname": "命名此欄位名稱",
+            "colname": "hash_col"
+        }
+    }
+}

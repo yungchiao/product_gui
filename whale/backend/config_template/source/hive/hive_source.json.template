@@ -1,0 +1,19 @@
+{
+    "source_type": "hive",
+    "//_source_info": "hive source 相關資訊",
+    "source_info": {
+        "//_query": "欲讀取的 hive 語法",
+        "query": "select * from default.test where id=1",
+        "//_register_temp_view_name": "讀取進 spark 後註冊成 temp view 的名稱",
+        "register_temp_view_name": "temp_view"
+    },
+    "//_refresh_info": "更新 in memory hive table 的資訊",
+    "refresh_info": {
+        "//_enable": "是否啟用更新 in memory hive table 機制, true or false",
+        "enable": true,
+        "//_refresh_source_name": "因更新機制為監聽使用者所指定的 kafka topic, 而此 topic 資訊應於 config folder json file 'source/kafka/xxx.json' 中, 假使 xxx.json 名稱為 kafka_for_hive.json, 'refresh_source_name' 值則需填入 'kafka_for_hive'",
+        "refresh_source_name": "kafka_csv_source",
+        "//_refresh_pattern": "讀取的 kafak source 來源中利用 spark sql expression 方式來指定特定條件下才做更新, 如需一有資料就須更新的情況下則留空字串 ''",
+        "refresh_pattern": "topic = 'topic' and db = 'db' and table = 'table'"
+    }
+}

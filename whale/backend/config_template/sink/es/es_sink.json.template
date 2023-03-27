@@ -1,0 +1,30 @@
+{
+    "sink_type": "es",
+    "sink_info": {
+        "//_output_mode": "資料寫入模式, 'append','update','complete' ",
+        "output_mode": "append",
+        "//_main_options": "es sink 必填參數, 'es.nodes', 'checkpointLocation'",
+        "main_options": {
+            "//_es.nodes": "es cluster uri, 以 node1:port1,node2:port2 方式表示",
+            "es.nodes": "elasticsearch1:9200",
+            "//_checkpointLocation": "sink 端需指定 checkpoint 路徑為 hdfs 路徑, 可參考以下做修改",
+            "checkpointLocation": "hdfs://zzz-test-root-hdfs-namenode:9000/user/jerry/es_sink"
+        },
+        "//_extra_options": "寫入 es 額外要加入的參數",
+        "extra_options": {
+            "//_es.nodes.wan.only": "當需 spark 不同節點上的 executor 能訪問 es node, 需加入此參數為 true",
+            "es.nodes.wan.only": "true"
+        },
+        "//_write_index": "寫入 es index 模式",
+        "write_index": {
+            "//_use_dynamic": "是否使用動態寫入 es index, 如為 true, 則需填 'dynamic_write_by_column' 欄位名稱. default=false",
+            "use_dynamic": true,
+            "//_dynamic_write_by_column": "如 use_dynamic=true, 則需指定使用 dataframe 哪個欄位做為 dynamic write idex column",
+            "dynamic_write_by_column": "a",
+            "//_static_write_to_index": "如 use_dynamic=false, 則需指定寫入的 index",
+            "static_write_to_index": ""
+        },
+        "//_batch_period": "整個 streaming process trigger 頻率, 0 = ASAP, 1 = 1 秒, 2 = 2 秒, 以此類推, 此值型態為 int",
+        "batch_period": 0
+    }
+}

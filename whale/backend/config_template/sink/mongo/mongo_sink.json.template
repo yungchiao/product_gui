@@ -1,0 +1,21 @@
+{
+    "sink_type": "mongo",
+    "sink_info": {
+        "//_output_mode": "資料寫入模式, 'append','update','complete' ",
+        "output_mode": "append",
+        "main_options": {
+            "//_spark.mongodb.output.uri": "寫入 mongo db 連線資訊, 參考以下做修改",
+            "spark.mongodb.output.uri": "mongodb://mongo_test_secondary_2,mongo_test_secondary_1,mongo_test_primary_1/",
+            "//_checkpointLocation": "sink 端需指定 checkpoint 路徑, 為 hdfs 路徑, 可參考以下做修改",
+            "checkpointLocation": "hdfs://zzz-test-root-hdfs-namenode:9000/user/jerry/mongo_sink",
+            "//_database": "寫入 mongo 的 database",
+            "database": "mongo_test_db",
+            "//_collection": "寫入 mongo 的 collection",
+            "collection": "mongo_test_collection"
+        },
+        "//_extra_options": "寫入 mongo 額外要加入的參數",
+        "extra_options": {},
+        "//_batch_period": "整個 streaming process trigger 頻率, 0 = ASAP, 1 = 1 秒, 2 = 2 秒, 以此類推, 此值型態為 int",
+        "batch_period": 0
+    }
+}
