@@ -24,9 +24,6 @@ def get_prefixed_index_html():
     log.info("the static dir= %s", static_dir)
     with open(os.path.join(static_dir, "index.html"), "r") as f:
         index_html = f.read()
-        # 注意：由於 vue app 對 <base href> 沒有效果，所以我先註解掉了原來的 code 
-        # (Angular App 卻不會有這樣的問題...)
-
         # index_prefixed = re.sub(
         #     r"\<base href=\".*\".*\>", '<base href="%s">' % prefix, index_html,
         # )

@@ -1,6 +1,8 @@
 import { AxiosResponse } from 'axios';
 import { defineStore } from 'pinia'
+import { config } from 'process';
 import axios from '../api/axiosConfig'
+import { isAuthEnabled } from '../main';
 
 /**
  * 

@@ -4,6 +4,7 @@ from flask_cors import CORS
 from .settings import APP_SECRET_KEY, DS_DEPLOYMENT
 from .config import Config, Env
 from flask import Blueprint, Flask, current_app
+from .kubeflow.crud_backend import create_app as kf_create_app
 
 
 logger = logging.getLogger(__name__)
