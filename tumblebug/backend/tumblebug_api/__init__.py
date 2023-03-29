@@ -22,6 +22,10 @@ def create_tb_app(config: Config):
     v1_main_bp.register_blueprint(tb_bp)
     tb_bp.register_blueprint(code_gen_bp)
     tb_bp.register_blueprint(git_bp)
+    # config.app_prefix = "/tb"
+    # 整合 kubeflow -- 根據 APP_PREFIX 改變實體 api 的 prefix 
+    # if config.app_prefix != '/':
+    #     v1_main_bp.url_prefix = config.app_prefix + v1_main_bp.url_prefix
     app: Flask = create_app(name=__name__, config=config)
     
     """

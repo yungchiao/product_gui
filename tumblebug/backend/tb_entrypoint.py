@@ -8,6 +8,7 @@ LOG_FORMAT = "%(asctime)s | %(name)s | %(levelname)s | %(message)s"
 logging.basicConfig(format=LOG_FORMAT, level=logging.INFO)
 
 config = Config.from_env()
+PREFIX = config.app_prefix
 
 # setup the path for static files and code-templates(jinja).
 # both on the local development and Docker(production)

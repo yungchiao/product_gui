@@ -22,8 +22,9 @@ spec:
       
       containers:
       - name: tb-ui-pod
-        image: 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/product-gui-tumblebug:3d802c7 # dev done - refactorings
-        # image: 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/product-gui-tumblebug:1411934 # released
+        # https://gitlab.com/cathay-lab-ui-team/product-gui/-/tags/tb-ds-intg-user-repo
+        # fixes multi-user git repo resolution issue.
+        image: 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/product-gui-tumblebug:546130b4 # dev done - refactorings
         ports:
         - containerPort: 8080      
           protocol: TCP  
@@ -36,14 +37,14 @@ spec:
           value: "false"  # 測試環境如果不支援 https 就設定為 false
         - name: USERID_PREFIX
           value: 
-        - name: GIT_REPO_URL # 可移除
+        - name: GIT_REPO_URL
           value: gitea-http-kubeflow.apps-crc.testing/data-studio-org/alice.git # 給 backend 跟 git service integration
-        - name: GIT_REPO_SCHEME # 可移除
+        - name: GIT_REPO_SCHEME
           value: http://
-        - name: GIT_LOCAL_DIR # 保留
+        - name: GIT_LOCAL_DIR
           value: /tmp/datastudio-git
-        - name: GIT_CONFIG_FILE # 保留, 給空值可隱藏 git service 介接功能
-          value:
+        - name: GIT_CONFIG_FILE
+        - value: /datastudio/git/git-info.json
       serviceAccountName: service-account    
 
 ---

@@ -47,21 +47,29 @@ def get_configs_from_env() -> Dict:
 
     # !!DEV ONLY!! the token should be passed via environment variables
     configs["GIT_ACCESS_TOKEN"] =  os.getenv("GIT_ACCESS_TOKEN", "7f70dcac620672bf330d783f0f46994b75e6b415")
-    # gitea-http-kubeflow.apps-crc.testing
     configs["GIT_REPO_URL"] =  os.getenv("GIT_REPO_URL", "gitea-http-kubeflow.apps-crc.testing/data-studio-org/alice.git")
     configs["GIT_LOCAL_DIR"] =  os.getenv("GIT_LOCAL_DIR", "/tmp/datastudio-git")
-    # configs["GIT_LOCAL_DIR"] =  os.getenv("GIT_LOCAL_DIR", "/Users/rshiue/projects/foobar2023/")
     configs["PRODUCT_NAME"] = os.getenv("PRODUCT_NAME", "tumblebug")
     configs["GIT_URI"] = f'{configs["GIT_REPO_SCHEME"]}{configs["GIT_ACCESS_TOKEN"]}@{configs["GIT_REPO_URL"]}'
 
+    # the user can be vary and maps to different git repo
     ext_cfg = get_git_config_from_secret()
     if ext_cfg and username:
-        # 如果 k8s secret 有提供，就以他為主，忽略環境變數
-        configs["GIT_URL"] = ext_cfg["org"]["data-studio-org"][username]
-        logger.info(f"git url updated via k8s secret")
+        user_repo_uri = ext_cfg["org"]["data-studio-org"][username]
+        logger.info(f"git url updated via k8s secret={user_repo_uri}")
+        configs["GIT_URI"] = user_repo_uri
+        configs["GIT_LOCAL_DIR"] = "/tmp/" + get_user_repo_name(user_repo_uri)
+        logger.info(f"user repo name to use={configs['GIT_LOCAL_DIR']}")
 
     return configs
 
+def get_user_repo_name(repo_url:str) -> str :
+    """get the repo name from the repo url.
+    example: "http://338d41f797acace953c3bac0ae474d676e6be1b2@gitea-http-kubeflow.apps-crc.testing/data-studio-org/lab-user1.git"
+    will returns "lab-user1.git"
+    
+    """
+    return repo_url.split("/")[-1]
 
 @git_bp.route("/configs", methods=["GET"])
 def get_git_configs():
@@ -83,6 +91,7 @@ def init_repo():
             git_repos[url] = Repo(cfg["GIT_LOCAL_DIR"])
         
     else:
+        logger.info("repo not existed, start cloning...")
         repo = Repo.clone_from(url = url, to_path = cfg["GIT_LOCAL_DIR"])
         git_repos[url] = repo
 
@@ -102,6 +111,8 @@ def get_git_config_from_secret():
         with open(file, 'r') as config:
             import json 
             data = json.load(config)
-    except:
+    except Exception as e:
+        logger.error(f"Error when loading git config file. tried path={os.getenv('GIT_CONFIG_FILE')}")
+        logger.error(e)
         return None
     return data

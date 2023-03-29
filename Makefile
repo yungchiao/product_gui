@@ -46,7 +46,7 @@ docker-build-gui-tumblebug-standalone:
 	docker build . -f ci/Dockerfile-ui-tumblebug-standalone -t ${IMG_ID_TUMBLEBUG}:${TAG} --build-arg VITE_VERSION_STRING=${TAG}
 
 docker-build-gui-tumblebug-ds:
-	docker build . -f ci/Dockerfile-ui-tumblebug -t ${IMG_ID_TUMBLEBUG}:${TAG} --build-arg VITE_VERSION_STRING=${TAG}
+	docker build . -f ci/Dockerfile-ui-tumblebug -t ${IMG_ID_TUMBLEBUG}:${TAG} --build-arg VITE_VERSION_STRING=${TAG} --build-arg VITE_ENABLE_AUTH=true
 
 docker-build-gui-mole:
 	docker build . -f ci/Dockerfile-ui-mole -t ${IMG_ID_MOLE}:${TAG} --build-arg VITE_VERSION_STRING=${TAG}
