@@ -122,6 +122,9 @@ def get_config_template():
         loc = get_template_location(request.args.get("config_type"), request.args.get("impl_type"))
         with open(loc, "r") as f:
             content = json.load(f)
+            # create a `name`` field if not exists
+            if "name" not in content:
+                content["name"] = ""
             return {"result": "ok", "content": content }, 200
     
     except Exception as err:
@@ -226,7 +229,7 @@ def create_package(event_name, sources, sinks, custom_code=None):
         # or write user custom code into `main.py`
         main_program = Path(tmpdirname) / "main.py"
         with open(main_program, "w") as f:
-            logger.info(f"creating main.py, has custom code: {custom_code is not None}")
+            logger.info(f"creating main.py, has custom code={custom_code is not None}")
             if custom_code is None:
                 f.write(create_main_program_file(event_name=event_name))
             else:
@@ -248,7 +251,7 @@ def create_package(event_name, sources, sinks, custom_code=None):
             # for each item in sinks, create a subfolder(if not exists), named `item.impl_type`, 
             # and create a new file, named `item.sink_type`, under the subfolder.
             # item has a property, `sink_type`, which can be used as the folder name
-            # item has another property, `data_type`, which can be used as the filename
+            # item has another properties, `data_type` and `name`, which can be used as the filename
             sink_file = event_path / get_path_by_config(item, event_name)
             sink_file.parent.mkdir(parents=True, exist_ok=True)
             # writes `item.content` as JSON string into sink_file
