@@ -10,6 +10,10 @@ logger = logging.getLogger(__name__)
 
 whale_bp = Blueprint("whale", __name__, url_prefix="whale")
 
+# per whale_1.0.jinja
+CUSTOM_CODE_BLOCK_START = "# === your dataframe logic === 編寫串流商業邏輯"
+CUSTOM_CODE_BLOCK_END = "# === your dataframe logic end ==="
+
 def get_template_folder_location():
     """get the template folder from the config
     """
@@ -150,6 +154,9 @@ def generate():
     sources = request.json.get("sources")
     # gets the sinks from the request body
     sinks = request.json.get("sinks")
+    # gets the code body from the request body
+    code = request.json.get("code", None)
+
 
     # guard these values
     if not event_name:
@@ -161,7 +168,7 @@ def generate():
     
 
     logger.info("generating package for event %s", event_name)
-    path_archive = create_package(event_name, sources, sinks)
+    path_archive = create_package(event_name, sources, sinks, code)
     logger.info("package created at %s", path_archive)
 
     return send_file(path_or_file=path_archive, 
@@ -179,11 +186,11 @@ def create_main_program_file(**kwargs):
         template = Template(f.read())
         return template.render(kwargs)
 
-def create_package(event_name, sources, sinks):
+def create_package(event_name, sources, sinks, custom_code=None):
     """Generates a file structure in local file system, containing 3 folders:
     1. a folder named `whale`, as a root directory
     2. a folder under `whale`, named `whale_configs`
-    3. a python file rendered by jinja2, named `main.py`
+    3. a python file rendered by jinja2, named `main.py` or write user custom code into `main.py`
     4. a folder under `whale_configs`, named `event_name` 
     5. iterate `source`: for each item , create a JSON file under `whale_configs/event_name/source`
     6. iterate `sink`: for each item, create a JSON file under `whale_configs/event_name/sink`
@@ -194,6 +201,7 @@ def create_package(event_name, sources, sinks):
         event_name (str): the name of the event
         sources (list): a list of source configs
         sinks (list): a list of sink configs
+        custom_code (str, optional): the custom code writing into the main.py. Defaults to None. If None, the default code will be used.
     
     Returns:
         str: the path of the zip file
@@ -215,9 +223,14 @@ def create_package(event_name, sources, sinks):
         # create a subfolder, `whale_configs`
         whale_configs_path = Path(tmpdirname) / "whale_configs"
         # create a python file, named `main.py` , rendered by jinja2
+        # or write user custom code into `main.py`
         main_program = Path(tmpdirname) / "main.py"
         with open(main_program, "w") as f:
-            f.write(create_main_program_file(event_name=event_name))
+            logger.info(f"creating main.py, has custom code: {custom_code is not None}")
+            if custom_code is None:
+                f.write(create_main_program_file(event_name=event_name))
+            else:
+                f.write(custom_code)
         # create a subfolder, `event_name`
         event_path = Path(whale_configs_path) / event_name
         for item in sources:
@@ -252,6 +265,7 @@ def create_package(event_name, sources, sinks):
         import datetime
         now = datetime.datetime.now()
         timestamp = now.strftime("%Y-%m-%d_%H-%M")
+        logger.debug("archive timestamp: %s", timestamp)
         return shutil.make_archive(f"workspaces/{event_name}__{timestamp}", "zip", tmpdirname)
 
 
@@ -279,12 +293,15 @@ def read_package(archive):
         # unzip the archive into a temp folder
         import shutil
         shutil.unpack_archive(archive, tmpdirname)
+        assert (Path(tmpdirname) / "main.py").exists(), f"main.py does not exist in {tmpdirname}"
         # read the `main.py` file, and store the content into a variable
         with open(Path(tmpdirname) / "main.py", "r") as f:
             main_program = f.read()
         
         # declare the `event_name` as the root folder name under `whale_configs`
         event_name = Path(tmpdirname) / "whale_configs" / Path(archive).stem.split("__")[0]
+        logger.info(f"extracting event_name={event_name} from {archive}...")
+
         assert event_name.exists(), f"event_name {event_name} does not exist"
 
         sources = []
@@ -299,14 +316,14 @@ def read_package(archive):
                                     content = json.load(f)
                                     if "source_type" in content:
                                         sources.append(content)
+                                        logger.debug(f"found source config")
                                     elif "sink_type" in content:
                                         sinks.append(content)
+                                        logger.debug(f"found sink config")
 
-        return main_program, sources, sinks
+        return event_name.name, main_program, sources, sinks
 
-# per whale_1.0.jinja
-CUSTOM_CODE_BLOCK_START = "# === your dataframe logic === 編寫串流商業邏輯"
-CUSTOM_CODE_BLOCK_END = "# === your dataframe logic end ==="
+
 
 def extract_custom_code_from_text(doc:str):
     """extract a block of text from the incoming doc, which is surrounded by `CUSTOM_CODE_BLOCK_START` and `CUSTOM_CODE_BLOCK_END` 
@@ -331,6 +348,47 @@ def create_custom_code_block(custom_code:str) -> str:
 {CUSTOM_CODE_BLOCK_END}
 """
 
+@whale_bp.route("/upload", methods=["POST"])
+def upload_conf_archive():
+    """get the uploaded zip file from the request,
+    and save it to the `workspaces` folder
+    """
+    import os
+    from flask import request
+    from werkzeug.utils import secure_filename
+    if request.method == "POST":
+        # check if the post request has the file part
+        if "file" not in request.files:
+            logger.info("no file found in upload request")
+            return "No file part"
+        file = request.files["file"]
+        # if user does not select file, browser also
+        # submit an empty part without filename
+        if file.filename == "":
+            logger.info("no file found in upload request")
+            return "No selected file"
+        if file:
+            filename = secure_filename(file.filename)
+            import secrets
+            uid = secrets.token_hex(8)[:4]
+            saved_file = os.path.join("workspaces", uid, filename)
+            os.makedirs(os.path.dirname(saved_file), exist_ok=True)
+            logger.debug(f"save uploaded file to {saved_file}")
+            file.save(saved_file)
+            # read the archive
+            try:
+                event_name, main_program, sources, sinks = read_package(saved_file)
+                logger.info(f"read archive {saved_file} successfully, event_name={event_name}, #sources={len(sources)}, #sinks={len(sinks)}")
+            except AssertionError as e:
+                logger.error(e)
+                return {'result': 'failed', 'reason': 'file name is not valid. Should be EventName__2023-01-01_00-00.zip'}
+            except Exception as e:
+                logger.error(e)
+                raise
+            return { 'result': 'ok', 'event_name': event_name, 'code': main_program, 'sources': sources, 'sinks': sinks }
+
+
+
 
 if __name__ == "__main__":
 
@@ -344,7 +402,7 @@ if __name__ == "__main__":
                 "topic": "jerry_json",
                 "startingOffsets": "earliest"
             },
-            "extra_options": {–
+            "extra_options": {
                 "maxOffsetsPerTrigger": 1000
             }
         },
@@ -446,7 +504,6 @@ if __name__ == "__main__":
 
     archive = create_package("foobar", [
         json.loads(source1)
-
     ],[ 
         json.loads(sink1)
     ])
@@ -454,7 +511,7 @@ if __name__ == "__main__":
     # show the path of the archive
     print(archive)
 
-    mainpy, sources, sinks  = read_package(Path(archive))
+    event_name, mainpy, sources, sinks  = read_package(Path(archive))
     # inspect mainpy
     print(mainpy)
     # inspect sources
