@@ -40,6 +40,8 @@
               <TextInput
                 class="rounded-3xl w-full !max-w-full"
                 :defVal="beaver.servicesHadoopSparkSparkDefaults.ob['spark.driver.memory']"
+                :isError="beaver.servicesHadoopSparkSparkDefaults.errors.driverMemory.isError"
+                :errorMessage="beaver.servicesHadoopSparkSparkDefaults.errors.driverMemory.errorRes"
                 @changed="beaver.setServicesSparkSparkDefaultsDriverMemory"
               />
             </div>
@@ -48,6 +50,8 @@
               <TextInput
                 class="rounded-3xl w-full !max-w-full"
                 :defVal="beaver.servicesHadoopSparkSparkDefaults.ob['spark.executor.memory']"
+                :isError="beaver.servicesHadoopSparkSparkDefaults.errors.executorMemory.isError"
+                :errorMessage="beaver.servicesHadoopSparkSparkDefaults.errors.executorMemory.errorRes"
                 @changed="beaver.setServicesSparkSparkDefaultExecutorMemory"
               />
             </div>
@@ -68,6 +72,8 @@
               <TextInput
                 class="rounded-3xl w-full !max-w-full"
                 :defVal="beaver.servicesHadoopYarnSite.keys['yarn.nodemanager.resource.memory-mb']"
+                :isError="beaver.servicesHadoopYarnSite.errors.memoryMb.isError"
+                :errorMessage="beaver.servicesHadoopYarnSite.errors.memoryMb.errorRes"
                 @changed="beaver.setServicesHadoopYarnSiteNodemanagerResourceMemoryMb"
               />
             </div>
@@ -152,6 +158,8 @@
                 class="w-1/2"
                 :isEnabled="beaver.clusterConfig.ob.PROMETHEUS.enable"
                 :defVal="beaver.servicesPrometheus.ob.global.scrape_interval"
+                :isError="beaver.servicesPrometheus.errors.scrapeInterval.isError"
+                :errorMessage="beaver.servicesPrometheus.errors.scrapeInterval.errorRes"
                 @changed="beaver.setServicesPrometheusGlobalScrapeInterval"
               />
             </div>
@@ -178,6 +186,8 @@
                 class="w-1/2"
                 :isEnabled="beaver.clusterConfig.ob.GRAFANA.enable"
                 :defVal="beaver.servicesGrafana.ob.datasources[0].type"
+                :isError="beaver.servicesGrafana.errors.type.isError"
+                :errorMessage="beaver.servicesGrafana.errors.type.errorRes"
                 @changed="beaver.setServicesGrafanaDatasourcesType"
               />
             </div>

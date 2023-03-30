@@ -12,8 +12,10 @@
       </p>
     </div>
     <TextInput
-      class="w-1/2"
+      class="w-1/2 text-left"
       :defVal="beaver.servicesHadoopSparkSparkDefaults.ob['spark.driver.memory']"
+      :isError="beaver.servicesHadoopSparkSparkDefaults.errors.driverMemory.isError"
+      :errorMessage="beaver.servicesHadoopSparkSparkDefaults.errors.driverMemory.errorRes"
       @changed="beaver.updateServicesSparkSparkDefaultDriverMemory"
     />
   </div>
@@ -48,8 +50,10 @@
       </p>
     </div>
     <TextInput
-      class="w-1/2"
+      class="w-1/2 text-left"
       :defVal="beaver.servicesHadoopSparkSparkDefaults.ob['spark.executor.memory']"
+      :isError="beaver.servicesHadoopSparkSparkDefaults.errors.executorMemory.isError"
+      :errorMessage="beaver.servicesHadoopSparkSparkDefaults.errors.executorMemory.errorRes"
       @changed="beaver.updateServicesSparkSparkDefaultsExecutorMemory"
     />
   </div>

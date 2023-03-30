@@ -45,22 +45,35 @@
                   :class="[beaver.servicesHadoopSparkDefaultsHasError ? 'text-alert' : 'text-gray-500']"
                 >Spark</p>
                 <div class="text-left text-sm font-medium text-gray-700">
-                  <p>Driver Memory: {{ beaver.settingsReviewList['spark.driver.memory'] }}</p>
+                  <p
+                    :class="[beaver.servicesHadoopSparkSparkDefaults.errors.driverMemory.isError ? 'text-alert' : '']"
+                  >Driver Memory: {{ beaver.settingsReviewList['spark.driver.memory'] }}</p>
                   <p
                     :class="[beaver.servicesHadoopSparkSparkDefaults.errors.executorCores.isError ? 'text-alert' : '']"
                   >Executor Cores: {{ beaver.settingsReviewList['spark.executor.cores'] }}</p>
-                  <p>Executor Memory: {{ beaver.settingsReviewList['spark.executor.memory'] }}</p>
+                  <p
+                    :class="[beaver.servicesHadoopSparkSparkDefaults.errors.executorMemory.isError ? 'text-alert' : '']"
+                  >Executor Memory: {{ beaver.settingsReviewList['spark.executor.memory'] }}</p>
                   <p>Spark Master: {{ beaver.settingsReviewList['spark.master'] }}</p>
                   <p>Event Log: {{ beaver.settingsReviewList['spark.eventLog.enabled'] }}</p>
                 </div>
               </div>
 
               <div class="py-5 px-3 flex bg-gray-50">
-                <p class="text-lg font-normal text-gray-500 w-1/4 text-left ml-2">Hive</p>
+                <p
+                  class="text-lg font-normal w-1/4 text-left ml-2"
+                  :class="[beaver.servicesHadoopHiveHiveSiteHasError ? 'text-alert' : 'text-gray-500']"
+                >Hive</p>
                 <div class="text-left text-sm font-medium text-gray-700">
-                  <p>ConnectionUserName: {{ beaver.settingsReviewList['javax.jdo.option.ConnectionUserName'] }}</p>
-                  <p>ConnectionPassword: {{ beaver.settingsReviewList['javax.jdo.option.ConnectionPassword'] }}</p>
-                  <p>Execution Engine: {{ beaver.settingsReviewList['hive.execution.engine'] }}</p>
+                  <p
+                    :class="[beaver.servicesHiveHiveSite.errors.userName.isError ? 'text-alert' : '']"
+                  >ConnectionUserName: {{ beaver.settingsReviewList['javax.jdo.option.ConnectionUserName'] }}</p>
+                  <p
+                    :class="[beaver.servicesHiveHiveSite.errors.password.isError ? 'text-alert' : '']"
+                  >ConnectionPassword: {{ beaver.settingsReviewList['javax.jdo.option.ConnectionPassword'] }}</p>
+                  <p
+                    :class="[beaver.servicesHiveHiveSite.errors.executionEngine.isError ? 'text-alert' : '']"
+                  >Execution Engine: {{ beaver.settingsReviewList['hive.execution.engine'] }}</p>
                 </div>
               </div>
 
@@ -73,37 +86,64 @@
                   <p
                     :class="[beaver.servicesHadoopYarnSite.errors.cpuVcores.isError ? 'text-alert' : '']"
                   >Node Manager Cpu Cores: {{ beaver.settingsReviewList['yarn.nodemanager.resource.cpu-vcores'] }}</p>
-                  <p>Node Manager Memories(MB): {{ beaver.settingsReviewList['yarn.nodemanager.resource.memory-mb'] }}</p>
+                  <p
+                    :class="[beaver.servicesHadoopYarnSite.errors.memoryMb.isError ? 'text-alert' : '']"
+                  >Node Manager Memories(MB): {{ beaver.settingsReviewList['yarn.nodemanager.resource.memory-mb'] }}</p>
                   <p>Max Allocation Memory(MB): {{ beaver.settingsReviewList['yarn.scheduler.maximum-allocation-mb'] }}</p>
                   <p>Min Allocation Memory(MB): {{ beaver.settingsReviewList['yarn.scheduler.minimum-allocation-mb'] }}</p>
                 </div>
               </div>
 
               <div class="py-5 px-3 flex bg-gray-50">
-                <p class="text-lg font-normal text-gray-500 w-1/4 text-left ml-2">HDFS</p>
+                <p
+                  class="text-lg font-normal w-1/4 text-left ml-2"
+                  :class="[
+                    (beaver.servicesHadoopHdfsSiteHasError || beaver.servicesHadoopMapredSiteHasError)
+                      ? 'text-alert' : 'text-gray-500']"
+                >HDFS</p>
                 <div class="text-left text-sm font-medium text-gray-700">
-                  <p>dfs.replication: {{ beaver.settingsReviewList['dfs.replication'] }}</p>
-                  <p>yarn.app.mapreduce.am.resource.mb: {{ beaver.settingsReviewList['yarn.app.mapreduce.am.resource.mb'] }}</p>
-                  <p>mapreduce.map.memory.mb: {{ beaver.settingsReviewList['mapreduce.map.memory.mb'] }}</p>
+                  <p
+                    :class="[beaver.servicesHadoopHdfsSite.errors.dfsReplication.isError ? 'text-alert' : '']"
+                  >dfs.replication: {{ beaver.settingsReviewList['dfs.replication'] }}</p>
+                  <p
+                    :class="[beaver.servicesHadoopMapredSite.errors.mapreduceAmResourceMb.isError ? 'text-alert' : '']"
+                  >yarn.app.mapreduce.am.resource.mb: {{ beaver.settingsReviewList['yarn.app.mapreduce.am.resource.mb'] }}</p>
+                  <p
+                    :class="[beaver.servicesHadoopMapredSite.errors.mapreduceMapMemoryMb.isError ? 'text-alert' : '']"
+                  >mapreduce.map.memory.mb: {{ beaver.settingsReviewList['mapreduce.map.memory.mb'] }}</p>
                 </div>
               </div>
 
               <div class="py-5 px-3 flex">
-                <p class="text-lg font-normal text-gray-500 w-1/4 text-left">Grafana</p>
+                <p
+                  class="text-lg font-normal w-1/4 text-left"
+                  :class="[beaver.servicesGrafanaHasError ? 'text-alert' : 'text-gray-500']"
+                >Grafana</p>
                 <div class="text-left text-sm font-medium text-gray-700">
                   <p>enabled: {{ beaver.clusterConfig.ob.GRAFANA.enable }}</p>
-                  <p>type: {{ beaver.settingsReviewList['datasourcesType'] }}</p>
-                  <p>access: {{ beaver.settingsReviewList['datasourcesAccess'] }}</p>
+                  <p
+                    :class="[beaver.servicesGrafana.errors.type.isError ? 'text-alert' : '']"
+                  >type: {{ beaver.settingsReviewList['datasourcesType'] }}</p>
+                  <p
+                    :class="[beaver.servicesGrafana.errors.access.isError ? 'text-alert' : '']"
+                  >access: {{ beaver.settingsReviewList['datasourcesAccess'] }}</p>
                   <p>editable: {{ beaver.settingsReviewList['datasourcesEditable'] }}</p>
                 </div>
               </div>
 
               <div class="py-5 px-3 flex bg-gray-50">
-                <p class="text-lg font-normal text-gray-500 w-1/4 text-left">Promethues</p>
+                <p
+                  class="text-lg font-normal w-1/4 text-left"
+                  :class="[beaver.servicesPrometheusHasError ? 'text-alert' : 'text-gray-500']"
+                >Promethues</p>
                 <div class="text-left text-sm font-medium text-gray-700">
                   <p>enabled: {{ beaver.clusterConfig.ob.PROMETHEUS.enable }}</p>
-                  <p>scrape_interval: {{ beaver.settingsReviewList['scrape_interval'] }}</p>
-                  <p>evaluation_interval: {{ beaver.settingsReviewList['evaluation_interval'] }}</p>
+                  <p
+                    :class="[beaver.servicesPrometheus.errors.scrapeInterval.isError ? 'text-alert' : '']"
+                  >scrape_interval: {{ beaver.settingsReviewList['scrape_interval'] }}</p>
+                  <p
+                    :class="[beaver.servicesPrometheus.errors.evaluationInterval.isError ? 'text-alert' : '']"
+                  >evaluation_interval: {{ beaver.settingsReviewList['evaluation_interval'] }}</p>
                 </div>
               </div>
             </DialogDescription>

@@ -128,6 +128,11 @@ watch(getRoute, (val) => {
   if (val) {
     const editorTabIdx = beaver.tabList.findIndex((item: any) => item.id === val)
     beaver.updateCurTabIndex(editorTabIdx)
+
+    if (val === "serviceSetting") {
+      beaver.updateCurEditFile(beaver.originalData)
+      beaver.getInitSettingViewResult(beaver.originalData)
+    }
   }
 })
 

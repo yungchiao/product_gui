@@ -9,8 +9,10 @@
       </p>
     </div>
     <TextInput
-      class="w-1/2"
+      class="w-1/2 text-left"
       :defVal="beaver.servicesPrometheus.ob.global.scrape_interval"
+      :isError="beaver.servicesPrometheus.errors.scrapeInterval.isError"
+      :errorMessage="beaver.servicesPrometheus.errors.scrapeInterval.errorRes"
       @changed="beaver.updateServicesPrometheusGlobalScrapeInterval"
     />
   </div>
@@ -25,8 +27,10 @@
       </p>
     </div>
     <TextInput
-      class="w-1/2"
+      class="w-1/2 text-left"
       :defVal="beaver.servicesPrometheus.ob.global.evaluation_interval"
+      :isError="beaver.servicesPrometheus.errors.evaluationInterval.isError"
+      :errorMessage="beaver.servicesPrometheus.errors.evaluationInterval.errorRes"
       @changed="beaver.updateServicesPrometheusGlobalEvaluationInterval"
     />
   </div>

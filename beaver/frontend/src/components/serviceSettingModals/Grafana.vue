@@ -8,8 +8,10 @@
       </p>
     </div>
     <TextInput
-      class="w-1/2"
+      class="w-1/2 text-left"
       :defVal="beaver.servicesGrafana.ob.datasources[0].type"
+      :isError="beaver.servicesGrafana.errors.type.isError"
+      :errorMessage="beaver.servicesGrafana.errors.type.errorRes"
       @changed="beaver.updateServicesGrafanaDatasourcesType"
     />
   </div>
@@ -25,8 +27,10 @@
       </p>
     </div>
     <TextInput
-      class="w-1/2"
+      class="w-1/2 text-left"
       :defVal="beaver.servicesGrafana.ob.datasources[0].access"
+      :isError="beaver.servicesGrafana.errors.access.isError"
+      :errorMessage="beaver.servicesGrafana.errors.access.errorRes"
       @changed="beaver.updateServicesGrafanaDatasourcesAccess"
     />
   </div>

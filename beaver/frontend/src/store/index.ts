@@ -67,18 +67,9 @@ type ConfigurationRes = {
   namespace: string,
   referenceImageStream: string,
   errors: {
-    domain: {
-      isError: boolean,
-      errorRes: string
-    },
-    namespace: {
-      isError: boolean,
-      errorRes: string
-    },
-    referenceImageStream: {
-      isError: boolean,
-      errorRes: string
-    }
+    domain: ErrorDetail,
+    namespace: ErrorDetail
+    referenceImageStream: ErrorDetail
   }
 }
 
@@ -86,6 +77,22 @@ type YamlFileSource = {
   doc: any,
   ob: any,
   full_path: string
+}
+
+type ServicesPrometheus = YamlFileSource & ServicesPrometheusErrors
+type ServicesPrometheusErrors = {
+  errors: {
+    scrapeInterval: ErrorDetail,
+    evaluationInterval: ErrorDetail
+  }
+}
+
+type ServicesGrafana = YamlFileSource & ServicesGrafanaErrors
+type ServicesGrafanaErrors = {
+  errors: {
+    type: ErrorDetail,
+    access: ErrorDetail
+  }
 }
 
 type ClusterConfig = YamlFileSource & ClusterConfigErrors
@@ -111,9 +118,27 @@ type ServicesHadoopYarnSite =
   ServicesHadoopYarnSiteKeys &
   ServicesHadoopYarnSiteErrors
 
-type ServicesHadoopHdfsSite = XmlFileSource & ServicesHadoopHdfsSiteKeys
-type ServicesHadoopMapredSite = XmlFileSource & ServicesHadoopMapredSiteKeys
-type ServicesHiveHiveSite = XmlFileSource & ServicesHiveHiveSiteKeys
+type ServicesHadoopHdfsSiteErrors = {
+  errors: {
+    dfsReplication: ErrorDetail
+  }
+}
+
+type ServicesHadoopMapredSiteErrors = {
+  errors: {
+    mapreduceAmResourceMb: ErrorDetail,
+    mapreduceMapMemoryMb: ErrorDetail
+  }
+}
+
+type ServicesHadoopHdfsSite =
+  XmlFileSource & ServicesHadoopHdfsSiteKeys & ServicesHadoopHdfsSiteErrors
+
+type ServicesHadoopMapredSite =
+  XmlFileSource & ServicesHadoopMapredSiteKeys & ServicesHadoopMapredSiteErrors
+
+type ServicesHiveHiveSite =
+  XmlFileSource & ServicesHiveHiveSiteKeys & ServicesHiveHiveSiteKeysErrors
 
 type ServicesHadoopYarnSiteKeys = {
   keys: {
@@ -145,9 +170,18 @@ type ServicesHiveHiveSiteKeys = {
   }
 }
 
+type ServicesHiveHiveSiteKeysErrors = {
+  errors: {
+    userName: ErrorDetail,
+    password: ErrorDetail,
+    executionEngine: ErrorDetail
+  }
+}
+
 type ServicesHadoopYarnSiteErrors = {
   errors: {
-    cpuVcores: ErrorDetail
+    cpuVcores: ErrorDetail,
+    memoryMb: ErrorDetail
   }
 }
 
@@ -166,7 +200,9 @@ type ConfFileSource = {
 
 type ServicesHadoopSparkSparkDefaultsErrors = {
   errors: {
-    executorCores: ErrorDetail
+    executorCores: ErrorDetail,
+    driverMemory: ErrorDetail,
+    executorMemory: ErrorDetail
   }
 }
 
@@ -236,8 +272,8 @@ type Beaver = {
   xmlBuilder: fastXMLParser.XMLBuilder,
   confParser: any,
   clusterConfig: ClusterConfig,
-  servicesPrometheus: YamlFileSource
-  servicesGrafana: YamlFileSource,
+  servicesPrometheus: ServicesPrometheus
+  servicesGrafana: ServicesGrafana,
   servicesHadoopYarnSite: ServicesHadoopYarnSite,
   servicesHadoopHdfsSite: ServicesHadoopHdfsSite,
   servicesHadoopMapredSite: ServicesHadoopMapredSite,
@@ -376,12 +412,32 @@ export const useBeaverStore = defineStore('beaver', {
     servicesPrometheus: {
       doc: {},
       ob: {},
-      full_path: ""
+      full_path: "",
+      errors: {
+        scrapeInterval: {
+          isError: false,
+          errorRes: ""
+        },
+        evaluationInterval: {
+          isError: false,
+          errorRes: ""
+        }
+      }
     },
     servicesGrafana: {
       doc: {},
       ob: {},
-      full_path: ""
+      full_path: "",
+      errors: {
+        type: {
+          isError: false,
+          errorRes: ""
+        },
+        access: {
+          isError: false,
+          errorRes: ""
+        }
+      }
     },
     // xml
     servicesHadoopYarnSite: {
@@ -397,6 +453,10 @@ export const useBeaverStore = defineStore('beaver', {
         cpuVcores: {
           isError: false,
           errorRes: ""
+        },
+        memoryMb: {
+          isError: false,
+          errorRes: ""
         }
       }
     },
@@ -405,7 +465,13 @@ export const useBeaverStore = defineStore('beaver', {
       keys: {
         "dfs.replication": "",
       },
-      full_path: ""
+      full_path: "",
+      errors: {
+        dfsReplication: {
+          isError: false,
+          errorRes: ""
+        }
+      }
     },
     servicesHadoopMapredSite: {
       array: [],
@@ -413,7 +479,17 @@ export const useBeaverStore = defineStore('beaver', {
         "yarn.app.mapreduce.am.resource.mb": "",
         "mapreduce.map.memory.mb": ""
       },
-      full_path: ""
+      full_path: "",
+      errors: {
+        mapreduceAmResourceMb: {
+          isError: false,
+          errorRes: ""
+        },
+        mapreduceMapMemoryMb: {
+          isError: false,
+          errorRes: ""
+        },
+      }
     },
     servicesHiveHiveSite: {
       array: [],
@@ -422,7 +498,21 @@ export const useBeaverStore = defineStore('beaver', {
         "javax.jdo.option.ConnectionPassword": "",
         "hive.execution.engine": ""
       },
-      full_path: ""
+      full_path: "",
+      errors: {
+        userName: {
+          isError: false,
+          errorRes: ""
+        },
+        password: {
+          isError: false,
+          errorRes: ""
+        },
+        executionEngine: {
+          isError: false,
+          errorRes: ""
+        },
+      }
     },
     // conf
     servicesHadoopSparkSparkDefaults: {
@@ -430,6 +520,14 @@ export const useBeaverStore = defineStore('beaver', {
       full_path: "",
       errors: {
         executorCores: {
+          isError: false,
+          errorRes: ""
+        },
+        driverMemory: {
+          isError: false,
+          errorRes: ""
+        },
+        executorMemory: {
           isError: false,
           errorRes: ""
         }
@@ -462,26 +560,6 @@ export const useBeaverStore = defineStore('beaver', {
     }
   }),
   actions: {
-    updateK8sChangedToServicesSetting(id: string) {
-      const data = this.deepCloneData(this.originalData)
-
-      const assignFileSourceMap = {
-        "spark-defaults.conf": this.initSparkSparkDefaults,
-        "cluster-config.yaml": this.initClusterConfig,
-        "prometheus.yaml": this.initPrometheus,
-        "datasource.yaml": this.initGrafana,
-        "yarn-site.xml": this.initHadoopYarnSite,
-        "hive-site.xml": this.initHiveHiveSite,
-        "hdfs-site.xml": this.initHadoopHdfsSite,
-        "mapred-site.xml": this.initHadoopMapredSite
-      }
-
-      for (const [key, updateTargetFile] of Object.entries(assignFileSourceMap)) {
-        if (key === id) {
-          updateTargetFile(data)
-        }
-      }
-    },
     updateGrafanaModalReview() {
       const servicesGrafanaYamlResult = this.getPathFile(this.originalData, ["services", "grafana", "datasource.yaml"])
       const ob = YAMLParser.parse(servicesGrafanaYamlResult.str)
@@ -677,23 +755,35 @@ export const useBeaverStore = defineStore('beaver', {
     },
     setServicesSparkSparkDefaultsDriverMemory(val: string) {
       this.servicesHadoopSparkSparkDefaults.ob['spark.driver.memory'] = val
+      const errors = getValidator("RequiredField").validate(val)
+      this.servicesHadoopSparkSparkDefaults.errors.driverMemory.isError = errors.length > 0
+      this.servicesHadoopSparkSparkDefaults.errors.driverMemory.errorRes = errors.map((e) => e.errorRes).join(",")
       this.saveServicesSparkSparkDefaultsModal()
     },
     setServicesSparkSparkDefaultExecutorMemory(val: string) {
       this.servicesHadoopSparkSparkDefaults.ob['spark.executor.memory'] = val
+      const errors = getValidator("RequiredField").validate(val)
+      this.servicesHadoopSparkSparkDefaults.errors.executorMemory.isError = errors.length > 0
+      this.servicesHadoopSparkSparkDefaults.errors.executorMemory.errorRes = errors.map((e) => e.errorRes).join(",")
       this.saveServicesSparkSparkDefaultsModal()
     },
     updateServicesSparkSparkDefaultDriverMemory(val: string) {
       this.servicesHadoopSparkSparkDefaults.ob["spark.driver.memory"] = val
+      const errors = getValidator("RequiredField").validate(val)
+      this.servicesHadoopSparkSparkDefaults.errors.driverMemory.isError = errors.length > 0
+      this.servicesHadoopSparkSparkDefaults.errors.driverMemory.errorRes = errors.map((e) => e.errorRes).join(",")
     },
     updateServicesSparkSparkDefaultsExecutorCores(val: string) {
       this.servicesHadoopSparkSparkDefaults.ob["spark.executor.cores"] = val
-      const errors = getValidator("NumberRange", { min: 1, max: 99 }).validate(val)
+      const errors = getValidator("RequiredField").validate(val).concat(getValidator("NumberRange", { min: 1, max: 99 }).validate(val))
       this.servicesHadoopSparkSparkDefaults.errors.executorCores.isError = errors.length > 0
       this.servicesHadoopSparkSparkDefaults.errors.executorCores.errorRes = errors.map((e) => e.errorRes).join(",")
     },
     updateServicesSparkSparkDefaultsExecutorMemory(val: string) {
       this.servicesHadoopSparkSparkDefaults.ob["spark.executor.memory"] = val
+      const errors = getValidator("RequiredField").validate(val)
+      this.servicesHadoopSparkSparkDefaults.errors.executorMemory.isError = errors.length > 0
+      this.servicesHadoopSparkSparkDefaults.errors.executorMemory.errorRes = errors.map((e) => e.errorRes).join(",")
     },
     setSparkMasterListActiveIndex(val: number) {
       this.sparkMasterListActiveIndex = val
@@ -726,12 +816,21 @@ export const useBeaverStore = defineStore('beaver', {
       this.updateHadoopHdfsModalReview()
     },
     updateServicesHadoopHdfsSiteDfsReplication(val: string) {
+      const errors = getValidator("RequiredField").validate(val)
+      this.servicesHadoopHdfsSite.errors.dfsReplication.isError = errors.length > 0
+      this.servicesHadoopHdfsSite.errors.dfsReplication.errorRes = errors.map((e) => e.errorRes).join(",")
       this.updateXmlFileValue(this.servicesHadoopHdfsSite, "dfs.replication", val)
     },
     updateServicesHadoopMapredSiteYarnAppMapreduceAmResourceMb(val: string) {
+      const errors = getValidator("RequiredField").validate(val)
+      this.servicesHadoopMapredSite.errors.mapreduceAmResourceMb.isError = errors.length > 0
+      this.servicesHadoopMapredSite.errors.mapreduceAmResourceMb.errorRes = errors.map((e) => e.errorRes).join(",")
       this.updateXmlFileValue(this.servicesHadoopMapredSite, "yarn.app.mapreduce.am.resource.mb", val)
     },
     updateServicesHadoopMapredSiteMapreduceMapMemoryMb(val: string) {
+      const errors = getValidator("RequiredField").validate(val)
+      this.servicesHadoopMapredSite.errors.mapreduceMapMemoryMb.isError = errors.length > 0
+      this.servicesHadoopMapredSite.errors.mapreduceMapMemoryMb.errorRes = errors.map((e) => e.errorRes).join(",")
       this.updateXmlFileValue(this.servicesHadoopMapredSite, "mapreduce.map.memory.mb", val)
     },
     // Hadoop/Yarn modal methods(xml)
@@ -744,7 +843,7 @@ export const useBeaverStore = defineStore('beaver', {
       this.updateHadoopYarnModalReview()
     },
     setServicesHadoopYarnSiteNodemanagerResourceCpuVcores(val: string) {
-      const errors = getValidator("NumberRange", { min: 1, max: 99 }).validate(val)
+      const errors = getValidator("RequiredField").validate(val).concat(getValidator("NumberRange", { min: 1, max: 99 }).validate(val))
       this.servicesHadoopYarnSite.errors.cpuVcores.isError = errors.length > 0
       this.servicesHadoopYarnSite.errors.cpuVcores.errorRes = errors.map((e) => e.errorRes).join(",")
 
@@ -753,10 +852,13 @@ export const useBeaverStore = defineStore('beaver', {
     },
     setServicesHadoopYarnSiteNodemanagerResourceMemoryMb(val: string) {
       this.updateXmlFileValue(this.servicesHadoopYarnSite, "yarn.nodemanager.resource.memory-mb", val)
+      const errors = getValidator("RequiredField").validate(val)
+      this.servicesHadoopYarnSite.errors.memoryMb.isError = errors.length > 0
+      this.servicesHadoopYarnSite.errors.memoryMb.errorRes = errors.map((e) => e.errorRes).join(",")
       this.saveServicesYarnModalSetting()
     },
     updateServicesHadoopYarnSiteNodemanagerResourceCpuVcores(val: string) {
-      const errors = getValidator("NumberRange", { min: 1, max: 99 }).validate(val)
+      const errors = getValidator("RequiredField").validate(val).concat(getValidator("NumberRange", { min: 1, max: 99 }).validate(val))
       this.servicesHadoopYarnSite.errors.cpuVcores.isError = errors.length > 0
       this.servicesHadoopYarnSite.errors.cpuVcores.errorRes = errors.map((e) => e.errorRes).join(",")
 
@@ -764,6 +866,9 @@ export const useBeaverStore = defineStore('beaver', {
     },
     updateServicesHadoopYarnSiteNodemanagerResourceMemoryMb(val: string) {
       this.updateXmlFileValue(this.servicesHadoopYarnSite, "yarn.nodemanager.resource.memory-mb", val)
+      const errors = getValidator("RequiredField").validate(val)
+      this.servicesHadoopYarnSite.errors.memoryMb.isError = errors.length > 0
+      this.servicesHadoopYarnSite.errors.memoryMb.errorRes = errors.map((e) => e.errorRes).join(",")
     },
     updateServicesHadoopYarnSiteShedulerMaximumAllocationMb(val: string) {
       this.updateXmlFileValue(this.servicesHadoopYarnSite, "yarn.scheduler.maximum-allocation-mb", val)
@@ -782,9 +887,15 @@ export const useBeaverStore = defineStore('beaver', {
     },
     updateServicesHiveHiveSiteJavaxJdoOptoinConnectionUserName(val: string) {
       this.updateXmlFileValue(this.servicesHiveHiveSite, "javax.jdo.option.ConnectionUserName", val)
+      const errors = getValidator("RequiredField").validate(val)
+      this.servicesHiveHiveSite.errors.userName.isError = errors.length > 0
+      this.servicesHiveHiveSite.errors.userName.errorRes = errors.map((e) => e.errorRes).join(",")
     },
     updateServicesHiveHiveSiteJavaxJdoOptoinConnectionPassword(val: string) {
       this.updateXmlFileValue(this.servicesHiveHiveSite, "javax.jdo.option.ConnectionPassword", val)
+      const errors = getValidator("RequiredField").validate(val)
+      this.servicesHiveHiveSite.errors.password.isError = errors.length > 0
+      this.servicesHiveHiveSite.errors.password.errorRes = errors.map((e) => e.errorRes).join(",")
     },
     setExecutionEngineListActiveIndex(val: number) {
       this.executionEngineListActiveIndex = val
@@ -811,15 +922,24 @@ export const useBeaverStore = defineStore('beaver', {
     },
     updateServicesPrometheusGlobalScrapeInterval(val: string) {
       this.servicesPrometheus.ob.global.scrape_interval = val
+      const errors = getValidator("RequiredField").validate(val)
+      this.servicesPrometheus.errors.scrapeInterval.isError = errors.length > 0
+      this.servicesPrometheus.errors.scrapeInterval.errorRes = errors.map((e) => e.errorRes).join(",")
       this.servicesPrometheus.doc.setIn(["global", "scrape_interval"], val)
     },
     setServicesPrometheusGlobalScrapeInterval(val: string) {
       this.servicesPrometheus.ob.global.scrape_interval = val
+      const errors = getValidator("RequiredField").validate(val)
+      this.servicesPrometheus.errors.scrapeInterval.isError = errors.length > 0
+      this.servicesPrometheus.errors.scrapeInterval.errorRes = errors.map((e) => e.errorRes).join(",")
       this.servicesPrometheus.doc.setIn(["global", "scrape_interval"], val)
       this.saveServicesPrometheusModalSetting()
     },
     updateServicesPrometheusGlobalEvaluationInterval(val: string) {
       this.servicesPrometheus.ob.global.evaluation_interval = val
+      const errors = getValidator("RequiredField").validate(val)
+      this.servicesPrometheus.errors.evaluationInterval.isError = errors.length > 0
+      this.servicesPrometheus.errors.evaluationInterval.errorRes = errors.map((e) => e.errorRes).join(",")
       this.servicesPrometheus.doc.setIn(["global", "evaluation_interval"], val)
     },
     // Grafana modal methods(yaml)
@@ -833,15 +953,24 @@ export const useBeaverStore = defineStore('beaver', {
     },
     updateServicesGrafanaDatasourcesType(val: string) {
       this.servicesGrafana.ob.datasources[0].type = val
+      const errors = getValidator("RequiredField").validate(val)
+      this.servicesGrafana.errors.type.isError = errors.length > 0
+      this.servicesGrafana.errors.type.errorRes = errors.map((e) => e.errorRes).join(",")
       this.servicesGrafana.doc.setIn(["datasources", 0, "type"], val)
     },
     setServicesGrafanaDatasourcesType(val: string) {
       this.servicesGrafana.ob.datasources[0].type = val
+      const errors = getValidator("RequiredField").validate(val)
+      this.servicesGrafana.errors.type.isError = errors.length > 0
+      this.servicesGrafana.errors.type.errorRes = errors.map((e) => e.errorRes).join(",")
       this.servicesGrafana.doc.setIn(["datasources", 0, "type"], val)
       this.saveServicesGrafanaModalSetting()
     },
     updateServicesGrafanaDatasourcesAccess(val: string) {
       this.servicesGrafana.ob.datasources[0].access = val
+      const errors = getValidator("RequiredField").validate(val)
+      this.servicesGrafana.errors.access.isError = errors.length > 0
+      this.servicesGrafana.errors.access.errorRes = errors.map((e) => e.errorRes).join(",")
       this.servicesGrafana.doc.setIn(["datasources", 0, "access"], val)
     },
     updateServicesGrafanaDatasourcesEditable(val: boolean) {
@@ -1040,27 +1169,6 @@ export const useBeaverStore = defineStore('beaver', {
 
         if (this.curEditorSelectedKeys === item.full_path) {
           item.content = this.editorStates.file
-
-          const strAry = this.deepCloneData(this.curEditorSelectedKeys).split("/")
-          const curEditFileName = strAry.pop()
-
-          const servicesSettingFileNames = [
-            "spark-defaults.conf",
-            "cluster-config.yaml",
-            "prometheus.yaml",
-            "datasource.yaml",
-            "yarn-site.xml",
-            "hive-site.xml",
-            "hdfs-site.xml",
-            "mapred-site.xml"
-          ]
-
-          const needToUpdateServicesSettingPage =
-            servicesSettingFileNames.includes(curEditFileName)
-
-          if (needToUpdateServicesSettingPage) {
-            this.updateK8sChangedToServicesSetting(curEditFileName)
-          }
         }
       })
     },
@@ -1401,11 +1509,71 @@ export const useBeaverStore = defineStore('beaver', {
 
       return errorKeys.length > 0
     },
+    servicesPrometheusHasError(): boolean {
+      let errorKeys: Array<string> = []
+
+      for (const [key, value] of Object.entries(this.servicesPrometheus.errors)) {
+        if (value.isError) {
+          errorKeys.push(key)
+        }
+      }
+
+      return errorKeys.length > 0
+    },
+    servicesGrafanaHasError(): boolean {
+      let errorKeys: Array<string> = []
+
+      for (const [key, value] of Object.entries(this.servicesGrafana.errors)) {
+        if (value.isError) {
+          errorKeys.push(key)
+        }
+      }
+
+      return errorKeys.length > 0
+    },
+    servicesHadoopHiveHiveSiteHasError(): boolean {
+      let errorKeys: Array<string> = []
+
+      for (const [key, value] of Object.entries(this.servicesHiveHiveSite.errors)) {
+        if (value.isError) {
+          errorKeys.push(key)
+        }
+      }
+
+      return errorKeys.length > 0
+    },
+    servicesHadoopHdfsSiteHasError(): boolean {
+      let errorKeys: Array<string> = []
+
+      for (const [key, value] of Object.entries(this.servicesHadoopHdfsSite.errors)) {
+        if (value.isError) {
+          errorKeys.push(key)
+        }
+      }
+
+      return errorKeys.length > 0
+    },
+    servicesHadoopMapredSiteHasError(): boolean {
+      let errorKeys: Array<string> = []
+
+      for (const [key, value] of Object.entries(this.servicesHadoopMapredSite.errors)) {
+        if (value.isError) {
+          errorKeys.push(key)
+        }
+      }
+
+      return errorKeys.length > 0
+    },
     servicesSettingHasError(): boolean {
       const allErrors = [
         this.servicesHadoopYarnSiteHasError,
         this.clusterConfigHasError,
-        this.servicesHadoopSparkDefaultsHasError
+        this.servicesHadoopSparkDefaultsHasError,
+        this.servicesPrometheusHasError,
+        this.servicesGrafanaHasError,
+        this.servicesHadoopHiveHiveSiteHasError,
+        this.servicesHadoopHdfsSiteHasError,
+        this.servicesHadoopMapredSiteHasError
       ]
 
       return allErrors.some((item: boolean) => item)
@@ -1416,6 +1584,14 @@ export const useBeaverStore = defineStore('beaver', {
           return this.servicesHadoopYarnSiteHasError
         case "Hadoop/Spark":
           return this.servicesHadoopSparkDefaultsHasError
+        case "Hadoop/Hive":
+          return this.servicesHadoopHiveHiveSiteHasError
+        case "Hadoop/HDFS":
+          return this.servicesHadoopHdfsSiteHasError || this.servicesHadoopMapredSiteHasError
+        case "Prometheus":
+          return this.servicesPrometheusHasError
+        case "Grafana":
+          return this.servicesGrafanaHasError
         default:
           return false
       }

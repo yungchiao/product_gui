@@ -382,16 +382,26 @@ def get_file_tree_map(path, record={}, is_content_filled=False):
                 if filename in IGNORED_SYSTEM_FILES:
                     continue
                 f = { "name": filename, "content": "FILE_CONTENT", "full_path": os.path.join(dirpath, filename)}
+
+                if path_has_keyword(os.path.join(dirpath, filename)):
+                    continue
                 current.get("children").append( f)
                 pathMap[f["full_path"]] = f
                 if is_content_filled:
-                    # print(f"reading file={f.get('full_path')}")
+                    logger.debug(f"reading file={f.get('full_path')}")
                     with open(f.get("full_path"), 'r') as fs:
                         f["content"] = fs.read()
                         c = f["content"]
                         
 
     return record
+
+def path_has_keyword(path_like):
+    for name in IGNORED_SYSTEM_FILES:
+        if name in str(path_like):
+            return True
+    return False
+
 
 @beaver_bp.route("/generate_download_url", methods=["POST"])
 def generate_download_url():
