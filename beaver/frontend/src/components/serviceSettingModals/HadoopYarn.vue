@@ -31,8 +31,10 @@
       </p>
     </div>
     <TextInput
-      class="w-1/2"
+      class="w-1/2 text-left"
       :defVal="beaver.servicesHadoopYarnSite.keys['yarn.nodemanager.resource.memory-mb']"
+      :isError="beaver.servicesHadoopYarnSite.errors.memoryMb.isError"
+      :errorMessage="beaver.servicesHadoopYarnSite.errors.memoryMb.errorRes"
       @changed="beaver.updateServicesHadoopYarnSiteNodemanagerResourceMemoryMb"
     />
   </div>

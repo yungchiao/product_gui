@@ -12,8 +12,10 @@
       </p>
     </div>
     <TextInput
-      class="w-1/2"
+      class="w-1/2 text-left"
       :defVal="beaver.servicesHadoopHdfsSite.keys['dfs.replication']"
+      :isError="beaver.servicesHadoopHdfsSite.errors.dfsReplication.isError"
+      :errorMessage="beaver.servicesHadoopHdfsSite.errors.dfsReplication.errorRes"
       @changed="beaver.updateServicesHadoopHdfsSiteDfsReplication"
     />
   </div>
@@ -30,8 +32,10 @@
       </p>
     </div>
     <TextInput
-      class="w-1/2"
+      class="w-1/2 text-left"
       :defVal="beaver.servicesHadoopMapredSite.keys['yarn.app.mapreduce.am.resource.mb']"
+      :isError="beaver.servicesHadoopMapredSite.errors.mapreduceAmResourceMb.isError"
+      :errorMessage="beaver.servicesHadoopMapredSite.errors.mapreduceAmResourceMb.errorRes"
       @changed="beaver.updateServicesHadoopMapredSiteYarnAppMapreduceAmResourceMb"
     />
   </div>
@@ -48,8 +52,10 @@
       </p>
     </div>
     <TextInput
-      class="w-1/2"
+      class="w-1/2 text-left"
       :defVal="beaver.servicesHadoopMapredSite.keys['mapreduce.map.memory.mb']"
+      :isError="beaver.servicesHadoopMapredSite.errors.mapreduceMapMemoryMb.isError"
+      :errorMessage="beaver.servicesHadoopMapredSite.errors.mapreduceMapMemoryMb.errorRes"
       @changed="beaver.updateServicesHadoopMapredSiteMapreduceMapMemoryMb"
     />
   </div>

@@ -11,8 +11,10 @@
       </p>
     </div>
     <TextInput
-      class="w-1/2"
+      class="w-1/2 text-left"
       :defVal="beaver.servicesHiveHiveSite.keys['javax.jdo.option.ConnectionUserName']"
+      :isError="beaver.servicesHiveHiveSite.errors.userName.isError"
+      :errorMessage="beaver.servicesHiveHiveSite.errors.userName.errorRes"
       @changed="beaver.updateServicesHiveHiveSiteJavaxJdoOptoinConnectionUserName"
     />
   </div>
@@ -25,8 +27,10 @@
       <p class="text-left text-sm text-gray-500">使用者密碼</p>
     </div>
     <TextInput
-      class="w-1/2"
+      class="w-1/2 text-left"
       :defVal="beaver.servicesHiveHiveSite.keys['javax.jdo.option.ConnectionPassword']"
+      :isError="beaver.servicesHiveHiveSite.errors.password.isError"
+      :errorMessage="beaver.servicesHiveHiveSite.errors.password.errorRes"
       @changed="beaver.updateServicesHiveHiveSiteJavaxJdoOptoinConnectionPassword"
     />
   </div>
