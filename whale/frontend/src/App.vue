@@ -1,16 +1,18 @@
 <template>
-<!-- <router-view v-slot="{ Component }">
-  <transitions name="fade">
+<router-view v-slot="{ Component }">
+  <transition name="fade">
     <div>
       <component :is="Component" />
     </div>
-  </transitions>
-</router-view> -->
-<p class="text-alert">Hello Whale</p>
+  </transition>
+</router-view>
+
 </template>
 
 <script lang="ts" setup>
-// import { useRouter } from 'vue-router'
-// const router = useRouter()
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+router.push("/main/startView")
 
 </script>

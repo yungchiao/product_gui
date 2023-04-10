@@ -446,6 +446,31 @@ class FieldsDataCutColValidator implements Validator {
   }
 }
 
+class DataStreamNameValidator implements Validator {
+  public validate(val: any): Array<ErrorDetail> {
+    const verifyPattern = /^([a-z0-9_]+)$/gi
+    const hasError = !verifyPattern.test(val)
+    const len = val.length
+
+    if (hasError && len > 0) {
+      return [{ isError: true, errorRes: "名稱格式錯誤" }]
+    }
+    return PASS()
+  }
+}
+
+class DataStreamNameDuplicatedValuesValidator implements Validator {
+  public validate(ob: any): Array<ErrorDetail> {
+    const { val, compareAry } = ob
+    const hasSameVal = compareAry.includes(val)
+
+    if (hasSameVal && val !== "" && compareAry.length !== 0) {
+      return [{ isError: true, errorRes: "不應該有重複的名稱" }]
+    }
+    return PASS()
+  }
+}
+
 
 /**
  * Factory method. Gets the validator instance.
@@ -454,6 +479,10 @@ class FieldsDataCutColValidator implements Validator {
  */
 const getValidator = (name: string, args: any = null): Validator => {
   switch (name) {
+    case "DataStreamName":
+      return new DataStreamNameValidator()
+    case "DataStreamNameHasDuplicatedValues":
+      return new DataStreamNameDuplicatedValuesValidator()
     case "RequiredField":
       return new RequiredFieldValiator();
     case "CommonNumber":
