@@ -18,7 +18,7 @@ copy-templates:
 	mkdir -p ./static
 	cp -R ./config_template ./static/config_template
 
-run-dev:
+run-dev: copy-templates
 	pip install -e .
 	LOG_LEVEL=DEBUG \
 	DEPLOYMENT_MODE=standalone \

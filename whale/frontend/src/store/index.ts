@@ -28,7 +28,7 @@ type TabItem = {
 
 export type DataStreamSourceType = {
   name: "Kafka JSON" | "Kafka CSV" | "Hive" | "Kafka CDC",
-  actionId: "Kafka JSON" | "Kafka CSV" | "Hive" | "Kafka CDC"
+  actionId: "kafka_json" | "kafka_csv" | "hive" | "kafka_cdc"
 }
 
 type SourceKafkaJson = {
@@ -49,7 +49,7 @@ type SourceKafkaCdc = {
 
 export type DataStreamSinkType = {
   name: "Kafka JSON" | "Kafka CSV" | "Mongo" | "Elastic Search",
-  actionId: "Kafka JSON" | "Kafka CSV" | "Mongo" | "Elastic Search"
+  actionId: "kafka_json" | "kafka_csv" | "mongo" | "es"
 }
 
 type SinkKafkaJson = {
@@ -85,28 +85,22 @@ type DataStreamModalOb = {
 }
 
 type EventSourceTypeCom = {
-  "KafkaJSON": typeof SourceKafkaJSON,
-  "KafkaCSV": typeof SourceKafkaCSV,
-  "kafkaCDC": typeof KafkaCDC,
-  "Hive": typeof Hive
+  "source - Kafka JSON": typeof SourceKafkaJSON,
+  "source - Kafka CSV": typeof SourceKafkaCSV,
+  "source - Kafka CDC": typeof KafkaCDC,
+  "source - Hive": typeof Hive
 }
 
-type EventSourceTypeMap = {
-  "Kafka JSON": {},
-  "Kafka CSV": {},
-  "kafka CDC": {},
-  "Hive": {}
-}
+type EventSourceTypeMap = {}
 
 type EventSourceItems = Required<Item>
 
 type EventSources = {
   typeList: Array<DataStreamSourceType>
   typeListActiveIdx: number,
-  typeCom: EventSourceTypeCom,
   curActiveItemIdx: number,
+  curEditItemIdx: number,
   itemManager: ItemManager<EventSourceItems>
-  objectDefaults: EventSourceTypeMap,
   name: string,
   kind: string,
   nameIsError: boolean,
@@ -114,28 +108,22 @@ type EventSources = {
 }
 
 type EventSinkTypeCom = {
-  "KafkaJSON": typeof SinkKafkaJSON,
-  "KafkaCSV": typeof SinkKafkaCSV,
-  "Mongo": typeof Mongo,
-  "ElasticSearch": typeof ElasticSearch
+  "sink - Kafka JSON": typeof SinkKafkaJSON,
+  "sink - Kafka CSV": typeof SinkKafkaCSV,
+  "sink - Mongo": typeof Mongo,
+  "sink - Elastic Search": typeof ElasticSearch
 }
 
-type EventSinkTypeMap = {
-  "Kafka JSON": {},
-  "Kafka CSV": {},
-  "Mongo": {},
-  "Elastic Search": {}
-}
+type EventSinkTypeMap = {}
 
 type EventSinkItems = Required<Item>
 
 type EventSinks = {
   typeList: Array<DataStreamSinkType>,
   typeListActiveIdx: number,
-  typeCom: EventSinkTypeCom,
   curActiveItemIdx: number,
+  curEditItemIdx: number,
   itemManager: ItemManager<EventSinkItems>
-  objectDefaults: EventSinkTypeMap,
   name: string,
   kind: string,
   nameIsError: boolean,
@@ -144,19 +132,26 @@ type EventSinks = {
 
 type Whale = {
   router: Router,
+  curEditCom: any,
   isOpenCreateDataStreamModal: boolean,
+  isOpenAlertPopup: boolean,
   dataStreamType: "Source" | "Sink",
   tabList: Readonly<Array<TabItem>>,
   tabSelectedIndex: number,
   eventSources: EventSources,
-  eventSinks: EventSinks
+  eventSinks: EventSinks,
+  curRemoveItemName: string,
+  eventTypeComMap: EventSourceTypeCom & EventSinkTypeCom
 }
 
 export const useWhaleStore = defineStore('whale', {
   state: (): Whale => ({
     router: useRouter(),
+    curEditCom: null,
     isOpenCreateDataStreamModal: false,
+    isOpenAlertPopup: false,
     dataStreamType: "Source",
+    curRemoveItemName: "",
     tabList: [
       {
         name: "開始",
@@ -170,6 +165,16 @@ export const useWhaleStore = defineStore('whale', {
       }
     ],
     tabSelectedIndex: 0,
+    eventTypeComMap: {
+      "source - Kafka JSON": markRaw(SourceKafkaJSON),
+      "source - Kafka CSV": markRaw(SourceKafkaJSON),
+      "source - Kafka CDC": markRaw(KafkaCDC),
+      "source - Hive": markRaw(Hive),
+      "sink - Kafka JSON": markRaw(SinkKafkaJSON),
+      "sink - Kafka CSV": markRaw(SinkKafkaCSV),
+      "sink - Mongo": markRaw(Mongo),
+      "sink - Elastic Search": markRaw(ElasticSearch)
+    },
     eventSources: {
       name: "",
       kind: "",
@@ -178,35 +183,24 @@ export const useWhaleStore = defineStore('whale', {
       typeList: [
         {
           name: "Kafka JSON",
-          actionId: "Kafka JSON"
+          actionId: "kafka_json"
         },
         {
           name: "Kafka CSV",
-          actionId: "Kafka CSV"
+          actionId: "kafka_csv"
         },
         {
           name: "Hive",
-          actionId: "Hive"
+          actionId: "hive"
         },
         {
           name: "Kafka CDC",
-          actionId: "Kafka CDC"
+          actionId: "kafka_cdc"
         }
       ],
-      typeCom: {
-        "KafkaJSON": markRaw(SourceKafkaJSON),
-        "KafkaCSV": markRaw(SourceKafkaCSV),
-        "kafkaCDC": markRaw(KafkaCDC),
-        "Hive": markRaw(Hive)
-      },
       itemManager: new ItemManager([]),
-      objectDefaults: {
-        "Kafka JSON": {},
-        "Kafka CSV": {},
-        "kafka CDC": {},
-        "Hive": {}
-      },
       curActiveItemIdx: 0,
+      curEditItemIdx: -1,
       typeListActiveIdx: 0
     },
     eventSinks: {
@@ -217,35 +211,24 @@ export const useWhaleStore = defineStore('whale', {
       typeList: [
         {
           name: "Kafka JSON",
-          actionId: "Kafka JSON"
+          actionId: "kafka_json"
         },
         {
           name: "Kafka CSV",
-          actionId: "Kafka CSV"
+          actionId: "kafka_csv"
         },
         {
           name: "Mongo",
-          actionId: "Mongo"
+          actionId: "mongo"
         },
         {
           name: "Elastic Search",
-          actionId: "Elastic Search"
+          actionId: "es"
         }
       ],
-      typeCom: {
-        "KafkaJSON": markRaw(SinkKafkaJSON),
-        "KafkaCSV": markRaw(SinkKafkaCSV),
-        "Mongo": markRaw(Mongo),
-        "ElasticSearch": markRaw(ElasticSearch)
-      },
       itemManager: new ItemManager([]),
-      objectDefaults: {
-        "Kafka JSON": {},
-        "Kafka CSV": {},
-        "Mongo": {},
-        "Elastic Search": {}
-      },
       curActiveItemIdx: 0,
+      curEditItemIdx: -1,
       typeListActiveIdx: 0
     }
   }),
@@ -309,6 +292,62 @@ export const useWhaleStore = defineStore('whale', {
     setDataStreamSinkActiveItemIdx(val: number) {
       this.eventSinks.curActiveItemIdx = val
     },
+    getCurEditItem(val: number) {
+      switch (this.dataStreamType) {
+        case "Source":
+          return this.getDataStreamSourceList[val]
+        case "Sink":
+          return this.getDataStreamSinkList[val]
+      }
+    },
+    getCurEditItemCom(item: any) {
+      for (const [k, v] of Object.entries(this.eventTypeComMap)) {
+        if (k == item.kind) {
+          this.curEditCom = v
+        }
+      }
+    },
+    setDataStreamSourceEditItemIdx(val: number) {
+      this.eventSources.curEditItemIdx = val
+      const item = this.getCurEditItem(val)
+      this.getCurEditItemCom(item)
+    },
+    setDataStreamSinkEditItemIdx(val: number) {
+      this.eventSinks.curEditItemIdx = val
+      const item = this.getCurEditItem(val)
+      this.getCurEditItemCom(item)
+    },
+    openItemCreator(type: "Source" | "Sink") {
+      this.dataStreamType = type
+      this.isOpenCreateDataStreamModal = true
+    },
+    openRemoveItemModal(type: "Source" | "Sink") {
+      this.dataStreamType = type
+      this.getCurRemoveItemName()
+      this.isOpenAlertPopup = true
+    },
+    getCurRemoveItemName() {
+      switch (this.dataStreamType) {
+        case "Source":
+          return this.curRemoveItemName = this.getDataStreamSourceList[this.eventSources.curActiveItemIdx]?.id
+        case "Sink":
+          return this.curRemoveItemName = this.getDataStreamSinkList[this.eventSinks.curActiveItemIdx]?.id
+      }
+    },
+    removeListItem() {
+      switch (this.dataStreamType) {
+        case "Source":
+          this.eventSources.itemManager.removeItemAt(this.eventSources.curActiveItemIdx)
+          this.isOpenAlertPopup = false
+          this.setDataStreamSourceActiveItemIdx(-1)
+          break
+        case "Sink":
+          this.eventSinks.itemManager.removeItemAt(this.eventSinks.curActiveItemIdx)
+          this.isOpenAlertPopup = false
+          this.setDataStreamSinkActiveItemIdx(-1)
+          break
+      }
+    },
     createNewDataStreamItem() {
       switch (this.dataStreamType) {
         case "Source":
@@ -317,62 +356,60 @@ export const useWhaleStore = defineStore('whale', {
         case "Sink":
           this.addNewDataStreamSinkItem()
           break
-        default: ""
-          break
       }
 
       this.isOpenCreateDataStreamModal = false
     },
-    addNewDataStreamSourceItem() {
-      for (const [k, v] of Object.entries(this.eventSources.objectDefaults)) {
-        if (k === this.eventSources.kind) {
-          const item = {
-            id: `${this.eventSources.name} - <${this.eventSources.kind}>`,
-            kind: this.eventSources.kind,
-            name: this.eventSources.name,
-            action: this.eventSources.typeList.find(item => item.name === this.eventSources.kind)?.actionId
-          }
+    async addNewDataStreamSourceItem() {
+      const temp = await this.getSettingDataTemplate()
 
-          if (!item.action) {
-            throw new Error("action can not be null.")
-          }
-
-          const newTarget = this.deepCloneTarget(Object.assign({}, v, item)) as EventSourceItems
-          this.eventSources.itemManager.addItemAt(newTarget)
-        }
+      const item = {
+        id: `${this.eventSources.name} <${this.eventSources.kind}>`,
+        kind: `${this.getCurConfigType} - ${this.eventSources.kind}`,
+        name: this.eventSources.name,
+        action: this.eventSources.typeList.find(item => item.name === this.eventSources.kind)?.actionId,
+        template: temp
       }
 
+      if (!item.action) {
+        throw new Error("action can not be null.")
+      }
+
+      this.eventSources.itemManager.addItemAt(item as EventSourceItems)
       this.setDataStreamSourceActiveItemIdx(this.getDataStreamSourceList.length - 1)
       this.setDataStreamSourceName("")
     },
-    addNewDataStreamSinkItem() {
-      for (const [k, v] of Object.entries(this.eventSinks.objectDefaults)) {
-        if (k === this.eventSinks.kind) {
-          const item = {
-            id: `${this.eventSinks.name} - <${this.eventSinks.kind}>`,
-            kind: this.eventSinks.kind,
-            name: this.eventSinks.name,
-            action: this.eventSinks.typeList.find(item => item.name === this.eventSinks.kind)?.actionId
-          }
+    async addNewDataStreamSinkItem() {
+      const temp = await this.getSettingDataTemplate()
 
-          if (!item.action) {
-            throw new Error("action can not be null.")
-          }
-
-          const newTarget = this.deepCloneTarget(Object.assign({}, v, item)) as EventSinkItems
-          this.eventSinks.itemManager.addItemAt(newTarget)
-        }
+      const item = {
+        id: `${this.eventSinks.name} <${this.eventSinks.kind}>`,
+        kind: `${this.getCurConfigType} - ${this.eventSinks.kind}`,
+        name: this.eventSinks.name,
+        action: this.eventSinks.typeList.find(item => item.name === this.eventSinks.kind)?.actionId,
+        template: temp
       }
 
+      if (!item.action) {
+        throw new Error("action can not be null.")
+      }
+
+      this.eventSinks.itemManager.addItemAt(item as EventSinkItems)
       this.setDataStreamSinkActiveItemIdx(this.getDataStreamSinkList.length - 1)
       this.setDataStreamSinkName("")
     },
     async getSettingDataTemplate() {
       try {
-        const res = await axios.post("v1/whale/template", `config_type=${''}&impl_type=${''}`)
+        const res = await axios.get("v1/whale/template", {
+          params: {
+            config_type: this.getCurConfigType,
+            impl_type: this.getCurImplType
+          }
+        })
 
         if (res.data.result !== "failed") {
           console.log("template res", res.data)
+          return res.data.content
         } else throw new Error(res.data.reason)
       } catch(e) {
         console.log("error", e)
@@ -464,6 +501,17 @@ export const useWhaleStore = defineStore('whale', {
     },
     getDataStreamSinkListNames(): Array<string> {
       return this.getDataStreamSinkList.map((item: EventSinkItems) => item.name)
+    },
+    getCurImplType(): string {
+      switch (this.dataStreamType) {
+        case "Source":
+          return this.eventSources.typeList[this.eventSources.typeListActiveIdx].actionId
+        case "Sink":
+          return this.eventSinks.typeList[this.eventSinks.typeListActiveIdx].actionId
+      }
+    },
+    getCurConfigType(): string {
+      return this.dataStreamType.toLowerCase()
     }
   }
 })

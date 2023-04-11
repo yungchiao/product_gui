@@ -1,19 +1,4 @@
 <template>
-<ItemCreator
-  :isOpen="whale.isOpenCreateDataStreamModal"
-  :title="whale.getCurDataStreamModalTypeOb.title"
-  :des="whale.getCurDataStreamModalTypeOb.des"
-  :dataStreamName="whale.getCurDataStreamModalTypeOb.name"
-  :dataStreamNameIsError="whale.getCurDataStreamModalTypeOb.isError"
-  :dataStreamNameErrorRes="whale.getCurDataStreamModalTypeOb.errorRes"
-  :dataStreamList="whale.getCurDataStreamModalTypeOb.list"
-  :dataStreamListActiveIdx="whale.getCurDataStreamModalTypeOb.listActiveIdx"
-  :updateDataStreamName="getCurDataStreamModalTypeActions?.updateName"
-  :updateDataStreamListKind="getCurDataStreamModalTypeActions?.updateKind"
-  @close="whale.isOpenCreateDataStreamModal = false"
-  @confirm="whale.createNewDataStreamItem"
-/>
-
 <div>
   <TabGroup
     :selectedIndex="whale.tabSelectedIndex"
@@ -68,8 +53,6 @@ import {
   Tab
 } from '@headlessui/vue'
 
-import { ItemCreator } from './common'
-
 const whale = useWhaleStore()
 
 const route = useRoute()
@@ -79,25 +62,6 @@ watch(getRoute, (val) => {
   if (val) {
     const tabIdx = whale.tabList.findIndex((item: any) => item.id === val)
     whale.updateCurTabIndex(tabIdx)
-  }
-})
-
-const dataStreamTypeActionMap = {
-  "Source": {
-    updateName: whale.setDataStreamSourceName,
-    updateKind: whale.setDataStreamSourceKind
-  },
-  "Sink": {
-    updateName: whale.setDataStreamSinkName,
-    updateKind: whale.setDataStreamSinkKind
-  }
-}
-
-const getCurDataStreamModalTypeActions = computed(() => {
-  for (const [k, v] of Object.entries(dataStreamTypeActionMap)) {
-    if (k === whale.dataStreamType) {
-      return v
-    }
   }
 })
 
