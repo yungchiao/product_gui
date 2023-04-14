@@ -1,4 +1,18 @@
 <template>
+<EventModal
+  :isOpen="whale.isOpenEventModal"
+  :hasError="whale.hasErrorInCurEventModalItem"
+  @cancel="whale.isOpenEventModal = false"
+  @confirm="whale.eventModalUpdateMap"
+>
+  <template #content>
+    <component
+      :is="whale.curEditComponent"
+      :data="whale.curEditItemData.clientTemplate"
+    />
+  </template>
+</EventModal>
+
 <ItemCreator
   :isOpen="whale.isOpenCreateDataStreamModal"
   :title="whale.getCurDataStreamModalTypeOb.title"
@@ -11,7 +25,7 @@
   :updateDataStreamName="getCurDataStreamModalTypeActions?.updateName"
   :updateDataStreamListKind="getCurDataStreamModalTypeActions?.updateKind"
   @close="whale.isOpenCreateDataStreamModal = false"
-  @confirm="whale.createNewDataStreamItem"
+  @confirm="whale.getNewDataStreamItem"
 />
 
 <AlertPopup
@@ -58,7 +72,7 @@
           @add="whale.openItemCreator('Source')"
           @delete="whale.openRemoveItemModal('Source')"
           @changed="whale.setDataStreamSourceActiveItemIdx"
-          @edit="whale.setDataStreamSourceEditItemIdx"
+          @edit="whale.getCurDataStreamEditItem"
         />
       </div>
     </div>
@@ -78,7 +92,7 @@
           @add="whale.openItemCreator('Sink')"
           @delete="whale.openRemoveItemModal('Sink')"
           @changed="whale.setDataStreamSinkActiveItemIdx"
-          @edit="whale.setDataStreamSinkEditItemIdx"
+          @edit="whale.getCurDataStreamEditItem"
         />
       </div>
     </div>
@@ -89,6 +103,7 @@
 
 <script lang="ts" setup>
 import { computed } from 'vue'
+import { EventModal } from '../common'
 import whaleFlowImg from '../../assets/whaleFlow.png'
 import { TextInput, AlertPopup } from '../../../../../common/frontend/src/components'
 import { ItemCreator, ItemEditor } from '../common/index'
