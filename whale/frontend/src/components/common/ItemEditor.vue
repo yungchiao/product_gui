@@ -8,12 +8,21 @@
       "
       :class="[activeItemIdx === idx ? 'bg-sky-200' : '']"
       v-for="(item, idx) in list"
-      @click="setActiveItem(idx)"
+      @click.capture="setActiveItem(idx)"
     >
-      <p>{{ item.id }}</p>
+      <div
+        class="flex items-center"
+        :class="[item.hasError ? 'text-alert' : '']"
+      >
+        <ExclamationTriangleIcon
+          class="w-5 h-5 mr-3"
+          v-if="item.hasError"
+        />
+        <p>{{ item.id }}</p>
+      </div>
       <button
         class="bg-blue-600 text-base font-normal rounded shadow-sm py-1 px-6 text-white"
-        @click="editItem(idx)"
+        @click.stop="editItem(idx)"
       >編輯</button>
     </div>
   </div>
@@ -40,11 +49,12 @@
 
 <script lang="ts" setup>
 import { toRefs } from 'vue'
-import { PlusIcon, MinusIcon } from '@heroicons/vue/24/solid'
+import { PlusIcon, MinusIcon, ExclamationTriangleIcon } from '@heroicons/vue/24/solid'
+import { type Item } from '../../store'
 
 const props = defineProps({
   list: {
-    type: Array<{ id: string }>,
+    type: Array<Item>,
     default: []
   },
   activeItemIdx: {
