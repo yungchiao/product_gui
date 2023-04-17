@@ -153,7 +153,7 @@
         </div>
         <Dropdown
           :list="whale.errorConditionsList"
-          :selectedIndex="whale.sourceCheckerErrorConditionListActiveIdx"
+          :selectedIndex="whale.sourceCsvCheckerErrorConditionListActiveIdx"
           @changed="whale.setSourceKafkaCsvCheckerErrorConditions"
         />
       </div>

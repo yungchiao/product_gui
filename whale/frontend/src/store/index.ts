@@ -7,8 +7,8 @@ import getValidator, { type ErrorDetail } from '../../../../common/frontend/src/
 import ItemManager from '../components/common/ItemManager'
 
 import {
-  ElasticSearch,
-  Mongo,
+  SinkElasticSearch,
+  SinkMongo,
   SinkKafkaCSV,
   SinkKafkaJSON
 } from '../components/sinkType'
@@ -40,16 +40,33 @@ type ErrorConditionsItem = {
   name: "exact" | "less"
 }
 
+type OutputModeItem = {
+  name: "append" | "update" | "complete"
+}
+
 export type Item = {
   id: string,
-  kind: string,
+  fullKind: SourceFullKinds | SinkFullKinds,
+  kind: DataStreamSourceType["name"] | DataStreamSinkType["name"],
   name: string,
   template: any,
-  clientTemplate: SourceTypes,
+  clientTemplate: SourceTypes | SinkTypes,
   action: DataStreamSourceType["actionId"] | DataStreamSinkType["actionId"],
   errors: SourceErrors,
   hasError: boolean
 }
+
+type SourceFullKinds =
+  "source - Kafka CDC" |
+  "source - Kafka JSON" |
+  "source - Kafka CSV" |
+  "source - Hive"
+
+type SinkFullKinds =
+  "sink - Kafka JSON" |
+  "sink - Kafka CSV" |
+  "sink - Mongo" |
+  "sink - Elastic Search"
 
 type SourceTypes =
   SourceKafkaJson |
@@ -197,20 +214,108 @@ export type DataStreamSinkType = {
   actionId: "kafka_json" | "kafka_csv" | "mongo" | "es"
 }
 
-type SinkKafkaJson = {
+type SinkTypes =
+  SinkKafkaJsonMain |
+  SinkKafkaCsvMain |
+  SinkMongoMain |
+  SinkElasticSearchMain
 
+type SinkKindItems =
+  SinkKafkaJson |
+  SinkKafkaCsv |
+  SinkMongo |
+  SinkEs
+
+type SinkErrors =
+  SinkKafkaJsonMainErrors |
+  SinkKafkaCsvMainErrors |
+  SinkMongoMainErrors |
+  SinkElasticSearchMainErrors
+
+export type SinkKafkaJson = {
+  main: SinkKafkaJsonMain
 }
 
-type SinkKafkaCsv = {
-
+export type SinkKafkaJsonMain = {
+  name: string,
+  kafkaBootstrapServers: string,
+  topic: string,
+  checkpointLocation: string,
+  outputMode: string,
+  batchPeriod: number
 }
 
-type SinkMongo = {
-
+export type SinkKafkaJsonMainErrors = {
+  name: ErrorDetail,
+  kafkaBootstrapServers: ErrorDetail,
+  topic: ErrorDetail, 
+  checkpointLocation: ErrorDetail
 }
 
-type SinkElasticSearch = {
+export type SinkKafkaCsv = {
+  main: SinkKafkaCsvMain
+}
 
+export type SinkKafkaCsvMain = {
+  name: string,
+  kafkaBootstrapServers: string,
+  topic: string,
+  checkpointLocation: string,
+  delimiter: string,
+  outputMode: string,
+  batchPeriod: number
+}
+
+export type SinkKafkaCsvMainErrors = {
+  name: ErrorDetail,
+  kafkaBootstrapServers: ErrorDetail,
+  topic: ErrorDetail, 
+  checkpointLocation: ErrorDetail,
+  delimiter: ErrorDetail
+}
+
+export type SinkMongo = {
+  main: SinkMongoMain
+}
+
+export type SinkMongoMain = {
+  name: string,
+  mongoDbUri: string,
+  databaseName: string,
+  checkpointLocation: string,
+  collection: string,
+  outputMode: string,
+  batchPeriod: number
+}
+
+export type SinkMongoMainErrors = {
+  name: ErrorDetail,
+  mongoDbUri: ErrorDetail,
+  databaseName: ErrorDetail,
+  checkpointLocation: ErrorDetail,
+  collection: ErrorDetail
+}
+
+export type SinkEs = {
+  main: SinkElasticSearchMain
+}
+
+export type SinkElasticSearchMain = {
+  name: string,
+  esNodes: string,
+  checkpointLocation: string,
+  openUseDynamic: boolean,
+  dynamicWriteByColumn: string,
+  staticWriteToIndex: string,
+  outputMode: string,
+  esNodesWanOnly: boolean,
+  batchPeriod: number
+}
+
+export type SinkElasticSearchMainErrors = {
+  name: ErrorDetail,
+  esNodes: ErrorDetail,
+  checkpointLocation: ErrorDetail
 }
 
 type DataStreamModalOb = {
@@ -229,8 +334,6 @@ type EventSourceTypeCom = {
   "source - Kafka CDC": typeof SourceKafkaCDC,
   "source - Hive": typeof SourceHive
 }
-
-type EventSourceTypeMap = {}
 
 type EventSourceItems = Required<Item> & Partial<
   SourceKafkaJsonMain & SourceKafkaJsonChecker &
@@ -267,13 +370,14 @@ type EventSources = {
 type EventSinkTypeCom = {
   "sink - Kafka JSON": typeof SinkKafkaJSON,
   "sink - Kafka CSV": typeof SinkKafkaCSV,
-  "sink - Mongo": typeof Mongo,
-  "sink - Elastic Search": typeof ElasticSearch
+  "sink - Mongo": typeof SinkMongo,
+  "sink - Elastic Search": typeof SinkElasticSearch
 }
 
-type EventSinkTypeMap = {}
-
-type EventSinkItems = Required<Item>
+type EventSinkItems = Required<Item> & Partial<
+  SinkKafkaJsonMain & SinkKafkaCsvMain &
+  SinkMongoMain & SinkElasticSearchMain
+>
 
 type EventSinks = {
   typeList: Array<DataStreamSinkType>,
@@ -283,8 +387,24 @@ type EventSinks = {
   name: string,
   kind: string,
   nameIsError: boolean,
-  nameErrorRes: string
+  nameErrorRes: string,
+  errorTemplate: {
+    "json": {
+      main: SinkKafkaJsonMainErrors
+    },
+    "csv": {
+      main: SinkKafkaCsvMainErrors
+    },
+    "mongo": {
+      main: SinkMongoMainErrors
+    },
+    "elasticSearch": {
+      main: SinkElasticSearchMainErrors
+    }
+  }
 }
+
+type DataStreamType = "Source" | "Sink"
 
 type Whale = {
   router: Router,
@@ -295,7 +415,7 @@ type Whale = {
   isOpenCreateDataStreamModal: boolean,
   isOpenEventModal: boolean,
   isOpenAlertPopup: boolean,
-  dataStreamType: "Source" | "Sink",
+  dataStreamType: DataStreamType,
   tabList: Readonly<Array<TabItem>>,
   tabSelectedIndex: number,
   eventSources: EventSources,
@@ -309,9 +429,15 @@ type Whale = {
   sourceKafkaCsvTabList: Array<SourceModalTabItem>,
   sourceKafkaCsvTabListActiveIdx: number,
   errorConditionsList: Array<ErrorConditionsItem>,
+  errorConditionsListActiveIdx: number,
+  outputModeList: Array<OutputModeItem>,
   curRemoveItemName: string,
   eventTypeComMap: EventSourceTypeCom & EventSinkTypeCom,
-  sourceCheckerErrorConditionListActiveIdx: number
+  sourceCsvCheckerErrorConditionListActiveIdx: number,
+  sinkJsonMainOutputModeListActiveIdx: number,
+  sinkCsvMainOutputModeListActiveIdx: number,
+  sinkMongoMainOutputModeListActiveIdx: number,
+  sinkElasticSearchMainOutputModeListActiveIdx: number
 }
 
 export const useWhaleStore = defineStore('whale', {
@@ -372,11 +498,21 @@ export const useWhaleStore = defineStore('whale', {
       { name: "exact" },
       { name: "less" }
     ],
+    outputModeList: [
+      { name: "append" },
+      { name: "update" },
+      { name: "complete" }
+    ],
+    errorConditionsListActiveIdx: 0,
     sourceKafkaCdcTabListActiveIdx: 0,
     sourceHiveTabListActiveIdx: 0,
     sourceKafkaCsvTabListActiveIdx: 0,
     sourceKafkaJsonTabListActiveIdx: 0,
-    sourceCheckerErrorConditionListActiveIdx: 0,
+    sourceCsvCheckerErrorConditionListActiveIdx: 0,
+    sinkJsonMainOutputModeListActiveIdx: 0,
+    sinkCsvMainOutputModeListActiveIdx: 0,
+    sinkMongoMainOutputModeListActiveIdx: 0,
+    sinkElasticSearchMainOutputModeListActiveIdx: 0,
     tabSelectedIndex: 0,
     eventTypeComMap: {
       "source - Kafka JSON": markRaw(SourceKafkaJSON),
@@ -385,8 +521,8 @@ export const useWhaleStore = defineStore('whale', {
       "source - Hive": markRaw(SourceHive),
       "sink - Kafka JSON": markRaw(SinkKafkaJSON),
       "sink - Kafka CSV": markRaw(SinkKafkaCSV),
-      "sink - Mongo": markRaw(Mongo),
-      "sink - Elastic Search": markRaw(ElasticSearch)
+      "sink - Mongo": markRaw(SinkMongo),
+      "sink - Elastic Search": markRaw(SinkElasticSearch)
     },
     eventSources: {
       name: "",
@@ -530,7 +666,93 @@ export const useWhaleStore = defineStore('whale', {
       ],
       itemManager: new ItemManager([]),
       curActiveItemIdx: 0,
-      typeListActiveIdx: 0
+      typeListActiveIdx: 0,
+      errorTemplate: {
+        "json": {
+          main: {
+            name: {
+              isError: false,
+              errorRes: ""
+            },
+            kafkaBootstrapServers: {
+              isError: false,
+              errorRes: ""
+            },
+            topic: {
+              isError: false,
+              errorRes: ""
+            }, 
+            checkpointLocation: {
+              isError: false,
+              errorRes: ""
+            }
+          }
+        },
+        "csv": {
+          main: {
+            name: {
+              isError: false,
+              errorRes: ""
+            },
+            kafkaBootstrapServers: {
+              isError: false,
+              errorRes: ""
+            },
+            topic: {
+              isError: false,
+              errorRes: ""
+            }, 
+            checkpointLocation: {
+              isError: false,
+              errorRes: ""
+            },
+            delimiter: {
+              isError: false,
+              errorRes: ""
+            }
+          }
+        },
+        "mongo": {
+          main: {
+            name: {
+              isError: false,
+              errorRes: ""
+            },
+            mongoDbUri: {
+              isError: false,
+              errorRes: ""
+            },
+            databaseName: {
+              isError: false,
+              errorRes: ""
+            },
+            checkpointLocation: {
+              isError: false,
+              errorRes: ""
+            },
+            collection: {
+              isError: false,
+              errorRes: ""
+            }
+          }
+        },
+        "elasticSearch": {
+          main: {
+            name: {
+              isError: false,
+              errorRes: ""
+            },
+            esNodes: {
+              isError: false,
+              errorRes: ""
+            },
+            checkpointLocation: {
+              isError: false,
+              errorRes: ""
+            }
+          }
+        }
+      }
     }
   }),
   actions: {
@@ -549,19 +771,23 @@ export const useWhaleStore = defineStore('whale', {
           this.updateSourceHive()
           break
         case "sink - Kafka JSON":
+          this.updateSinkKafkaJson()
           break
         case "sink - Kafka CSV":
+          this.updateSinkKafkaCsv()
           break
         case "sink - Mongo":
+          this.updateSinkMongo()
           break
         case "sink - Elastic Search":
+          this.updateSinkElasticSearch()
           break
       }
 
       this.isOpenEventModal = false
     },
-    getClientTemplate(kind: string, temp: any) {
-      switch (kind) {
+    getClientTemplate(fullKind: SourceFullKinds | SinkFullKinds, temp: any) {
+      switch (fullKind) {
         case "source - Kafka CDC":
           return this.getSourceKafkaCdcClientTemplate(temp)
         case "source - Kafka JSON":
@@ -571,13 +797,17 @@ export const useWhaleStore = defineStore('whale', {
         case "source - Hive":
           return this.getSourceHiveClientTemplate(temp)
         case "sink - Kafka JSON":
+          return this.getSinkKafkaJsonClientTemplate(temp)
         case "sink - Kafka CSV":
+          return this.getSinkKafkaCsvClientTemplate(temp)
         case "sink - Mongo":
+          return this.getSinkMongoClientTemplate(temp)
         case "sink - Elastic Search":
+          return this.getSinkElasticSearchClientTemplate(temp)
       }
     },
-    getTemplateErrorsOb(kind: string) {
-      switch (kind) {
+    getTemplateErrorsOb(fullKind: SourceFullKinds | SinkFullKinds) {
+      switch (fullKind) {
         case "source - Kafka CDC":
           return this.deepCloneTarget(this.eventSources.errorTemplate.cdc)
         case "source - Kafka JSON":
@@ -587,13 +817,17 @@ export const useWhaleStore = defineStore('whale', {
         case "source - Hive":
           return this.deepCloneTarget(this.eventSources.errorTemplate.hive)
         case "sink - Kafka JSON":
+          return this.deepCloneTarget(this.eventSinks.errorTemplate.json)
         case "sink - Kafka CSV":
+          return this.deepCloneTarget(this.eventSinks.errorTemplate.csv)
         case "sink - Mongo":
+          return this.deepCloneTarget(this.eventSinks.errorTemplate.mongo)
         case "sink - Elastic Search":
+          return this.deepCloneTarget(this.eventSinks.errorTemplate.elasticSearch)
       }
     },
     setCurEventModalItemErrors() {
-      switch (this.curEditItemData.kind) {
+      switch (this.curEditItemData.fullKind as SourceFullKinds | SinkFullKinds) {
         case "source - Kafka CDC":
           this.setSourceKafkaCdcErrors()
           break
@@ -607,16 +841,23 @@ export const useWhaleStore = defineStore('whale', {
           this.setSourceHiveErrors()
           break
         case "sink - Kafka JSON":
+          this.setSinkKafkaJsonErrors()
           break
         case "sink - Kafka CSV":
+          this.setSinkKafkaCsvErrors()
           break
         case "sink - Mongo":
+          this.setSinkMongoErrors()
           break
         case "sink - Elastic Search":
+          this.setSinkElasticSearch()
           break
       }
     },
-    setItemErrors(target: SourceKindItems, actionMap: { [key in keyof SourceErrors as string]: any }) {
+    setItemErrors(
+      target: SourceKindItems | SinkKindItems,
+      actionMap: { [key in keyof SourceErrors | SinkErrors as string]: any }
+    ) {
       for (const [k, v] of Object.entries(target)) {
         for (const [actionName, action] of Object.entries(actionMap) as any) {
           if (k === actionName) {
@@ -718,11 +959,10 @@ export const useWhaleStore = defineStore('whale', {
         this.saveSourceHiveMain()
       }
     },
-    updateEventSourceName(val: string) {
-      
+    updateEventName(val: string) {
       this.curEditItemData.template.name = val
       this.curEditItemData.name = val
-      this.curEditItemData.id = `${val} <${this.eventSources.kind}>`
+      this.curEditItemData.id = `${val} <${this.curEditItemData.kind}>`
     },
     getSourceKafkaCdcClientTemplate(item: any): SourceKafkaCdc {
       return {
@@ -752,7 +992,7 @@ export const useWhaleStore = defineStore('whale', {
         dataFormat, replacementRules
       } = this.curEditItemData.clientTemplate.main
 
-      this.updateEventSourceName(name)
+      this.updateEventName(name)
       mainOptions["kafka.bootstrap.servers"] = kafkaBootstrapServers
       mainOptions.topic = topic
       mainOptions.startingOffsets = startingOffsets
@@ -867,7 +1107,7 @@ export const useWhaleStore = defineStore('whale', {
         dataFormat, replacementRules
       } = this.curEditItemData.clientTemplate.main
 
-      this.updateEventSourceName(name)
+      this.updateEventName(name)
       mainOptions["kafka.bootstrap.servers"] = kafkaBootstrapServers
       mainOptions.topic = topic
       mainOptions.startingOffsets = startingOffsets
@@ -1064,7 +1304,7 @@ export const useWhaleStore = defineStore('whale', {
         replacementRules
       } = this.curEditItemData.clientTemplate.main
 
-      this.updateEventSourceName(name)
+      this.updateEventName(name)
       mainOptions["kafka.bootstrap.servers"] = kafkaBootstrapServers
       mainOptions.topic = topic
       mainOptions.startingOffsets = startingOffsets
@@ -1182,7 +1422,7 @@ export const useWhaleStore = defineStore('whale', {
       this.curEditItemData.clientTemplate.checker.topic = val
     },
     updateSourceKafkaCsvCheckerErrorConditions(val: string) {
-      this.sourceCheckerErrorConditionListActiveIdx =
+      this.sourceCsvCheckerErrorConditionListActiveIdx =
         this.errorConditionsList.findIndex(item => item.name === val)
     },
     setSourceKafkaCsvCheckerErrorConditions(val: { name: string }) {
@@ -1218,7 +1458,7 @@ export const useWhaleStore = defineStore('whale', {
         refreshSourceName, refreshPattern
       } = this.curEditItemData.clientTemplate.main
 
-      this.updateEventSourceName(name)
+      this.updateEventName(name)
       mainOptions.query = query
       mainOptions.register_temp_view_name = registerTempViewName
       refreshOptions.refresh_source_name = refreshSourceName
@@ -1271,6 +1511,457 @@ export const useWhaleStore = defineStore('whale', {
       const errors = getValidator("RequiredField").validate(val)
       this.curEditItemData.errors.main.refreshPattern.isError = errors.length > 0
       this.curEditItemData.errors.main.refreshPattern.errorRes = errors.map((e) => e.errorRes).join(",")
+    },
+    updateSinkKafkaJson() {
+      if (this.curEventModalActionType === "add") {
+        this.sinkKafkaJsonMainAdapter(this.curEditItemData.template)
+        this.saveSinkKafkaJsonMain()
+        this.addNewDataStreamSinkItem()
+      }
+
+      if (this.curEventModalActionType === "edit") {
+        this.saveSinkKafkaJsonMain()
+      }
+    },
+    updateSinkKafkaCsv() {
+      if (this.curEventModalActionType === "add") {
+        this.sinkKafkaCsvMainAdapter(this.curEditItemData.template)
+        this.saveSinkKafkaCsvMain()
+        this.addNewDataStreamSinkItem()
+      }
+
+      if (this.curEventModalActionType === "edit") {
+        this.saveSinkKafkaCsvMain()
+      }
+    },
+    updateSinkMongo() {
+      if (this.curEventModalActionType === "add") {
+        this.sinkMongoMainAdapter(this.curEditItemData.template)
+        this.saveSinkMongoMain()
+        this.addNewDataStreamSinkItem()
+      }
+
+      if (this.curEventModalActionType === "edit") {
+        this.saveSinkMongoMain()
+      }
+    },
+    updateSinkElasticSearch() {
+      if (this.curEventModalActionType === "add") {
+        this.sinkElasticSearchMainAdapter(this.curEditItemData.template)
+        this.saveSinkElasticSearchMain()
+        this.addNewDataStreamSinkItem()
+      }
+
+      if (this.curEventModalActionType === "edit") {
+        this.saveSinkElasticSearchMain()
+      }
+    },
+    getSinkKafkaJsonClientTemplate(item: any) {
+      return {
+        main: this.sinkKafkaJsonMainAdapter(item)
+      }
+    },
+    getSinkKafkaCsvClientTemplate(item: any) {
+      return {
+        main: this.sinkKafkaCsvMainAdapter(item)
+      }
+    },
+    getSinkMongoClientTemplate(item: any) {
+      return {
+        main: this.sinkMongoMainAdapter(item)
+      }
+    },
+    getSinkElasticSearchClientTemplate(item: any) {
+      return {
+        main: this.sinkElasticSearchMainAdapter(item)
+      }
+    },
+    setSinkKafkaJsonErrors() {
+      const mainErrorsActionMap = {
+        "name": this.setSinkKafkaJsonMainName,
+        "kafkaBootstrapServers": this.setSinkKafkaJsonMainKafkaBootstrapServers,
+        "topic": this.setSinkKafkaJsonMainTopic,
+        "checkpointLocation": this.setSinkKafkaJsonMainCheckpointLocation
+      }
+      this.setItemErrors(this.curEditItemData.clientTemplate.main, mainErrorsActionMap)
+    },
+    setSinkKafkaCsvErrors() {
+      const mainErrorsActionMap = {
+        "name": this.setSinkKafkaCsvMainName,
+        "kafkaBootstrapServers": this.setSinkKafkaCsvMainKafkaBootstrapServers,
+        "topic": this.setSinkKafkaCsvMainTopic,
+        "checkpointLocation": this.setSinkKafkaCsvMainCheckpointLocation,
+        "delimiter": this.setSinkKafkaCsvMainDelimiter
+      }
+      this.setItemErrors(this.curEditItemData.clientTemplate.main, mainErrorsActionMap)
+    },
+    setSinkMongoErrors() {
+      const mainErrorsActionMap = {
+        "name": this.setSinkMongoName,
+        "mongoDbUri": this.setSinkMongoMongoDbUri,
+        "databaseName": this.setSinkMongoDatabaseName,
+        "checkpointLocation": this.setSinkMongoCheckpointLocation,
+        "collection": this.setSinkMongoCollection
+      }
+      this.setItemErrors(this.curEditItemData.clientTemplate.main, mainErrorsActionMap)
+    },
+    setSinkElasticSearch() {
+      const mainErrorsActionMap = {
+        "name": this.setSinkElasticSearchMainName,
+        "esNodes": this.setSinkElasticSearchMainEsNodes,
+        "checkpointLocation": this.setSinkElasticSearchMainCheckpointLocation
+      }
+      this.setItemErrors(this.curEditItemData.clientTemplate.main, mainErrorsActionMap)
+    },
+    sinkKafkaJsonMainAdapter(item: any) {
+      const sinkInfo = item.sink_info
+
+      return {
+        name: this.eventSinks.name,
+        kafkaBootstrapServers: sinkInfo.main_options["kafka.bootstrap.servers"],
+        topic: sinkInfo.main_options.topic,
+        checkpointLocation: sinkInfo.main_options.checkpointLocation,
+        outputMode: sinkInfo.output_mode,
+        batchPeriod: sinkInfo.batch_period
+      }
+    },
+    saveSinkKafkaJsonMain() {
+      const sinkInfo = this.curEditItemData.template.sink_info
+
+      const {
+        name, kafkaBootstrapServers,
+        topic, checkpointLocation,
+        outputMode, batchPeriod
+      } = this.curEditItemData.clientTemplate.main
+
+      this.updateEventName(name)
+      sinkInfo.main_options["kafka.bootstrap.servers"] = kafkaBootstrapServers
+      sinkInfo.main_options.topic = topic
+      sinkInfo.main_options.checkpointLocation = checkpointLocation
+      sinkInfo.output_mode = outputMode
+      sinkInfo.batch_period = Number(batchPeriod)
+    },
+    setSinkKafkaJsonMainName(val: string) {
+      this.curEditItemData.clientTemplate.main.name = val
+
+      const errors =
+        getValidator("RequiredField").validate(val).concat(
+          getValidator("DataStreamName").validate(val).concat(
+            getValidator("DataStreamNameHasDuplicatedValues").validate(
+              {
+                val: val,
+                compareAry: [
+                  ...this.getDataStreamSourceListNames,
+                  ...this.getDataStreamSinkListNames.filter(item => item !== this.curEditItemData.name)
+                ]
+              }
+            )
+          )
+        )
+      this.curEditItemData.errors.main.name.isError = errors.length > 0
+      this.curEditItemData.errors.main.name.errorRes = errors.map((e) => e.errorRes).join(",")
+    },
+    setSinkKafkaJsonMainKafkaBootstrapServers(val: string) {
+      this.curEditItemData.clientTemplate.main.kafkaBootstrapServers = val
+
+      const errors = getValidator("RequiredField").validate(val)
+      this.curEditItemData.errors.main.kafkaBootstrapServers.isError = errors.length > 0
+      this.curEditItemData.errors.main.kafkaBootstrapServers.errorRes = errors.map((e) => e.errorRes).join(",")
+    },
+    setSinkKafkaJsonMainTopic(val: string) {
+      this.curEditItemData.clientTemplate.main.topic = val
+
+      const errors = getValidator("RequiredField").validate(val)
+      this.curEditItemData.errors.main.topic.isError = errors.length > 0
+      this.curEditItemData.errors.main.topic.errorRes = errors.map((e) => e.errorRes).join(",")
+    },
+    setSinkKafkaJsonMainCheckpointLocation(val: string) {
+      this.curEditItemData.clientTemplate.main.checkpointLocation = val
+
+      const errors = getValidator("RequiredField").validate(val)
+      this.curEditItemData.errors.main.checkpointLocation.isError = errors.length > 0
+      this.curEditItemData.errors.main.checkpointLocation.errorRes = errors.map((e) => e.errorRes).join(",")
+    },
+    updateSinkKafkaJsonMainOutputMode(val: string) {
+      this.sinkJsonMainOutputModeListActiveIdx =
+        this.outputModeList.findIndex(item => item.name === val)
+    },
+    setSinkKafkaJsonMainOutputMode(val: { name: string }) {
+      this.updateSinkKafkaJsonMainOutputMode(val.name)
+      this.curEditItemData.clientTemplate.main.outputMode = val.name
+    },
+    setSinkKafkaJsonMainBatchPeriod(val: number) {
+      this.curEditItemData.clientTemplate.main.batchPeriod = val
+    },
+    sinkKafkaCsvMainAdapter(item: any) {
+      const sinkInfo = item.sink_info
+
+      return {
+        name: this.eventSinks.name,
+        kafkaBootstrapServers: sinkInfo.main_options["kafka.bootstrap.servers"],
+        topic: sinkInfo.main_options.topic,
+        checkpointLocation: sinkInfo.main_options.checkpointLocation,
+        delimiter: sinkInfo.delimiter,
+        outputMode: sinkInfo.output_mode,
+        batchPeriod: sinkInfo.batch_period
+      }
+    },
+    saveSinkKafkaCsvMain() {
+      const sinkInfo = this.curEditItemData.template.sink_info
+
+      const {
+        name, kafkaBootstrapServers,
+        topic, checkpointLocation,
+        delimiter, outputMode, batchPeriod
+      } = this.curEditItemData.clientTemplate.main
+
+      this.updateEventName(name)
+      sinkInfo.main_options["kafka.bootstrap.servers"] = kafkaBootstrapServers
+      sinkInfo.main_options.topic = topic
+      sinkInfo.main_options.checkpointLocation = checkpointLocation
+      sinkInfo.delimiter = delimiter
+      sinkInfo.output_mode = outputMode
+      sinkInfo.batch_period = Number(batchPeriod)
+    },
+    setSinkKafkaCsvMainName(val: string) {
+      this.curEditItemData.clientTemplate.main.name = val
+
+      const errors =
+        getValidator("RequiredField").validate(val).concat(
+          getValidator("DataStreamName").validate(val).concat(
+            getValidator("DataStreamNameHasDuplicatedValues").validate(
+              {
+                val: val,
+                compareAry: [
+                  ...this.getDataStreamSourceListNames,
+                  ...this.getDataStreamSinkListNames.filter(item => item !== this.curEditItemData.name)
+                ]
+              }
+            )
+          )
+        )
+      this.curEditItemData.errors.main.name.isError = errors.length > 0
+      this.curEditItemData.errors.main.name.errorRes = errors.map((e) => e.errorRes).join(",")
+    },
+    setSinkKafkaCsvMainKafkaBootstrapServers(val: string) {
+      this.curEditItemData.clientTemplate.main.kafkaBootstrapServers = val
+
+      const errors = getValidator("RequiredField").validate(val)
+      this.curEditItemData.errors.main.kafkaBootstrapServers.isError = errors.length > 0
+      this.curEditItemData.errors.main.kafkaBootstrapServers.errorRes = errors.map((e) => e.errorRes).join(",")
+    },
+    setSinkKafkaCsvMainTopic(val: string) {
+      this.curEditItemData.clientTemplate.main.topic = val
+
+      const errors = getValidator("RequiredField").validate(val)
+      this.curEditItemData.errors.main.topic.isError = errors.length > 0
+      this.curEditItemData.errors.main.topic.errorRes = errors.map((e) => e.errorRes).join(",")
+    },
+    setSinkKafkaCsvMainCheckpointLocation(val: string) {
+      this.curEditItemData.clientTemplate.main.checkpointLocation = val
+
+      const errors = getValidator("RequiredField").validate(val)
+      this.curEditItemData.errors.main.checkpointLocation.isError = errors.length > 0
+      this.curEditItemData.errors.main.checkpointLocation.errorRes = errors.map((e) => e.errorRes).join(",")
+    },
+    setSinkKafkaCsvMainDelimiter(val: string) {
+      this.curEditItemData.clientTemplate.main.delimiter = val
+
+      const errors = getValidator("RequiredField").validate(val)
+      this.curEditItemData.errors.main.delimiter.isError = errors.length > 0
+      this.curEditItemData.errors.main.delimiter.errorRes = errors.map((e) => e.errorRes).join(",")
+    },
+    updateSinkKafkaCsvMainOutputMode(val: string) {
+      this.sinkCsvMainOutputModeListActiveIdx =
+        this.outputModeList.findIndex(item => item.name === val)
+    },
+    setSinkKafkaCsvMainOutputMode(val: { name: string }) {
+      this.updateSinkKafkaCsvMainOutputMode(val.name)
+      this.curEditItemData.clientTemplate.main.outputMode = val.name
+    },
+    setSinkKafkaCsvMainBatchPeriod(val: number) {
+      this.curEditItemData.clientTemplate.main.batchPeriod = val
+    },
+    sinkMongoMainAdapter(item: any) {
+      const sinkInfo = item.sink_info
+
+      return {
+        name: this.eventSinks.name,
+        mongoDbUri: sinkInfo.main_options["spark.mongodb.output.uri"],
+        databaseName: sinkInfo.main_options.database,
+        checkpointLocation: sinkInfo.main_options.checkpointLocation,
+        collection: sinkInfo.main_options.collection,
+        outputMode: sinkInfo.output_mode,
+        batchPeriod: sinkInfo.batch_period
+      }
+    },
+    saveSinkMongoMain() {
+      const sinkInfo = this.curEditItemData.template.sink_info
+
+      const {
+        name, mongoDbUri, databaseName,
+        checkpointLocation, collection,
+        outputMode, batchPeriod
+      } = this.curEditItemData.clientTemplate.main
+
+      this.updateEventName(name)
+      sinkInfo.main_options["spark.mongodb.output.uri"] = mongoDbUri
+      sinkInfo.main_options.database = databaseName
+      sinkInfo.main_options.checkpointLocation = checkpointLocation
+      sinkInfo.main_options.collection = collection
+      sinkInfo.output_mode = outputMode
+      sinkInfo.batch_period = Number(batchPeriod)
+    },
+    setSinkMongoName(val: string) {
+      this.curEditItemData.clientTemplate.main.name = val
+
+      const errors =
+        getValidator("RequiredField").validate(val).concat(
+          getValidator("DataStreamName").validate(val).concat(
+            getValidator("DataStreamNameHasDuplicatedValues").validate(
+              {
+                val: val,
+                compareAry: [
+                  ...this.getDataStreamSourceListNames,
+                  ...this.getDataStreamSinkListNames.filter(item => item !== this.curEditItemData.name)
+                ]
+              }
+            )
+          )
+        )
+      this.curEditItemData.errors.main.name.isError = errors.length > 0
+      this.curEditItemData.errors.main.name.errorRes = errors.map((e) => e.errorRes).join(",")
+    },
+    setSinkMongoMongoDbUri(val: string) {
+      this.curEditItemData.clientTemplate.main.mongoDbUri = val
+
+      const errors = getValidator("RequiredField").validate(val)
+      this.curEditItemData.errors.main.mongoDbUri.isError = errors.length > 0
+      this.curEditItemData.errors.main.mongoDbUri.errorRes = errors.map((e) => e.errorRes).join(",")
+    },
+    setSinkMongoDatabaseName(val: string) {
+      this.curEditItemData.clientTemplate.main.databaseName = val
+
+      const errors = getValidator("RequiredField").validate(val)
+      this.curEditItemData.errors.main.databaseName.isError = errors.length > 0
+      this.curEditItemData.errors.main.databaseName.errorRes = errors.map((e) => e.errorRes).join(",")
+    },
+    setSinkMongoCheckpointLocation(val: string) {
+      this.curEditItemData.clientTemplate.main.checkpointLocation = val
+
+      const errors = getValidator("RequiredField").validate(val)
+      this.curEditItemData.errors.main.checkpointLocation.isError = errors.length > 0
+      this.curEditItemData.errors.main.checkpointLocation.errorRes = errors.map((e) => e.errorRes).join(",")
+    },
+    setSinkMongoCollection(val: string) {
+      this.curEditItemData.clientTemplate.main.collection = val
+
+      const errors = getValidator("RequiredField").validate(val)
+      this.curEditItemData.errors.main.collection.isError = errors.length > 0
+      this.curEditItemData.errors.main.collection.errorRes = errors.map((e) => e.errorRes).join(",")
+    },
+    updateSinkMongoMainOutputMode(val: string) {
+      this.sinkMongoMainOutputModeListActiveIdx =
+        this.outputModeList.findIndex(item => item.name === val)
+    },
+    setSinkMongoMainOutputMode(val: { name: string }) {
+      this.updateSinkMongoMainOutputMode(val.name)
+      this.curEditItemData.clientTemplate.main.outputMode = val.name
+    },
+    setSinkMongoMainBatchPeriod(val: number) {
+      this.curEditItemData.clientTemplate.main.batchPeriod = val
+    },
+    sinkElasticSearchMainAdapter(item: any) {
+      const sinkInfo = item.sink_info
+
+      return {
+        name: this.eventSinks.name,
+        esNodes: sinkInfo.main_options["es.nodes"],
+        checkpointLocation: sinkInfo.main_options.checkpointLocation,
+        openUseDynamic: sinkInfo.write_index.use_dynamic,
+        dynamicWriteByColumn: sinkInfo.write_index.dynamic_write_by_column,
+        staticWriteToIndex: sinkInfo.write_index.static_write_to_index,
+        outputMode: sinkInfo.output_mode,
+        esNodesWanOnly: sinkInfo.extra_options["es.nodes.wan.only"] === "true" ? true : false,
+        batchPeriod: sinkInfo.batch_period
+      }
+    },
+    saveSinkElasticSearchMain() {
+      const sinkInfo = this.curEditItemData.template.sink_info
+
+      const {
+        name, esNodes, checkpointLocation,
+        openUseDynamic, dynamicWriteByColumn,
+        staticWriteToIndex, outputMode, esNodesWanOnly,
+        batchPeriod
+      } = this.curEditItemData.clientTemplate.main
+
+      this.updateEventName(name)
+      sinkInfo.main_options["es.nodes"] = esNodes
+      sinkInfo.main_options.checkpointLocation = checkpointLocation
+      sinkInfo.write_index.use_dynamic = openUseDynamic
+      sinkInfo.write_index.dynamic_write_by_column = dynamicWriteByColumn
+      sinkInfo.write_index.static_write_to_index = staticWriteToIndex
+      sinkInfo.output_mode = outputMode
+      sinkInfo.extra_options["es.nodes.wan.only"] = String(esNodesWanOnly)
+      sinkInfo.batch_period = Number(batchPeriod)
+    },
+    setSinkElasticSearchMainName(val: string) {
+      this.curEditItemData.clientTemplate.main.name = val
+
+      const errors =
+        getValidator("RequiredField").validate(val).concat(
+          getValidator("DataStreamName").validate(val).concat(
+            getValidator("DataStreamNameHasDuplicatedValues").validate(
+              {
+                val: val,
+                compareAry: [
+                  ...this.getDataStreamSourceListNames,
+                  ...this.getDataStreamSinkListNames.filter(item => item !== this.curEditItemData.name)
+                ]
+              }
+            )
+          )
+        )
+      this.curEditItemData.errors.main.name.isError = errors.length > 0
+      this.curEditItemData.errors.main.name.errorRes = errors.map((e) => e.errorRes).join(",")
+    },
+    setSinkElasticSearchMainEsNodes(val: string) {
+      this.curEditItemData.clientTemplate.main.esNodes = val
+
+      const errors = getValidator("RequiredField").validate(val)
+      this.curEditItemData.errors.main.esNodes.isError = errors.length > 0
+      this.curEditItemData.errors.main.esNodes.errorRes = errors.map((e) => e.errorRes).join(",")
+    },
+    setSinkElasticSearchMainCheckpointLocation(val: string) {
+      this.curEditItemData.clientTemplate.main.checkpointLocation = val
+
+      const errors = getValidator("RequiredField").validate(val)
+      this.curEditItemData.errors.main.checkpointLocation.isError = errors.length > 0
+      this.curEditItemData.errors.main.checkpointLocation.errorRes = errors.map((e) => e.errorRes).join(",")
+    },
+    setSinkElasticSearchMainUseDynamic(val: boolean) {
+      this.curEditItemData.clientTemplate.main.openUseDynamic = val
+    },
+    setSinkElasticSearchMainDynamicWriteByColumn(val: string) {
+      this.curEditItemData.clientTemplate.main.dynamicWriteByColumn = val
+    },
+    setSinkElasticSearchMainStaticWriteToIndex(val: string) {
+      this.curEditItemData.clientTemplate.main.staticWriteToIndex = val
+    },
+    updateSinkElasticSearchMainOutputMode(val: string) {
+      this.sinkElasticSearchMainOutputModeListActiveIdx =
+        this.outputModeList.findIndex(item => item.name === val)
+    },
+    setSinkElasticSearchMainOutputMode(val: { name: string }) {
+      this.updateSinkElasticSearchMainOutputMode(val.name)
+      this.curEditItemData.clientTemplate.main.outputMode = val.name
+    },
+    setSinkElasticSearchMainEsNodesWanOnly(val: boolean) {
+      this.curEditItemData.clientTemplate.main.esNodesWanOnly = val
+    },
+    setSinkElasticSearchMainBatchPeriod(val: number) {
+      this.curEditItemData.clientTemplate.main.batchPeriod = val
     },
     updateSourceKafkaJsonTabListActiveIdx(val: number) {
       this.sourceKafkaJsonTabListActiveIdx = val
@@ -1357,7 +2048,7 @@ export const useWhaleStore = defineStore('whale', {
     },
     getCurEditItemCom() {
       for (const [k, v] of Object.entries(this.eventTypeComMap)) {
-        if (k === this.curEditItemData.kind) {
+        if (k === this.curEditItemData.fullKind) {
           this.curEditComponentName = k
           this.curEditComponent = v
         }
@@ -1370,7 +2061,7 @@ export const useWhaleStore = defineStore('whale', {
       this.getCurEditItemCom()
       this.isOpenEventModal = true
     },
-    openItemCreator(type: "Source" | "Sink") {
+    openItemCreator(type: DataStreamType) {
       this.dataStreamType = type
 
       switch (type) {
@@ -1384,7 +2075,7 @@ export const useWhaleStore = defineStore('whale', {
 
       this.isOpenCreateDataStreamModal = true
     },
-    openRemoveItemModal(type: "Source" | "Sink") {
+    openRemoveItemModal(type: DataStreamType) {
       this.dataStreamType = type
       this.getCurRemoveItemName()
       this.isOpenAlertPopup = true
@@ -1427,17 +2118,18 @@ export const useWhaleStore = defineStore('whale', {
     },
     async getNewDataStreamSourceItem() {
       const temp = await this.getSettingDataTemplate()
-      const kind = `${this.getCurConfigType} - ${this.eventSources.kind}`
+      const fullKind = `${this.getCurConfigType} - ${this.eventSources.kind}`
       console.log("source temp", temp)
 
       this.curEditItemData = {
         id: `${this.eventSources.name} <${this.eventSources.kind}>`,
-        kind: kind,
+        fullKind: fullKind,
+        kind: this.eventSources.kind,
         name: this.eventSources.name,
         action: this.eventSources.typeList.find(item => item.name === this.eventSources.kind)?.actionId,
         template: temp,
-        clientTemplate: this.getClientTemplate(kind, temp),
-        errors: this.getTemplateErrorsOb(kind),
+        clientTemplate: this.getClientTemplate(fullKind as SourceFullKinds, temp),
+        errors: this.getTemplateErrorsOb(fullKind as SourceFullKinds),
         hasError: false
       }
 
@@ -1456,22 +2148,33 @@ export const useWhaleStore = defineStore('whale', {
     },
     async getNewDataStreamSinkItem() {
       const temp = await this.getSettingDataTemplate()
+      const fullKind = `${this.getCurConfigType} - ${this.eventSinks.kind}`
+      console.log("sink temp", temp)
 
-      const item = {
+      this.curEditItemData = {
         id: `${this.eventSinks.name} <${this.eventSinks.kind}>`,
-        kind: `${this.getCurConfigType} - ${this.eventSinks.kind}`,
+        fullKind: fullKind,
+        kind: this.eventSinks.kind,
         name: this.eventSinks.name,
         action: this.eventSinks.typeList.find(item => item.name === this.eventSinks.kind)?.actionId,
         template: temp,
+        clientTemplate: this.getClientTemplate(fullKind as SinkFullKinds, temp),
+        errors: this.getTemplateErrorsOb(fullKind as SinkFullKinds),
+        hasError: false
       }
 
-      if (!item.action) {
+      if (!this.curEditItemData.action) {
         throw new Error("action can not be null.")
       }
 
-      // this.eventSinks.itemManager.addItemAt(item)
-      // this.setDataStreamSinkActiveItemIdx(this.getDataStreamSinkList.length - 1)
-      // this.setDataStreamSinkName("")
+      this.getCurEditItemCom()
+      this.setCurEventModalItemErrors()
+      this.isOpenEventModal = true
+    },
+    addNewDataStreamSinkItem() {
+      this.eventSinks.itemManager.addItemAt(this.curEditItemData as EventSinkItems)
+      this.setDataStreamSinkActiveItemIdx(this.getDataStreamSinkList.length - 1)
+      this.setDataStreamSinkName("")
     },
     async getSettingDataTemplate() {
       try {
