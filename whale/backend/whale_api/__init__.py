@@ -9,10 +9,11 @@ logging.basicConfig(format=LOG_FORMAT, level=logging.DEBUG)
 logger = logging.getLogger(__name__)
 
 whale_bp = Blueprint("whale", __name__, url_prefix="whale")
-
+DEFAULT_JINJA_TEMPLATE = "whale_1.0.jinja"
 # per whale_1.0.jinja
 CUSTOM_CODE_BLOCK_START = "# === your dataframe logic === 編寫串流商業邏輯"
 CUSTOM_CODE_BLOCK_END = "# === your dataframe logic end ==="
+
 
 def get_template_folder_location():
     """get the template folder from the config
@@ -181,13 +182,73 @@ def generate():
 
 def create_main_program_file(**kwargs):
     """use Jinja2 to render the whale_1.0.jinja file with data"""
-    from jinja2 import Template
+    from jinja2 import Template, Environment
     dir = get_template_folder_location()
     if not dir:
         dir = "./config_template"
-    with open(f"{dir}/whale_1.0.jinja", "r") as f:
-        template = Template(f.read())
+    with open(f"{dir}/{DEFAULT_JINJA_TEMPLATE}", "r") as f:
+        env = Environment(lstrip_blocks=True, trim_blocks=True)
+        template = env.get_template(Template(f.read()))
         return template.render(kwargs)
+
+@whale_bp.route("/generate_code", methods=["POST"])
+def create_code_snippet():
+    """
+    Gets 3 parameters from the request body: event_name, sources, sinks.
+    """
+    try:
+        return {"result": "ok", "content": render_code_snippet(**request.json)}, 200
+    except Exception as err:
+        logger.error(err)
+        return {"result": "failed", "reason": f"{err}"}, 400
+
+def render_code_snippet(event_name, sources, sinks) ->str:
+    """render the code snippet based on the sources and sinks"""
+
+    # raise an exception if event_name or sources or sinks is not provided
+    if not event_name:
+        raise Exception("event_name is required")
+    if not sources:
+        raise Exception("sources is required")
+    if not sinks:
+        raise Exception("sinks is required")
+
+    """create a meta object to store:
+        1. Boolean value, indicating the user has a Kafka source
+            - determine by checking if item in `sources` has source_type `kafka`
+        3. Boolean value, indicating the user has a Hive source
+        4. Boolean value, indicating the user has a Kafka sink
+            - determine by checking if item in `sinks` has sink_type `kafka`
+        5. Boolean value, indicating the user has a Hive sink
+        6. Boolean value, indicating the user has a ES sink
+        7. Boolean value, indicating the user has a Mongo sink
+    """
+    meta = {
+            "has_kafka_source": False,
+            "has_hive_source": False,
+            "has_kafka_sink": False,
+            "has_hive_sink": False,
+            "has_es_sink": False,
+            "has_mongo_sink": False
+        }
+    
+    for item in sources:
+        if item["source_type"] == "kafka":
+            meta["has_kafka_source"] = True
+        if item["source_type"] == "hive":
+            meta["has_hive_source"] = True
+
+    for item in sinks:
+        if item["sink_type"] == "kafka":
+            meta["has_kafka_sink"] = True
+        if item["sink_type"] == "hive":
+            meta["has_hive_sink"] = True
+        if item["sink_type"] == "es":
+            meta["has_es_sink"] = True
+        if item["sink_type"] == "mongo":
+            meta["has_mongo_sink"] = True
+            
+    return create_main_program_file(event_name=event_name, sinks=sinks, sources=sources, meta=meta)
 
 def create_package(event_name, sources, sinks, custom_code=None):
     """Generates a file structure in local file system, containing 3 folders:
@@ -231,7 +292,7 @@ def create_package(event_name, sources, sinks, custom_code=None):
         with open(main_program, "w") as f:
             logger.info(f"creating main.py, has custom code={custom_code is not None}")
             if custom_code is None:
-                f.write(create_main_program_file(event_name=event_name))
+                f.write(render_code_snippet(event_name=event_name, sinks=sinks, sources=sources))
             else:
                 f.write(custom_code)
         # create a subfolder, `event_name`

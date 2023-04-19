@@ -3,16 +3,16 @@ from pyspark.sql import SparkSession
 # whale config merger 功能
 from whale.config.merger.config_merger import ConfigMerger
 
-# whale source 所有功能, 匯入實際有需要的功能即可
-from whale.source.kafka_source import KafkaSource
-from whale.source.hive_source import HiveSource
+# 匯入需要的功能
+{% if meta.has_kafka_source %}from whale.source.kafka_source import KafkaSource{% endif %}
+{% if meta.has_hive_source %}from whale.source.hive_source import HiveSource{% endif %}
+{% if meta.has_kafka_cdc_source %}from whale.source.kafka_cdc_source import KafkaCdcSource{% endif %}
+{% if meta.has_kafka_sink %}from whale.sink.kafka_sink import KafkaSink{% endif %}
+{% if meta.has_mongo_sink %}from whale.sink.mongo_sink import MongoSink{% endif %}
+{% if meta.has_es_sink %}from whale.sink.es_sink import EsSink{% endif %}
 
-# whale sink 所有功能, 匯入實際有需要的功能即可
-from whale.sink.kafka_sink import KafkaSink
-from whale.sink.mongo_sink import MongoSink
-from whale.sink.es_sink import EsSink
 
-# create spark session example
+# create spark session
 spark  = SparkSession.builder\
                   .master("local")\
                   .enableHiveSupport()\
@@ -23,22 +23,28 @@ configs = ConfigMerger("whale_configs").run("{{ event_name }}")
 
 # === your dataframe logic === 編寫串流商業邏輯
 
-## 呼叫 whale source 端 api
-kafka_instance = KafkaSource(spark, configs)
-### 呼叫 kafka source load_table, 'credit_card_json_source' 為 whale_configs/credict_card_open/source/kafka/credit_card_json_source.json 之檔名, 回傳值為 dataframe
+###  例子 ###
+# 呼叫 whale source 端 api
+{% if meta.has_kafka_source %}kafka_instance = KafkaSource(spark, configs){% endif %}
+{% if meta.has_hive_source %}hive_instance = HiveSource(spark, configs){% endif %}
+{% if meta.has_kafka_cdc_source %}kafka_cdc_instance = KafkaCdcSource(spark, configs){% endif %}
+# 例子: 呼叫 kafka source load_table: 'credit_card_json_source' 為 whale_configs/credict_card_open/source/kafka/credit_card_json_source.json 之檔名, 回傳值為 dataframe
 # json_source_df = kafka_instance.load_table("credit_card_json_source")
 
-## 使用者撰寫 spark dataframe 程式邏輯
-### 假設程式邏輯為過濾出 column 'id' > 1 的資料
+### 例子: 使用者撰寫 spark dataframe 程式邏輯 ### 
+# 假設程式邏輯為過濾出 column 'id' > 1 的資料
 # json_source_df_filter = json_source_df.filter("id > 1")
 
-## 呼叫 whale sink 端 api
-kafka_sink_instance = KafkaSink(configs)
-mongo_sink_instance = MongoSink(configs)
-### 呼叫 kafka sink start, 'credit_card_csv_sink' 為 whale_configs/credict_card_open/sink/kafka/credit_card_csv_sink.json 之檔名, 將資料以 csv 格式寫至指定 kafka topic 中
+### 呼叫 whale sink 端 api
+{% if meta.has_kafka_sink %}kafka_sink_instance = KafkaSink(configs){% endif %}
+{% if meta.has_mongo_sink %}mongo_sink_instance = MongoSink(configs){% endif %}
+{% if meta.has_es_sink %}es_sink_instance = EsSink(configs){% endif %}
+
+### 例子: 呼叫 kafka sink start, 'credit_card_csv_sink' 為 whale_configs/credict_card_open/sink/kafka/credit_card_csv_sink.json 之檔名, 將資料以 csv 格式寫至指定 kafka topic 中
 # kafka_sink_instance.start(json_source_df_filter, "credit_card_csv_sink")
-### 呼叫 mongo sink start, 'credit_card_mongo_sink' 為 whale_configs/credict_card_open/sink/mongo/credit_card_mongo_sink.json 之檔名, 將資料寫入指定 mongo db collection 中
+### 例子: 呼叫 mongo sink start, 'credit_card_mongo_sink' 為 whale_configs/credict_card_open/sink/mongo/credit_card_mongo_sink.json 之檔名, 將資料寫入指定 mongo db collection 中
 # mongo_sink_instance.start(json_source_df_filter, "credit_card_mongo_sink")
+
 ### 使串流操作持續進行
 # spark.streams.awaitAnyTermination()
 
