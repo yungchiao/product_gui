@@ -87,7 +87,7 @@ def get_path_by_config(conf:dict, event_name:str = "") -> str:
                 return f"source/kafka/{event_name}_csv_source.json"
             elif conf["source_info"]["kafka_source_format"]["data_type"] == "json":
                 return f"source/kafka/{event_name}_json_source.json"
-            elif conf["source_info"]["kafka_source_format"]["data_type"] == "cdc":
+            elif conf["source_info"]["kafka_source_format"]["data_type"] == "cdc_json":
                 return f"source/kafka/{event_name}_cdc_json_source.json"
             else:
                 raise Exception(f"unknown data_type {conf['source_info']['kafka_source_format']['data_type']}")
