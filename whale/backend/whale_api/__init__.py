@@ -31,7 +31,7 @@ def get_template_location(config_type:str, impl_type:str):
             template_path = f"{tmp_dir}/source/kafka/kafka_csv_source.json.template"
         elif impl_type == "kafka_json":
             template_path = f"{tmp_dir}/source/kafka/kafka_json_source.json.template"
-        elif impl_type == "cdc_json":
+        elif impl_type == "kafka_cdc_json":
             template_path = f"{tmp_dir}/source/kafka/kafka_cdc_json_source.json.template"
         elif impl_type == "hive":
             template_path = f"{tmp_dir}/source/hive/hive_source.json.template"
