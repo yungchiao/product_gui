@@ -53,7 +53,6 @@ import { toRefs } from 'vue'
 import {
   Dialog,
   DialogPanel,
-  DialogTitle,
   DialogDescription,
   TransitionRoot,
   TransitionChild

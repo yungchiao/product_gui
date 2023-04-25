@@ -13,14 +13,24 @@
       <router-link
         to="/main/dataStreamView"
         class="bg-blue-700 flex items-center justify-center rounded-md shadow-xl text-white py-3 px-12 text-base font-medium mr-8"
+        @click="whale.curUserActionType = 'create'"
       >
         <DocumentPlusIcon class="w-5 mr-2" />
         <p>建立新 Whale 設定包</p>
       </router-link>
       <button
-        class="bg-gray-50 flex items-center justify-center rounded-md shadow-xl text-gray-700 py-3 px-5 text-base font-medium">
+        @click="whale.uploadUserFile"
+        class="relative bg-gray-50 flex items-center justify-center rounded-md shadow-xl text-gray-700 py-3 px-5 text-base font-medium">
         <ArrowUpTrayIcon class="w-5 mr-2" />
         <p>編輯既有 Whale 設定包</p>
+        <SingleFileUpload
+          class="w-full h-full !absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+          form-label=""
+          extensions=""
+          :onInputFile="onFileInput"
+          :onInputFilter="onFileFilter"
+          :onTriggerUpload="onTriggerUpload"
+        />
       </button>
     </div>
 
@@ -36,11 +46,61 @@
 </template>
 
 <script lang="ts" setup>
+import { ref } from 'vue'
 import whaleImg from '../../assets/whale.png'
 import { DocumentPlusIcon, ArrowUpTrayIcon } from '@heroicons/vue/24/outline'
+import { SingleFileUpload } from '../../../../../common/frontend/src/components'
 
 import { useWhaleStore } from '../../store'
 
 const whale = useWhaleStore()
+const isUploading = ref<boolean>(false)
+const onFileInput = async (newFile: any, oldFile: any) => {
+  if (newFile && oldFile) {
+    // add
+    console.log("add", newFile)
+  }
+
+  if (newFile && oldFile) {
+    // update
+    console.log("update", newFile)
+  }
+
+  if (!newFile && oldFile) {
+    // remove
+    console.log("remove", oldFile)
+  }
+
+  if (newFile) {
+    isUploading.value = true
+    await handleFileUpload(newFile)
+    isUploading.value = false
+  }
+}
+
+const onFileFilter = () => {}
+const onTriggerUpload = (): void => {}
+
+const handleFileUpload = async (fd: unknown) => {
+  try {
+    whale.displayNotification(false)
+    const isOK = await whale.uploadUserFile(fd)
+
+    if (isOK) {
+      whale.displayNotification(true, "normal", "檔案已經成功載入", true, 3000)
+    } else {
+      whale.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true, 5000)
+    }
+  } catch (e: any) {
+    whale.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true)
+  }
+}
 
 </script>
+
+<style>
+/** 改變upload元件的cursor屬性 **/
+.file-uploads.file-uploads-html5 label {
+    @apply cursor-pointer !important;
+}
+</style>

@@ -27,10 +27,11 @@ import {
   TabList,
   Tab
 } from '@headlessui/vue'
+import { type SourceModalTabItem } from '../../store'
 
 const props = defineProps({
   list: {
-    type: Array<{ name: string }>,
+    type: Array<SourceModalTabItem>,
     required: true
   },
   selectedIndex: {
