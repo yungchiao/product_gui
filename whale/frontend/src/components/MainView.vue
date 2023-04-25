@@ -8,35 +8,42 @@
       class="
       bg-gray-800 px-14
         mx-auto w-full flex
-        items-center py-2
+        items-center py-2 justify-between
       "
     >
-      <router-link to="startView">
-        <img class="w-12 h-12 mr-6" src="../assets/logo.png" alt="whale logo">
-      </router-link>
       <div class="flex">
-        <Tab
-          class="flex items-center"
-          v-slot="{ selected }"
-          as="template"
-          v-for="tab in whale.tabList"
-          :key="tab.id"
-        >
-          <button
-            class="
-              outline-none leading-4 mr-4
-              last-of-type:mr-0 text-sm font-medium
-              py-2 px-3 rounded-md flex
-            "
-            :class="[
-              [selected ? 'bg-gray-900' : ''],
-              [tab.isEnabled ? 'text-gray-300' : 'text-gray-500 pointer-events-none']
-            ]"
+        <router-link to="startView">
+          <img class="w-12 h-12 mr-6" src="../assets/logo.png" alt="whale logo">
+        </router-link>
+        <div class="flex">
+          <Tab
+            class="flex items-center"
+            v-slot="{ selected }"
+            as="template"
+            v-for="tab in whale.tabList"
+            :key="tab.id"
           >
-            <p class="leading-sung">{{ tab.name }}</p>
-          </button>
-        </Tab>
+            <button
+              class="
+                outline-none leading-4 mr-4
+                last-of-type:mr-0 text-sm font-medium
+                py-2 px-3 rounded-md flex
+              "
+              :class="[
+                [selected ? 'bg-gray-900' : ''],
+                [tab.isEnabled ? 'text-gray-300' : 'text-gray-500 pointer-events-none']
+              ]"
+            >
+              <p class="leading-sung">{{ tab.name }}</p>
+            </button>
+          </Tab>
+        </div>
       </div>
+      <button
+        v-if="getRoute === 'dataStreamView'"
+        class="rounded-md text-base font-medium px-6 py-2 text-white bg-blue-700"
+        @click="whale.openSettingReview"
+      >下載Whale設定包</button>
     </TabList>
   </TabGroup>
   <router-view></router-view>

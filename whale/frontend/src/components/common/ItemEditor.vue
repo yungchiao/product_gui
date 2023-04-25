@@ -48,11 +48,15 @@
 </template>
 
 <script lang="ts" setup>
-import { toRefs } from 'vue'
+import { PropType } from 'vue'
 import { PlusIcon, MinusIcon, ExclamationTriangleIcon } from '@heroicons/vue/24/solid'
-import { type Item } from '../../store'
+import { type Item, DataStreamType } from '../../store'
 
 const props = defineProps({
+  dataStreamType: {
+    type: String as PropType<DataStreamType>,
+    required: true
+  },
   list: {
     type: Array<Item>,
     default: []
@@ -64,11 +68,10 @@ const props = defineProps({
 })
 
 const emits = defineEmits(["add", "delete", "changed", "edit"])
-const { list, activeItemIdx } = toRefs(props)
 
-const addItem = () => emits("add")
-const deleteItem = () => emits("delete")
-const editItem = (idx: number) => emits("edit", idx)
+const addItem = () => emits("add", props.dataStreamType)
+const deleteItem = () => emits("delete", props.dataStreamType)
+const editItem = (idx: number) => emits("edit", { dataStreamType: props.dataStreamType, idx: idx })
 const setActiveItem = (idx: number) => emits("changed", idx)
 
 </script>

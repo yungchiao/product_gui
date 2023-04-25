@@ -36,6 +36,14 @@
   @cancel="whale.isOpenAlertPopup = false"
 />
 
+<DataStreamSettingReview
+  :isOpen="whale.isOpenSettingsReview"
+  :dataStreamEventName="whale.dataStreamEventName"
+  :canGenerate="whale.canGenerate"
+  @cancel="whale.isOpenSettingsReview = false"
+  @download="whale.getDownloadFile"
+/>
+
 <div class="py-12 px-10">
   <div class="flex mb-10">
     <div class="mr-[12vw]">
@@ -50,6 +58,10 @@
         <p class="mb-2 text-2xl text-gray-700 font-normal">串流事件名稱</p>
         <TextInput
           class="w-full"
+          :defVal="whale.dataStreamEventName"
+          :isError="whale.dataStreamEventNameIsError"
+          :errorMessage="whale.dataStreamEventNameErrorRes"
+          @changed="whale.setDataStreamEventName"
         />
       </div>
     </div>
@@ -69,8 +81,9 @@
         <ItemEditor
           :list="whale.getDataStreamSourceList"
           :activeItemIdx="whale.eventSources.curActiveItemIdx"
-          @add="whale.openItemCreator('Source')"
-          @delete="whale.openRemoveItemModal('Source')"
+          :dataStreamType="'Source'"
+          @add="whale.openItemCreator"
+          @delete="whale.openRemoveItemModal"
           @changed="whale.setDataStreamSourceActiveItemIdx"
           @edit="whale.getCurDataStreamEditItem"
         />
@@ -89,8 +102,9 @@
         <ItemEditor
           :list="whale.getDataStreamSinkList"
           :activeItemIdx="whale.eventSinks.curActiveItemIdx"
-          @add="whale.openItemCreator('Sink')"
-          @delete="whale.openRemoveItemModal('Sink')"
+          :dataStreamType="'Sink'"
+          @add="whale.openItemCreator"
+          @delete="whale.openRemoveItemModal"
           @changed="whale.setDataStreamSinkActiveItemIdx"
           @edit="whale.getCurDataStreamEditItem"
         />
@@ -107,6 +121,7 @@ import { EventModal } from '../common'
 import whaleFlowImg from '../../assets/whaleFlow.png'
 import { TextInput, AlertPopup } from '../../../../../common/frontend/src/components'
 import { ItemCreator, ItemEditor } from '../common/index'
+import DataStreamSettingReview from '../DataStreamSettingReview.vue'
 import { useWhaleStore } from '../../store'
 
 const whale = useWhaleStore()
@@ -129,5 +144,7 @@ const getCurDataStreamModalTypeActions = computed(() => {
     }
   }
 })
+
+whale.setDataStreamEventName("")
 
 </script>
