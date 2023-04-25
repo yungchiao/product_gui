@@ -1,4 +1,12 @@
 <template>
+<SimpleNotification
+  class="z-50"
+  :isShow="isNotificationVisible"
+  :message="notificationMessage"
+  :notificationType="notificationType"
+  :onClickClosed="onClickClosed"
+/>
+
 <div>
   <TabGroup
     :selectedIndex="whale.tabSelectedIndex"
@@ -51,6 +59,7 @@
 </template>
 
 <script lang="ts" setup>
+import { storeToRefs } from 'pinia'
 import { watch, computed } from 'vue'
 import { useWhaleStore } from '../store'
 import { useRoute } from 'vue-router'
@@ -59,6 +68,8 @@ import {
   TabList,
   Tab
 } from '@headlessui/vue'
+
+import { SimpleNotification } from '../../../../common/frontend/src/components'
 
 const whale = useWhaleStore()
 
@@ -71,5 +82,8 @@ watch(getRoute, (val) => {
     whale.updateCurTabIndex(tabIdx)
   }
 })
+
+const { notificationMessage, notificationType, isNotificationVisible } = storeToRefs(whale)
+const onClickClosed = (e: any): void => whale.displayNotification(false)
 
 </script>

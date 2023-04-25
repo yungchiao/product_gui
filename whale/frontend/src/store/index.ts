@@ -20,6 +20,8 @@ import {
   SourceKafkaJSON
 } from '../components/sourceType'
 
+let _notificationCloseTimeoutId: number = NaN
+
 type TabItem = {
   id: "startView" | "dataStreamView",
   name: "開始" | "串流事件設定",
@@ -28,10 +30,10 @@ type TabItem = {
 
 export type DataStreamSourceType = {
   name: "Kafka JSON" | "Kafka CSV" | "Hive" | "Kafka CDC",
-  actionId: "kafka_json" | "kafka_csv" | "hive" | "kafka_cdc"
+  actionId: "kafka_json" | "kafka_csv" | "hive" | "kafka_cdc_json"
 }
 
-type SourceModalTabItem = {
+export type SourceModalTabItem = {
   name: "主要設定" | "資料檢查(選用)" | "額外功能(選用)",
   id: "main" | "checker" | "extras"
 }
@@ -416,6 +418,9 @@ type EventSinks = {
 
 type Whale = {
   router: Router,
+  isNotificationVisible: boolean,
+  notificationMessage: string,
+  notificationType: "normal" | "alert",
   exampleCode: string,
   dataStreamEventName: string,
   dataStreamEventNameIsError: boolean,
@@ -424,26 +429,27 @@ type Whale = {
   curEditComponentName: string,
   curEditItemData: any,
   curEventModalActionType: "add" | "edit",
+  curUserActionType: "create" | "upload",
   isOpenCreateDataStreamModal: boolean,
   isOpenEventModal: boolean,
   isOpenAlertPopup: boolean,
   isOpenSettingsReview: boolean,
   dataStreamType: DataStreamType,
-  tabList: Readonly<Array<TabItem>>,
+  tabList: Array<Readonly<TabItem>>,
   tabSelectedIndex: number,
   eventSources: EventSources,
   eventSinks: EventSinks,
-  sourceKafkaCdcTabList: Readonly<Array<SourceModalTabItem>>,
+  sourceKafkaCdcTabList: Array<Readonly<SourceModalTabItem>>,
   sourceKafkaCdcTabListActiveIdx: number,
-  sourceHiveTabList: Readonly<Array<SourceModalTabItem>>,
+  sourceHiveTabList: Array<Readonly<SourceModalTabItem>>,
   sourceHiveTabListActiveIdx: number,
-  sourceKafkaJsonTabList: Readonly<Array<SourceModalTabItem>>
+  sourceKafkaJsonTabList: Array<Readonly<SourceModalTabItem>>
   sourceKafkaJsonTabListActiveIdx: number,
-  sourceKafkaCsvTabList: Readonly<Array<SourceModalTabItem>>,
+  sourceKafkaCsvTabList: Array<Readonly<SourceModalTabItem>>,
   sourceKafkaCsvTabListActiveIdx: number,
-  errorConditionsList: Readonly<Array<ErrorConditionsItem>>,
+  errorConditionsList: Array<Readonly<ErrorConditionsItem>>,
   errorConditionsListActiveIdx: number,
-  outputModeList: Readonly<Array<OutputModeItem>>,
+  outputModeList: Array<Readonly<OutputModeItem>>,
   curRemoveItemName: string,
   eventTypeComMap: EventSourceTypeCom & EventSinkTypeCom,
   sourceCsvCheckerErrorConditionListActiveIdx: number,
@@ -456,6 +462,10 @@ type Whale = {
 export const useWhaleStore = defineStore('whale', {
   state: (): Whale => ({
     router: useRouter(),
+    curUserActionType: "create",
+    isNotificationVisible: false,
+    notificationMessage: "",
+    notificationType: "normal",
     exampleCode: "",
     dataStreamEventName: "",
     dataStreamEventNameIsError: false,
@@ -562,7 +572,7 @@ export const useWhaleStore = defineStore('whale', {
         },
         {
           name: "Kafka CDC",
-          actionId: "kafka_cdc"
+          actionId: "kafka_cdc_json"
         }
       ],
       itemManager: new ItemManager([]),
@@ -1001,9 +1011,10 @@ export const useWhaleStore = defineStore('whale', {
     sourceKafkaCdcMainAdapter(item: any): SourceKafkaCdcMain {
       const mainOptions = item.source_info.kafka_connect_info.main_options
       const formatOptions = item.source_info.kafka_source_format
-      
+      const name = this.curUserActionType === "create" ? this.eventSources.name : item.name
+
       return {
-        name: this.eventSources.name,
+        name: name,
         kafkaBootstrapServers: mainOptions["kafka.bootstrap.servers"],
         topic: mainOptions.topic,
         startingOffsets: mainOptions.startingOffsets,
@@ -1088,9 +1099,10 @@ export const useWhaleStore = defineStore('whale', {
     sourceKafkaJsonMainAdapter(item: any): SourceKafkaJsonMain {
       const mainOptions = item.source_info.kafka_connect_info.main_options
       const formatOptions = item.source_info.kafka_source_format
+      const name = this.curUserActionType === "create" ? this.eventSources.name : item.name
       
       return {
-        name: this.eventSources.name,
+        name: name,
         kafkaBootstrapServers: mainOptions["kafka.bootstrap.servers"],
         topic: mainOptions.topic,
         startingOffsets: mainOptions.startingOffsets,
@@ -1302,9 +1314,10 @@ export const useWhaleStore = defineStore('whale', {
     sourceKafkaCsvMainAdapter(item: any): SourceKafkaCsvMain {
       const mainOptions = item.source_info.kafka_connect_info.main_options
       const formatOptions = item.source_info.kafka_source_format
+      const name = this.curUserActionType === "create" ? this.eventSources.name : item.name
       
       return {
-        name: this.eventSources.name,
+        name: name,
         kafkaBootstrapServers: mainOptions["kafka.bootstrap.servers"],
         topic: mainOptions.topic,
         startingOffsets: mainOptions.startingOffsets,
@@ -1484,9 +1497,10 @@ export const useWhaleStore = defineStore('whale', {
     sourceHiveMainAdapter(item: any): SourceHiveMain {
       const refreshOptions = item.refresh_info
       const mainOptions = item.source_info
+      const name = this.curUserActionType === "create" ? this.eventSources.name : item.name
 
       return {
-        name: this.eventSources.name,
+        name: name,
         query: mainOptions.query,
         registerTempViewName: mainOptions.register_temp_view_name,
         refreshSourceName: refreshOptions.refresh_source_name,
@@ -1662,9 +1676,10 @@ export const useWhaleStore = defineStore('whale', {
     },
     sinkKafkaJsonMainAdapter(item: any) {
       const sinkInfo = item.sink_info
+      const name = this.curUserActionType === "create" ? this.eventSinks.name : item.name
 
       return {
-        name: this.eventSinks.name,
+        name: name,
         kafkaBootstrapServers: sinkInfo.main_options["kafka.bootstrap.servers"],
         topic: sinkInfo.main_options.topic,
         checkpointLocation: sinkInfo.main_options.checkpointLocation,
@@ -1745,9 +1760,10 @@ export const useWhaleStore = defineStore('whale', {
     },
     sinkKafkaCsvMainAdapter(item: any) {
       const sinkInfo = item.sink_info
+      const name = this.curUserActionType === "create" ? this.eventSinks.name : item.name
 
       return {
-        name: this.eventSinks.name,
+        name: name,
         kafkaBootstrapServers: sinkInfo.main_options["kafka.bootstrap.servers"],
         topic: sinkInfo.main_options.topic,
         checkpointLocation: sinkInfo.main_options.checkpointLocation,
@@ -1837,9 +1853,10 @@ export const useWhaleStore = defineStore('whale', {
     },
     sinkMongoMainAdapter(item: any) {
       const sinkInfo = item.sink_info
+      const name = this.curUserActionType === "create" ? this.eventSinks.name : item.name
 
       return {
-        name: this.eventSinks.name,
+        name: name,
         mongoDbUri: sinkInfo.main_options["spark.mongodb.output.uri"],
         databaseName: sinkInfo.main_options.database,
         checkpointLocation: sinkInfo.main_options.checkpointLocation,
@@ -1929,9 +1946,10 @@ export const useWhaleStore = defineStore('whale', {
     },
     sinkElasticSearchMainAdapter(item: any) {
       const sinkInfo = item.sink_info
+      const name = this.curUserActionType === "create" ? this.eventSinks.name : item.name
 
       return {
-        name: this.eventSinks.name,
+        name: name,
         esNodes: sinkInfo.main_options["es.nodes"],
         checkpointLocation: sinkInfo.main_options.checkpointLocation,
         openUseDynamic: sinkInfo.write_index.use_dynamic,
@@ -2124,6 +2142,7 @@ export const useWhaleStore = defineStore('whale', {
     },
     openItemCreator(type: DataStreamType) {
       this.dataStreamType = type
+      this.curUserActionType = "create"
 
       switch (type) {
         case "Source":
@@ -2208,6 +2227,95 @@ export const useWhaleStore = defineStore('whale', {
       this.eventSources.itemManager.addItemAt(this.curEditItemData as Item)
       this.setDataStreamSourceActiveItemIdx(this.getDataStreamSourceList.length - 1)
       this.setDataStreamSourceName("")
+    },
+    handleUploadSources(items: any) {
+      items.forEach((item: any) => {
+        const getFullKind = (id: string) => this.eventSources.typeList.filter(item => item.actionId === id)[0].name
+        let uploadItem = {}
+        let actionId: string = ""
+        let fullKind: string = ""
+        let kind: string = ""
+        let id: string = ""
+
+        if (item.source_type === "kafka") {
+          actionId = `${item.source_type}_${item.source_info.kafka_source_format.data_type}`
+          fullKind = `source - ${getFullKind(actionId)}`
+          kind = `Kafka ${item.source_info.kafka_source_format.data_type.toUpperCase()}`
+
+          if (item.source_info.kafka_source_format.data_type === "cdc_json") {
+            kind = "Kafka CDC"
+          }
+
+          id = `${item.name} <${kind}>`
+        }
+
+        if (item.source_type === "hive") {
+          actionId = item.source_type
+          fullKind = `source - ${getFullKind(actionId)}`
+          kind = item.source_type.toUpperCase()
+          id = `${item.name} <Hive>`
+        }
+
+        uploadItem = {
+          id: id,
+          fullKind: fullKind,
+          kind: kind,
+          name: item.name,
+          action: actionId,
+          template: item,
+          clientTemplate: this.getClientTemplate(fullKind as SourceFullKinds, item),
+          reviewTemplate: this.getClientTemplate(fullKind as SourceFullKinds, item),
+          errors: this.getTemplateErrorsOb(fullKind as SourceFullKinds),
+          hasErrorKeys: [],
+          hasError: false
+        }
+
+        this.eventSources.itemManager.addItemAt(uploadItem as any)
+      })
+    },
+    handleUploadSinks(items: any) {
+      items.forEach((item: any) => {
+        const getFullKind = (id: string) => this.eventSinks.typeList.filter(item => item.actionId === id)[0].name
+        let uploadItem = {}
+        let actionId: string = ""
+        let fullKind: string = ""
+        let kind: string = ""
+
+        if (item.sink_type === "kafka") {
+          actionId = `${item.sink_type}_${item.sink_info.data_type}`
+          fullKind = `sink - ${getFullKind(actionId)}`
+          kind = `Kafka ${item.sink_info.data_type.toUpperCase()}`
+        }
+
+        if (item.sink_type === "mongo" || item.sink_type === "es") {
+          actionId = item.sink_type
+          fullKind = `sink - ${getFullKind(actionId)}`
+
+          if (item.sink_type === "mongo") {
+            kind = "Mongo"
+          }
+
+          if (item.sink_type === "es") {
+            kind = "Elastic Search"
+          }
+        }
+
+        uploadItem = {
+          id: `${item.name} <${kind}>`,
+          fullKind: fullKind,
+          kind: kind,
+          name: item.name,
+          action: actionId,
+          template: item,
+          clientTemplate: this.getClientTemplate(fullKind as SinkFullKinds, item),
+          reviewTemplate: this.getClientTemplate(fullKind as SinkFullKinds, item),
+          errors: this.getTemplateErrorsOb(fullKind as SinkFullKinds),
+          hasErrorKeys: [],
+          hasError: false
+        }
+
+        this.eventSinks.itemManager.addItemAt(uploadItem as any)
+      })
     },
     async getNewDataStreamSinkItem() {
       const temp = await this.getSettingDataTemplate()
@@ -2295,15 +2403,87 @@ export const useWhaleStore = defineStore('whale', {
         console.log("error", e)
       }
     },
-    async uploadUserFile() {
-      try {
-        const res = await axios.post("v1/whale/upload")
+    async uploadUserFile(files: any): Promise<boolean> {
+      this.curUserActionType = 'upload'
 
-        if (res.data.result !== "failed") {
+      try {
+        const fd = new FormData()
+        fd.append("file", files.file)
+        console.log(`try to upload ${files}`)
+        const res = await axios.post("v1/whale/upload", fd, {
+          timeout: 120 * 1000,
+          headers: { "Content-Type": "multipart/form-data" }
+        })
+
+        if (res.data.result === "ok") {
+          console.log("OK upload completed")
           console.log("upload res", res.data)
-        } else throw new Error(res.data.reason)
+          const { sources, sinks, event_name } = res.data
+
+          if (sources && sinks && event_name) {
+            this.setDataStreamEventName(event_name)
+            this.handleUploadSources(sources)
+            this.handleUploadSinks(sinks)
+            this.router.push({ path: "/main/dataStreamView" })
+          }
+
+          return true
+        } else {
+          console.log("upload failed...", res.data.reason)
+          return false
+        }
       } catch(e) {
         console.log("error", e)
+        throw e
+      }
+    },
+    displayNotification(
+      show: boolean,
+      type: "normal" | "alert" = "normal",
+      message: string = "",
+      isAutoClose: boolean = false,
+      timeoutInMilliseconds: number = 10000, 
+    ) {
+      if (this.isNotificationVisible === show)
+        return
+      
+      if (!show && !isNaN(_notificationCloseTimeoutId)) {
+        window.clearTimeout(_notificationCloseTimeoutId)
+      }
+
+      if (!isAutoClose && isNaN(_notificationCloseTimeoutId)) {
+        window.clearTimeout(_notificationCloseTimeoutId)
+      }
+
+      this.isNotificationVisible = show
+      this.notificationMessage = message
+      this.notificationType = type
+
+      if (isAutoClose && show) {
+        _notificationCloseTimeoutId = window.setTimeout(() => {
+          this.isNotificationVisible = false
+        }, timeoutInMilliseconds)
+      }
+    },
+    async getGenerateCode() {
+      console.log("example")
+      try {
+        const params = {
+          event_name: this.dataStreamEventName,
+          sources: this.getSourceTemplateItems,
+          sinks: this.getSinkTemplateItems,
+        }
+        const res = await axios.post("v1/whale/generate_code", params)
+
+        if (res.data.result === "ok") {
+          this.exampleCode = res.data.content
+          console.log("generate code success.")
+          return true
+        }
+      } catch (e: any) {
+        this.exampleCode = ""
+        console.log("generate code failed.", e.response.data.reason)
+        return false
       }
     },
     async getGenerateCode() {

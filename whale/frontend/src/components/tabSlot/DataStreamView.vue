@@ -116,7 +116,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { EventModal } from '../common'
 import whaleFlowImg from '../../assets/whaleFlow.png'
 import { TextInput, AlertPopup } from '../../../../../common/frontend/src/components'
@@ -145,6 +145,16 @@ const getCurDataStreamModalTypeActions = computed(() => {
   }
 })
 
-whale.setDataStreamEventName("")
+const userAction = computed(() => whale.curUserActionType)
+
+watch(userAction, (val) => {
+  if (
+    val === "create" &&
+    whale.getDataStreamSourceList.length === 0 &&
+    whale.getDataStreamSinkList.length === 0
+  ) {
+    whale.setDataStreamEventName("")
+  }
+}, { immediate: true })
 
 </script>

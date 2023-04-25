@@ -39,4 +39,6 @@ const props = defineProps({
 
 const { main, checker, extras } = toRefs(props.data)
 
+whale.updateSourceKafkaJsonTabListActiveIdx(0)
+
 </script>
