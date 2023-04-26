@@ -7,6 +7,12 @@
   :onClickClosed="onClickClosed"
 />
 
+<ErrorMessageModal
+  :isOpen="whale.isOpenErrorMessageModal"
+  :errorMsg="whale.resErrorMsg"
+  @confirm="whale.isOpenErrorMessageModal = false"
+/>
+
 <div>
   <TabGroup
     :selectedIndex="whale.tabSelectedIndex"
@@ -70,6 +76,7 @@ import {
 } from '@headlessui/vue'
 
 import { SimpleNotification } from '../../../../common/frontend/src/components'
+import ErrorMessageModal from '../components/ErrorMessageModal.vue'
 
 const whale = useWhaleStore()
 

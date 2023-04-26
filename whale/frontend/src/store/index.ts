@@ -418,6 +418,8 @@ type EventSinks = {
 
 type Whale = {
   router: Router,
+  isOpenErrorMessageModal: boolean,
+  resErrorMsg: string,
   isNotificationVisible: boolean,
   notificationMessage: string,
   notificationType: "normal" | "alert",
@@ -462,6 +464,8 @@ type Whale = {
 export const useWhaleStore = defineStore('whale', {
   state: (): Whale => ({
     router: useRouter(),
+    isOpenErrorMessageModal: false,
+    resErrorMsg: "",
     curUserActionType: "create",
     isNotificationVisible: false,
     notificationMessage: "",
@@ -2361,9 +2365,15 @@ export const useWhaleStore = defineStore('whale', {
         if (res.data.result !== "failed") {
           console.log("template res", res.data)
           return res.data.content
-        } else throw new Error(res.data.reason)
-      } catch(e) {
-        console.log("error", e)
+        } else {
+          this.resErrorMsg = res.data.reason
+          this.isOpenErrorMessageModal = true
+          console.log("get template failed. reason:", res.data.reason)
+          return false
+        }
+      } catch(e: any) {
+        console.log("get template failed. reason:", e.response.data.reason)
+        return false
       }
     },
     getCurDate() {
@@ -2398,9 +2408,15 @@ export const useWhaleStore = defineStore('whale', {
           link.download = `${this.dataStreamEventName}__${this.getCurDate()}.zip`
           document.body.appendChild(link)
           link.click()
-        } else throw new Error(res.data.reason)
-      } catch(e) {
-        console.log("error", e)
+        } else {
+          this.resErrorMsg = res.data.reason
+          this.isOpenErrorMessageModal = true
+          console.log("download failed. reason:", res.data.reason)
+          return false
+        }
+      } catch(e: any) {
+        console.log("download failed. reason:", e.response.data.reason)
+        return false
       }
     },
     async uploadUserFile(files: any): Promise<boolean> {
@@ -2428,13 +2444,19 @@ export const useWhaleStore = defineStore('whale', {
           }
 
           return true
-        } else {
-          console.log("upload failed...", res.data.reason)
+        }
+
+        if (res.data.result === "failed") {
+          this.resErrorMsg = res.data.reason
+          this.isOpenErrorMessageModal = true
+          console.log("upload failed reason:", res.data.reason)
           return false
         }
-      } catch(e) {
-        console.log("error", e)
-        throw e
+
+        return true
+      } catch(e: any) {
+        console.log("upload failed reason:", e.response.data.reason)
+        return false
       }
     },
     displayNotification(
@@ -2482,28 +2504,9 @@ export const useWhaleStore = defineStore('whale', {
         }
       } catch (e: any) {
         this.exampleCode = ""
-        console.log("generate code failed.", e.response.data.reason)
-        return false
-      }
-    },
-    async getGenerateCode() {
-      console.log("example")
-      try {
-        const params = {
-          event_name: this.dataStreamEventName,
-          sources: this.getSourceTemplateItems,
-          sinks: this.getSinkTemplateItems,
-        }
-        const res = await axios.post("v1/whale/generate_code", params)
-
-        if (res.data.result === "ok") {
-          this.exampleCode = res.data.content
-          console.log("generate code success.")
-          return true
-        }
-      } catch (e: any) {
-        this.exampleCode = ""
-        console.log("generate code failed.", e.response.data.reason)
+        this.resErrorMsg = e.response.data.reason
+        this.isOpenErrorMessageModal = true
+        console.log("generate code failed. reason:", e.response.data.reason)
         return false
       }
     }
