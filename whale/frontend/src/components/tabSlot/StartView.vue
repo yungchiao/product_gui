@@ -13,7 +13,7 @@
       <router-link
         to="/main/dataStreamView"
         class="bg-blue-700 flex items-center justify-center rounded-md shadow-xl text-white py-3 px-12 text-base font-medium mr-8"
-        @click="whale.curUserActionType = 'create'"
+        @click="whale.createNewSettings"
       >
         <DocumentPlusIcon class="w-5 mr-2" />
         <p>建立新 Whale 設定包</p>

@@ -788,6 +788,12 @@ export const useWhaleStore = defineStore('whale', {
     }
   }),
   actions: {
+    createNewSettings() {
+      this.curUserActionType = "create"
+      this.dataStreamEventName = ""
+      this.eventSources.itemManager.removeAllItem()
+      this.eventSinks.itemManager.removeAllItem()
+    },
     openSettingReview() {
       this.isOpenSettingsReview = true
       this.getGenerateCode()
