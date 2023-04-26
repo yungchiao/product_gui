@@ -2617,6 +2617,13 @@ export const useWhaleStore = defineStore('whale', {
         this.getDataStreamSourceList.length !== 0 &&
         this.getDataStreamSinkList.length !== 0
       )
+    },
+    canDownload(): boolean {
+      return (
+        !this.dataStreamEventNameIsError ||
+        this.getDataStreamSourceList.length !== 0 ||
+        this.getDataStreamSinkList.length !== 0
+      )
     }
   }
 })
