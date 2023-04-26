@@ -169,11 +169,7 @@
           :moduleName="'Grafana'"
           :isEnabled="beaver.clusterConfig.ob.GRAFANA.enable"
           @changed="beaver.setClusterGrafanaEnable"
-          @openAdvanceModal="beaver.openServiceSettingModal(
-            'Grafana',
-            'Grafana  運行時的常見設定',
-            beaver.getSettingModalComponent('Grafana')
-          )"
+          @openAdvanceModal="beaver.jumpToTargetPos('Grafana')"
         >
           <template #moduleContent>
             <div class="flex justify-between w-[86%] my-10">
