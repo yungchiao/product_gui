@@ -55,7 +55,8 @@
       </div>
       <button
         v-if="getRoute === 'dataStreamView'"
-        class="rounded-md text-base font-medium px-6 py-2 text-white bg-blue-700"
+        class="rounded-md text-base font-medium px-6 py-2 text-white duration-150"
+        :class="[whale.canDownload ? 'bg-blue-700' : 'bg-gray-500 pointer-events-none']"
         @click="whale.openSettingReview"
       >下載Whale設定包</button>
     </TabList>
