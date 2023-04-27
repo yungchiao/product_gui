@@ -58,43 +58,63 @@
       />
     </div>
 
-    <div class="mb-4">
-      <div class="text-sm font-medium mb-1">
-        <p>
-          <span class="text-red-700">(必填)</span> Refresh Source Name
-        </p>
-        <p class="font-normal text-gray-700">
-          因更新機制為監聽使用者所指定的 kafka topic, 而此 topic 資訊應於 config folder json file <br />
-          “source/kafka/xxx.json” 中, 假使 xxx 名稱為 kafka_for_hive.json, ‘refresh_source_name’ 值<br />
-          則需填入 ‘kafka_for_hive’
-        </p>
+    <div>
+      <div class="mb-3">
+        <div class="flex items-center">
+          <Switcher
+            class="mr-3"
+            :defVal="openUpdateHiveTable"
+            @changed="whale.setSourceHiveMainUpdateHiveTable"
+          />
+          <p class="text-sm font-medium text-gray-900">啟用更新 In Memory Hive Table</p>
+        </div>
       </div>
-      <TextInput
-        class="w-full"
-        :defVal="refreshSourceName"
-        :isError="refreshSourceNameOb.isError"
-        :errorMessage="refreshSourceNameOb.errorRes"
-        @changed="whale.setSourceHiveMainRefreshSourceName"
-      />
-    </div>
 
-    <div class="mb-4">
-      <div class="text-sm font-medium mb-1">
-        <p>
-          <span class="text-red-700">(必填)</span> Refresh Pattern
-        </p>
-        <p class="font-normal text-gray-700">
-          讀取的 kafak source 來源中利用 spark sql expression 方式來指定特定條件下才做更新,<br />
-          如需 kafka topic 一有資料就須更新的情況下則留空字串 ''
-        </p>
+      <div
+        class="pl-5"
+        :class="[openUpdateHiveTable ? '' : 'opacity-30 pointer-events-none']"
+      >
+        <div class="mb-4">
+          <div class="text-sm font-medium mb-1">
+            <p>
+              <span class="text-red-700">(必填)</span> Refresh Source Name
+            </p>
+            <p class="font-normal text-gray-700">
+              因更新機制為監聽使用者所指定的 kafka topic, 而此 topic 資訊應於 config folder json file <br />
+              “source/kafka/xxx.json” 中, 假使 xxx 名稱為 kafka_for_hive.json, ‘refresh_source_name’ 值<br />
+              則需填入 ‘kafka_for_hive’
+            </p>
+          </div>
+          <TextInput
+            class="w-full"
+            :defVal="refreshSourceName"
+            :isError="refreshSourceNameOb.isError"
+            :errorMessage="refreshSourceNameOb.errorRes"
+            :isEnabled="openUpdateHiveTable"
+            @changed="whale.setSourceHiveMainRefreshSourceName"
+          />
+        </div>
+
+        <div class="mb-4">
+          <div class="text-sm font-medium mb-1">
+            <p>
+              <span class="text-red-700">(必填)</span> Refresh Pattern
+            </p>
+            <p class="font-normal text-gray-700">
+              讀取的 kafak source 來源中利用 spark sql expression 方式來指定特定條件下才做更新,<br />
+              如需 kafka topic 一有資料就須更新的情況下則留空字串 ''
+            </p>
+          </div>
+          <TextInput
+            class="w-full"
+            :defVal="refreshPattern"
+            :isError="refreshPatternOb.isError"
+            :errorMessage="refreshPatternOb.errorRes"
+            :isEnabled="openUpdateHiveTable"
+            @changed="whale.setSourceHiveMainRefreshPattern"
+          />
+        </div>
       </div>
-      <TextInput
-        class="w-full"
-        :defVal="refreshPattern"
-        :isError="refreshPatternOb.isError"
-        :errorMessage="refreshPatternOb.errorRes"
-        @changed="whale.setSourceHiveMainRefreshPattern"
-      />
     </div>
   </div>
 </div>
@@ -102,7 +122,7 @@
 
 <script lang="ts" setup>
 import { PropType, toRefs } from 'vue'
-import { TextInput, Textarea } from '../../../../../common/frontend/src/components'
+import { TextInput, Textarea, Switcher } from '../../../../../common/frontend/src/components'
 import { useWhaleStore, type SourceHiveMain, SourceHiveMainErrors } from '../../store'
 
 const whale = useWhaleStore()
@@ -122,6 +142,7 @@ const {
   name,
   query,
   registerTempViewName,
+  openUpdateHiveTable,
   refreshSourceName,
   refreshPattern
 } = toRefs(props.data)

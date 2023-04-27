@@ -203,6 +203,7 @@ export type SourceHiveMain = {
   name: string,
   query: string,
   registerTempViewName: string,
+  openUpdateHiveTable: boolean,
   refreshSourceName: string,
   refreshPattern: string
 }
@@ -1531,6 +1532,7 @@ export const useWhaleStore = defineStore('whale', {
         name: name,
         query: mainOptions.query,
         registerTempViewName: mainOptions.register_temp_view_name,
+        openUpdateHiveTable: refreshOptions.enable,
         refreshSourceName: refreshOptions.refresh_source_name,
         refreshPattern: refreshOptions.refresh_pattern
       }
@@ -1541,12 +1543,13 @@ export const useWhaleStore = defineStore('whale', {
 
       const {
         name, query, registerTempViewName,
-        refreshSourceName, refreshPattern
+        openUpdateHiveTable, refreshSourceName, refreshPattern
       } = this.curEditItemData.clientTemplate.main
 
       this.updateEventName(name)
       mainOptions.query = query
       mainOptions.register_temp_view_name = registerTempViewName
+      refreshOptions.enable = openUpdateHiveTable
       refreshOptions.refresh_source_name = refreshSourceName
       refreshOptions.refresh_pattern = refreshPattern
 
@@ -1593,6 +1596,9 @@ export const useWhaleStore = defineStore('whale', {
       const errors = getValidator("RequiredField").validate(val)
       this.curEditItemData.errors.main.refreshSourceName.isError = errors.length > 0
       this.curEditItemData.errors.main.refreshSourceName.errorRes = errors.map((e) => e.errorRes).join(",")
+    },
+    setSourceHiveMainUpdateHiveTable(val: boolean) {
+      this.curEditItemData.clientTemplate.main.openUpdateHiveTable = val
     },
     setSourceHiveMainRefreshPattern(val: string) {
       this.curEditItemData.clientTemplate.main.refreshPattern = val
