@@ -225,6 +225,7 @@ export type SourceKafkaCdcMain = {
   topic: string,
   startingOffsets: string,
   dataFormat: string,
+  openReplacementRules: boolean,
   replacementRules: string
 }
 
@@ -1031,6 +1032,7 @@ export const useWhaleStore = defineStore('whale', {
         topic: mainOptions.topic,
         startingOffsets: mainOptions.startingOffsets,
         dataFormat: formatOptions.data_format,
+        openReplacementRules: formatOptions.replacement_rules.enable,
         replacementRules: String(formatOptions.replacement_rules.rules[0])
       }
     },
@@ -1040,7 +1042,7 @@ export const useWhaleStore = defineStore('whale', {
 
       const {
         name, kafkaBootstrapServers,
-        topic, startingOffsets,
+        topic, startingOffsets, openReplacementRules,
         dataFormat, replacementRules
       } = this.curEditItemData.clientTemplate.main
 
@@ -1049,6 +1051,7 @@ export const useWhaleStore = defineStore('whale', {
       mainOptions.topic = topic
       mainOptions.startingOffsets = startingOffsets
       formatOptions.data_format = dataFormat
+      formatOptions.replacement_rules.enable = openReplacementRules
       formatOptions.replacement_rules.rules[0] = replacementRules
 
       this.curEditItemData.reviewTemplate = this.getClientTemplate(this.curEditItemData.fullKind, this.curEditItemData.template)
@@ -1097,6 +1100,9 @@ export const useWhaleStore = defineStore('whale', {
     },
     setSourceKafkaCdcMainDataFormat(val: string) {
       this.curEditItemData.clientTemplate.main.dataFormat = val
+    },
+    setSourceKafkaCdcMainIsOpenReplacementRules(val: boolean) {
+      this.curEditItemData.clientTemplate.main.openReplacementRules = val
     },
     setSourceKafkaCdcMainReplacementRules(val: string) {
       this.curEditItemData.clientTemplate.main.replacementRules = val
