@@ -118,9 +118,18 @@
           一種取代規則新增一個 [], list 中第一個值需被替換值, 第二個值為替換值, 可使用正規表達式
         </p>
       </div>
+      <div class="flex items-center my-1">
+        <Switcher
+          class="mr-3"
+          :defVal="openReplacementRules"
+          @changed="whale.setSourceKafkaCsvMainIsOpenReplacementRules"
+        />
+        <p class="text-sm font-medium text-gray-900">啟用</p>
+      </div>
       <TextInput
         class="w-full"
         :defVal="replacementRules"
+        :isEnabled="openReplacementRules"
         @changed="whale.setSourceKafkaCsvMainReplacementRules"
       />
     </div>
@@ -131,7 +140,7 @@
 
 <script lang="ts" setup>
 import { PropType, toRefs } from 'vue'
-import { TextInput } from '../../../../../common/frontend/src/components'
+import { TextInput, Switcher } from '../../../../../common/frontend/src/components'
 import { useWhaleStore, type SourceKafkaCsvMain, SourceKafkaCsvMainErrors } from '../../store'
 
 const whale = useWhaleStore()
@@ -154,6 +163,7 @@ const {
   startingOffsets,
   delimiter,
   assignColname,
+  openReplacementRules,
   replacementRules
 } = toRefs(props.data)
 

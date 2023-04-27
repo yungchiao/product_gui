@@ -167,6 +167,7 @@ export type SourceKafkaCsvMain = {
   startingOffsets: string,
   delimiter: string,
   assignColname: string,
+  openReplacementRules: boolean,
   replacementRules: string
 }
 
@@ -1327,6 +1328,7 @@ export const useWhaleStore = defineStore('whale', {
         startingOffsets: mainOptions.startingOffsets,
         delimiter: formatOptions.delimiter,
         assignColname: formatOptions.assign_colname.join(", "),
+        openReplacementRules: formatOptions.replacement_rules.enable,
         replacementRules: String(formatOptions.replacement_rules.rules[0])
       }
     },
@@ -1357,7 +1359,7 @@ export const useWhaleStore = defineStore('whale', {
         name, kafkaBootstrapServers,
         topic, startingOffsets,
         delimiter, assignColname,
-        replacementRules
+        openReplacementRules ,replacementRules
       } = this.curEditItemData.clientTemplate.main
 
       this.updateEventName(name)
@@ -1366,6 +1368,7 @@ export const useWhaleStore = defineStore('whale', {
       mainOptions.startingOffsets = startingOffsets
       formatOptions.delimiter = delimiter
       formatOptions.assign_colname = assignColname.split(", ")
+      formatOptions.replacement_rules.enable = openReplacementRules
       formatOptions.replacement_rules.rules[0] = replacementRules
 
       this.curEditItemData.reviewTemplate = this.getClientTemplate(this.curEditItemData.fullKind, this.curEditItemData.template)
@@ -1448,6 +1451,9 @@ export const useWhaleStore = defineStore('whale', {
     },
     setSourceKafkaCsvMainAssignColname(val: string) {
       this.curEditItemData.clientTemplate.main.assignColname = val
+    },
+    setSourceKafkaCsvMainIsOpenReplacementRules(val: boolean) {
+      this.curEditItemData.clientTemplate.main.openReplacementRules = val
     },
     setSourceKafkaCsvMainReplacementRules(val: string) {
       this.curEditItemData.clientTemplate.main.replacementRules = val
