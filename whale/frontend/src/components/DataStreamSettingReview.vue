@@ -25,7 +25,6 @@
           leave-to="opacity-0"
         >
           <DialogPanel class="rounded-md w-[60rem] max-h-[72vh] relative flex flex-col bg-white shadow-lg py-8 px-6">
-            <DialogTitle class="mb-8 whitespace-nowrap">串流設定 Review</DialogTitle>
             <DialogDescription class="overflow-y-auto mb-6">
               <div class="flex items-center justify-center mb-8">
                 <div class="w-max h-[1px] bg-gray-300"></div>
@@ -37,7 +36,7 @@
                     v-if="whale.dataStreamEventNameIsError"
                     class="w-5 h-5 mr-3"
                   />
-                  <p>串流事件: {{ dataStreamEventName }}</p>
+                  <p>串流設定預覽 - {{ dataStreamEventName }}</p>
                 </div>
                 <div class="w-max h-[1px] bg-gray-300"></div>
               </div>
@@ -57,14 +56,17 @@
                   <div v-for="(item, idx) in whale.getDataStreamSourceList">
                     <div>
                       <div
-                        class="text-sm font-semibold"
+                        class="text-lg font-semibold"
                         :class="[item.hasError ? 'text-alert' : 'text-gray-900']"
-                      >{{ item.id }}</div>
-                      <div class="ml-3 mb-2" v-if="item.reviewTemplate.main">
+                      >
+                        {{ item.name }}
+                        <span class="text-sm text-gray-400">{{ `<${item.kind}>` }}</span>
+                      </div>
+                      <div class="mb-2" v-if="item.reviewTemplate.main">
                         <p
-                          class="text-sm font-semibold"
+                          class="text-sm font-normal"
                           :class="[item.hasError ? 'text-alert' : '']"
-                        >- main -</p>
+                        >主要設定:</p>
                         <ul
                           class="
                             pl-7 inline-block list-disc
@@ -80,8 +82,8 @@
                           </li>
                         </ul>
                       </div>
-                      <div class="ml-3 mb-2" v-if="item.reviewTemplate.checker">
-                        <p class="text-sm font-semibold">- checker -</p>
+                      <div class="mb-2" v-if="item.reviewTemplate.checker">
+                        <p class="text-sm font-normal">資料檢查:</p>
                         <ul
                           class="
                             pl-7 inline-block list-disc
@@ -95,8 +97,8 @@
                           </li>
                         </ul>
                       </div>
-                      <div class="ml-3 mb-2" v-if="item.reviewTemplate.extras">
-                        <p class="text-sm font-semibold">- extras -</p>
+                      <div class="mb-2" v-if="item.reviewTemplate.extras">
+                        <p class="text-sm font-normal">額外設定:</p>
                         <ul
                           class="
                             pl-7 inline-block list-disc
@@ -136,14 +138,17 @@
                   <div v-for="(item, idx) in whale.getDataStreamSinkList">
                     <div>
                       <div
-                        class="text-sm font-semibold"
+                        class="text-lg font-semibold"
                         :class="[item.hasError ? 'text-alert' : 'text-gray-900']"
-                      >{{ item.id }}</div>
-                      <div class="ml-3 mb-2" v-if="item.reviewTemplate.main">
+                      >
+                        {{ item.name }}
+                        <span class="text-sm text-gray-400">{{ `<${item.kind}>` }}</span>
+                      </div>
+                      <div class="mb-2" v-if="item.reviewTemplate.main">
                         <p
-                          class="text-sm font-semibold"
+                          class="text-sm font-normal"
                           :class="[item.hasError ? 'text-alert' : '']"
-                        >- main -</p>
+                        >主要設定:</p>
                         <ul
                           class="
                             pl-7 inline-block list-disc
@@ -159,8 +164,8 @@
                           </li>
                         </ul>
                       </div>
-                      <div class="ml-3 mb-2" v-if="item.reviewTemplate.checker">
-                        <p class="text-sm font-semibold">- checker -</p>
+                      <div class="mb-2" v-if="item.reviewTemplate.checker">
+                        <p class="text-sm font-normal">資料檢查:</p>
                         <ul
                           class="
                             pl-7 inline-block list-disc
@@ -174,8 +179,8 @@
                           </li>
                         </ul>
                       </div>
-                      <div class="ml-3 mb-2" v-if="item.reviewTemplate.extras">
-                        <p class="text-sm font-semibold">- extras -</p>
+                      <div class="mb-2" v-if="item.reviewTemplate.extras">
+                        <p class="text-sm font-normal">額外設定:</p>
                         <ul
                           class="
                             pl-7 inline-block list-disc
@@ -245,7 +250,6 @@ import { toRefs, onBeforeMount, computed } from 'vue'
 import {
   Dialog,
   DialogPanel,
-  DialogTitle,
   DialogDescription,
   TransitionRoot,
   TransitionChild
