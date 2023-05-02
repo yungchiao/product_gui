@@ -14,13 +14,13 @@
             }
         },
         "kafka_source_format": {
-            "data_type": "cdc_json",
-            "//_data_format": "如 data_type 為 'cdc_json' 時, 支援讀取經由 debezium 即時偵測特定資料庫的資料表異動狀態並即時發送至 kafka 後的 json 格式, 使用者可提供來源資料庫的資料表欄位以 json format 字串形式表示範例資料, 如需資料表的 'a', 'b', 'event_time' 欄位值則可用以下範例表示",
+            "data_type": "json",
+            "//_data_format": "如 data_type 為 json 時, 可提供該kafka topic範例資料, 如以下範例可自行修改",
             "data_format": "{\"a\":\"n\",\"b\":\"k\",\"event_time\":\"2020-03-01 12:33:44\"}",
             "//_replacement_rules": "轉換成 table 前需要對字串做的 replace string 規則, 一種規則新增一個 list, list 中第一個值需被替換值, 第二個值為替換值, 可參考以下範例",
             "replacement_rules": {
                 "//_enable": "是否啟用 replacement_rules, true or false",
-                "enable": true,
+                "enable": false,
                 "rules": [
                     [
                         "^\"|\"$",
@@ -38,7 +38,7 @@
         "//_event_time_delay": "確認 event_time 和 ingestion time 是否差距過大",
         "event_time_delay": {
             "//_enable": "是否啟用 event_time_delay, true or false",
-            "enable": true,
+            "enable": false,
             "//_default_handle": "是否開啟自動刪除遲到資料機制, true or false",
             "default_handle": false,
             "//_colname": "event time 欄位名稱",
@@ -53,7 +53,7 @@
         "//_json_parse_all_null": "當 source 來源為 json, parse 後檢查是否所有欄位值皆為 null, 並將所有欄位為 null 的該筆資料寫出至指定的 kafka topic 中",
         "json_parse_all_null": {
             "//_enable": "是否啟用 json_parse_all_null, true or false",
-            "enable": true,
+            "enable": false,
             "//_main_options": "格式有誤資料寫出 kafka 必填參數, 'kafka.bootstrap.servers', 'checkpointLocation', 'topic', 可參考一下自行替換值",
             "main_options": {
                 "kafka.bootstrap.servers": "zzz-test-root-broker-1:9092",
@@ -72,7 +72,7 @@
         "//_add_start_time": "新增一欄位: 當下開始處理時間",
         "add_start_time": {
             "//_enable": "是否啟用 add_start_time, true or false",
-            "enable": true,
+            "enable": false,
             "//_format": "format 形式為 java date format: https://docs.oracle.com/javase/7/docs/api/java/text/SimpleDateFormat.html",
             "format": "yyyy-MM-dd HH:mm:ss",
             "//_colname": "欄位名稱",
@@ -81,7 +81,7 @@
         "//_hash_tag": "使用特定欄位值合併再一起進行 MD5 hash",
         "hash_tag": {
             "//_enable": "是否啟用 hash_tag, true or false",
-            "enable": true,
+            "enable": false,
             "//_use_columns": "使用哪些欄位做 md5 hash, 需使用全部欄位則填空 list [], 可參考以下做修改",
             "use_columns": [
                 "a",

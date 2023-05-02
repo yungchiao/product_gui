@@ -34,7 +34,7 @@ def create_whale_app(config: Config):
 # corrent location for the related files. Please refer to the Dockfile for more details.
 static_dir = os.path.join(os.path.abspath(os.path.dirname(__file__)), "static")
 config.static_folder = static_dir
-config.static_template_folder = os.path.join(static_dir, "config_template")
+config.static_template_folder = os.path.join(static_dir, "config_templates")
 
 app = create_whale_app(config=config)
 

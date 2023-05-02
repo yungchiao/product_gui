@@ -16,7 +16,7 @@ clean-all: clean-venv
 
 copy-templates:	
 	mkdir -p ./static
-	cp -R ./config_template ./static/config_template
+	cp -R ./config_templates ./static/config_templates
 
 run-dev: copy-templates
 	pip install -e .
