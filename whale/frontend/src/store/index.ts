@@ -428,6 +428,7 @@ type Whale = {
   notificationMessage: string,
   notificationType: "normal" | "alert",
   exampleCode: string,
+  userCode: string,
   dataStreamEventName: string,
   dataStreamEventNameIsError: boolean,
   dataStreamEventNameErrorRes: string,
@@ -475,6 +476,7 @@ export const useWhaleStore = defineStore('whale', {
     notificationMessage: "",
     notificationType: "normal",
     exampleCode: "",
+    userCode: "",
     dataStreamEventName: "",
     dataStreamEventNameIsError: false,
     dataStreamEventNameErrorRes: "",
@@ -2422,7 +2424,7 @@ export const useWhaleStore = defineStore('whale', {
         event_name: this.dataStreamEventName,
         sources: this.getSourceTemplateItems,
         sinks: this.getSinkTemplateItems,
-        code: ""
+        code: this.userCode
       }
 
       try {
@@ -2464,12 +2466,13 @@ export const useWhaleStore = defineStore('whale', {
         if (res.data.result === "ok") {
           console.log("OK upload completed")
           console.log("upload res", res.data)
-          const { sources, sinks, event_name } = res.data
+          const { sources, sinks, event_name, code } = res.data
 
           if (sources && sinks && event_name) {
             this.setDataStreamEventName(event_name)
             this.handleUploadSources(sources)
             this.handleUploadSinks(sinks)
+            this.userCode = code
             this.router.push({ path: "/main/dataStreamView" })
           }
 
@@ -2518,7 +2521,6 @@ export const useWhaleStore = defineStore('whale', {
       }
     },
     async getGenerateCode() {
-      console.log("example")
       try {
         const params = {
           event_name: this.dataStreamEventName,
