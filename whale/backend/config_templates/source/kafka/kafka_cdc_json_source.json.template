@@ -14,13 +14,13 @@
             }
         },
         "kafka_source_format": {
-            "data_type": "json",
-            "//_data_format": "如 data_type 為 json 時, 可提供該kafka topic範例資料, 如以下範例可自行修改",
+            "data_type": "cdc_json",
+            "//_data_format": "如 data_type 為 'cdc_json' 時, 支援讀取經由 debezium 即時偵測特定資料庫的資料表異動狀態並即時發送至 kafka 後的 json 格式, 使用者可提供來源資料庫的資料表欄位以 json format 字串形式表示範例資料, 如需資料表的 'a', 'b', 'event_time' 欄位值則可用以下範例表示",
             "data_format": "{\"a\":\"n\",\"b\":\"k\",\"event_time\":\"2020-03-01 12:33:44\"}",
             "//_replacement_rules": "轉換成 table 前需要對字串做的 replace string 規則, 一種規則新增一個 list, list 中第一個值需被替換值, 第二個值為替換值, 可參考以下範例",
             "replacement_rules": {
                 "//_enable": "是否啟用 replacement_rules, true or false",
-                "enable": true,
+                "enable": false,
                 "rules": [
                     [
                         "^\"|\"$",

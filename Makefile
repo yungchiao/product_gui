@@ -54,6 +54,9 @@ docker-build-gui-mole:
 docker-build-gui-beaver:
 	docker build . -f ci/Dockerfile-ui-beaver -t ${IMG_ID_BEAVER}:${TAG} --build-arg VITE_VERSION_STRING=${TAG}
 
+docker-build-gui-whale:
+	docker build . -f ci/Dockerfile-ui-whale -t ${IMG_ID_WHALE}:${TAG} --build-arg VITE_VERSION_STRING=${TAG}
+
 docker-run-gui-tumblebug:
 	docker run -p 8080:8080 ${IMG_ID_TUMBLEBUG}:${TAG}
 
@@ -78,6 +81,9 @@ docker-push-gui-mole:
 
 docker-push-gui-beaver:
 	docker push ${IMG_ID_BEAVER}:${TAG}
+
+docker-push-gui-whale:
+	docker push ${IMG_ID_WHALE}:${TAG}
 
 # ============  Deploy and run on AWS with App Runner  ============ 
 # Visit AWS AppRunner doc: https://docs.aws.amazon.com/apprunner/latest/dg/manage-deploy.html for more info

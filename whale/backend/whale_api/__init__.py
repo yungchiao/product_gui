@@ -185,7 +185,7 @@ def create_main_program_file(**kwargs):
     from jinja2 import Template, Environment
     dir = get_template_folder_location()
     if not dir:
-        dir = "./config_template"
+        dir = "./config_templates"
     with open(f"{dir}/{DEFAULT_JINJA_TEMPLATE}", "r") as f:
         env = Environment(lstrip_blocks=True, trim_blocks=True)
         template = env.get_template(Template(f.read()))
@@ -290,7 +290,7 @@ def create_package(event_name, sources, sinks, custom_code=None):
         # or write user custom code into `main.py`
         main_program = Path(tmpdirname) / "main.py"
         with open(main_program, "w") as f:
-            logger.info(f"creating main.py, has custom code={custom_code is not None or custom_code == ''}")
+            logger.info(f"creating main.py, has custom code={custom_code is not None or custom_code != ''}")
             # check if custom_cid is None or empty string
             if custom_code is None or custom_code == '':
                 f.write(render_code_snippet(event_name=event_name, sinks=sinks, sources=sources))

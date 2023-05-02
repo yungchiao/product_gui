@@ -6,7 +6,7 @@ https://gitlab.com/cathay-lab-ui-team/product-gui/-/wikis/API-%E6%96%87%E4%BB%B6
 # Build(DEV)
 
 0.
-本地開發時: 複製 `config_template` 目錄到 `static/config_template` 之下
+本地開發時: 複製 `config_templates` 目錄到 `static/config_templates` 之下
 
 1.
 `make install-commons`

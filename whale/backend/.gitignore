@@ -163,3 +163,4 @@ cython_debug/
 workspaces/
 user_shared_uploads/
 static/config_template
+static/config_templates
