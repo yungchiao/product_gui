@@ -9,11 +9,14 @@
         v-model="enabled"
         class="
           relative inline-flex h-[22px] w-[44px] shrink-0
-          cursor-pointer rounded-full transition-colors
+          rounded-full transition-colors
           duration-200 ease-in-out focus:outline-none
           focus-visible:ring-2 focus-visible:ring-white
           focus-visible:ring-opacity-75"
-        :class="dynamicSwitchBoxClassList"
+        :class="[
+          [enabled ? 'bg-primary' : 'bg-enabled'],
+          [isEnabled ? 'pointer-events-auto' : '!bg-enabled pointer-events-none']
+        ]"
       >
         <span
           aria-hidden="true"
@@ -22,7 +25,7 @@
             h-[18px] w-[18px] transform rounded-full
             bg-white shadow-xl ring-0 transition
             duration-200 ease-in-out translate-y-0.5"
-          :class="dynamicSwitchDotClassList"
+          :class="[enabled ? 'translate-x-6' : 'translate-x-0.5']"
         />
       </Switch>
     </div>
@@ -36,8 +39,7 @@
 import {
   ref,
   watch,
-  toRefs,
-  computed
+  toRefs
 } from 'vue'
 
 import { Switch } from '@headlessui/vue'
@@ -68,24 +70,8 @@ const props = defineProps({
 
 const { isEnabled, defVal, errorMessage, isError } = toRefs(props)
 const enabled = ref<boolean>(false)
-
-const bindDefVal = () => enabled.value = defVal.value
-bindDefVal()
+enabled.value = defVal.value
 
 watch(enabled, (val: boolean) => emits("changed", val))
-
-const dynamicSwitchBoxClassList = computed(() => {
-  return [
-    enabled.value ? 'bg-primary' : 'bg-enabled',
-    isEnabled.value ? 'pointer-events-auto' : 'bg-enabled cursor-default pointer-events-none'
-  ]
-})
-
-const dynamicSwitchDotClassList = computed(() => {
-  return [
-    enabled.value ? 'translate-x-6' : 'translate-x-0.5',
-    { 'translate-x-6 translate-y-0.5': !isEnabled.value }
-  ]
-})
 
 </script>
