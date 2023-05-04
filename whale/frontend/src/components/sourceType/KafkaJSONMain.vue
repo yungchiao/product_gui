@@ -158,6 +158,6 @@ const namePlaceholder = "MySourceName1"
 const bootstrapServersPlaceholder = "zzz-test-root-broker-1:9092"
 const topicPlaceholder = "TEST_TOPIC"
 const startingOffsetsPlaceholder = "earliest"
-const dataFormatPlaceholder = '"\"col_string\":\"test\", \"col_int\":1, \"col_float\":12.34"'
+const dataFormatPlaceholder = '{"col_string":"test", "col_int":1, "col_float":12.34}'
 
 </script>

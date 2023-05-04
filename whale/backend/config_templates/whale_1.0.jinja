@@ -11,7 +11,7 @@ from whale.config.merger.config_merger import ConfigMerger
 {% if meta.has_mongo_sink %}from whale.sink.mongo_sink import MongoSink{% endif %}
 {% if meta.has_es_sink %}from whale.sink.es_sink import EsSink{% endif %}
 
-
+# 請確認您有加入必要的 jar files
 # create spark session
 spark  = SparkSession.builder\
                   .master("local")\
