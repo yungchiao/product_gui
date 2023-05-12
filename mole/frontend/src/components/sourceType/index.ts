@@ -4,6 +4,7 @@ import MongoDB from './MongoDB.vue'
 import JDBC from './JDBC.vue'
 import SFTP from './SFTP.vue'
 import HiveJDBC from './HiveJDBC.vue'
+import S3 from './S3.vue'
 
 export {
   HDFS,
@@ -11,5 +12,6 @@ export {
   MongoDB,
   JDBC,
   SFTP,
-  HiveJDBC
+  HiveJDBC,
+  S3
 }
