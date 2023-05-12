@@ -47,7 +47,7 @@
 
 <script lang="ts" setup>
 import { ref } from 'vue'
-import whaleImg from '../../assets/whale.png'
+import whaleImg from '../../assets/whale.jpg'
 import { DocumentPlusIcon, ArrowUpTrayIcon } from '@heroicons/vue/24/outline'
 import { SingleFileUpload } from '../../../../../common/frontend/src/components'
 
