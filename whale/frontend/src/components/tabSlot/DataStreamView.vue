@@ -65,7 +65,7 @@
         />
       </div>
     </div>
-    <img :src="whaleFlowImg" alt="whale flow img">
+    <img width="800" height="448" :src="whaleFlowImg" alt="whale flow img">
   </div>
 
   <div>
