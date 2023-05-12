@@ -201,6 +201,12 @@ def create_code_snippet():
     except Exception as err:
         logger.error(err)
         return {"result": "failed", "reason": f"{err}"}, 400
+    
+def get_file_name_by_config(conf):
+    # call get_path_by_config to get the path of the source
+    # slice the file name without extension from the path and append to the kafka_source_names list
+    return get_path_by_config(conf).split("/")[-1].split(".")[0]
+
 
 def render_code_snippet(event_name, sources, sinks) ->str:
     """render the code snippet based on the sources and sinks"""
@@ -229,24 +235,36 @@ def render_code_snippet(event_name, sources, sinks) ->str:
             "has_kafka_sink": False,
             "has_hive_sink": False,
             "has_es_sink": False,
-            "has_mongo_sink": False
+            "has_mongo_sink": False,
+            "kafka_source_names": [],
+            "hive_source_names": [],
+            "kafka_sink_names": [],
+            "hive_sink_names": [],
+            "es_sink_names": [],
+            "mongo_sink_names": [],
         }
     
     for item in sources:
         if item["source_type"] == "kafka":
             meta["has_kafka_source"] = True
+            meta["kafka_source_names"].append(get_file_name_by_config(item))
         if item["source_type"] == "hive":
             meta["has_hive_source"] = True
+            meta["hive_source_names"].append(get_file_name_by_config(item))
 
     for item in sinks:
         if item["sink_type"] == "kafka":
             meta["has_kafka_sink"] = True
+            meta["kafka_sink_names"].append(get_file_name_by_config(item))
         if item["sink_type"] == "hive":
             meta["has_hive_sink"] = True
+            meta["hive_sink_names"].append(get_file_name_by_config(item))
         if item["sink_type"] == "es":
             meta["has_es_sink"] = True
+            meta["es_sink_names"].append(get_file_name_by_config(item))
         if item["sink_type"] == "mongo":
             meta["has_mongo_sink"] = True
+            meta["mongo_sink_names"].append(get_file_name_by_config(item))
             
     return create_main_program_file(event_name=event_name, sinks=sinks, sources=sources, meta=meta)
 
