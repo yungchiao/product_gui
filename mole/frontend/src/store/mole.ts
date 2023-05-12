@@ -49,7 +49,7 @@ type StartView = WithVaildationErrors<{
 }>
 
 type SourceType = {
-  name: "HDFS" | "Hive" | "MongoDB" | "JDBC" | "SFTP" | "Hive JDBC Source",
+  name: "HDFS" | "Hive" | "MongoDB" | "JDBC" | "SFTP" | "Hive JDBC Source" | "S3",
   introduction: {
     name: string,
     des1: string,
@@ -177,7 +177,24 @@ type SourceHiveJdbc = {
   }
 } & SourcePartitionBy
 
-type SourceItems = Partial<SourceHdfs & SourceHive & SourceMongoDb & SourceJdbc & SourceSftp & SourceHiveJdbc>
+type SourceS3 = {
+  type: string,
+  format: string,
+  formatListActiveIndex: number,
+  path: string,
+  sep: string,
+  inferSchema: boolean,
+  header: boolean,
+  errors: {
+    path: ErrorDetail
+  }
+}
+
+type SourceItems = Partial<
+  SourceHdfs & SourceHive & SourceMongoDb &
+  SourceJdbc & SourceSftp & SourceHiveJdbc &
+  SourceS3
+>
 
 type SourceView = {
   sourceList: Readonly<Array<SourceType>>,
@@ -188,7 +205,8 @@ type SourceView = {
   mongoDb: SourceMongoDb,
   jdbc: SourceJdbc,
   sftp: SourceSftp,
-  hiveJdbc: SourceHiveJdbc
+  hiveJdbc: SourceHiveJdbc,
+  s3: SourceS3
 }
 
 type TransformProgramType = Readonly<{
@@ -891,8 +909,14 @@ export const useMoleStore = defineStore('mole', {
             des2: ""
           }
         },
-
-        
+        {
+          name: "S3",
+          introduction: {
+            name: "AWS S3",
+            des1: "讀取遠端 S3 Bucket 裡面的檔案",
+            des2: ""
+          }
+        },
       ],
       sourceListActiveIndex: 0,
       "hdfs": {
@@ -1149,6 +1173,21 @@ export const useMoleStore = defineStore('mole', {
               isError: false,
               errorRes: ""
             },
+          }
+        }
+      },
+      "s3": {
+        type: "S3_SOURCE_Plugin",
+        format: "",
+        formatListActiveIndex: 0,
+        path: "",
+        sep: ",",
+        inferSchema: false,
+        header: false,
+        errors: {
+          path: {
+            isError: false,
+            errorRes: ""
           }
         }
       }
@@ -2224,6 +2263,28 @@ export const useMoleStore = defineStore('mole', {
     },
     setHiveJdbcAllowColumnNull(val: boolean) {
       this.sourceView.hiveJdbc.partitionBy.allowColNull = val
+    },
+    setS3Format(val: { name: string, index: number }) {
+      this.sourceView.s3.format = val.name
+      this.setS3FormatListActiveIndex(val.index)
+    },
+    setS3FormatListActiveIndex(val: number) {
+      this.sourceView.s3.formatListActiveIndex = val
+    },
+    setS3Path(val: string) {
+      this.sourceView.s3.path = val
+      const errors = getValidator("RequiredField").validate(val)
+      this.sourceView.s3.errors.path!.isError = errors.length > 0
+      this.sourceView.s3.errors.path!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+    },
+    setS3Sep(val: string) {
+      this.sourceView.s3.sep = val
+    },
+    setS3InferSchema(val: boolean) {
+      this.sourceView.s3.inferSchema = val
+    },
+    setS3Header(val: boolean) {
+      this.sourceView.s3.header = val
     },
     setIsOpenItemCreator(val: boolean) {
       this.isItemCreatorOpen = val
@@ -3522,6 +3583,7 @@ export const useMoleStore = defineStore('mole', {
       this.setHiveJdbcColumnName(this.sourceView.hiveJdbc.partitionBy.columnName)
       this.setHiveJdbcPartitionNumber(this.sourceView.hiveJdbc.partitionBy.partitionNum)
       this.setHiveJdbcWhereClause(this.sourceView.hiveJdbc.partitionBy.whereClause)
+      this.setS3Path(this.sourceView.s3.path)
     },
     setUploadSourceData(uploadItem: SourceItems) {
       let target: any = {} as SourceItems
@@ -3625,9 +3687,17 @@ export const useMoleStore = defineStore('mole', {
         this.setHdfsSchema( JSON.stringify( uploadItem.schema ) );
       }
 
-      if (targetType === "SFTP") {
+      if (targetType === "SFTP" || targetType === "S3") {
         const formatDropdownIndex = this.sinkSftpFormatList.findIndex(listItem => listItem.name === uploadItem.format)
-        this.setSftpFormatListActiveIndex(formatDropdownIndex)
+
+        switch(targetType) {
+          case "SFTP":
+            this.setSftpFormatListActiveIndex(formatDropdownIndex)
+            break
+          case "S3":
+            this.setS3FormatListActiveIndex(formatDropdownIndex)
+            break
+        }
       }
 
       if (targetType === "HIVEJDBC") {
@@ -4240,7 +4310,8 @@ export const useMoleStore = defineStore('mole', {
         { name: "SFTP", result: state.sourceView.sftp },
         { name: "JDBC", result: state.sourceView.jdbc },
         { name: "MongoDB", result: state.sourceView.mongoDb },
-        { name: "HDFS", result: state.sourceView.hdfs }
+        { name: "HDFS", result: state.sourceView.hdfs },
+        { name: "S3", result: state.sourceView.s3 }
       ]))
       
       const hasSourceExcludeKeys = (val: string) => [

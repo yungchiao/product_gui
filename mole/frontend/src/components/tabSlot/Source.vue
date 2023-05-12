@@ -89,7 +89,7 @@ import {
 
 import { CheckIcon, ChevronDownIcon } from '@heroicons/vue/24/solid'
 import { useMoleStore } from '../../store'
-import { HDFS, Hive, MongoDB, JDBC, SFTP, HiveJDBC } from '../sourceType'
+import { HDFS, Hive, MongoDB, JDBC, SFTP, HiveJDBC, S3 } from '../sourceType'
 
 const mole = useMoleStore()
 const defValIndex = ref<number>(0)
@@ -110,12 +110,13 @@ const dynamicComList = {
   "MongoDB": MongoDB,
   "JDBC": JDBC,
   "SFTP": SFTP,
-  "Hive JDBC Source": HiveJDBC
+  "Hive JDBC Source": HiveJDBC,
+  "S3": S3
 }
 
 const getDynamicCom = computed(() => {
   for (const [key, value] of Object.entries(dynamicComList)) {
-    if (key === getCurSourceListType.value) return value
+    if (key === getCurSourceListType.value) return value as any
   }
 })
 
