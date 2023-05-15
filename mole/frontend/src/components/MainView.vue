@@ -195,11 +195,19 @@ import { ExclamationCircleIcon } from '@heroicons/vue/24/solid'
 
 const mole = useMoleStore()
 
-const getAuthenticationMode = computed(() => mole.sourceView.hiveJdbc.authenticationMode)
-
-watch(getAuthenticationMode, (val) => {
+/** 監聽Source Hive Jdbc type中authenticationMode狀態的變化來切換目前authentication的類別 **/
+const getSourceHiveJbdcAuthMode = computed(() => mole.sourceView.hiveJdbc.authenticationMode)
+watch(getSourceHiveJbdcAuthMode, (val) => {
   if (val) {
     mole.setSourceViewHiveJdbcAuthenticationErrorState()
+  }
+}, { immediate: true })
+
+/** 監聽目前選中的Sink Remote Hive type中authenticationMode狀態的變化來切換目前authentication的類別 **/
+const getSinkRemoteHiveAuthMode = computed(() => mole.getSinkCurTargetItem?.authenticationMode)
+watch(getSinkRemoteHiveAuthMode, (val) => {
+  if (val) {
+    mole.setSinkRemoteHiveAuthenticationErrorState()
   }
 }, { immediate: true })
 

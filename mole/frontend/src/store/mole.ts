@@ -23,7 +23,8 @@ import {
   MySQL,
   Oracle,
   SFTP,
-  Teradata
+  Teradata,
+  RemoteHive
 } from '../components/sinkType'
 
 import {
@@ -67,6 +68,26 @@ type HdfsMode = {
 
 type JdbcDatabaseType = {
   name: "MySQL" | "Oracle" | "Teradata" | "SQL Server"
+}
+
+type AuthenticationMode = "simple" | "kerberos"
+type Authentication = {
+  simple: {
+    username: string,
+    password: string
+  },
+  kerberos: {
+    principal: string
+  }
+}
+type AuthenticationErrors = {
+  simple: {
+    username: ErrorDetail,
+    password: ErrorDetail
+  },
+  kerberos: {
+    principal: ErrorDetail
+  }
 }
 
 type SourceHdfs = WithVaildationErrors<{
@@ -149,31 +170,15 @@ type SourceHiveJdbc = {
   type: string,
   uri: string,
   database: string,
-  authenticationMode: "simple" | "kerberos",
-  authentication: {
-    simple: {
-      username: string,
-      password: string
-    },
-    kerberos: {
-      principal: string
-    }
-  },
+  authenticationMode: AuthenticationMode,
+  authentication: Authentication,
   query: string,
   errors: {
     uri: ErrorDetail,
     database: ErrorDetail,
     query: ErrorDetail,
     partitionBy: SourcePartitionByErrors
-    authentication: {
-      simple: {
-        username: ErrorDetail,
-        password: ErrorDetail
-      },
-      kerberos: {
-        principal: ErrorDetail
-      }
-    }
+    authentication: AuthenticationErrors
   }
 } & SourcePartitionBy
 
@@ -389,14 +394,15 @@ type TransformProgramTypeCom = {
 type SinkProgramType = Readonly<{
   // this is for displaying
   name:
-    "Hive" | "CSV" | "MongoDB" | "MySQL" |
-    "Oracle" | "Cathay Zoo - SFTP" | "Cathay Zoo - Teradata"
+    "Hive" | "CSV" | "MongoDB" | "MySQL" | "Oracle" |
+    "Cathay Zoo - SFTP" | "Cathay Zoo - Teradata" | "Remote Hive"
 
   // this is for the API usage
   actionId:
     "HIVE" | "CSV" | "MONGODB_SINK_Plugin" |
     "MYSQL_SINK_Plugin" | "ORACLE_SINK_Plugin" |
-    "SFTP_SINK_Plugin" | "TERADATA_SINK_Plugin"
+    "SFTP_SINK_Plugin" | "TERADATA_SINK_Plugin" |
+    "REMOTE_HIVE_SINK_Plugin"
 }>
 
 type SinkProgramTypeCom = {
@@ -406,7 +412,8 @@ type SinkProgramTypeCom = {
   "MySQL": typeof MySQL,
   "Oracle": typeof Oracle,
   "CathayZoo-SFTP": typeof SFTP,
-  "CathayZoo-Teradata": typeof Teradata
+  "CathayZoo-Teradata": typeof Teradata,
+  "RemoteHive": typeof RemoteHive
 }
 
 type OperationType = {
@@ -492,10 +499,47 @@ export type SinkSftp = WithVaildationErrors<{
   formatListActiveIndex: number,
 }> & Item
 
+type SinkRemoteHiveJdbc = {
+  uri: string,
+  database: string,
+  table: string,
+  authentication: Authentication
+}
+
+type SinkRemoteHiveErrors = {
+  "hive.jdbc": {
+    uri: ErrorDetail,
+    database: ErrorDetail,
+    table: ErrorDetail,
+    authentication: AuthenticationErrors
+  },
+  "fs.path": ErrorDetail,
+  partitionBy: ErrorDetail,
+  partitionSize: ErrorDetail
+}
+
+export type SinkRemoteHive = {
+  operation: string,
+  operatorListActiveIndex: number
+  authenticationMode: AuthenticationMode,
+  "hive.jdbc": SinkRemoteHiveJdbc,
+  "fs.path": string,
+  format: string,
+  formatListActiveIndex: number,
+  sep: string,
+  header: boolean,
+  partitionBy: string,
+  partitionSize: number,
+  dateCast: boolean,
+  timeCast: boolean,
+  decimalCast: boolean,
+  errors: SinkRemoteHiveErrors
+} & Item
+
 type SinkItems =
   Required<Item> & Partial<SinkHive & SinkCsv &
-  SinkMySql & SinkOracle & SinkMongoDb &
-  SinkTeradata & SinkSftp> & { "type": string }
+  SinkMySql & SinkOracle & SinkMongoDb & SinkTeradata &
+  SinkSftp & SinkRemoteHive> & { "type": string }
 
 type SinkTypeMap = {
   "Hive": SinkHive,
@@ -504,7 +548,8 @@ type SinkTypeMap = {
   "Oracle": SinkOracle,
   "MongoDB": SinkMongoDb,
   "Cathay Zoo - SFTP": SinkSftp,
-  "Cathay Zoo - Teradata": SinkTeradata
+  "Cathay Zoo - Teradata": SinkTeradata,
+  "Remote Hive": SinkRemoteHive
 }
 
 type SinkView = {
@@ -1484,7 +1529,8 @@ export const useMoleStore = defineStore('mole', {
         { name: "MySQL", actionId: "MYSQL_SINK_Plugin" },
         { name: "Oracle", actionId: "ORACLE_SINK_Plugin" },
         { name: "Cathay Zoo - SFTP", actionId: "SFTP_SINK_Plugin" },
-        { name: "Cathay Zoo - Teradata", actionId: "TERADATA_SINK_Plugin" }
+        { name: "Cathay Zoo - Teradata", actionId: "TERADATA_SINK_Plugin" },
+        { name: "Remote Hive", actionId: "REMOTE_HIVE_SINK_Plugin" }
       ],
       errors: {
         sinkName: {
@@ -1775,7 +1821,85 @@ export const useMoleStore = defineStore('mole', {
               errorRes: ""
             }
           }
-        }
+        },
+        "Remote Hive": {
+          id: "",
+          kind: "",
+          name: "",
+          authenticationMode: "simple",
+          operation: "",
+          operatorListActiveIndex: 0,
+          "hive.jdbc": {
+            uri: "",
+            database: "",
+            table: "",
+            authentication: {
+              simple: {
+                username: "",
+                password: ""
+              },
+              kerberos: {
+                principal: ""
+              }
+            }
+          },
+          "fs.path": "",
+          format: "",
+          formatListActiveIndex: 0,
+          sep: ",",
+          header: true,
+          partitionBy: "",
+          partitionSize: 1,
+          dateCast: true,
+          timeCast: false,
+          decimalCast: false,
+          errors: {
+            "hive.jdbc": {
+              uri: {
+                isError: false,
+                errorRes: ""
+              },
+              database: {
+                isError: false,
+                errorRes: ""
+              },
+              table: {
+                isError: false,
+                errorRes: ""
+              },
+              authentication: {
+                simple: {
+                  username: {
+                    isError: false,
+                    errorRes: ""
+                  },
+                  password: {
+                    isError: false,
+                    errorRes: ""
+                  }
+                },
+                kerberos: {
+                  principal: {
+                    isError: false,
+                    errorRes: ""
+                  }
+                }
+              }
+            },
+            "fs.path": {
+              isError: false,
+              errorRes: ""
+            },
+            partitionBy: {
+              isError: false,
+              errorRes: ""
+            },
+            partitionSize: {
+              isError: false,
+              errorRes: ""
+            }
+          }
+        },
       },
       sinkProgramTypeCom: markRaw({
         "Hive": Hive,
@@ -1784,7 +1908,8 @@ export const useMoleStore = defineStore('mole', {
         "MySQL": MySQL,
         "Oracle": Oracle,
         "CathayZoo-SFTP": SFTP,
-        "CathayZoo-Teradata": Teradata
+        "CathayZoo-Teradata": Teradata,
+        "RemoteHive": RemoteHive
       })
     },
     checkerViewCommon: {
@@ -2840,6 +2965,121 @@ export const useMoleStore = defineStore('mole', {
     setSinkSftpHeader(val: boolean) {
       this.getSinkCurTargetItem.header = val
     },
+    setSinkRemoteHiveOperation(val: { name: string, index: number }) {
+      this.setSinkRemoteHiveOperationListActiveIndex(val.index)
+      this.getSinkCurTargetItem.operation = val.name
+    },
+    setSinkRemoteHiveOperationListActiveIndex(val: number) {
+      this.getSinkCurTargetItem.operatorListActiveIndex = val
+    },
+    setSinkRemoteHiveFormat(val: { name: string, index: number }) {
+      this.setSinkRemoteHiveFormatListActiveIndex(val.index)
+      this.getSinkCurTargetItem.format = val.name
+    },
+    setSinkRemoteHiveFormatListActiveIndex(val: number) {
+      this.getSinkCurTargetItem.formatListActiveIndex = val
+    },
+    setSinkRemoteHiveUri(val: string) {
+      const item = this.getSinkCurTargetItem["hive.jdbc"] as SinkRemoteHiveJdbc
+      item.uri = val
+      const errors = getValidator("RequiredField").validate(val)
+      this.getSinkCurTargetItem.errors!["hive.jdbc"].uri!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!["hive.jdbc"].uri!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
+    },
+    setSinkRemoteHiveDatabase(val: string) {
+      const item = this.getSinkCurTargetItem["hive.jdbc"] as SinkRemoteHiveJdbc
+      item.database = val
+      const errors = getValidator("RequiredField").validate(val)
+      this.getSinkCurTargetItem.errors!["hive.jdbc"].database!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!["hive.jdbc"].database!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
+    },
+    setSinkRemoteHiveTable(val: string) {
+      const item = this.getSinkCurTargetItem["hive.jdbc"] as SinkRemoteHiveJdbc
+      item.table = val
+      const errors = getValidator("RequiredField").validate(val)
+      this.getSinkCurTargetItem.errors!["hive.jdbc"].table!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!["hive.jdbc"].table!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
+    },
+    setSinkRemoteHiveAuthenticationErrorState() {
+      const item = this.getSinkCurTargetItem["hive.jdbc"] as SinkRemoteHiveJdbc
+      const itemErrors = this.getSinkCurTargetItem.errors as SinkRemoteHiveErrors
+      const { simple, kerberos } = item.authentication
+      const { simple: simpleError, kerberos: kerberosError } = itemErrors["hive.jdbc"].authentication
+
+      if (this.getSinkCurTargetItem.authenticationMode === "simple") {
+        this.setSinkRemoteHiveAuthenticationUsername(simple.username)
+        this.setSinkRemoteHiveAuthenticationPassword(simple.password)
+      } else {
+        simpleError.username.isError = false
+        simpleError.password.isError = false
+      }
+
+      if (this.getSinkCurTargetItem.authenticationMode === "kerberos") {
+        this.setSinkRemoteHiveAuthenticationPrincipal(kerberos.principal)
+      } else {
+        kerberosError.principal.isError = false
+      }
+    },
+    setSinkRemoteHiveAuthenticationUsername(val: string) {
+      const item = this.getSinkCurTargetItem["hive.jdbc"] as SinkRemoteHiveJdbc
+      item.authentication.simple.username = val
+
+      if (this.getSinkCurTargetItem.authenticationMode === "simple") {
+        const errors = getValidator("RequiredField").validate(val)
+        this.getSinkCurTargetItem.errors!["hive.jdbc"].authentication.simple.username!.isError = errors.length > 0
+        this.getSinkCurTargetItem.errors!["hive.jdbc"].authentication.simple.username!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
+      }
+    },
+    setSinkRemoteHiveAuthenticationPassword(val: string) {
+      const item = this.getSinkCurTargetItem["hive.jdbc"] as SinkRemoteHiveJdbc
+      item.authentication.simple.password = val
+
+      if (this.getSinkCurTargetItem.authenticationMode === "simple") {
+        const errors = getValidator("RequiredField").validate(val)
+        this.getSinkCurTargetItem.errors!["hive.jdbc"].authentication.simple.password!.isError = errors.length > 0
+        this.getSinkCurTargetItem.errors!["hive.jdbc"].authentication.simple.password!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
+      }
+    },
+    setSinkRemoteHiveAuthenticationPrincipal(val: string) {
+      const item = this.getSinkCurTargetItem["hive.jdbc"] as SinkRemoteHiveJdbc
+      item.authentication.kerberos.principal = val
+
+      if (this.getSinkCurTargetItem.authenticationMode === "kerberos") {
+        const errors = getValidator("RequiredField").validate(val)
+        this.getSinkCurTargetItem.errors!["hive.jdbc"].authentication.kerberos.principal!.isError = errors.length > 0
+        this.getSinkCurTargetItem.errors!["hive.jdbc"].authentication.kerberos.principal!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
+      }
+    },
+    setSinkRemoteHivePath(val: string) {
+      this.getSinkCurTargetItem["fs.path"] = val
+      const errors = getValidator("RequiredField").validate(val)
+      this.getSinkCurTargetItem.errors!["fs.path"]!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!["fs.path"]!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
+    },
+    setSinkRemoteHiveSep(val: string) {
+      this.getSinkCurTargetItem.sep = val
+    },
+    setSinkRemoteHiveHeader(val: boolean) {
+      this.getSinkCurTargetItem.header = val
+    },
+    setSinkRemoteHivePartitionBy(val: string) {
+      this.getSinkCurTargetItem.partitionBy = val
+    },
+    setSinkRemoteHivePartitionSize(val: number) {
+      this.getSinkCurTargetItem.partitionSize = val
+      const errors = getValidator("NumberRange", { range: { min: 1, max: Infinity }, isAcceptEmpty: true }).validate(val)
+      this.getSinkCurTargetItem.errors!.partitionSize!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.partitionSize!.errorRes = errors.map((v, i, _) => v.errorRes).join(",")
+    },
+    setSinkRemoteHiveDateCast(val: boolean) {
+      this.getSinkCurTargetItem.dateCast = val
+    },
+    setSinkRemoteHiveTimeCast(val: boolean) {
+      this.getSinkCurTargetItem.timeCast = val
+    },
+    setSinkRemoteHiveDecimalCast(val: boolean) {
+      this.getSinkCurTargetItem.decimalCast = val
+    },
     setTransformCheckerName(val: string) {
       this.transformCheckerView.checkerName = val
       const errors = getValidator("RequiredField").validate(val)
@@ -3397,6 +3637,17 @@ export const useMoleStore = defineStore('mole', {
           setTable: this.setSinkTeradataTable,
           setUser: this.setSinkTeradataUser,
           setPassword: this.setSinkTeradataPassword
+        },
+        "Remote Hive": {
+          setUri: this.setSinkRemoteHiveUri,
+          setDatabase: this.setSinkRemoteHiveDatabase,
+          setTable: this.setSinkRemoteHiveTable,
+          setUsername: this.setSinkRemoteHiveAuthenticationUsername,
+          setPassword: this.setSinkRemoteHiveAuthenticationPassword,
+          setPrincipal: this.setSinkRemoteHiveAuthenticationPrincipal,
+          "setFs.path": this.setSinkRemoteHivePath,
+          setPartitionBy: this.setSinkRemoteHivePartitionBy,
+          setPartitionSize: this.setSinkRemoteHivePartitionSize
         }
       }
 
@@ -3415,7 +3666,7 @@ export const useMoleStore = defineStore('mole', {
 
               if (key === handleActionName(actionName)) action(val as string)
 
-              /** **/
+              /** 處理Transform ComplexConvert中source_cols物件下key的初始error狀態 **/
               if (key === "source_cols") {
                 for (const v of Object.values(val)) {
                   for (const [tk, tv] of Object.entries(v as object)) {
@@ -3426,7 +3677,7 @@ export const useMoleStore = defineStore('mole', {
                 }
               }
 
-              /** 處理Transform下的Query Executor type的初始error狀態 **/
+              /** 處理Transform QueryExecutor中tempViews物件下key的初始error狀態 **/
               if (key === "tempViews") {
                 if (actionName === "setTempViewsItem1Name") {
                   action(val[0].name)
@@ -3442,6 +3693,27 @@ export const useMoleStore = defineStore('mole', {
 
                 if (actionName === "setTempViewsItem2Query") {
                   action(val[1].query)
+                }
+              }
+
+              /** 處理Sink RemoteHive中hive.jdbc物件下key的初始error狀態 **/
+              if (key === "hive.jdbc") {
+                for (const [k, v] of Object.entries(val)) {
+                  if (k === handleActionName(actionName)) {
+                    action(v)
+                  }
+
+                  if (k === "authentication") {
+                    for (const [authKey, authVal] of Object.entries(v as any)) {
+                      if (this.getSinkCurTargetItem.authenticationMode === authKey) {
+                        for (const [k, v] of Object.entries(authVal as any)) {
+                          if (k === handleActionName(actionName)) {
+                            action(v)
+                          }
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -3897,6 +4169,7 @@ export const useMoleStore = defineStore('mole', {
       let oracleItemCount = 0
       let sftpItemCount = 0
       let teradataItemCount = 0
+      let remoteHiveItemCount = 0
 
       items.forEach((item: any) => {
         /** 將api response合併進前端default type物件 **/
@@ -3906,9 +4179,34 @@ export const useMoleStore = defineStore('mole', {
         const operationDropdownIndex = this.sinkOperatorList.findIndex(listItem => listItem.name === item.operation)
         Object.assign(item, { "operatorListActiveIndex": operationDropdownIndex })
 
-        if (item.type === "SFTP_SINK_Plugin") {
+        if (item.type === "SFTP_SINK_Plugin" || item.type === "REMOTE_HIVE_SINK_Plugin") {
           const formatDropdownIndex = this.sinkSftpFormatList.findIndex(listItem => listItem.name === item.format)
           Object.assign(item, { "formatListActiveIndex": formatDropdownIndex })
+        }
+
+        /** 將合併後Remote Hive下authentication的欄位格式轉換為前端view所需的格式(simple or kerberos) **/
+        if (item.type === "REMOTE_HIVE_SINK_Plugin") {
+          const newAuth = {
+            simple: {
+              username: "",
+              password: ""
+            },
+            kerberos: {
+              principal: ""
+            }
+          }
+
+          if (item["hive.jdbc"].authentication.mode === "simple") {
+            const { username, password } = item["hive.jdbc"].authentication
+            newAuth.simple.username = username
+            newAuth.simple.password = password
+            item["hive.jdbc"].authentication = newAuth
+            item.authenticationMode = "simple"
+          } else if (item["hive.jdbc"].authentication.mode === "kerberos") {
+            newAuth.kerberos.principal = item["hive.jdbc"].authentication.principal
+            item["hive.jdbc"].authentication = newAuth
+            item.authenticationMode = "kerberos"
+          }
         }
 
         type ActionId = SinkProgramType["actionId"]
@@ -3935,6 +4233,8 @@ export const useMoleStore = defineStore('mole', {
           case "TERADATA_SINK_Plugin":
             this.setUploadSinkItemCount(item, ++teradataItemCount)
             break
+          case "REMOTE_HIVE_SINK_Plugin":
+            this.setUploadSinkItemCount(item, ++remoteHiveItemCount)
           default:
             break
         }
@@ -4493,7 +4793,7 @@ export const useMoleStore = defineStore('mole', {
         "operatorListActiveIndex",
         "aggregateListActiveIndex",
         "curActiveProgramItemIdx",
-        "compareListActiveIndex"
+        "compareListActiveIndex",
       ].includes(val)
 
       for (const items of Object.values(settingsResult as object)) {
@@ -4520,6 +4820,20 @@ export const useMoleStore = defineStore('mole', {
               }
             }
 
+            /** 處理Sink的Remote Hive中的hive.jdbc下屬性為空的欄位 **/
+            if (key === "hive.jdbc") {
+              for (const [k, v] of Object.entries(val as object)) {
+                if (v.length === 0) item["hive.jdbc"][k] = "(無)"
+                if (k === "authentication") {
+                  for (const [authMode, authModeVal] of Object.entries(v as object)) {
+                    for (const [authKey, authVal] of Object.entries(authModeVal as object)) {
+                      if (authVal.length === 0 && typeof authVal === "string") item["hive.jdbc"][k][authMode][authKey] = "(無)"
+                    }
+                  }
+                }
+              }
+            }
+
             if (key === "errors") {
               for (const [errorKey, errorKeyVal] of Object.entries(val as object)) {
                 /** 處理Transform下的Complex Convert type中的source_cols下屬性有錯誤的欄位 **/
@@ -4536,6 +4850,20 @@ export const useMoleStore = defineStore('mole', {
                       if (v.isError) {
                         const errorKey = `${key}-${k}`
                         errorKeys.push(errorKey)
+                      }
+                    }
+                  }
+                }
+
+                /** 處理Sink下的Remote Hive type中的hive.jdbc下屬性有錯誤的欄位 **/
+                if (errorKey === "hive.jdbc") {
+                  for (const [k, v] of Object.entries(errorKeyVal as object)) {
+                    if (v.isError) errorKeys.push(k)
+                    if (k === "authentication") {
+                      for (const authModeVal of Object.values(v as object)) {
+                        for (const [authKey, authVal] of Object.entries(authModeVal as object)) {
+                          if (authVal.isError) errorKeys.push(authKey)
+                        }
                       }
                     }
                   }
@@ -4634,7 +4962,17 @@ export const useMoleStore = defineStore('mole', {
               }
             }
           }
+
+          /** 將Remote Hive type中authentication欄位內容轉為後端要的格式 **/
+          if (item.type === "REMOTE_HIVE_SINK_Plugin" && key === "hive.jdbc") {
+            item[key].authentication = {
+              mode: item.authenticationMode,
+              ...item[key].authentication[item.authenticationMode]
+            }
+          }
         }
+
+        delete item.authenticationMode
       })
 
       return copyResult
@@ -4822,6 +5160,20 @@ export const useMoleStore = defineStore('mole', {
       this.sinkView.itemManager.items?.forEach(item => {
         for (const [key, val] of Object.entries(item.errors as object)) {
           if (val.isError) errorKeys.push(key)
+
+          /** 處理Sink RemoteHive底下hive.jdbc物件中key有錯誤時tab的錯誤顯示 **/
+          if (item.type === "REMOTE_HIVE_SINK_Plugin" && key === "hive.jdbc") {
+            for (const [k, v] of Object.entries(val as object)) {
+              if (v.isError) errorKeys.push(k)
+              if (k === "authentication") {
+                for (const authModeVal of Object.values(v as object)) {
+                  for (const [authKey, authVal] of Object.entries(authModeVal as object)) {
+                    if (authVal.isError) errorKeys.push(authKey)
+                  }
+                }
+              }
+            }
+          }
         }
       })
 

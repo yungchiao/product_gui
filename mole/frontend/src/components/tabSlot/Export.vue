@@ -146,9 +146,12 @@
               <div class="flex flex-col w-2/3">
                 <template v-for="(value, name) in item">
                   <div
-                    v-if="isShowStr(String(name))"
-                    class="flex text-sm font-normal mb-9 last-of-type:mb-0"
-                    :class="isError(item.errorKeys, String(name)) ? 'text-alert' : 'text-product-900'"
+                    v-if="isShowKeyName(String(name))"
+                    class="flex text-sm font-normal last-of-type:mb-0"
+                    :class="[
+                      [isError(item.errorKeys, String(name)) ? 'text-alert' : 'text-product-900'],
+                      [String(name) === 'hive.jdbc' ? 'mb-0' : 'mb-9']
+                    ]"
                   >
                     <!-- keyName of tempViews view(Transform Query Executor type) -->
                     <div class="flex flex-col" v-if="String(name) === 'tempViews'">
@@ -201,10 +204,79 @@
                       </div>
                     </div>
 
+                    <!-- keyName of hive.jdbc view(Sink Remote Hive type) -->
+                    <div v-else-if="String(name) === 'hive.jdbc'">
+                      <div
+                        v-for="(_, keyName) in value"
+                        class="flex mb-9"
+                        :class="[
+                          isError(item.errorKeys, String(keyName))
+                            ? 'text-alert' : 'text-product-900'
+                        ]"
+                      >
+                        <template v-if="String(keyName) === 'authentication'">
+                          <div class="flex flex-col">
+                            <div
+                              class="flex"
+                              :class="[
+                                hasMultipleError(
+                                  item.errorKeys,
+                                  ['username', 'password', 'principal']
+                                ) ? 'text-alert' : 'text-product-900']"
+                            >
+                              <p v-if="hasMultipleError(
+                                item.errorKeys,
+                                ['username', 'password', 'principal']
+                              )">(必填)</p>
+                              <p class="mb-2">Authentication: </p>
+                            </div>
+                            <div class="ml-1">
+                              <p>- mode: {{ item.authenticationMode }}</p>
+                              <template v-if="item.authenticationMode === 'simple'">
+                                <div
+                                  v-for="(_, authKeyName) in value.authentication.simple"
+                                  class="flex"
+                                  :class="[
+                                    isError(item.errorKeys, String(authKeyName))
+                                      ? 'text-alert' : 'text-product-900'
+                                  ]"
+                                >
+                                  <span class="mr-1">-</span>
+                                  <span v-if="isError(item.errorKeys, String(authKeyName))" class="text-alert">(必填)</span>
+                                  <p>{{ authKeyName }}: {{ value.authentication.simple[authKeyName] }}</p>
+                                </div>
+                              </template>
+
+                              <template v-else-if="item.authenticationMode === 'kerberos'">
+                                <div
+                                  v-for="(_, authKeyName) in value.authentication.kerberos"
+                                  class="flex"
+                                  :class="[
+                                    isError(item.errorKeys, String(authKeyName))
+                                      ? 'text-alert' : 'text-product-900'
+                                  ]"
+                                >
+                                  <span class="mr-1">-</span>
+                                  <span v-if="isError(item.errorKeys, String(authKeyName))" class="text-alert">(必填)</span>
+                                  <p>{{ authKeyName }}: {{ value.authentication.kerberos[authKeyName] }}</p>
+                                </div>
+                              </template>
+                            </div>
+                          </div>
+                        </template>
+                        <template v-else>
+                          <span v-if="isError(item.errorKeys, String(keyName))" class="text-alert">(必填)</span>
+                          <p>{{ handleExportString(String(keyName)) }}: {{ value[keyName] }}</p>
+                        </template>
+                      </div>
+                    </div>
+
                     <!-- others keyName view -->
                     <div class="flex" v-else>
-                      <p v-if="isError(item.errorKeys, String(name))">(必填)</p>
-                      <p>{{ handleExportString(String(name)) === "User" ? "UserName" : handleExportString(String(name)) }}: {{ value }}</p>
+                      <span v-if="isError(item.errorKeys, String(name))">(必填)</span>
+                      <p v-if="String(name) === 'user'">UserName: {{ value }}</p>
+                      <p v-else-if="String(name) === 'fs.path'">Path: {{ value }}</p>
+                      <p v-else>{{ handleExportString(String(name)) }}: {{ value }}</p>
                     </div>
 
                   </div>
@@ -253,8 +325,12 @@ const mole = useMoleStore()
 /** handleExportString: 將顯示種類中的資料欄位名稱(keyName)的開頭轉為大寫 **/
 const handleExportString = (val: string) => val.charAt(0).toUpperCase().concat(val.slice(1))
 
-/** isShowStr: 確認種類中的資料欄位名稱(keyName)是否在顯示的項目中(排除項目為id、name、以及以error為開頭的任何keyName) **/
-const isShowStr = (name: string) => name !== 'id' && name !== 'name' && name !== 'kind' && !/index|error[a-z]+/gi.test(name)
+/** isShowKeyName: 確認種類中的資料欄位名稱(keyName)是否有在排除的條件中 **/
+const isShowKeyName = (name: string) => {
+  // 不顯示excludeKeys陣列中的名稱以及任何error為開頭的keyName
+  const excludeKeys = ["id", "name", "kind", "authenticationMode"]
+  return !excludeKeys.includes(name) && !/index|error[a-z]+/gi.test(name)
+}
 
 /** isError: 確認單一key資料欄位名稱是否沒有錯誤 **/
 const isError = (errorKeys: Array<string>, targetKey: string) => errorKeys?.includes(targetKey)
