@@ -5,6 +5,7 @@ import MySQL from './MySQL.vue'
 import Oracle from './Oracle.vue'
 import SFTP from './SFTP.vue'
 import Teradata from './Teradata.vue'
+import RemoteHive from './RemoteHive.vue'
 
 export {
   CSV,
@@ -13,5 +14,6 @@ export {
   MySQL,
   Oracle,
   SFTP,
-  Teradata
+  Teradata,
+  RemoteHive
 }
