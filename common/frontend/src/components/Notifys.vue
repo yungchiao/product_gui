@@ -1,6 +1,6 @@
 <template>
 <div class="
-  fixed top-0 left-0 w-full h-full
+  fixed top-0 left-0 w-screen h-screen
   flex justify-center items-center
   text-2xl z-50 bg-white"
 >
@@ -38,14 +38,14 @@
 </template>
 
 <script lang="ts" setup>
+import { toRefs, PropType } from 'vue'
 const props = defineProps({
-  params: {
-    type: Object,
+  state: {
+    type: String as PropType<"stop" | "fail">,
     required: true
   }
 })
 
-const { route } = props.params
-const state = route.params.state
+const { state } = toRefs(props)
 
 </script>

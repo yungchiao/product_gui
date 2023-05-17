@@ -1,370 +1,610 @@
 <template>
-<div class="flex flex-wrap">
-  <div class="componentContainer">
-    <div class="componentName">Button Component</div>
-    <div class="flex align-middle justify-center">
-      <Buttons
-        :config="buttonConfig1"
-        :isDisabled="isBtnDisabled"
-        class="mx-1"
+<div class="flex flex-col items-center justify-center pt-10">
+  <p class="font-bold text-2xl mb-10">Welcome UI-Components</p>
+  <div>
+    <div class="flex items-center justify-center mb-10">
+      <p class="mr-3 font-bold">Select Component Name: </p>
+      <Listbox
+        v-model="selectedTarget"
+        v-slot="{ open }"
       >
-        <template #icon>
-          <Icon iconName="inProgress" class="w-5" />
-        </template>
-      </Buttons>
-      <Buttons
-        :config="buttonConfig2"
-        :isDisabled="isBtnDisabled"
-        class="mx-1"
-      />
-      <Buttons
-        :config="buttonConfig3"
-        :isDisabled="isBtnDisabled"
-        class="mx-1"
-      />
-      <Buttons
-        :config="buttonConfig4"
-        :isDisabled="isBtnDisabled"
-        class="mx-1"
-      />
-      <button
-        class="testButton"
-        @click="isBtnDisabled = !isBtnDisabled"
-      >
-        switch disabled
-      </button>
+        <div class="relative">
+          <ListboxButton
+            class="
+              border p-2 pr-5 rounded text-sm font-medium
+              w-[14rem] relative shadow-sm text-left"
+            :class="[
+              [open ? 'bd-primary': 'bd-black']
+            ]"
+          >
+            <span
+              class="
+                ui-dropdown-customDropdownArrow
+                absolute top-1/2 w-0 h-0 -translate-y-1/2
+                right-[5%] border-t-8 border-l-4 border-r-4
+                border-l-transparent border-r-transparent border-black
+              "
+              :class="[
+                [open ? 'open': '']
+              ]"
+            ></span>
+            <span class="block truncate">{{ selectedTarget?.name }}</span>
+          </ListboxButton>
+
+          <transition
+            leave-active-class="transition duration-100 ease-in"
+            leave-from-class="opacity-100"
+            leave-to-class="opacity-0"
+          >
+            <ListboxOptions
+              class="
+                overflow-auto rounded bg-white z-10 max-h-[50vh]
+                text-base w-full border absolute ring-1 z-50
+                ring-black ring-opacity-5 shadow-lg mt-0.5"
+              :class="[open ? 'bd-primary': 'bd-black']"
+            >
+              <ListboxOption
+                v-slot="{ active, selected }"
+                v-for="option in nameList"
+                class="
+                  hover:bg-grey-200 text-sm font-normal
+                  cursor-default p-2 pr-0
+                "
+                :value="option"
+              >
+                <li :class="[
+                  active ? 'font-medium' : 'font-normal',
+                  selected ? 'text-primary' : 'text-black']"
+                >{{ option.name }}</li>
+
+              </ListboxOption>
+            </ListboxOptions>
+          </transition>
+        </div>
+      </Listbox>
     </div>
-  </div>
 
-  <div class="componentContainer">
-    <div class="componentName">Switch Component</div>
-    <div class="componentInnerBox">
-      <Switcher
-        :config="switchConfig"
-        :isDisabled="isSwitchDisabled"
-        @changed="getSwitchResult"
-      />
-      <button
-        class="testButton"
-        @click="isSwitchDisabled = !isSwitchDisabled"
-      >
-        switch disabled
-      </button>
-      <p class="stateText">state: {{ switchResult }}</p>
-      <p class="stateText">isDisabled: {{ isSwitchDisabled }}</p>
+    <div class="flex items-center justify-center mb-2">
+      <div class="bg-enabled w-1/2 h-[2px]"></div>
+      <p class="text-center text-lg font-bold mx-6">{{ selectedTarget.name }}</p>
+      <div class="bg-enabled w-1/2 h-[2px]"></div>
     </div>
-  </div>
 
-  <div class="componentContainer">
-    <div class="componentName">AlertPopup Component</div>
-    <AlertPopup
-      :config="dailogConfig"
-      :isOpen="isOpen"
-      @confirm="closeDailog"
-      @cancel="closeDailog"
-    />
-    <div class="componentInnerBox">
-      <button
-        class="testButton"
-        @click="isOpen = true"
-      >
-        open alert
-      </button>
-    </div>
-  </div>
-
-  <div class="componentContainer">
-    <div class="componentName">Dropdown Component</div>
-    <Dropdown
-      :list="dropdownList"
-      @changed="getDropdownResult"
-    />
-    <p class="stateText">result: {{ dropdownResult }}</p>
-  </div>
-
-  <div class="componentContainer">
-    <div class="componentName">Checkbox Component</div>
-    <div class="componentInnerBox">
-      <Checkbox
-        :name="'test checkbox'"
-        :isDisabled="isChDisabled"
-        @isChecked="getCheckboxState"
-      />
-      <button
-        class="testButton"
-        @click="isChDisabled = !isChDisabled"
-      >
-        switch disable
-      </button>
-      <p class="stateText">state: {{ checkboxState }}</p>
-      <p class="stateText">isChDisable: {{ isChDisabled }}</p>
-    </div>
-  </div>
-
-  <div class="componentContainer">
-    <div class="componentName">Tabs Component</div>
-    <Tabs :tabList="tabList" >
-      <template #1>Env</template>
-      <template #2>Excute</template>
-      <template #3>Feature table</template>
-      <template #4>Key table</template>
-      <template #5>Label table</template>
-      <template #6>Export</template>
-    </Tabs>
-  </div>
-
-  <div class="componentContainer">
-    <div class="componentName">Step Component</div>
-    <div class="componentInnerBox">
-      <Step
-        :numSteps="numSteps"
-        :curStep="curStep"
-        :direction="direction"
-      />
-      <div class="flex my-2">
-        <p class="mx-2">curStep:</p>
-        <input
-          class="border w-10 text-center"
-          type="number"
-          v-model="curStep"
-          min="1"
-          max="5"
-        >
-      </div>
-    </div>
-    <button
-      class="testButton"
-      :class="{ 'active': direction === item }"
-      v-for="item in stepType"
-      @click="direction = item"
-    >
-      {{ item }}
-    </button>
-  </div>
-
-  <div class="componentContainer">
-    <div class="componentName">Slider Component</div>
-    <div class="componentInnerBox">
-      <Slider
-        :config="sliderConfig"
-        :isEnabled="isSliderEnabled"
-        @changed="updateSliderResult"
-      />
-      <p class="stateText">value: {{ sliderResult }}</p>
-      <button
-        class="testButton"
-        @click="isSliderEnabled = !isSliderEnabled"
-      >
-        switchEnabled
-      </button>
-    </div>
-  </div>
-
-  <div class="componentContainer">
-    <div class="componentName">TextInput Component</div>
-    <div class="componentInnerBox">
-      <TextInput
-        :config="textInputConfig"
-        :isDisabled="textInputIsDisabled"
-        @changed="getTextInputResult"
-      >
-        <template #hint>
-          <ToolTips>
-            <template #tooltip>
-              empty
-            </template>
-          </ToolTips>
-        </template>
-      </TextInput>
-      <p class="stateText">result: {{ textInputResult }}</p>
-      <button
-        class="testButton"
-        @click="textInputIsDisabled = !textInputIsDisabled"
-      >
-        switch disabled
-      </button>
-    </div>
-  </div>
-
-  <div class="componentContainer">
-    <div class="componentName">NumberInput Component</div>
-    <div class="componentInnerBox">
-      <NumberInput
-        :config="numberInputConfig"
-        :isDisabled="isNumberInputDisabled"
-        :isError="isNumberInputError"
-        @changed="getNumberInputResult"
-      />
-    <p class="stateText">result: {{ numberInputResult }}</p>
-
-    <button
-      class="testButton"
-      @click="isNumberInputDisabled = !isNumberInputDisabled"
-    >
-      switchDisabled
-    </button>
-    </div>
-  </div>
-
-  <div class="componentContainer">
-    <div class="componentName">Icon Component</div>
-    <div class="componentInnerBox">
-      <Icon :iconName="iconName" />
-    </div>
-    <button
-      class="testButton"
-      :class="{ 'active': iconName === iconType }"
-      v-for="iconType in iconList"
-      @click="iconName = iconType"
-    >
-      {{ iconType }}
-    </button>
-  </div>
-
-  <div class="componentContainer">
-    <div class="componentName">ProgressBar Component</div>
-    <div class="componentInnerBox">
-      <ProgressBar
-        :progressNumber="progressNumber"
-        :isShowNumber="isShowNumber"
-      />
-      <div
-        class="testButton"
-        @click="isShowNumber = !isShowNumber"
-      >
-        showNumber
-      </div>
-      <input
-        class="border w-10 text-center"
-        type="number"
-        v-model="progressNumber"
-      >
-    </div>
-  </div>
-
-  <div class="componentContainer">
-    <div class="componentName">LoadingIndicator Component</div>
-    <LoadingIndicator :isVisible="isOpenLoadingIndicator" />
-    <div class="text-center">
-      <button
-        class="testButton z-50 relative"
-        :class="{ 'active': isOpenLoadingIndicator }"
-        @click="isOpenLoadingIndicator = true"
-      >
-        open
-      </button>
-      <button
-        class="testButton z-50 relative"
-        :class="{ 'active': !isOpenLoadingIndicator }"
-        @click="isOpenLoadingIndicator = false"
-      >
-        close
-      </button>
-    </div>
-  </div>
-
-  <div class="componentContainer">
-    <div class="componentName">ToolTips Component</div>
-    <ToolTips>
-      <template #tooltip>
-        <Icon iconName="done" />
-        <p v-html="tooltipTemp"></p>
+    <div class="py-4 px-4 flex justify-center items-center">
+      <!-- Buttons -->
+      <template v-if="selectedTarget.name === 'Buttons'">
+        <div class="flex flex-col items-center">
+          <div>
+            <p class="text-center text-sm font-bold mb-2">Switch State</p>
+            <div class="flex mb-4 border-b-2 pb-4">
+              <button
+                class="text-sm border rounded-md py-1 px-4
+                  text-white hover:bg-black
+                  duration-200 mx-2
+                "
+                :class="[buttonsIsEnabled ? 'bg-black' : 'bg-slate-400']"
+                @click="buttonsIsEnabled = true">enabled</button>
+              <button
+                class="text-sm border rounded-md py-1 px-4
+                  text-white hover:bg-black
+                  duration-200 mx-2
+                "
+                :class="[!buttonsIsEnabled ? 'bg-black' : 'bg-slate-400']"
+                @click="buttonsIsEnabled = false">disabled</button>
+            </div>
+          </div>
+          <div>
+            <Buttons
+              class="mx-2"
+              v-for="btn in buttonsAry"
+              :buttonType="btn.type"
+              :buttonText="btn.text"
+              :isEnabled="buttonsIsEnabled"
+            />
+          </div>
+        </div>
       </template>
-    </ToolTips>
-  </div>
 
-  <div class="componentContainer textarea">
-    <div class="componentName">Textarea Component</div>
-    <Textarea
-      :config="textareaConfig"
-      :isDisabled="isTextareaDisabled"
-      @changed="getTextareaResult"
-    >
-      <template #hint>
+      <!-- AlertPopup -->
+      <template v-if="selectedTarget.name === 'AlertPopup'">
+        <button
+          class="
+            text-sm border rounded-md py-1 px-4
+            text-white bg-slate-400 hover:bg-black
+            duration-200
+          "
+          @click="isOpenAlertPopup = true">Open AlertPopup</button>
+        <AlertPopup
+          :title="alertPopupTitle"
+          :description="alertPopupDes"
+          :isOpen="isOpenAlertPopup"
+          @confirm="alertPopupConfirm"
+          @cancel="isOpenAlertPopup = false"
+        />
+      </template>
+
+      <!-- Checkbox -->
+      <template v-if="selectedTarget.name === 'Checkbox'">
+        <div class="flex flex-col items-center">
+          <div>
+            <p class="text-center text-sm font-bold mb-2">Switch Checked Color</p>
+            <div class="flex mb-4 border-b-2 pb-4">
+              <button
+                class="text-sm border rounded-md py-1 px-4
+                  text-white hover:bg-black
+                  duration-200 mx-2
+                "
+                :class="[checkBoxCheckedBgColor === 'bg-orange-500' ? 'bg-black' : 'bg-slate-400']"
+                @click="checkBoxCheckedBgColor = 'bg-orange-500'">Orange-500</button>
+              <button
+                class="text-sm border rounded-md py-1 px-4
+                  text-white hover:bg-black
+                  duration-200 mx-2
+                "
+                :class="[checkBoxCheckedBgColor === 'bg-green-500' ? 'bg-black' : 'bg-slate-400']"
+                @click="checkBoxCheckedBgColor = 'bg-green-500'">Green-500</button>
+              <button
+                class="text-sm border rounded-md py-1 px-4
+                  text-white hover:bg-black
+                  duration-200 mx-2
+                "
+                :class="[checkBoxCheckedBgColor === 'bg-indigo-500' ? 'bg-black' : 'bg-slate-400']"
+                @click="checkBoxCheckedBgColor = 'bg-indigo-500'">Indigo-500</button>
+            </div>
+          </div>
+          <Checkbox
+            :name="checkBoxName"
+            :defVal="checkBoxDefVal"
+            :checkedColor="checkBoxCheckedBgColor"
+          />
+        </div>
+      </template>
+
+      <!-- Dropdown -->
+      <template v-if="selectedTarget.name === 'Dropdown'">
+        <Dropdown :list="dropdownList" />
+      </template>
+
+      <!-- Icon -->
+      <template v-if="selectedTarget.name === 'Icon'">
+        <div class="flex justify-center items-start">
+          <div class="mx-5 flex flex-col items-center" v-for="iconName in iconNameList">
+            <p class="mb-2 font-bold">{{ iconName }}</p>
+            <Icon :iconName="iconName" />
+          </div>
+        </div>
+      </template>
+
+      <!-- LoadingIndicator -->
+      <template v-if="selectedTarget.name === 'LoadingIndicator'">
+        <div>
+          <button
+            class="
+              text-sm border rounded-md py-1 px-4
+              text-white bg-slate-400 hover:bg-black
+              duration-200
+            "
+            @click="openLoadingIndicator">Open LoadingIndicator</button>
+          <LoadingIndicator :isVisible="isOpenLoadingIndicator" />
+        </div>
+      </template>
+
+      <!-- Login -->
+      <template v-if="selectedTarget.name === 'Login'">
+        <!-- <Login></Login> -->
+        <p class="font-bold text-lg">In Progress...</p>
+      </template>
+
+      <!-- Notifys -->
+      <template v-if="selectedTarget.name === 'Notifys'">
+        <div class="flex">
+          <button
+            class="
+              text-sm border rounded-md py-1 px-4
+              text-white hover:bg-black bg-slate-400
+              duration-200 mx-2
+            "
+            @click="openNotifys('fail')">Open fail Notifys</button>
+          <button
+            class="
+              text-sm border rounded-md py-1 px-4
+              text-white hover:bg-black bg-slate-400
+              duration-200 mx-2
+            "
+            @click="openNotifys('stop')">Open stop Notifys</button>
+        </div>
+        <Notifys class="duration-300" :class="[isOpenNotifys ? 'opacity-100 z-50' : 'opacity-0 pointer-events-none -z-10']" :state="notifyState"></Notifys>
+      </template>
+
+      <!-- NumberInput -->
+      <template v-if="selectedTarget.name === 'NumberInput'">
+        <div class="flex flex-col items-center justify-center">
+          <div class="flex mb-4 border-b-2 pb-4">
+            <button
+              class="
+                text-sm border rounded-md py-1 px-4
+                text-white hover:bg-black
+                duration-200 mx-2
+              "
+              :class="[numberInputIsError ? 'bg-slate-400' : 'bg-black']"
+              @click="numberInputIsError = false">normal</button>
+            <button
+              class="
+                text-sm border rounded-md py-1 px-4
+                text-white hover:bg-black
+                duration-200 mx-2
+              "
+              :class="[!numberInputIsError ? 'bg-slate-400' : 'bg-black']"
+              @click="numberInputIsError = true">hasError</button>
+            <button
+              class="
+                text-sm border rounded-md py-1 px-4
+                text-white hover:bg-black
+                duration-200 mx-2
+              "
+              :class="[numberInputIsEnabled ? 'bg-black' : 'bg-slate-400']"
+              @click="numberInputIsEnabled = true">enabled</button>
+            <button
+              class="
+                text-sm border rounded-md py-1 px-4
+                text-white hover:bg-black
+                duration-200 mx-2
+              "
+              :class="[!numberInputIsEnabled ? 'bg-black' : 'bg-slate-400']"
+              @click="numberInputIsEnabled = false">disabled</button>
+          </div>
+          <NumberInput
+            :min="numberInputMin"
+            :max="numberInputMax"
+            :step="numberInputStep"
+            :defVal="numberInputDefVal"
+            :isError="numberInputIsError"
+            :errorMessage="numberInputErrorMsg"
+            :isEnabled="numberInputIsEnabled"
+          />
+        </div>
+      </template>
+
+      <!-- ProgressBar -->
+      <template v-if="selectedTarget.name === 'ProgressBar'">
+        <div class="flex flex-col items-center justify-center">
+          <div class="flex mb-4 border-b-2 pb-4">
+            <button
+              class="
+                text-sm border rounded-md py-1 px-4
+                text-white hover:bg-black bg-slate-400
+                duration-200 mx-2
+              "
+              @click="isShowNumber = !isShowNumber"
+            >
+              <p>{{ isShowNumber ? 'Hidden' : 'Show' }} Number</p>
+            </button>
+            <NumberInput
+              :defVal="progressNumber"
+              :min="0"
+              :max="100"
+              :step="1"
+              @changed="updateProgressBar"
+            />
+          </div>
+          <ProgressBar
+            :progressNumber="progressNumber"
+            :isShowNumber="isShowNumber"
+          />
+        </div>
+      </template>
+
+      <!-- Slider -->
+      <template v-if="selectedTarget.name === 'Slider'">
+        <div class="flex flex-col items-center justify-center">
+          <Slider
+            :min="sliderMin"
+            :max="sliderMax"
+            :step="sliderStep"
+            @changed="getSliderVal"
+          />
+          <p class="mt-2 text-center text-sm font-bold">{{ sliderVal }}</p>
+        </div>
+      </template>
+
+      <!-- Step -->
+      <template v-if="selectedTarget.name === 'Step'">
+        <div class="flex flex-col items-center justify-center">
+          <div>
+            <div class="flex mb-4 border-b-2 pb-4">
+              <div class="flex items-center justify-center flex-col mr-4">
+                <p class="font-bold text-sm mb-2">add step</p>
+                <NumberInput
+                  :min="1"
+                  :max="5"
+                  :step="1"
+                  :defVal="curStep"
+                  @changed="updateStep"
+                />
+              </div>
+              <div>
+                <p class="text-center text-sm font-bold mb-2">Switch Direction</p>
+                <div class="flex justify-center items-center">
+                  <button
+                  class="
+                    text-sm border rounded-md py-1 px-4
+                    text-white hover:bg-black bg-slate-400
+                    duration-200 mx-2
+                  "
+                  @click="stepDirection = 'vertical'">vertical</button>
+                  <button
+                    class="
+                      text-sm border rounded-md py-1 px-4
+                      text-white hover:bg-black bg-slate-400
+                      duration-200 mx-2
+                    "
+                    @click="stepDirection = 'horizontal'">horizontal</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <Step
+            :numSteps="numSteps"
+            :curStep="curStep"
+            :direction="stepDirection"
+          />
+        </div>
+      </template>
+
+      <!-- Switcher -->
+      <template v-if="selectedTarget.name === 'Switcher'">
+        <div class="flex flex-col items-center justify-center">
+          <div class="flex mb-4 border-b-2 pb-4">
+            <button
+              class="
+                text-sm border rounded-md py-1 px-4
+                text-white hover:bg-black
+                duration-200 mx-2
+              "
+              :class="[switcherIsEnabled ? 'bg-black' : 'bg-slate-400']"
+              @click="switcherIsEnabled = true">enabled</button>
+            <button
+              class="
+                text-sm border rounded-md py-1 px-4
+                text-white hover:bg-black
+                duration-200 mx-2
+              "
+              :class="[!switcherIsEnabled ? 'bg-black' : 'bg-slate-400']"
+              @click="switcherIsEnabled = false">disabled</button>
+          </div>
+          <div class="flex flex-col items-center justify-center">
+            <Switcher
+              :defVal="switcherDefVal"
+              :isEnabled="switcherIsEnabled"
+              @changed="updateSwitcher"
+            />
+            <p class="font-bold text-sm">{{ switcherDefVal }}</p>
+          </div>
+        </div>
+      </template>
+
+      <!-- Tabs -->
+      <template v-if="selectedTarget.name === 'Tabs'">
+        <div class="flex flex-col items-center justify-center">
+          <Tabs
+            class="mb-4"
+            :tabList="tabList"
+            :selectedIndex="selectedTanIdx"
+            @changed="upadteTabIdx"
+          />
+          <p class="font-bold text-sm">selectedIndex: {{ selectedTanIdx }}</p>
+        </div>
+      </template>
+
+      <!-- Textarea -->
+      <template v-if="selectedTarget.name === 'Textarea'">
+        <div class="flex flex-col items-center justify-center">
+          <div class="flex mb-4 border-b-2 pb-4">
+            <button
+              class="
+                text-sm border rounded-md py-1 px-4
+                text-white hover:bg-black
+                duration-200 mx-2
+              "
+              :class="[textareaIsError ? 'bg-slate-400' : 'bg-black']"
+              @click="textareaIsError = false">normal</button>
+            <button
+              class="
+                text-sm border rounded-md py-1 px-4
+                text-white hover:bg-black
+                duration-200 mx-2
+              "
+              :class="[!textareaIsError ? 'bg-slate-400' : 'bg-black']"
+              @click="textareaIsError = true">isError</button>
+            <button
+              class="
+                text-sm border rounded-md py-1 px-4
+                text-white hover:bg-black
+                duration-200 mx-2
+              "
+              :class="[textareaIsEnabled ? 'bg-black' : 'bg-slate-400']"
+              @click="textareaIsEnabled = true">enabled</button>
+            <button
+              class="
+                text-sm border rounded-md py-1 px-4
+                text-white hover:bg-black
+                duration-200 mx-2
+              "
+              :class="[!textareaIsEnabled ? 'bg-black' : 'bg-slate-400']"
+              @click="textareaIsEnabled = false">disabled</button>
+          </div>
+          <Textarea
+            :placeholder="'Your Textarea Placeholder.'"
+            :defVal="textareaDefVal"
+            :isError="textareaIsError"
+            :errorMessage="textareaErrorMsg"
+            :isEnabled="textareaIsEnabled"
+            @changed="updateTextarea"
+          />
+        </div>
+      </template>
+
+      <!-- TextInput -->
+      <template v-if="selectedTarget.name === 'TextInput'">
+        <div class="flex flex-col items-center justify-center">
+          <div class="flex mb-4 border-b-2 pb-4">
+            <button
+              class="
+                text-sm border rounded-md py-1 px-4
+                text-white hover:bg-black
+                duration-200 mx-2
+              "
+              :class="[textInputIsError ? 'bg-slate-400' : 'bg-black']"
+              @click="textInputIsError = false">normal</button>
+            <button
+              class="
+                text-sm border rounded-md py-1 px-4
+                text-white hover:bg-black
+                duration-200 mx-2
+              "
+              :class="[!textInputIsError ? 'bg-slate-400' : 'bg-black']"
+              @click="textInputIsError = true">isError</button>
+            <button
+              class="
+                text-sm border rounded-md py-1 px-4
+                text-white hover:bg-black
+                duration-200 mx-2
+              "
+              :class="[textInputIsEnabled ? 'bg-black' : 'bg-slate-400']"
+              @click="textInputIsEnabled = true">enabled</button>
+            <button
+              class="
+                text-sm border rounded-md py-1 px-4
+                text-white hover:bg-black
+                duration-200 mx-2
+              "
+              :class="[!textInputIsEnabled ? 'bg-black' : 'bg-slate-400']"
+              @click="textInputIsEnabled = false">disabled</button>
+          </div>
+          <TextInput
+            class="w-full !max-w-[100%]"
+            :placeholder="'Your TextInput Placeholder.'"
+            :defVal="textInputDefVal"
+            :isError="textInputIsError"
+            :errorMessage="textInputErrorMsg"
+            :isEnabled="textInputIsEnabled"
+            @changed="updateTextInput"
+          />
+        </div>
+      </template>
+
+      <!-- ToolTips -->
+      <template v-if="selectedTarget.name === 'ToolTips'">
         <ToolTips>
           <template #tooltip>
-            empty
+            <p>example tooltip</p>
           </template>
         </ToolTips>
       </template>
-    </Textarea>
-    <p class="textareaWord">texarea result: {{ textareaResult }}</p>
-    <button
-      class="testButton z-50 relative"
-      @click="isTextareaDisabled = !isTextareaDisabled"
-    >disabled</button>
-  </div>
 
-  <div class="componentContainer login">
-    <div class="componentName">Login Component</div>
-      <Login
-        :params="loginParams"
-        class="full-hidden"
-        :class="{ 'full-open': loginOpen }"
-      />
-      <div class="componentInnerBox">
+      <!-- Upload -->
+      <template v-if="selectedTarget.name === 'Upload'">
+        <Upload></Upload>
+      </template>
+
+      <!-- Verify -->
+      <template v-if="selectedTarget.name === 'Verify'">
         <button
-          class="testButton z-50 relative"
-          @click="loginOpen = !loginOpen"
-        >
-          open login
-        </button>
-      </div>
-  </div>
+          class="
+            text-sm border rounded-md py-1 px-4
+            text-white bg-slate-400 hover:bg-black
+            duration-200 mx-2
+          "
+          @click="verify">verify</button>
+        <Verify :isVerifying="isVerifying" />
+      </template>
 
-  <!-- <div class="componentContainer notifys">
-    <div class="componentName">Notifys Component</div>
-    <Notifys
-      class="full-hidden"
-      :class="{ 'full-open': notifyOpen }"
-      :params=""
-    />
-    <div class="componentInnerBox row">
-      <button
-        class="testButton z-50 relative"
-        :class="{ 'active': curNotifyType === item }"
-        v-for="item in notifyType"
-        @click="curNotifyType = item"
-      >
-        {{ item }}
-      </button>
-    </div>
-    <div class="componentInnerBox">
-      <button
-        class="testButton z-50 relative"
-        :class="{ 'active': notifyOpen }"
-        @click="notifyOpen = !notifyOpen"
-      >
-        open
-      </button>
-    </div>
-  </div> -->
+      <!-- ProgressTab -->
+      <template v-if="selectedTarget.name === 'ProgressTab'">
+        <div class="flex flex-col items-center justify-center">
+          <button
+            class="
+              text-sm border rounded-md py-1 px-4
+              text-white hover:bg-black
+              duration-200 mx-2 mb-4
+            "
+            :class="[progressSelectedTabIdx >= progressTabList.length ? 'bg-enabled pointer-events-none' : 'bg-slate-400']"
+            @click="updateProgress">updateProgress</button>
+          <ProgressTab
+            class="ml-32"
+            :progressTabList="progressTabList"
+            :selectedIndex="progressSelectedTabIdx"
+            :progressStep="progressSelectedStep"
+            @changeTab="updateProgressTab"
+            @changeStep="updateProgressStep"
+          />
+        </div>
+      </template>
 
-  <div class="componentContainer upload">
-    <div class="componentName">Upload Component</div>
-    <div class="componentInnerBox">
-      <Upload />
-    </div>
-  </div>
-</div>
+      <!-- ForwardBackwardButtonGroup -->
+      <template v-if="selectedTarget.name === 'ForwardBackwardButtonGroup'">
+        <div class="flex flex-col items-center justify-center">
+          <ForwardBackwardButtonGroup
+            class="mb-4"
+            :isBackwardEnabled="isBackwardEnabled"
+            :isForwardEnabled="isForwardEnabled"
+            @backwardTriggered="backwardTriggered"
+            @fowardTriggered="fowardTriggered"
+          />
+        <p class="font-bold text-sm">Page {{ curPageNum }}</p>
+        </div>
+      </template>
 
-<div class="componentContainer verify">
-  <div class="componentName">Verify Component</div>
-  <div class="componentInnerBox">
-    <Verify class="full-hidden" :class="{ 'full-open': isVerify }" />
-    <button
-      class="testButton z-50 relative"
-      @click="isVerify = !isVerify"
-    >
-      verify
-    </button>
+      <!-- SingleFileUpload -->
+      <template v-if="selectedTarget.name === 'SingleFileUpload'">
+        <SingleFileUpload
+          class="border border-gray-900 bg-black px-4 py-2 rounded text-white text-sm"
+          :onInputFile="onInputFile"
+          :onInputFilter="onInputFilter"
+          :onTriggerUpload="onTriggerUpload"
+        />
+      </template>
+
+      <!-- SimpleNotification -->
+      <template v-if="selectedTarget.name === 'SimpleNotification'">
+        <div class="flex">
+          <button
+            class="
+              text-sm border rounded-md py-1 px-4
+              text-white hover:bg-black
+              duration-200 mx-2
+            "
+            :class="[isShowNotification ? 'bg-enabled pointer-events-none' : 'bg-slate-400']"
+            @click="displayNotification(true, 'normal', 'normal description', true, 3000)">normal</button>
+          <button
+            class="
+              text-sm border rounded-md py-1 px-4
+              text-white hover:bg-black
+              duration-200 mx-2
+            "
+            :class="[isShowNotification ? 'bg-enabled pointer-events-none' : 'bg-slate-400']"
+            @click="displayNotification(true, 'alert', 'alert description', true, 5000)">alert</button>
+          </div>
+        <SimpleNotification
+          :isShow="isShowNotification"
+          :message="notificationMsg"
+          :notificationType="notificationType"
+          :onClickClosed="closeNotification"
+        />
+      </template>
+    </div>
   </div>
 </div>
 </template>
 
 <script lang="ts" setup>
-import { ref, reactive } from 'vue'
-
+import { ref, reactive, computed } from 'vue'
+import {
+  Listbox,
+  ListboxButton,
+  ListboxOptions,
+  ListboxOption,
+} from '@headlessui/vue'
 import {
   Buttons,
   AlertPopup,
@@ -374,7 +614,6 @@ import {
   LoadingIndicator,
   Login,
   Notifys,
-  Verify,
   NumberInput,
   ProgressBar,
   Slider,
@@ -384,197 +623,272 @@ import {
   Textarea,
   TextInput,
   ToolTips,
-  Upload
+  Upload,
+  Verify,
+  ProgressTab,
+  ForwardBackwardButtonGroup,
+  SingleFileUpload,
+  SimpleNotification
 } from '../../../frontend/src/components'
 
-// Buttons
-const isBtnDisabled = ref<boolean>(false)
-const buttonConfig1 = reactive({
-  buttonType: "primary",
-  buttonText: "primary-button",
-  isNormalSize: true
-})
-const buttonConfig2 = reactive({
-  buttonType: "secondary",
-  buttonText: "secondary-button",
-  isNormalSize: true
-})
-const buttonConfig3 = reactive({
-  buttonType: "alert",
-  buttonText: "alert-button",
-  isNormalSize: true
-})
-const buttonConfig4 = reactive({
-  buttonType: "ghost",
-  buttonText: "ghost-button",
-  isNormalSize: true
-})
+const nameList = reactive([
+  { name: "Buttons" },
+  { name: "AlertPopup" },
+  { name: "Checkbox" },
+  { name: "Dropdown" },
+  { name: "Icon" },
+  { name: "LoadingIndicator" },
+  { name: "Login" },
+  { name: "Notifys" },
+  { name: "NumberInput" },
+  { name: "ProgressBar" },
+  { name: "Slider" },
+  { name: "Step" },
+  { name: "Switcher" },
+  { name: "Tabs" },
+  { name: "Textarea" },
+  { name: "TextInput" },
+  { name: "ToolTips" },
+  { name: "Upload" },
+  { name: "Verify" },
+  { name: "ProgressTab" },
+  { name: "ForwardBackwardButtonGroup" },
+  { name: "SingleFileUpload" },
+  { name: "SimpleNotification" }
+])
 
-// Switcher
-const switchResult = ref<boolean>(false)
-const isSwitchDisabled = ref<boolean>(false)
-const switchConfig = reactive({
-  switchGroupTitle: "Switcher",
-  errorText: "error!!!"
-})
-const getSwitchResult = (val: boolean) => switchResult.value = val
+const curIdx = ref<number>(0)
+// const selectedTarget.name = ref<string>("")
+
+const getCurIndex = computed(() =>
+  curIdx.value + 1 > nameList.length ? 0 : curIdx.value
+)
+
+const selectedTarget = ref(nameList[getCurIndex.value])
+
+// Buttons
+const buttonsAry = reactive([
+  { type: "primary", text: "Primary Btn" },
+  { type: "secondary", text: "Secondary Btn" },
+  { type: "alert", text: "Alert Btn" },
+  { type: "ghost", text: "Ghost Btn" }
+])
+const buttonsIsEnabled = ref<boolean>(true)
 
 // AlertPopup
-const isOpen = ref<boolean>(false)
-const dailogConfig = reactive({
-  title: "警示標題",
-  description: "訊息內容訊息內容訊息內容訊息內容訊息內容訊息內容訊息內容訊息內容訊息內容訊息內容訊息內容訊息內容訊息內容訊息內容訊息內容"
-})
-const closeDailog = (val: string) => {
-  if (val) isOpen.value = false
+const alertPopupTitle = ref<string>("Example Popup")
+const alertPopupDes = ref<string>("Lorem ipsum dolor sit amet consectetur adipisicing elit. Totam, nam.")
+const isOpenAlertPopup = ref<boolean>(false)
+const alertPopupConfirm = () => {
+  // do something
+  isOpenAlertPopup.value = false
 }
+
+// CheckBox
+const checkBoxName = ref<string>("Example")
+const checkBoxDefVal = ref<boolean>(false)
+const checkBoxCheckedBgColor = ref<string>("bg-alert")
 
 // Dropdown
 const dropdownList = reactive([
-  { id: 1, name: 'Durward Reynolds', unavailable: false },
-  { id: 2, name: 'Kenton Towne', unavailable: false },
-  { id: 3, name: 'Therese Wunsch', unavailable: false },
-  { id: 4, name: 'Benedict Kessler', unavailable: false },
-  { id: 5, name: 'Katelyn Rohan', unavailable: false },
+  { name: "option1" },
+  { name: "option2" },
+  { name: "option3" },
+  { name: "option4" },
+  { name: "option5" },
 ])
-const dropdownResult = ref<string>("")
-const getDropdownResult = (val: string) => dropdownResult.value = val
-
-// Checkbox
-const checkboxState = ref<boolean>(false)
-const isChDisabled = ref<boolean>(false)
-const getCheckboxState = (val: boolean) => checkboxState.value = val
-
-// Tabs
-const tabList = ['Env', 'Excute', 'Feature table', 'Key table', 'Label table', 'Export']
-
-// Step
-const stepType = ["vertical", "horizontal"]
-const numSteps = ref<number>(5)
-const curStep = ref<number>(3)
-const direction = ref<string>("vertical")
-
-// Slider
-const sliderConfig = reactive({
-  min: 0,
-  max: 100,
-  step: 1
-})
-const isSliderEnabled = ref<boolean>(false)
-const sliderResult = ref<number>(0)
-const updateSliderResult = (val: number) => sliderResult.value = val
-
-// TextInput
-const textInputConfig = reactive({
-  inputGroupTitle: "Text Input",
-  errorText: "請輸入正確格式",
-  placeholder: "請輸入指定格式",
-  isRequired: false,
-  validator: () => { console.log("validator") }
-})
-const textInputIsDisabled = ref<boolean>(false)
-const textInputResult = ref<string>("")
-const getTextInputResult = (val: string) => textInputResult.value = val
-
-// NumberInput
-const numberInputConfig = reactive({
-  min: 0,
-  max: 1,
-  step: 0.01,
-  isRequired: false
-})
-const numberInputResult = ref<number>(0)
-const isNumberInputDisabled = ref<boolean>(false)
-const isNumberInputError = ref<boolean>(false)
-const getNumberInputResult = (val: number) => numberInputResult.value = val
 
 // Icon
-const iconList = ["notStart", "inProgress", "done", "upload", "download"]
-const iconName = ref<string>("notStart")
-
-// ProgressBar
-const progressNumber = ref<number>(0)
-const isShowNumber = ref<boolean>(false)
+const iconNameList = reactive([
+  'notStart',
+  'inProgress',
+  'done',
+  'download',
+  'upload']
+)
 
 // LoadingIndicator
 const isOpenLoadingIndicator = ref<boolean>(false)
-
-// Tooltips
-const tooltipTemp = ref<string>(`<div><p>i m test html script</p></div>`)
-
-// Textarea
-const textareaConfig = reactive({
-  textareaGroupTitle: "Textarea",
-  errorText: "error",
-  placeholder: "請輸入內容",
-  isRequired: false,
-  validator: () => {}
-})
-const isTextareaDisabled = ref<boolean>(false)
-const textareaResult = ref<string>("")
-const getTextareaResult = (val: string) => textareaResult.value = val
-
-// Login
-const loginOpen = ref<boolean>(false)
-const loginParams = reactive({})
+const openLoadingIndicator = () => {
+  isOpenLoadingIndicator.value = true
+  setTimeout(() => {
+    isOpenLoadingIndicator.value = false
+  }, 1500)
+}
 
 // Notifys
-const notifyType = ["fail", "stop"]
-const curNotifyType = ref<string>("")
-const notifyOpen = ref<boolean>(false)
+const notifyState = ref<"fail" | "stop">("fail")
+const isOpenNotifys = ref<boolean>(false)
+const openNotifys = (type: "fail" | "stop") => {
+  notifyState.value = type
+  isOpenNotifys.value = true
+  setTimeout(() => { isOpenNotifys.value = false }, 1500)
+}
+
+// NumberInput
+const numberInputMin = ref<number>(1)
+const numberInputMax = ref<number>(100)
+const numberInputStep = ref<number>(1)
+const numberInputDefVal = ref<number>(0)
+const numberInputIsError = ref<boolean>(false)
+const numberInputIsEnabled = ref<boolean>(true)
+const numberInputErrorMsg = ref<string>("your error message.")
+
+// ProgressBar
+const progressNumber = ref<number>(50)
+const isShowNumber = ref<boolean>(false)
+const updateProgressBar = (val: number) => progressNumber.value = val
+
+// Slider
+const sliderMin = ref<number>(0)
+const sliderMax = ref<number>(100)
+const sliderStep = ref<number>(1)
+const sliderVal = ref<number>(0)
+const getSliderVal = (val: number) => sliderVal.value = val
+
+// Step
+const numSteps = ref<number>(5)
+const curStep = ref<number>(1)
+const stepDirection = ref<"vertical" | "horizontal">("vertical")
+const updateStep = (val: number) => curStep.value = val
+
+// Switcher
+const switcherDefVal = ref<boolean>(false)
+const switcherIsEnabled = ref<boolean>(true)
+const updateSwitcher = (val: boolean) => switcherDefVal.value = val
+
+// Tabs
+const tabList = reactive(["tab1", "tab2", "tab3"])
+const selectedTanIdx = ref<number>(0)
+const upadteTabIdx = (val: number) => selectedTanIdx.value = val
+
+// Textarea
+const textareaDefVal = ref<string>("")
+const textareaIsError = ref<boolean>(false)
+const textareaErrorMsg = ref<string>("your error message.")
+const textareaIsEnabled = ref<boolean>(true)
+const updateTextarea = (val: string) => textareaDefVal.value = val
+
+// TextInput
+const textInputDefVal = ref<string>("")
+const textInputIsError = ref<boolean>(false)
+const textInputErrorMsg = ref<string>("your error message.")
+const textInputIsEnabled = ref<boolean>(true)
+const updateTextInput = (val: string) => textInputDefVal.value = val
 
 // Verify
-const isVerify = ref<boolean>(false)
+const isVerifying = ref<boolean>(false)
+const verify = () => {
+  isVerifying.value = true
+  setTimeout(() => { isVerifying.value = false }, 1500)
+}
+
+// ProgressTab
+const progressTabList = reactive([
+  { displayName: "progress tab 1" },
+  { displayName: "progress tab 2" },
+  { displayName: "progress tab 3" }
+])
+const progressSelectedTabIdx = ref<number>(0)
+const progressSelectedStep = ref<number>(1)
+
+const updateProgressTab = (val: number) => progressSelectedTabIdx.value = val
+const updateProgressStep = (val: number) => progressSelectedStep.value = val
+const updateProgress = () => {
+  if (
+    progressSelectedTabIdx.value >= progressTabList.length - 1 ||
+    progressSelectedStep.value >= progressTabList.length
+  ) {
+    setTimeout(() => {
+      progressSelectedTabIdx.value = 0
+      progressSelectedStep.value = 1
+    }, 1500)
+  }
+
+  progressSelectedTabIdx.value++
+  progressSelectedStep.value++
+}
+
+// ForwardBackwardButtonGroup
+const pageNum: number = 5
+const curPageNum = ref<number>(1)
+const isBackwardEnabled = ref<boolean>(true)
+const isForwardEnabled = ref<boolean>(true)
+
+const backwardTriggered = () => {
+  if (curPageNum.value === 2) {
+    curPageNum.value--
+    isBackwardEnabled.value = false
+    isForwardEnabled.value = true
+    return
+  }
+
+  isBackwardEnabled.value = true
+  curPageNum.value--
+}
+const fowardTriggered = () => {
+  if (curPageNum.value === pageNum - 1) {
+    curPageNum.value++
+    isForwardEnabled.value = false
+    isBackwardEnabled.value = true
+    return
+  }
+
+  isForwardEnabled.value = true
+  curPageNum.value++
+}
+
+// SingleFileUpload
+const onInputFile = () => {}
+const onInputFilter = () => {}
+const onTriggerUpload = () => {}
+
+// SimpleNotification
+const notificationMsg = ref<string>("")
+const notificationType = ref<"normal" | "alert">("normal")
+const isShowNotification = ref<boolean>(false)
+const closeNotification = () => isShowNotification.value = false
+
+let notificationCloseTimeoutId: number = NaN
+const displayNotification = (
+  show: boolean,
+  type: "normal" | "alert" = "normal",
+  msg: string,
+  isAutoClose: boolean = false,
+  timeoutInMilliseconds: number = 10000
+) => {
+  if (isShowNotification.value === show)
+    return
+  
+  if (!show && !isNaN(notificationCloseTimeoutId)) {
+    window.clearTimeout(notificationCloseTimeoutId)
+  }
+
+  if (!isAutoClose && isNaN(notificationCloseTimeoutId)) {
+    window.clearTimeout(notificationCloseTimeoutId)
+  }
+  
+  isShowNotification.value = show
+  notificationType.value = type
+  notificationMsg.value = msg
+
+  if (isAutoClose && show) {
+    notificationCloseTimeoutId = window.setTimeout(() => {
+      isShowNotification.value = false
+    }, timeoutInMilliseconds)
+  }
+}
 
 </script>
 
 <style scoped>
-.componentContainer {
-  @apply border p-3 m-3 inline-block rounded
+.ui-dropdown-customDropdownArrow {
+  transform: translateY(-50%) rotateZ(0deg) translateY(0);
+  transition: 0.3s cubic-bezier(0.59, 1.39, 0.37, 1.01);
 }
 
-.componentInnerBox {
-  @apply flex justify-center flex-col items-center
-}
-
-.componentInnerBox.row {
-  @apply flex-row;
-}
-
-.componentName {
-  @apply text-center mb-3 text-xl font-bold border-b-2 pb-2
-}
-
-.testButton {
-  @apply
-    border bg-secondary text-black
-    py-1 px-2 inline-block
-    my-2 rounded mx-2
-    cursor-pointer duration-150;
-}
-
-.testButton.active {
-  @apply bg-primary text-white;
-}
-
-.stateText {
-  @apply font-medium text-center my-0
-}
-
-.textareaWord {
-  @apply break-all w-80;
-}
-
-.full-hidden {
-  @apply opacity-0 invisible duration-150;
-}
-
-.full-open {
-  @apply opacity-100 visible;
-}
-
-.isVerify {
-  @apply opacity-100 visible;
+.ui-dropdown-customDropdownArrow.open {
+  transform: rotateZ(180deg) translateY(50%);
 }
 
 </style>

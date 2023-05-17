@@ -1,8 +1,10 @@
 <template>
-<div class="
-  fixed top-0 left-0 w-full h-full
-  flex justify-center items-center
-  text-2xl z-50 bg-white"
+<div
+  class="
+    fixed top-0 left-0 w-full h-full
+    flex justify-center items-center
+    text-2xl bg-white duration-150"
+  :class="[props.isVerifying ? 'opacity-100 z-50' : 'opacity-0 -z-50']"
 >
   <div class="flex justify-center items-center flex-col">
     <svg
@@ -33,3 +35,13 @@
 </div>
 
 </template>
+
+<script lang="ts" setup>
+const props = defineProps({
+  isVerifying: {
+    type: Boolean,
+    default: false
+  }
+})
+
+</script>
