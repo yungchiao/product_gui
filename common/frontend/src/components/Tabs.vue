@@ -56,7 +56,7 @@ const props = defineProps({
     default: 0
   }
 })
-const emits = defineEmits(["curTabIdx"])
+const emits = defineEmits(["changed"])
 
 const { tabList, selectedIndex, errorTabIdxs } = toRefs(props)
 
@@ -74,7 +74,7 @@ const getSelected = computed(() => {
 })
 
 const updateActiveTab = (index: number) => {
-  emits("curTabIdx", index)
+  emits("changed", index)
 }
 
 </script>

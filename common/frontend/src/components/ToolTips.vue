@@ -8,12 +8,12 @@
     ?
   </div>
   <div class="
-    hintContent
+    hintContent mt-1.5
     peer-hint:hover:opacity-100
     absolute whitespace-nowrap flex
     justify-center items-center
     pointer-events-none text-sm
-    py-1 px-2 opacity-0 duration-300
+    py-1 px-2.5 opacity-0 duration-300
     rounded-xl left-0 z-50 bg-gray-100"
   >
     <slot name="tooltip"></slot>
