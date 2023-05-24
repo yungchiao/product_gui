@@ -1,20 +1,17 @@
-import subprocess
+import io
 import json
 import logging
 import os
-import io
-from collections import UserDict
-from datetime import datetime
-from enum import Enum
-from pathlib import Path
 import secrets
+import subprocess
+from datetime import datetime
+from pathlib import Path
+from shlex import quote
 from typing import AnyStr, Dict
 
-from api.config import Config
-from api.model import ensure_request_content
-from flask import g, Blueprint, Request, current_app, session, request, send_file
+from flask import (Blueprint, Request, current_app, g, request, send_file,
+                   session)
 from werkzeug.utils import secure_filename
-from shlex import quote
 
 ALLOWED_EXTENSIONS = {'txt', 'conf'}
 
@@ -104,10 +101,68 @@ def generate():
             "code": hocon}, 200
 
 
-# FIXME: shoudl be stored in static dir of Flask
 EXT_JAR_LOCATION = r'json-hocon.jar'
 TEMP_JSON_FILE = r"_temp"
 TEMP_HOCON_FILE = r"_temp"
+
+def remove_quotes_from_env_like_values(text:str) -> str:
+    """
+    search the whole text.
+    find and replace the env-like variable with the value without surrounding quotes. see use cases below.
+    finally return the modified text.
+    
+    USE CASES
+    ----
+
+    GIVEN username="$VALUE"
+    OR username='$VALUE'
+    THEN removes the quotes
+    AND return username=$VALUE
+
+    GIVEN username=$VALUE
+    THEN do nothing
+
+    GIVEN username=VALUE
+    THEN do nothing
+
+    GIVEN username="VALUE"
+    OR username='VALUE'
+    THEN do nothing
+
+    >>> remove_quotes_from_env_like_values('username="$VALUE"')
+    'username=$VALUE'
+
+    >>> remove_quotes_from_env_like_values(f"username='$VALUE'")
+    'username=$VALUE'
+
+    >>> remove_quotes_from_env_like_values('username=$VALUE')
+    'username=$VALUE'
+
+    >>> remove_quotes_from_env_like_values('username=VALUE')
+    'username=VALUE'
+
+    >>> text2 = '''
+    ... {
+    ... username="$VALUE",
+    ... password="$PASSWORD"
+    ... product=foo
+    ... name="bar"
+    ... }'''
+    >>> text2 = remove_quotes_from_env_like_values(text2)
+    >>> text3 = '''
+    ... {
+    ... username=$VALUE,
+    ... password=$PASSWORD
+    ... product=foo
+    ... name="bar"
+    ... }'''
+    >>> print( text2 == text3)
+    True
+    
+    """
+    import re
+    pattern = re.compile(r'(\w+)=(["\'])(\$\w+)\2')
+    return pattern.sub(r'\1=\3', text)
 
 
 def convert_to_hocon(rawJson: str) -> str:
@@ -132,7 +187,7 @@ def convert_to_hocon(rawJson: str) -> str:
     except:
         logger.error("failed to remove temp files")
 
-    return hocon_text
+    return remove_quotes_from_env_like_values(hocon_text)
 
 
 def convert_to_json(rawHocon: str) -> str:
@@ -230,3 +285,8 @@ def upload_code_snippet():
     return {"result": "ok", "params": result}  
 
 
+
+if __name__ == "__main__":
+    # run doc test
+    import doctest
+    doctest.testmod()
