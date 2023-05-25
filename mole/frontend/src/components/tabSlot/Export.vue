@@ -11,7 +11,7 @@
 
 <div>
   <p class="text-3xl font-bold text-product-300 mb-10">輸出 Mole DSL</p>
-  <div class="bg-white pt-14 pb-6 px-14 rounded-lg flex flex-col">
+  <div class="bg-white pt-7 pb-14 px-14 rounded-lg flex flex-col">
     <div>
       <div class="flex flex-col">
         <slot name="forwardBackwardButtonGroup"></slot>

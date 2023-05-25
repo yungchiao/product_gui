@@ -1,13 +1,14 @@
 <template>
 <div>
   <p class="text-3xl font-bold text-product-300 mb-10">歡迎使用 Mole GUI</p>
-  <div class="bg-white py-14 px-14 rounded-lg">
-    <div class="grid grid-cols-1 gap-4 items-start lg:grid-cols-2 lg:gap-8">
+  <div class="bg-white pb-14 pt-7 px-14 rounded-lg">
+    <div class="grid grid-cols-1 gap-4 items-start lg:grid-cols-3 lg:gap-16 relative pt-12">
+      <slot name="forwardBackwardButtonGroup"></slot>
       <div class="grid grid-cols-1 gap-4 lg:col-span-1">
         <div class="mb-20">
-          <p class="mb-1 text-sm font-medium text-product-700">專案名稱</p>
+          <p class="mb-1 text-sm font-medium text-product-700">新專案名稱</p>
           <TextInput
-            class="w-full"
+            class="w-full !max-w-full"
             :config="projectNameConfig"
             :defVal="mole.startView.projectName"
             :isError="mole.startView.errors.projectName?.isError"
@@ -56,18 +57,19 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 h-full border-b border-b-product-200 relative">
-        <slot name="forwardBackwardButtonGroup"></slot>
-        <p class="text-lg font-medium text-product-900">為什麼使用 Mole</p>
-        <p class="text-sm font-normal text-product-500">
-          隨著資訊和數據量爆發的年代，每天都有數以萬計的資料不斷生成。為了因應資料大量的產生，巨量資料的處理已成為熱門的議題。
-          傳統的資料處理工具根據資料庫系統以及資料倉儲的不同而有所區別，但都面臨相同問題，如資料存取效率、系統運算能力等等……。
-          近幾年隨著 Open Source 的討論度不斷增高，其中 Apache Hadoop 和 Apache Spark 在巨量資料領域為熱門討論之一，主要可彌補
-          在金融業場景中，每天都有龐大的資料不斷產生（包含顧客購買的金融產品、應用服務過程等等），大量資料的處理變成共同課題之一。近幾年，
-          國泰開始結合 Hadoop 生態系作為巨量資料儲存與處理基礎，並整合子公司資料格式，卻在其中面臨幾項問題。首先，各家子公司選用的資料庫和倉儲不同，
-          對應到的資料處理工具不一致；第二，資料處理流程較為制式和固定，或僅單純做資料抄寫或傳送，無法因應案例彈性設計 data pipeline；第三，工具的功能受限，
-          難以根據變化進行功能擴充；第四，金融業對於個資保護有嚴格控管，因此工具需具備資料加解密的功能。為了解決上述限制，國泰金控的資料科學實驗室 (LAB) 開發了便利的 ETL 工具 - mole。
-        </p>
+      <div class="grid grid-cols-1 relative h-[30rem] overflow-auto pr-2.5 lg:col-span-2">
+        <div class="mb-16">
+          <p class="text-2xl font-normal mb-12">Mole 的 ETL 運行流程</p>
+          <img src="../../assets/mole-etl.png" alt="moleETL">
+        </div>
+        <div>
+          <p class="text-lg font-medium text-product-900 mb-1">為什麼使用 Mole</p>
+          <div class="text-sm font-normal text-product-500">
+            <p class="mb-5">在金融業場景中，每天都有龐大的資料不斷產生（包含顧客購買的金融產品、應用服務過程等等），大量資料的處理變成共同課題之一。近幾年，國泰開始結合 Hadoop 生態系作為巨量資料儲存與處理基礎，並整合子公司資料格式，卻在其中面臨幾項問題。</p>
+            <p class="mb-5">首先，各家子公司選用的資料庫和倉儲不同，對應到的資料處理工具不一致；第二，資料處理流程較為制式和固定，或僅單純做資料抄寫或傳送，無法因應案例彈性設計 data pipeline；第三，工具的功能受限，難以根據變化進行功能擴充；第四，金融業對於個資保護有嚴格控管，因此工具需具備資料加解密的功能。</p>
+            <p>為了解決上述限制，國泰金控的資料科學實驗室 (LAB) 開發了便利的 ETL 工具 - Mole</p>
+          </div>
+        </div>
       </div>
     </div>
   </div>
