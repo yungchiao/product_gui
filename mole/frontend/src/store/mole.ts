@@ -3725,8 +3725,6 @@ export const useMoleStore = defineStore('mole', {
       // colllect all data
       try {
         const params = {
-          uiProjectName: this.startView.projectName,
-          postWork: this.getPostworkResult,
           source: this.getSourceResult,
           transform: {
             flow: this.getTransformResult,
@@ -3739,7 +3737,9 @@ export const useMoleStore = defineStore('mole', {
             preStart: {
               checkStatements: this.getSinkCheckerResult
             }
-          }
+          },
+          postWork: this.getPostworkResult,
+          uiProjectName: this.startView.projectName
         }
 
         const payload = {

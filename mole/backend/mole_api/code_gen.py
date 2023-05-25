@@ -8,6 +8,7 @@ from datetime import datetime
 from pathlib import Path
 from shlex import quote
 from typing import AnyStr, Dict
+from pyhocon.converter import HOCONConverter
 
 from flask import (Blueprint, Request, current_app, g, request, send_file,
                    session)
@@ -17,6 +18,7 @@ ALLOWED_EXTENSIONS = {'txt', 'conf'}
 
 bp = Blueprint("mole_code_gen", __name__)
 logger = logging.getLogger(__name__)
+
 
 @bp.route("/health", methods=["GET"])
 def healthy_check():
@@ -57,15 +59,16 @@ def get_snippet(snippet_id):
 @bp.route("/code_snippet/download/<snippet_id>")
 def download_snippet(snippet_id):
     """Find the code body in the cache and send a file to the browser"""
-    if current_app.internal_code_cache  and len(current_app.internal_code_cache ) > 0:
-        for uid, code_body in current_app.internal_code_cache :
+    if current_app.internal_code_cache and len(
+            current_app.internal_code_cache) > 0:
+        for uid, code_body in current_app.internal_code_cache:
             if uid == snippet_id:
-                file_buffer = io.BytesIO(bytearray(code_body, encoding="utf-8"))
-                return send_file(file_buffer, 
-                        as_attachment=True,
-                        mimetype="text/plain", 
-                        download_name=f"mole_{snippet_id}.conf")
-
+                file_buffer = io.BytesIO(bytearray(code_body,
+                                                   encoding="utf-8"))
+                return send_file(file_buffer,
+                                 as_attachment=True,
+                                 mimetype="text/plain",
+                                 download_name=f"mole_{snippet_id}.conf")
 
     logger.info(f"Code body not found with id={snippet_id}")
     return "File not found.", 400
@@ -96,16 +99,15 @@ def generate():
     hocon = convert_to_hocon(src)
     simple_gen_code_cache(uid, hocon)
 
-    return {"result": "ok",
-            "snippet_id": uid,
-            "code": hocon}, 200
+    return {"result": "ok", "snippet_id": uid, "code": hocon}, 200
 
 
 EXT_JAR_LOCATION = r'json-hocon.jar'
 TEMP_JSON_FILE = r"_temp"
 TEMP_HOCON_FILE = r"_temp"
 
-def remove_quotes_from_env_like_values(text:str) -> str:
+
+def remove_quotes_from_env_like_values(text: str) -> str:
     """
     search the whole text.
     find and replace the env-like variable with the value without surrounding quotes. see use cases below.
@@ -118,6 +120,12 @@ def remove_quotes_from_env_like_values(text:str) -> str:
     OR username='$VALUE'
     THEN removes the quotes
     AND return username=$VALUE
+
+    GIVEN username = "$VALUE"
+    OR username = '$VALUE'
+    THEN removes the quotes
+    AND return username = $VALUE
+    AND be sure the space before and after the equal sign is preserved.
 
     GIVEN username=$VALUE
     THEN do nothing
@@ -132,6 +140,9 @@ def remove_quotes_from_env_like_values(text:str) -> str:
     >>> remove_quotes_from_env_like_values('username="$VALUE"')
     'username=$VALUE'
 
+    >>> remove_quotes_from_env_like_values('username = "$VALUE"')
+    'username = $VALUE'
+
     >>> remove_quotes_from_env_like_values(f"username='$VALUE'")
     'username=$VALUE'
 
@@ -144,16 +155,16 @@ def remove_quotes_from_env_like_values(text:str) -> str:
     >>> text2 = '''
     ... {
     ... username="$VALUE",
-    ... password="$PASSWORD"
-    ... product=foo
+    ... password = "$PASSWORD"
+    ... product = foo
     ... name="bar"
     ... }'''
     >>> text2 = remove_quotes_from_env_like_values(text2)
     >>> text3 = '''
     ... {
     ... username=$VALUE,
-    ... password=$PASSWORD
-    ... product=foo
+    ... password = $PASSWORD
+    ... product = foo
     ... name="bar"
     ... }'''
     >>> print( text2 == text3)
@@ -161,24 +172,26 @@ def remove_quotes_from_env_like_values(text:str) -> str:
     
     """
     import re
-    pattern = re.compile(r'(\w+)=(["\'])(\$\w+)\2')
-    return pattern.sub(r'\1=\3', text)
-
+    pattern = re.compile(r'(\w+)(\s*)=(\s*)([\"\'])(\$\w+)([\"\'])')
+    return pattern.sub(r'\1\2=\3\5', text)
 
 def convert_to_hocon(rawJson: str) -> str:
-    source_file = os.path.join(current_app.instance_path, f"{TEMP_JSON_FILE}_{secrets.token_hex()[:4]}.json")
-    dest_file = os.path.join(current_app.instance_path, f"{TEMP_HOCON_FILE}_{secrets.token_hex()[:4]}.conf")
+    source_file = os.path.join(
+        current_app.instance_path,
+        f"{TEMP_JSON_FILE}_{secrets.token_hex()[:4]}.json")
+    dest_file = os.path.join(
+        current_app.instance_path,
+        f"{TEMP_HOCON_FILE}_{secrets.token_hex()[:4]}.conf")
     with open(source_file, mode="w+") as f:
         f.write(rawJson)
         f.flush()
         f.close()
 
-    with open(dest_file, mode="w+") as f2:
-        toHocon(source_file, dest_file)
-        f2.close()
+    HOCONConverter.convert_from_file(source_file, dest_file, "hocon", 4, False)
 
     with open(dest_file, mode="r") as r:
-        hocon_text = r.read()
+        hocon_text = remove_quotes_from_env_like_values( r.read() )
+        logger.debug(f"hocon text output = \n{hocon_text}")
         r.close()
 
     try:
@@ -187,12 +200,16 @@ def convert_to_hocon(rawJson: str) -> str:
     except:
         logger.error("failed to remove temp files")
 
-    return remove_quotes_from_env_like_values(hocon_text)
+    return hocon_text
 
 
 def convert_to_json(rawHocon: str) -> str:
-    source_file = os.path.join(current_app.instance_path, f"{TEMP_JSON_FILE}_{secrets.token_hex()[:4]}.conf")
-    dest_file = os.path.join(current_app.instance_path, f"{TEMP_HOCON_FILE}_{secrets.token_hex()[:4]}.json")
+    source_file = os.path.join(
+        current_app.instance_path,
+        f"{TEMP_JSON_FILE}_{secrets.token_hex()[:4]}.conf")
+    dest_file = os.path.join(
+        current_app.instance_path,
+        f"{TEMP_HOCON_FILE}_{secrets.token_hex()[:4]}.json")
     with open(source_file, mode="w+") as f:
         f.write(rawHocon)
         f.flush()
@@ -221,7 +238,7 @@ def toFormat(format: str, path_to_src: str, path_to_dest: str):
     command = f"java -cp {quote(jar_path)} net.shiue.HoconJsonConverter {quote(format)} {quote(path_to_src)} {quote(path_to_dest)}"
     logger.info(f"executing={command}")
     # note: I turn on the shell=True, so above string-variables are wrapped with quote()
-    cp = subprocess.run( command , check=False, shell=True) 
+    cp = subprocess.run(command, check=False, shell=True)
 
     if cp.returncode != 0:
         logger.error("failed to convert JSON to HOCON")
@@ -240,7 +257,7 @@ def toJson(path_to_src: str, path_to_dest: str):
     return toFormat("JSON", path_to_src, path_to_dest)
 
 
-def allowed_file_name(name:str) -> bool:
+def allowed_file_name(name: str) -> bool:
     """simple validates the file name uploaded by user."""
     return "." in name and name.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
@@ -253,10 +270,11 @@ def upload_code_snippet():
     upload = None
 
     if "file" in request.files:
-        upload = request.files['file']  # client's upload process should have key 'file'
+        upload = request.files[
+            'file']  # client's upload process should have key 'file'
         if upload.filename == "":
             return {"result": "error", "reason": "no file selected"}
-    
+
     if upload is None:
         return {"result": "error", "reason": "no file uploaded"}
 
@@ -278,12 +296,13 @@ def upload_code_snippet():
     except (UnicodeDecodeError, AttributeError):
         result = convert_to_json(str(text, "utf-8"))
     except:
-        logger.error(msg="failed to convert to json ",stack_info=True)
-        return {"result": "error", "reason": "the file is not valid or not supported format"}
+        logger.error(msg="failed to convert to json ", stack_info=True)
+        return {
+            "result": "error",
+            "reason": "the file is not valid or not supported format"
+        }
 
-
-    return {"result": "ok", "params": result}  
-
+    return {"result": "ok", "params": result}
 
 
 if __name__ == "__main__":
