@@ -1,7 +1,7 @@
 <template>
 <div>
   <p class="text-3xl font-bold text-product-300 mb-10">設定資料來源</p>
-  <div class="bg-white py-14 px-14 rounded-lg box-content h-[33rem] overflow-auto">
+  <div class="bg-white pt-7 pb-14 px-14 rounded-lg box-content h-[33rem] overflow-auto">
     <div class="grid grid-cols-1 gap-4 items-start lg:grid-cols-3 lg:gap-32">
       <div class="grid grid-cols-1 lg:col-span-1">
         <p class="text-lg font-medium text-product-700 mb-7">選擇來源資料</p>
