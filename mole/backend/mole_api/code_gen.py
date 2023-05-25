@@ -175,6 +175,45 @@ def remove_quotes_from_env_like_values(text: str) -> str:
     pattern = re.compile(r'(\w+)(\s*)=(\s*)([\"\'])(\$\w+)([\"\'])')
     return pattern.sub(r'\1\2=\3\5', text)
 
+def surround_env_like_values_with_quotes(text: str) -> str:
+    """
+    find text like `name = $VALUE` and surround the $VALUE with quotes, like `name = "$VALUE"`
+
+    USE CASES
+    ----
+
+    GIVEN username=$VALUE
+    THEN return username="$VALUE"
+
+    GIVEN username = $VALUE
+    THEN return username = "$VALUE"
+
+    GIVEN username = V$VALUE
+    THEN do nothing
+
+    GIVEN username = VVVV$
+    THEN do nothing
+
+    GIVEN username = "$VALUE"
+    THEN do nothing
+
+    >>> surround_env_like_values_with_quotes('username=$VALUE')
+    'username="$VALUE"'
+
+    >>> surround_env_like_values_with_quotes('username = $VALUE')
+    'username = "$VALUE"'
+
+    >>> surround_env_like_values_with_quotes('username = V$VALUE')
+    'username = V$VALUE'
+
+    >>> surround_env_like_values_with_quotes('username = VVVV$')
+    'username = VVVV$'
+
+    """
+    import re
+    pattern = re.compile(r'(\w+)(\s*)=(\s*)(\$\w+)')
+    return pattern.sub(r'\1\2=\3"\4"', text)
+
 def convert_to_hocon(rawJson: str) -> str:
     source_file = os.path.join(
         current_app.instance_path,
@@ -210,17 +249,18 @@ def convert_to_json(rawHocon: str) -> str:
     dest_file = os.path.join(
         current_app.instance_path,
         f"{TEMP_HOCON_FILE}_{secrets.token_hex()[:4]}.json")
+    
     with open(source_file, mode="w+") as f:
+        rawHocon = surround_env_like_values_with_quotes(rawHocon)
         f.write(rawHocon)
         f.flush()
         f.close()
 
-    with open(dest_file, mode="w+") as f2:
-        toJson(source_file, dest_file)
-        f2.close()
+    HOCONConverter.convert_from_file(source_file, dest_file, "json", 4, False)
 
     with open(dest_file, mode="r") as r:
         json_text = r.read()
+        logger.debug(f"json text output = \n{json_text}")
         r.close()
 
     try:

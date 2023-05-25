@@ -402,7 +402,7 @@ type SinkProgramType = Readonly<{
     "HIVE" | "CSV" | "MONGODB_SINK_Plugin" |
     "MYSQL_SINK_Plugin" | "ORACLE_SINK_Plugin" |
     "SFTP_SINK_Plugin" | "TERADATA_SINK_Plugin" |
-    "REMOTE_HIVE_SINK_Plugin"
+    "REMOTEHIVE_SINK_Plugin"
 }>
 
 type SinkProgramTypeCom = {
@@ -527,7 +527,6 @@ export type SinkRemoteHive = {
   format: string,
   formatListActiveIndex: number,
   sep: string,
-  header: boolean,
   partitionBy: string,
   partitionSize: number,
   dateCast: boolean,
@@ -1530,7 +1529,7 @@ export const useMoleStore = defineStore('mole', {
         { name: "Oracle", actionId: "ORACLE_SINK_Plugin" },
         { name: "Cathay Zoo - SFTP", actionId: "SFTP_SINK_Plugin" },
         { name: "Cathay Zoo - Teradata", actionId: "TERADATA_SINK_Plugin" },
-        { name: "Remote Hive", actionId: "REMOTE_HIVE_SINK_Plugin" }
+        { name: "Remote Hive", actionId: "REMOTEHIVE_SINK_Plugin" }
       ],
       errors: {
         sinkName: {
@@ -1847,7 +1846,6 @@ export const useMoleStore = defineStore('mole', {
           format: "",
           formatListActiveIndex: 0,
           sep: ",",
-          header: true,
           partitionBy: "",
           partitionSize: 1,
           dateCast: true,
@@ -4179,13 +4177,13 @@ export const useMoleStore = defineStore('mole', {
         const operationDropdownIndex = this.sinkOperatorList.findIndex(listItem => listItem.name === item.operation)
         Object.assign(item, { "operatorListActiveIndex": operationDropdownIndex })
 
-        if (item.type === "SFTP_SINK_Plugin" || item.type === "REMOTE_HIVE_SINK_Plugin") {
+        if (item.type === "SFTP_SINK_Plugin" || item.type === "REMOTEHIVE_SINK_Plugin") {
           const formatDropdownIndex = this.sinkSftpFormatList.findIndex(listItem => listItem.name === item.format)
           Object.assign(item, { "formatListActiveIndex": formatDropdownIndex })
         }
 
         /** 將合併後Remote Hive下authentication的欄位格式轉換為前端view所需的格式(simple or kerberos) **/
-        if (item.type === "REMOTE_HIVE_SINK_Plugin") {
+        if (item.type === "REMOTEHIVE_SINK_Plugin") {
           const newAuth = {
             simple: {
               username: "",
@@ -4233,7 +4231,7 @@ export const useMoleStore = defineStore('mole', {
           case "TERADATA_SINK_Plugin":
             this.setUploadSinkItemCount(item, ++teradataItemCount)
             break
-          case "REMOTE_HIVE_SINK_Plugin":
+          case "REMOTEHIVE_SINK_Plugin":
             this.setUploadSinkItemCount(item, ++remoteHiveItemCount)
           default:
             break
@@ -4964,7 +4962,7 @@ export const useMoleStore = defineStore('mole', {
           }
 
           /** 將Remote Hive type中authentication欄位內容轉為後端要的格式 **/
-          if (item.type === "REMOTE_HIVE_SINK_Plugin" && key === "hive.jdbc") {
+          if (item.type === "REMOTEHIVE_SINK_Plugin" && key === "hive.jdbc") {
             item[key].authentication = {
               mode: item.authenticationMode,
               ...item[key].authentication[item.authenticationMode]
@@ -5162,7 +5160,7 @@ export const useMoleStore = defineStore('mole', {
           if (val.isError) errorKeys.push(key)
 
           /** 處理Sink RemoteHive底下hive.jdbc物件中key有錯誤時tab的錯誤顯示 **/
-          if (item.type === "REMOTE_HIVE_SINK_Plugin" && key === "hive.jdbc") {
+          if (item.type === "REMOTEHIVE_SINK_Plugin" && key === "hive.jdbc") {
             for (const [k, v] of Object.entries(val as object)) {
               if (v.isError) errorKeys.push(k)
               if (k === "authentication") {

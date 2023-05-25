@@ -197,14 +197,6 @@
 
       <div class="w-full">
         <div class="flex flex-col items-start mb-5">
-          <p class="text-sm font-medium text-product-700 w-1/3 mb-1">Header</p>
-          <Switcher
-            :defVal="header"
-            @changed="mole.setSinkRemoteHiveHeader"
-          />
-        </div>
-
-        <div class="flex flex-col items-start mb-5">
           <p class="text-sm font-medium text-product-700 w-1/3 mb-1">Sep</p>
           <TextInput
             class="w-full"
@@ -288,7 +280,6 @@ const {
   "hive.jdbc": hiveJdbc,
   "fs.path": fsPath,
   sep,
-  header,
   partitionBy,
   partitionSize,
   dateCast,
