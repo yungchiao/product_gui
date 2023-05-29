@@ -1,0 +1,397 @@
+/* google fonts(Lato - 100/300/400/700 & Semibold - 500/600) */
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@100;300;400;700&family=Open+Sans:wght@500;600&display=swap');
+
+body, p {
+  margin: 0;
+  padding: 0;
+}
+
+body div, a {
+  box-sizing: border-box;
+}
+
+a {
+  text-decoration: initial;
+  display: inline-block;
+}
+
+.h-full {
+  height: 100%;
+}
+
+/*----- commons start -----*/
+
+/* font-family */
+.lato-font-100 {
+  font-family: 'Lato', sans-serif;
+}
+
+.lato-font-300 {
+  font-family: 'Lato', sans-serif;
+  font-weight: 300;
+}
+
+.lato-font-400 {
+  font-family: 'Lato', sans-serif;
+  font-weight: 400;
+}
+
+.lato-font-700 {
+  font-family: 'Lato', sans-serif;
+  font-weight: 700;
+}
+
+.semibold-500 {
+  font-family: 'Open Sans', sans-serif;
+  font-weight: 500;
+}
+
+.semibold-600 {
+  font-family: 'Open Sans', sans-serif;
+  font-weight: 600;
+}
+
+.border-radius-10 {
+  border-radius: 10px;
+}
+
+/* font-size */
+.fz-70 {
+  font-size: 3.65vw;
+}
+
+.fz-60 {
+  font-size: 3.13vw;
+}
+
+.fz-55 {
+  font-size: 2.86vw;
+}
+
+.fz-40 {
+  font-size: 2.08vw;
+}
+
+.fz-32 {
+  font-size: 1.66vw;
+}
+
+.fz-28 {
+  font-size: 1.46vw;
+}
+
+/* margin */
+.mx-70 {
+  margin-left: 3vw;
+  margin-right: 3vw;
+}
+
+.mx-25 {
+  margin-left: 1.3vw;
+  margin-right: 1.3vw;
+}
+
+.mb-100 {
+  margin-bottom: 5.2vw;
+}
+
+.mb-200 {
+  margin-bottom: 10.4vw;
+}
+
+.mb-70 {
+  margin-bottom: 3.65vw;
+}
+
+.mb-50 {
+  margin-bottom: 2.6vw;
+}
+
+.mb-40 {
+  margin-bottom: 2.08vw;
+}
+
+.mb-32 {
+  margin-bottom: 1.66vw;
+}
+
+.mb-20 {
+  margin-bottom: 1vw;
+}
+
+.mb-16 {
+  margin-bottom: 0.83vw;
+}
+
+.mr-20 {
+  margin-right: 1.04vw;
+}
+
+.mr-10 {
+  margin-right: 0.52vw;
+}
+
+/* padding */
+.p-40 {
+  padding: 2.08vw;
+}
+
+.pt-100 {
+  padding-top: 5.2vw;
+}
+
+.px-80 {
+  padding-left: 4.16vw;
+  padding-right: 4.16vw;
+}
+
+.px-40 {
+  padding-left: 2.08vw;
+  padding-right: 2.08vw;
+}
+
+.py-80 {
+  padding-top: 4.16vw;
+  padding-bottom: 4.16vw;
+}
+
+.py-30 {
+  padding-top: 1.56vw;
+  padding-bottom: 1.56vw;
+}
+
+/* display */
+.flex {
+  display: flex;
+}
+
+.flex-col {
+  flex-direction: column;
+}
+
+.flex-wrap {
+  flex-wrap: wrap;
+}
+
+.justify-center {
+  justify-content: center;
+}
+
+.space-between {
+  justify-content: space-between;
+}
+
+.items-center {
+  align-items: center;
+}
+
+/* others */
+.-translateY-100 {
+  transform: translateY(-5.2vw);
+}
+
+.text-white {
+  color: white;
+}
+
+.text-center {
+  text-align: center;
+}
+
+/*----- commons end -----*/
+
+.icon_w {
+  width: 4.48vw;
+}
+
+.more_icon_w {
+  width: 0.73vw;
+}
+
+.whale_icon_w {
+  width: 8.33vw;
+}
+
+.mole_icon_w {
+  width: 6.15vw;
+}
+
+.beaver_icon_w {
+  width: 5.99vw;
+}
+
+.tumblebug_icon_w {
+  width: 4.95vw;
+}
+
+.autoMLab_icon_w {
+  width: 6.04vw;
+}
+
+.follow_icon_w {
+  width: 4.21vw;
+}
+
+.introductionBlock {
+  background-image: url('./assets/data-science-lab.png');
+  background-size: cover;
+  width: 100vw;
+  height: 56.25vw;
+}
+
+.introductionBlock_header {
+  background: rgba(239, 239, 239, 0.1);
+  box-shadow: 0px 0px 4px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(40px);
+  padding: 1.66vw 4.16vw;
+  color: white;
+  margin-bottom: 12.5vw;
+}
+
+.introductionBlock_content {
+  color: white;
+  padding: 0 4.16vw;
+}
+
+.introductionBlock_content_title {
+  font-size: 4.8vw;
+}
+
+.introductionBlock_content_des {
+  font-size: 2vw;
+}
+
+.contentsBlock {
+  background: #121213;
+  padding-bottom: 7.29vw;
+}
+
+.contentsBlock_functional {
+  background: linear-gradient(280.17deg, rgba(240, 243, 247, 0.2) 3.97%, rgba(237, 237, 237, 0.1) 62.75%);
+  backdrop-filter: blur(35.5px);
+  border-radius: 12px;
+}
+
+.contentsBlock_products_group {
+  position: relative;
+  width: calc(33% - 0.63vw);
+  height: 29.9vw;
+  overflow: hidden;
+  transition: background-color 0.5s;
+}
+
+.contentsBlock_products_group_logos {
+  width: 100%;
+  height: 82%;
+}
+
+.contentsBlock_products_group_logos.follow {
+  height: auto;
+}
+
+.contentsBlock_products_group_inner:hover .contentsBlock_products_group_des {
+  opacity: 1;
+  z-index: 1;
+}
+
+.contentsBlock_products_group_inner:hover {
+  background: #3D3938;
+}
+
+.contentsBlock_products_group_inner:hover .contentsBlock_products_group_logos {
+  opacity: 0;
+  z-index: 1;
+}
+
+.contentsBlock_products_group_inner:hover + .contentsBlock_products_group_more {
+  background: #3D3938;
+  pointer-events: none;
+}
+
+.contentsBlock_products_group_inner:hover + .contentsBlock_products_group_more > p {
+  opacity: 0;
+}
+
+.contentsBlock_products_group_inner:hover + .contentsBlock_products_group_more > img {
+  opacity: 0;
+}
+
+.contentsBlock_products_group_des {
+  opacity: 0;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.contentsBlock_products_group_des_link {
+  border: 1px solid #fff;
+  padding: 0.52vw 1.04vw;
+}
+
+.contentsBlock_products_group_more {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  position: relative;
+  border-radius: 0 0 10px 10px;
+}
+
+.whaleBlock_bg {
+  background: linear-gradient(141.41deg, #5FAFED -3.48%, #005CA7 101.98%);
+}
+
+.whaleBlock_more_bg {
+  background: #79ADD8;
+}
+
+.moleBlock_bg {
+  background: linear-gradient(141.41deg, #878787 -3.48%, #363331 101.98%);
+}
+
+.moleBlock_more_bg {
+  background: #878787;
+}
+
+.beaverBlock_bg {
+  background: linear-gradient(137.45deg, #C7A752 -12.58%, #8D6B2E 63.52%);
+}
+
+.beaverBlock_more_bg {
+  background: #BBA782;
+}
+
+.tumblebugBlock_bg {
+  background: linear-gradient(141.41deg, #7EB076 -3.48%, #325324 101.98%);
+}
+
+.tumblebugBlock_more_bg {
+  background: #8FA688;
+}
+
+.autoMlabBlock_bg {
+  background: linear-gradient(141.41deg, #489B9F -3.48%, #0B4D51 101.98%);
+}
+
+.autoMlabBlock_more_bg {
+  background: #739C9E;
+}
+
+.followBlock_bg {
+  background: linear-gradient(322.25deg, rgba(22, 22, 24, 0.4) 40.25%, rgba(22, 22, 24, 0) 88.56%), #323232;
+  box-shadow: inset 18px 18px 20px rgba(46, 49, 54, 0.6);
+  border-radius: 12px;
+  color: #BDBDBD;
+  letter-spacing: 0.155em;
+}
+
+/* .notDoneBlock {
+  mix-blend-mode: soft-light;
+  opacity: 0.5;
+} */
