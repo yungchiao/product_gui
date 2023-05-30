@@ -8,7 +8,7 @@
     @cancel="mole.setIsOpenAlertPopup(false)"
   />
 
-  <p class="text-3xl font-bold text-product-300 mb-10">設定 Postwork</p>
+  <p class="text-3xl font-bold text-product-300 mb-6">設定 Postwork</p>
   <div class="bg-white py-7 px-14 rounded-lg">
     <div class="grid grid-cols-1 gap-4 items-start lg:grid-cols-3 lg:gap-32">
       <div class="grid grid-cols-1 lg:col-span-1">

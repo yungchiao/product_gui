@@ -5188,6 +5188,12 @@ export const useMoleStore = defineStore('mole', {
       ]
 
       return allTabsErrorState.some(item => item)
+    },
+    canBackward(): boolean {
+      return this.tabSelectedIndex !== 0
+    },
+    canForward(): boolean {
+      return this.tabSelectedIndex < this.tabList.length - 1
     }
   }
 })

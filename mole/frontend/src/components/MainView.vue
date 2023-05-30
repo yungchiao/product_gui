@@ -20,7 +20,7 @@
         class="
           max-w-7xl mx-auto w-full flex
           justify-start items-start
-          pb-4 mb-10 border-b border-white"
+          pb-4 mb-6 border-b border-white"
       >
         <img class="w-8 h-8 mr-6" src="../assets/logo.png" alt="mole logo">
         <Tab
@@ -31,14 +31,14 @@
         >
           <button
             class="
-              outline-none leading-4 text-white mr-4
+              outline-none leading-4 mr-4
               last-of-type:mr-0 text-sm font-medium
               py-2 px-3 rounded-md flex"
-            :class="[selected ? 'bg-red-700' : '']"
+            :class="[selected ? 'bg-indigo-300 text-gray-700' : 'text-white']"
           >
             <ExclamationCircleIcon
               v-if="isShowErrorIcon(tab.id)"
-              class="text-red-300 w-5 h-5"
+              class="text-red-500 w-5 h-5"
             />
             <p class="leading-snug" v-html="tab.name"></p>
           </button>
@@ -53,8 +53,9 @@
             <template #forwardBackwardButtonGroup>
               <ForwardBackwardButtonGroup
                 class="absolute right-0"
-                :isBackwardEnabled="true"
-                :isForwardEnabled="true"
+                :isBackwardEnabled="mole.canBackward"
+                :isForwardEnabled="mole.canForward"
+                :btnBgColor="'bg-indigo-700'"
                 @backwardTriggered="mole.tabBackwardTriggered"
                 @fowardTriggered="mole.tabFowardTriggered"
               />
@@ -67,8 +68,9 @@
             <template #forwardBackwardButtonGroup>
               <ForwardBackwardButtonGroup
                 class="absolute right-0"
-                :isBackwardEnabled="true"
-                :isForwardEnabled="true"
+                :isBackwardEnabled="mole.canBackward"
+                :isForwardEnabled="mole.canForward"
+                :btnBgColor="'bg-indigo-700'"
                 @backwardTriggered="mole.tabBackwardTriggered"
                 @fowardTriggered="mole.tabFowardTriggered"
               />
@@ -81,8 +83,9 @@
             <template #forwardBackwardButtonGroup>
               <ForwardBackwardButtonGroup
                 class="absolute right-0"
-                :isBackwardEnabled="true"
-                :isForwardEnabled="true"
+                :isBackwardEnabled="mole.canBackward"
+                :isForwardEnabled="mole.canForward"
+                :btnBgColor="'bg-indigo-700'"
                 @backwardTriggered="mole.tabBackwardTriggered"
                 @fowardTriggered="mole.tabFowardTriggered"
               />
@@ -95,8 +98,9 @@
             <template #forwardBackwardButtonGroup>
               <ForwardBackwardButtonGroup
                 class="absolute right-0"
-                :isBackwardEnabled="true"
-                :isForwardEnabled="true"
+                :isBackwardEnabled="mole.canBackward"
+                :isForwardEnabled="mole.canForward"
+                :btnBgColor="'bg-indigo-700'"
                 @backwardTriggered="mole.tabBackwardTriggered"
                 @fowardTriggered="mole.tabFowardTriggered"
               />
@@ -109,8 +113,9 @@
             <template #forwardBackwardButtonGroup>
               <ForwardBackwardButtonGroup
                 class="absolute right-0"
-                :isBackwardEnabled="true"
-                :isForwardEnabled="true"
+                :isBackwardEnabled="mole.canBackward"
+                :isForwardEnabled="mole.canForward"
+                :btnBgColor="'bg-indigo-700'"
                 @backwardTriggered="mole.tabBackwardTriggered"
                 @fowardTriggered="mole.tabFowardTriggered"
               />
@@ -123,8 +128,9 @@
             <template #forwardBackwardButtonGroup>
               <ForwardBackwardButtonGroup
                 class="absolute right-0"
-                :isBackwardEnabled="true"
-                :isForwardEnabled="true"
+                :isBackwardEnabled="mole.canBackward"
+                :isForwardEnabled="mole.canForward"
+                :btnBgColor="'bg-indigo-700'"
                 @backwardTriggered="mole.tabBackwardTriggered"
                 @fowardTriggered="mole.tabFowardTriggered"
               />
@@ -137,8 +143,9 @@
             <template #forwardBackwardButtonGroup>
               <ForwardBackwardButtonGroup
                 class="absolute right-0"
-                :isBackwardEnabled="true"
-                :isForwardEnabled="true"
+                :isBackwardEnabled="mole.canBackward"
+                :isForwardEnabled="mole.canForward"
+                :btnBgColor="'bg-indigo-700'"
                 @backwardTriggered="mole.tabBackwardTriggered"
                 @fowardTriggered="mole.tabFowardTriggered"
               />
@@ -151,8 +158,9 @@
             <template #forwardBackwardButtonGroup>
               <ForwardBackwardButtonGroup
                 class="self-end mb-4"
-                :isBackwardEnabled="true"
-                :isForwardEnabled="true"
+                :isBackwardEnabled="mole.canBackward"
+                :isForwardEnabled="mole.canForward"
+                :btnBgColor="'bg-indigo-700'"
                 @backwardTriggered="mole.tabBackwardTriggered"
                 @fowardTriggered="mole.tabFowardTriggered"
               />

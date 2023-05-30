@@ -90,7 +90,7 @@
             <section>
               <div class="rounded-lg bg-white overflow-hidden shadow">
                 <div class="p-6 relative">
-                  <ForwardBackwardButtonGroup :is-backward-enabled="tumblebug.canBackward"
+                  <ForwardBackwardButtonGroup :btn-bg-color="'bg-product-600'" :is-backward-enabled="tumblebug.canBackward"
                     :is-forward-enabled="tumblebug.canForward" @backward-triggered="onTriggerViewBackward"
                     @foward-triggered="onTriggerViewForward" class="absolute top-2 right-2" />
                   <router-view name="mainView"></router-view>
