@@ -1,5 +1,5 @@
-/* google fonts(Lato - 100/300/400/700 & Semibold - 500/600) */
-@import url('https://fonts.googleapis.com/css2?family=Lato:wght@100;300;400;700&family=Open+Sans:wght@500;600&display=swap');
+/* google fonts(Lato - 100/300/400/700 & Noto Sans - 500/600) */
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@100;300;400;700&family=Noto+Sans:wght@400;500;600&display=swap');
 
 body, p {
   margin: 0;
@@ -41,13 +41,18 @@ a {
   font-weight: 700;
 }
 
-.semibold-500 {
-  font-family: 'Open Sans', sans-serif;
+.notoSans-400 {
+  font-family: 'Noto Sans', sans-serif;
+  font-weight: 400;
+}
+
+.notoSans-500 {
+  font-family: 'Noto Sans', sans-serif;
   font-weight: 500;
 }
 
-.semibold-600 {
-  font-family: 'Open Sans', sans-serif;
+.notoSans-600 {
+  font-family: 'Noto Sans', sans-serif;
   font-weight: 600;
 }
 
@@ -56,28 +61,32 @@ a {
 }
 
 /* font-size */
-.fz-70 {
-  font-size: 3.65vw;
-}
-
-.fz-60 {
-  font-size: 3.13vw;
+.fz-78 {
+  font-size: 4.06vw;
 }
 
 .fz-55 {
   font-size: 2.86vw;
 }
 
-.fz-40 {
-  font-size: 2.08vw;
+.fz-50 {
+  font-size: 2.6vw;
 }
 
-.fz-32 {
-  font-size: 1.66vw;
+.fz-36 {
+  font-size: 1.88vw;
 }
 
-.fz-28 {
-  font-size: 1.46vw;
+.fz-29 {
+  font-size: 1.51vw;
+}
+
+.fz-25 {
+  font-size: 1.3vw;
+}
+
+.fz-24 {
+  font-size: 1.25vw;
 }
 
 /* margin */
@@ -86,32 +95,32 @@ a {
   margin-right: 3vw;
 }
 
-.mx-25 {
-  margin-left: 1.3vw;
-  margin-right: 1.3vw;
+.mx-52 {
+  margin-left: 2.7vw;
+  margin-right: 2.7vw;
 }
 
-.mb-100 {
-  margin-bottom: 5.2vw;
+.mb-124 {
+  margin-bottom: 6.46vw;
 }
 
-.mb-200 {
-  margin-bottom: 10.4vw;
+.mb-184 {
+  margin-bottom: 9.58vw;
 }
 
-.mb-70 {
-  margin-bottom: 3.65vw;
+.mb-64 {
+  margin-bottom: 3.33vw;
 }
 
-.mb-50 {
-  margin-bottom: 2.6vw;
+.mb-45 {
+  margin-bottom: 2.34vw;
 }
 
 .mb-40 {
   margin-bottom: 2.08vw;
 }
 
-.mb-32 {
+.mb-29 {
   margin-bottom: 1.66vw;
 }
 
@@ -119,8 +128,8 @@ a {
   margin-bottom: 1vw;
 }
 
-.mb-16 {
-  margin-bottom: 0.83vw;
+.mb-14 {
+  margin-bottom: 0.73vw;
 }
 
 .mr-20 {
@@ -132,32 +141,35 @@ a {
 }
 
 /* padding */
-.p-40 {
-  padding: 2.08vw;
+.p-36 {
+  padding: 1.86vw;
 }
 
 .pt-100 {
   padding-top: 5.2vw;
 }
 
-.px-80 {
-  padding-left: 4.16vw;
-  padding-right: 4.16vw;
+.px-155 {
+  padding-left: 8.07vw;
+  padding-right: 8.07vw;
 }
 
-.px-40 {
-  padding-left: 2.08vw;
-  padding-right: 2.08vw;
+.px-36 {
+  padding-left: 1.88vw;
+  padding-right: 1.88vw;
 }
 
-.py-80 {
-  padding-top: 4.16vw;
-  padding-bottom: 4.16vw;
+.pt-74 {
+  padding-top: 3.85vw;
 }
 
-.py-30 {
-  padding-top: 1.56vw;
-  padding-bottom: 1.56vw;
+.pb-110 {
+  padding-bottom: 5.73vw;
+}
+
+.py-27 {
+  padding-top: 1.4vw;
+  padding-bottom: 1.4vw;
 }
 
 /* display */
@@ -201,15 +213,15 @@ a {
 /*----- commons end -----*/
 
 .icon_w {
-  width: 4.48vw;
+  width: 2.71vw;
 }
 
 .more_icon_w {
-  width: 0.73vw;
+  width: 0.52vw;
 }
 
 .whale_icon_w {
-  width: 8.33vw;
+  width: 7.76vw;
 }
 
 .mole_icon_w {
@@ -217,15 +229,15 @@ a {
 }
 
 .beaver_icon_w {
-  width: 5.99vw;
+  width: 5.9vw;
 }
 
 .tumblebug_icon_w {
-  width: 4.95vw;
+  width: 4.58vw;
 }
 
 .autoMLab_icon_w {
-  width: 6.04vw;
+  width: 5.47vw;
 }
 
 .follow_icon_w {
@@ -243,14 +255,14 @@ a {
   background: rgba(239, 239, 239, 0.1);
   box-shadow: 0px 0px 4px rgba(0, 0, 0, 0.25);
   backdrop-filter: blur(40px);
-  padding: 1.66vw 4.16vw;
+  padding: 1.66vw 8.13vw;
   color: white;
-  margin-bottom: 12.5vw;
+  margin-bottom: 11.5vw;
 }
 
 .introductionBlock_content {
   color: white;
-  padding: 0 4.16vw;
+  padding: 0 8.13vw;
 }
 
 .introductionBlock_content_title {
@@ -263,7 +275,7 @@ a {
 
 .contentsBlock {
   background: #121213;
-  padding-bottom: 7.29vw;
+  padding-bottom: 13vw;
 }
 
 .contentsBlock_functional {
@@ -274,8 +286,8 @@ a {
 
 .contentsBlock_products_group {
   position: relative;
-  width: calc(33% - 0.63vw);
-  height: 29.9vw;
+  width: calc(33% - 1.55vw);
+  height: 27vw;
   overflow: hidden;
   transition: background-color 0.5s;
 }
