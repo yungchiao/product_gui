@@ -240,6 +240,10 @@ a {
   width: 5.47vw;
 }
 
+.dataStudio_icon_w {
+  width: 6vw;
+}
+
 .follow_icon_w {
   width: 4.21vw;
 }
@@ -393,6 +397,33 @@ a {
 
 .autoMlabBlock_more_bg {
   background: #739C9E;
+}
+
+.dataStudioBlock_bg {
+  background: linear-gradient(141.41deg, #78DBE8 -3.48%, #309AEB 101.98%);
+}
+
+.dataStudioBlock_more_bg {
+  background: #78DBE8;
+  opacity: 0;
+}
+
+.comingSoonMask:after {
+  content: "即將上架";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 101%;
+  height: 101%;
+  font-size: 1.7vw;
+  display: flex;
+  padding-bottom: 2.5vw;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(141.41deg, transparent -3.48%, #000 101.98%);
+  font-family: 'Noto Sans', sans-serif;
+  font-weight: 400;
 }
 
 .followBlock_bg {
