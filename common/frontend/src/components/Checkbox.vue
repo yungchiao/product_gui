@@ -35,7 +35,7 @@
     v-model="isChecked"
     @change="emitCheckboxResult"
   >
-  <label :for="name">{{ name }}</label>
+  <label :for="name">{{ labelName }}</label>
 </div>
 
 </template>
@@ -45,17 +45,24 @@ import { ref, toRefs } from 'vue'
 
 const emits = defineEmits(["changed"])
 const props = defineProps({
+  // 選項值
   name: {
     type: String,
-    default: ""
+    required: true
+  },
+  // 選項在UI顯示的名稱
+  labelName: {
+    type: String,
+    required: true
+  },
+  // 選項的默認布林值
+  defVal: {
+    type: Boolean,
+    required: true
   },
   isDisabled: {
     type: Boolean,
     default: false
-  },
-  defVal: {
-    type: Boolean,
-    required: true
   },
   checkedColor: {
     type: String,
@@ -63,10 +70,10 @@ const props = defineProps({
   }
 })
 
-const { name, isDisabled, defVal, checkedColor } = toRefs(props)
+const { name, labelName, isDisabled, defVal, checkedColor } = toRefs(props)
 const isChecked = ref<boolean>(false)
 isChecked.value = defVal.value
 
-const emitCheckboxResult = () => emits("changed", isChecked.value)
+const emitCheckboxResult = () => emits("changed", { isChecked: isChecked.value, name: name.value })
 
 </script>
