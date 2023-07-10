@@ -1,0 +1,114 @@
+<template>
+<div class="flex flex-col">
+  <div>
+    <p class="font-medium leading-6 text-gray-900 text-xl mb-1">資料與標籤</p>
+    <p class="font-normal text-gray-500	text-sm">設定您的訓練資料和預測標籤; 請注意標籤資料是 1 或 0</p>
+  </div>
+
+  <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+  <div class="flex items-center w-full">
+    <div class="w-1/3">
+      <p class="font-medium text-gray-700	text-sm"><Required/> 訓練資料</p>
+      <p class="font-normal text-gray-500	text-sm">可輸入 SQL, 資料表名稱</p>
+    </div>
+    <Textarea
+      class="w-2/3"
+      :defVal="autoML.viewData.trainingData"
+      :isError="autoML.errors.trainingData.isError"
+      :errorMessage="autoML.errors.trainingData.errorRes"
+      :placeholder="traindDataPlaceholder"
+      @changed="autoML.setDataSettingTrainingData"
+    />
+  </div>
+  <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+  <div class="flex items-center w-full">
+    <div class="w-1/3">
+      <p class="font-medium text-gray-700	text-sm">測試資料</p>
+      <p class="font-normal text-gray-500	text-sm">可輸入 SQL, 資料表名稱</p>
+    </div>
+
+    <div class="w-2/3">
+      <div class="flex items-center mb-1">
+        <Switcher
+          class="mr-3"
+          :defVal="autoML.isOpenDataSettingRandomCut"
+          @changed="autoML.setDataSettingRandomCut"
+        />
+        <p class="text-gray-600 text-sm">訓練資料隨機切分 8:2 作為測試資料</p>
+      </div>
+      <Textarea
+        class="w-full"
+        :defVal="autoML.viewData.testingData"
+        :isEnabled="!autoML.isOpenDataSettingRandomCut"
+        @changed="autoML.setDataSettingTestData"
+      />
+    </div>
+  </div>
+  <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+  <div class="flex items-center w-full">
+    <div class="w-1/3">
+      <p class="font-medium text-gray-700	text-sm"><Required /> 標籤欄位</p>
+      <p class="font-normal text-gray-500	text-sm">
+        標籤欄位的名字<br />
+        資料需要 1 或 0
+      </p>
+    </div>
+    <TextInput
+      class="w-2/3"
+      :defVal="autoML.viewData.labelCol"
+      :isError="autoML.errors.labelCol.isError"
+      :errorMessage="autoML.errors.labelCol.errorRes"
+      :placeholder="labelColPlaceholder"
+      @changed="autoML.setDataSettingLabelColData"
+    />
+  </div>
+  <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+  <div class="flex items-center w-full">
+    <div class="w-1/3">
+      <p class="font-medium text-gray-700	text-sm">指定特徵</p>
+      <p class="font-normal text-gray-500	text-sm">
+        只挑選特定欄位訓練<br />
+        如果不填代表全部特徵都會用到
+      </p>
+    </div>
+    <Textarea
+      class="w-2/3"
+      :defVal="autoML.viewData.includedFeatures"
+      :placeholder="includedFeaturesPlaceholder"
+      @changed="autoML.setDataSettingIncludedFeatures"
+    />
+  </div>
+  <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+
+  <div class="flex items-center w-full">
+    <div class="w-1/3">
+      <p class="font-medium text-gray-700	text-sm">排除特徵</p>
+      <p class="font-normal text-gray-500	text-sm">特定欄位不要進入訓練</p>
+    </div>
+    <Textarea
+      class="w-2/3"
+      :defVal="autoML.viewData.excludedFeatures"
+      :placeholder="excludedFeaturesPlaceholder"
+      @changed="autoML.setDataSettingExcludedFeatures"
+    />
+  </div>
+  <div class="h-0.5 w-full my-5 bg-grey-200"></div>
+</div>
+</template>
+
+<script lang="ts" setup>
+import { TextInput, Textarea, Switcher } from '../../../../../common/frontend/src/components'
+import { useAutoMLabStore } from '../../store'
+import Required from '../Required.vue'
+
+const autoML = useAutoMLabStore()
+
+const traindDataPlaceholder = "例子: SELECT label, customer_id, age, balance FROM table1"
+const labelColPlaceholder = "label"
+const includedFeaturesPlaceholder = "例子:  foo, bar, abc, ded"
+const excludedFeaturesPlaceholder = "例子: column1, col2"
+
+</script>

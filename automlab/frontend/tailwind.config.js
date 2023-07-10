@@ -31,7 +31,7 @@ module.exports = {
         lime: colors.lime,
         cyan: colors.cyan,
         sky: colors.sky,
-        product: colors.yellow,
+        product: colors.cyan,
 
         "primary": "#56ADFF",
         "primary-h": "#346899",
