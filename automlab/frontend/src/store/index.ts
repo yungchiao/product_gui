@@ -285,7 +285,7 @@ export const useAutoMLabStore = defineStore('automlab', {
     setDataSettingExcludedFeatures(val: string) {
       this.viewData.excludedFeatures = val
     },
-    setModelSettingAlgorithmLights(val: { name: ModelSettingAlgorithms, isChecked: boolean }) {
+    setModelSettingAlgorithms(val: { name: ModelSettingAlgorithms, isChecked: boolean }) {
       this.modelSettingAlgorithms.forEach(item => {
         if (item.name === val.name) {
           item.isChecked = val.isChecked
@@ -342,7 +342,7 @@ export const useAutoMLabStore = defineStore('automlab', {
       this.setProjectName(this.projectName)
       this.setDataSettingTrainingData(this.viewData.trainingData)
       this.setDataSettingLabelColData(this.viewData.labelCol)
-      this.modelSettingAlgorithms.forEach(item => this.setModelSettingAlgorithmLights(item))
+      this.modelSettingAlgorithms.forEach(item => this.setModelSettingAlgorithms(item))
       this.setModelSettingTrainingTimeLimit(this.viewData.trainingTimeLimit)
     },
     getViewErrorsByName(viewName: ViewNames): Array<ErrorDetail> {

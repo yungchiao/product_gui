@@ -20,7 +20,7 @@
           :labelName="item.labelName"
           :defVal="item.isChecked"
           checkedColor="bg-sky-600"
-          @changed="autoML.setModelSettingAlgorithmLights"
+          @changed="autoML.setModelSettingAlgorithms"
         />
         <p v-if="item.name === 'LightGBM'" class="text-gray-500 text-sm">(*您必須要具備 mmlSpark 套件)</p>
       </div>
