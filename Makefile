@@ -115,3 +115,12 @@ docker-push-gui-whale:
 
 # docker-deploy-gui-tumblebug:
 # 	gcloud run deploy product-gui-tumblebug --image=${IMG_ID_TUMBLEBUG}:${TAG}
+
+
+# ============  For Data Studio test  ============ 
+
+rollback-to-official-dashboard-image:
+	k set image deployment/centraldashboard centraldashboard=docker.io/kubeflownotebookswg/centraldashboard:v1.6.1
+
+rollout-custom-dashboard-image:
+	 k set image deployment/centraldashboard centraldashboard=${IMAGE_URL}:${TAG}
