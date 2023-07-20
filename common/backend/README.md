@@ -5,6 +5,46 @@
 
 Common library 要處理 user 共同行為，例如： session, cookie, authentication 等
 
+## System Diagram
+
+Each product has its own module. `Client<Service>` are components that interact with external services.
+These clients are meant to be reused across different products.
+
+In the Kubeflow context, remember any HTTP requests are controlled by Istio.
+
+All produce-wise modules belongs to product's own namespace.
+Others should be in `commons` namespace.
+
+```
+┌───────────────────────────────────────────────────────────────────┐
+│                                                                   │
+│                         External Services                         │
+│                                                                   │
+└───────────────────────────────────────────────────────────────────┘
+                                  ▲                                  
+                                  └────────────┐                     
+┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─│─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐
+                                               │                     
+│     ┌───────────────────┐        ┌──────────────────────┐         │
+      │                   │        │ ┌────────────────────┴─┐        
+│     │  internal module  │   ┌───▶│ │  ┌───────────────────┴──┐    │
+      │   (Flask...etc)   │───┘    │ │  │                      │     
+│     │                   │        └─┤  │   Client<Service>    │    │
+      └───────────────────┘          └──┤                      │     
+│               ▲                       └──────────────────────┘    │
+                │                                                    
+└ ─ ─ ─ ─ ─ ─ ─ ┼ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘
+┌ ─ ─ ─ ─ ─ ─ ─ ┼ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐
+                │                                                    
+│     ┌───────────────────┐                                         │
+      │                   │                                          
+│     │    GUI Client     │                                         │
+      │                   │                                          
+│     └───────────────────┘                                         │
+                                                                     
+└ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘
+```
+
 
 ### API pattern
 
@@ -16,18 +56,17 @@ Common library 要處理 user 共同行為，例如： session, cookie, authenti
 
 ### Authentication
 
-我們有幾種 authentication 方法:
+Authentication 方法:
 1. Kubeflow 的 user auth 
-1. Email/Password with 3rd party authentication service 比如：行內
-1. Guest 
 
 ### Components
 
 #### Flask
-給 GUI client 的 web server
+產品相關工作的 API server
 
 #### K8S client
-要跟 Kubeflow 整合，會用到 K8S client API
+
+要跟 Kubeflow 整合，會用到 K8S 底層功能的 client API
 
 
 ### Code Generator

@@ -11,7 +11,11 @@ git_bp = Blueprint("snippet_git", __name__)
 
 git_repos = {}
 
+"""NOTE(2023-06-20): this class will be removed.
+per DataStudio 0.9. The remote service will expose API for the client to perform operations.
+We don't directly interact with the git repo anymore.
 
+"""
 
 def push_all_changes(repoId, commit_msg:str, push:bool=False):
     """把當前 git 專案下的變更全部 commit & push"""
