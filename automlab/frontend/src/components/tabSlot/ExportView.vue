@@ -23,9 +23,15 @@
   <div class="rounded-lg shadow mb-14">
     <!-- dataSetting -->
     <div class="font-medium leading-6 text-gray-900 text-lg py-5 px-6 border-b-2 border-b-gray-200">資料與標籤</div>
-    <div class="py-5 px-6 flex items-center bg-grey-200">
-      <p class="w-3/6 text-gray-500 text-sm font-medium">訓練資料</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal">{{ viewData.trainingData }}</p>
+    <div class="py-5 px-6 flex items-center bg-grey-200 flex-col">
+      <div class="w-full flex">
+        <p class="w-3/6 text-gray-500 text-sm font-medium">訓練資料</p>
+        <p class="w-3/6 text-gray-900 text-sm font-normal">{{ viewData.trainingData }}</p>
+      </div>
+      <div class="w-full flex">
+        <p class="w-3/6 text-gray-500 text-sm font-medium">訓練資料隨機切分 8:2 作為測試資料</p>
+        <p class="w-3/6 text-gray-900 text-sm font-normal">{{ viewData.isRandomSplitForTestingData }}</p>
+      </div>
     </div>
     <div class="py-5 px-6 flex items-center">
       <p class="w-3/6 text-gray-500 text-sm font-medium">測試資料</p>
@@ -50,15 +56,23 @@
     <div class="font-medium leading-6 text-gray-900 text-lg py-5 px-6 border-b-2 border-b-gray-200">模型訓練設定</div>
     <div class="py-5 px-6 flex items-center bg-grey-200">
       <p class="w-3/6 text-gray-500 text-sm font-medium">演算法</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal">{{ viewData.algorithms.join(",") }}</p>
+      <div class="w-3/6 text-gray-900 text-sm font-normal">
+        <template v-for="item in viewData.algorithms">
+          <p>• {{ item }}</p>
+          <div class="ml-2.5 mb-2" v-if="item === 'LightGBM'">
+            <p class="break-all mb-1">- MMLSpark 版本名稱: {{ viewData.sparkJarPackage }}</p>
+            <p class="break-all">- MMLSpark 檔案庫位置: {{ viewData.sparkJarRepositories }}</p>
+          </div>
+        </template>
+      </div>
     </div>
     <div class="py-5 px-6 flex items-center">
       <p class="w-3/6 text-gray-500 text-sm font-medium">自動計算幾個世代</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal">{{ viewData.generation }}</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal">{{ viewData.numGenerations }}</p>
     </div>
     <div class="py-5 px-6 flex items-center bg-grey-200">
       <p class="w-3/6 text-gray-500 text-sm font-medium">訓練時間上限</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal">{{ viewData.trainingTimeLimit }}</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal">{{ viewData.timeout }}</p>
     </div>
     <div class="py-5 px-6 flex items-center">
       <p class="w-3/6 text-gray-500 text-sm font-medium">模型效度標準</p>
@@ -77,7 +91,7 @@
     <div class="font-medium leading-6 text-gray-900 text-lg py-5 px-6 border-b-2 border-b-gray-200">其他設定</div>
     <div class="py-5 px-6 flex items-center bg-grey-200">
       <p class="w-3/6 text-gray-500 text-sm font-medium">最大類別數量</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal">{{ viewData.maxTypeNum}}</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal">{{ viewData.maxNumCategories }}</p>
     </div>
     <div class="py-5 px-6 flex items-center">
       <p class="w-3/6 text-gray-500 text-sm font-medium">使用SMOTE</p>
@@ -85,7 +99,7 @@
     </div>
     <div class="py-5 px-6 flex items-center bg-grey-200">
       <p class="w-3/6 text-gray-500 text-sm font-medium">輸出變數分佈圖</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal">{{ viewData.isOutputVariableDistribution}}</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal">{{ viewData.isOutputVariableDistribution }}</p>
     </div>
     <div class="py-5 px-6 flex items-center">
       <p class="w-3/6 text-gray-500 text-sm font-medium">MML Spark Jar Package</p>

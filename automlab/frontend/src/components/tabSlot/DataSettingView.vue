@@ -11,14 +11,24 @@
       <p class="font-medium text-gray-700	text-sm"><Required/> 訓練資料</p>
       <p class="font-normal text-gray-500	text-sm">可輸入 SQL, 資料表名稱</p>
     </div>
-    <Textarea
-      class="w-2/3"
-      :defVal="autoML.viewData.trainingData"
-      :isError="autoML.errors.trainingData.isError"
-      :errorMessage="autoML.errors.trainingData.errorRes"
-      :placeholder="traindDataPlaceholder"
-      @changed="autoML.setDataSettingTrainingData"
-    />
+    <div class="w-2/3">
+      <Textarea
+        class="w-full mb-1"
+        :defVal="autoML.viewData.trainingData"
+        :isError="autoML.errors.trainingData.isError"
+        :errorMessage="autoML.errors.trainingData.errorRes"
+        :placeholder="traindDataPlaceholder"
+        @changed="autoML.setDataSettingTrainingData"
+      />
+      <div class="flex items-center">
+        <Switcher
+          class="mr-3"
+          :defVal="autoML.viewData.isRandomSplitForTestingData"
+          @changed="autoML.setDataSettingSplitForTestingData"
+        />
+        <p class="text-gray-600 text-sm">訓練資料隨機切分 8:2 作為測試資料</p>
+      </div>
+    </div>
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
@@ -29,18 +39,10 @@
     </div>
 
     <div class="w-2/3">
-      <div class="flex items-center mb-1">
-        <Switcher
-          class="mr-3"
-          :defVal="autoML.isOpenDataSettingRandomCut"
-          @changed="autoML.setDataSettingRandomCut"
-        />
-        <p class="text-gray-600 text-sm">訓練資料隨機切分 8:2 作為測試資料</p>
-      </div>
       <Textarea
         class="w-full"
         :defVal="autoML.viewData.testingData"
-        :isEnabled="!autoML.isOpenDataSettingRandomCut"
+        :isEnabled="!autoML.viewData.isRandomSplitForTestingData"
         @changed="autoML.setDataSettingTestData"
       />
     </div>

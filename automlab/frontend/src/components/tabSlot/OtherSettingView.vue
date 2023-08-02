@@ -15,8 +15,8 @@
     </div>
     <TextInput
       class="w-2/3"
-      :defVal="autoML.viewData.maxTypeNum"
-      @changed="autoML.setOtherSettingMaxTypeNum"
+      :defVal="autoML.viewData.maxNumCategories"
+      @changed="autoML.setOtherSettingMaxNumCategories"
     />
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -66,7 +66,7 @@
     <TextInput
       class="w-2/3"
       :defVal="autoML.viewData.sparkJarPackage"
-      @changed="autoML.setOtherSettingSparkJarPackage"
+      @changed="autoML.setSparkJarPackage"
     />
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -82,7 +82,7 @@
     <Textarea
       class="w-2/3"
       :defVal="autoML.viewData.sparkJarRepositories"
-      @changed="autoML.setOtherSettingSparkJarRepositories"
+      @changed="autoML.setSparkJarRepositories"
     />
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
