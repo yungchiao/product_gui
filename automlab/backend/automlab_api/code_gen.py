@@ -1,16 +1,18 @@
+import datetime
+import io
 import logging
 import os
-import io
 from collections import UserDict
-from typing import AnyStr, Dict
 from pathlib import Path
-from api.clients import DocFileNameBuilder
+from typing import AnyStr, Dict
 
+from api.clients import DocFileNameBuilder
 from api.config import Config
 from api.model import ensure_request_content
 from code_generator.engines import (BaseEngine, CodeTemplateLookUp,
                                     EngineFactory)
-from flask import g, Blueprint, Request, current_app, session, request, send_file
+from flask import (Blueprint, Request, current_app, g, request, send_file,
+                   session)
 from werkzeug.utils import secure_filename
 
 bp = Blueprint("aml_code_gen", __name__)
@@ -53,6 +55,9 @@ class AmlCodeData(UserDict):
     # parse data in constructor
     def __init__(self, data: Dict):
         super().__init__(data)
+        # set a iso8601 timestamp if not provided
+        if not self.data.get("generated_timestamp"):
+            self.data["generated_timestamp"] = datetime.datetime.now().isoformat()
 
     def is_valid(self) -> bool:
         """Checks if the data is valid.
@@ -161,30 +166,36 @@ def simple_gen_code_cache(uid: str, code: str):
 @bp.route("/code_snippet/<snippet_id>")
 def get_snippet(snippet_id):
     """File the code body and send JSON to the browser"""
+    id = secure_filename(snippet_id)
+    logger.info(f"Get code snippet with id={id}")
     if current_app.internal_code_cache:
         for uid, code_body in current_app.internal_code_cache:
-            if uid == snippet_id:
+            if uid == id:
+                logger.info(f"Found code snippet with id={id}")
                 return code_body, 200
 
-    logger.info(f"Code body not found with id={snippet_id}")
+    logger.info(f"Code body not found with id={id}")
     return "File not found", 400
 
 
 @bp.route("/code_snippet/download/<snippet_id>")
 def download_snippet(snippet_id):
     """Find the code body in the cache and send a Python file to the browser"""
+    id = secure_filename(snippet_id)
+    logger.info(f"Download code snippet with id={id}")
     if current_app.internal_code_cache and len(
             current_app.internal_code_cache) > 0:
         for uid, code_body in current_app.internal_code_cache:
-            if uid == snippet_id:
+            if uid == id:
+                logger.info(f"Found code snippet with id={id}")
                 file_buffer = io.BytesIO(bytearray(code_body,
                                                    encoding="utf-8"))
                 return send_file(file_buffer,
                                  as_attachment=True,
                                  mimetype="text/plain",
-                                 download_name=f"{snippet_id}")
+                                 download_name=f"{id}")
 
-    logger.info(f"Code body not found with id={snippet_id}")
+    logger.info(f"Code body not found with id={id}")
     return "File not found.", 400
 
 
@@ -193,14 +204,20 @@ def download_snippet(snippet_id):
 def generate():
     try:
         engine = get_code_gen_engine()
-        data = request.get_json(True)
-        o = AmlCodeData(data)
+        body = request.get_json(True)
+        if 'params' not in body:
+            logger.info("No params found in the request body.")
+            return {"result": "error", "reason": "no params found."}
+        params = body.get('params')
+        o = AmlCodeData(params)
+        logger.info(f"creating code snippet with data={o.data}")
         code_snippet = engine.build(template_file=default_template_name,
                                     template_data=o)
         file_name_builder = DocFileNameBuilder()
         file_name = file_name_builder.build(product_name="AML",
-                                            name=o.get("project_name"),
+                                            name=o.get("project_name", "untitled"),
                                             file_extension="py")
+        logger.info(f"file name generated, file_name={file_name}")
         simple_gen_code_cache(file_name, code_snippet)
         return {
             "code": code_snippet,

@@ -42,7 +42,7 @@ def test_get_features_should_return_list(client):
     # assert isinstance(resp.json, list)
     pass
 
-def test_create_code_snippet_should_return_json_result(client):
+def test_create_code_snippet_with_empty_data_should_return_error(client):
     # Arrange
     user_data = {}
 
@@ -51,8 +51,8 @@ def test_create_code_snippet_should_return_json_result(client):
 
     # Assert
     assert resp.status_code == 200
-    assert resp.json['result'] == 'ok'
-    assert resp.json['code'] is not None
+    assert resp.json['result'] == 'error'
+    assert 'code' not in resp.get_json()
 
 def test_get_code_snippet_by_random_id_should_return_400(client):
     SNIPPET_ID = 'snippet_id_that_does_not_exist'
@@ -106,15 +106,25 @@ def test_valid_aml_input_should_generate_valid_source_code(client, monkeypatch):
         "enable_autovisualization": False
     }
 
+    mock_request_body = {
+        'product': {
+            'name': 'automlab',
+            'version': 1
+        },
+        'action': 'code generation',
+        'params': mock_json
+    }
+
     # Act
 
-    resp = client.post('/v1/automlab/code_snippet', json=mock_json)
+    resp = client.post('/v1/automlab/code_snippet', json=mock_request_body)
     data_obj = AmlCodeData(mock_json)
 
     resp2 = client.get('/v1/automlab/code_snippet/' + resp.json.get('snippet_id'))
     
 
     # Assert
+    assert data_obj.get('generated_timestamp') is not None
     assert resp.status_code == 200
     assert data_obj.is_valid() == True, 'data_obj.is_valid() == True'
     result = resp.get_json()
@@ -127,9 +137,9 @@ def test_valid_aml_input_should_generate_valid_source_code(client, monkeypatch):
     assert file_name.startswith(f"{PRODUCT_NAME}-{PROJECT_NAME}-")
     assert file_name.endswith(f".{EXT_NAME}")
     assert resp2.status_code == 200
+    
 
     # check the snippet has been stored
     assert resp2.data.decode('utf-8') == snippet
     assert resp2.data.decode('utf-8').find(f'ConfKey.MAX_GENERATION: {NUM_GEN}') > 0
-    
 

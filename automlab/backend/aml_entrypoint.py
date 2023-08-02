@@ -6,9 +6,7 @@ import logging
 
 LOG_FORMAT = "%(asctime)s | %(name)s | %(levelname)s | %(message)s"
 logging.basicConfig(format=LOG_FORMAT, level=logging.INFO)
-
 config = Config.from_env()
-PREFIX = config.app_prefix
 
 # setup the path for static files and code-templates(jinja).
 # both on the local development and Docker(production)
@@ -20,8 +18,8 @@ config.static_template_folder = os.path.join(static_dir, "code_templates")
 config.local_template_folder = os.path.join(
     os.path.abspath(os.path.dirname(__file__)), "code_templates"
 )
-print(f"==>set APP_PREFIX={config.app_prefix}")
-print(f"==>set STATIC_FOLDER={config.static_folder}")
+logging.info(f"APP_PREFIX={config.app_prefix}")
+logging.info(f"STATIC_FOLDER={config.static_folder}")
 
 app = create_app(config=config)
 
