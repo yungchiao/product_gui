@@ -7,17 +7,13 @@ from flask import Blueprint, Flask, current_app
 
 logger = logging.getLogger(__name__)
 
-v1_main_bp = Blueprint("v1", __name__, url_prefix="/v1")
-user_bp = Blueprint("user", __name__, url_prefix="/user")
 
 
-
-def create_app(*, name: str, config: Config) -> Flask:
+def create_app(*, name: str, config: Config, k8s_app: bool = DS_DEPLOYMENT) -> Flask:
     """Creates the base or k8s-enabled Flask application.
     Internally, I reuse Kubeflow's base app. All its default routines will activate.
     When you need to modify the app, please take a look at kubeflow package.
     """
-
     if config is None:
         raise Exception("When create_app, the Config object is None.")
 
@@ -25,15 +21,20 @@ def create_app(*, name: str, config: Config) -> Flask:
 
     # 如果支援 data studio(kubeflow) 的部署環境，就必須引用 kf_create_app 關聯到 k8s client 的
     # flask app 建構子方法，在單機運行的環境如果運行這個版本，會直接啟動失敗
-    if DS_DEPLOYMENT:
+    if k8s_app:
+        logger.info("creating k8s app object...")
         from .kubeflow.crud_backend import create_app as kf_create_app
         from .authentication import bp as bp_authn
+        v1_main_bp = Blueprint("v1", __name__, url_prefix="/v1")
+        user_bp = Blueprint("user", __name__, url_prefix="/user")
         user_bp.register_blueprint(bp_authn)
         v1_main_bp.register_blueprint(user_bp)
         _app = kf_create_app(__name__, config.static_folder, config)
     else:
         _app = Flask(name, static_folder=config.static_folder, static_url_path="")
         from .standalone_auth import bp as bp_auth_standalone
+        v1_main_bp = Blueprint("v1", __name__, url_prefix="/v1")
+        user_bp = Blueprint("user", __name__, url_prefix="/user")
         user_bp.register_blueprint(bp_auth_standalone)
         v1_main_bp.register_blueprint(user_bp)
         _app.config.from_object(config)
