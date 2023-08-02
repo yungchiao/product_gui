@@ -46,6 +46,7 @@ class Config:
         self.local_template_folder = "."
         self.static_template_folder = "."
         self.app_prefix = app_prefix
+        self.api_version = "v1"
 
         
 

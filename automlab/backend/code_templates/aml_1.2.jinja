@@ -10,21 +10,53 @@
 import pyspark.sql.types as T
 import pydeequ
 from pyspark.sql import SparkSession
+import pandas as pd
 
 from automlab import AutoMLab
-from automlab.application.user_configuration import ConfKey, MlModelName
+from automlab import AUC, Recall, F1Score, Precision, ACC, MlModelName
+from automlab import Application, BuildApproach
+from automlab import ConfKey
 
-user_properties = { ConfKey.DATASET_TRAINING : 'SELECT * FROM my_table WHERE age > 20',
-                  ConfKey.DATASET_TEST: 'SELECT * FROM my_table_test WHERE age > 20',
-                  ConfKey.LABEL_COLUMN: 'my_y_label',
-                  ConfKey.MODELS_TO_RUN: [MlModelName.LIGHTGBM, MlModelName.LOGISTIC_REGRESSION, ],
-                  BUILD_APPROACH: ...
+# 設定
+user_properties = { 
+                  ConfKey.DATASET_TRAINING : {{ training_data }} ,
+                  ConfKey.DATASET_TEST: {{ test_data }} ,
+                  ConfKey.SPLIT_TRAINING_DATA_AS_TEST: {{ is_random_split}},
+                  ConfKey.LABEL_COLUMN: {{ label_column }} ,
+                  ConfKey.MODELS_TO_RUN: {{ models_to_run }} ,
+                  ConfKey.MAX_GENERATION: {{ num_generations }},
+                  ConfKey.TRAINING_TIMEOUT, pd.to_timedelta('{{ timeout }}') ,
+                  ConfKey.MAX_CATEGORIES_THRESHOLD, {{ num_max_categories }},
+                  ConfKey.FEATURE_COLUMNS: {{ feature_columns }},
+                  ConfKey.EXCLUDED_FEATURE_COLUMNS: {{ excluded_feature_columns }}, 
+                  ConfKey.ENABLE_SMOTE: {{ enable_smote }},
+                  ConfKey.IS_AUTOVISUALIZATION: {{ enable_autovisualization }},
                 }
 
+# BuildApproach
+build_approach_gen = BuildApproach.Generation(num_generations={{num_generations}})
+build_approach_perf = BuildApproach.Performance(
+        conditions=[
+            AUC.greater_than(0),
+            Recall.greater_than(0),
+            F1Score.greater_than(0),
+            Precision.greater_than(0),
+            ACC.greater_than(0)
+        ]
+    )
 
-app = AutoMLab(training_data=None, configs=user_properties )
+# 初始化 AutoMLab
+app = AutoMLab( approach=build_approach_gen, configs=user_properties )
 
+# 開始訓練
+# app.build()
 
+# ====== 等待 ======
 
+# 取得最佳模型
+# model = AutoMLab.best['fitted_model']
+
+# 產生預測
+# model.transform(pred_data_frame)
 
 # ================= end of geneated code =================
