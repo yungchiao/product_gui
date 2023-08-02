@@ -11,18 +11,38 @@
       <p class="font-medium text-gray-700	text-sm"><Required/> 演算法</p>
       <p class="font-normal text-gray-500	text-sm">至少一個</p>
     </div>
-    <div class="flex flex-col">
-      <div class="flex" v-for="(item, idx) in autoML.modelSettingAlgorithms">
-        <Checkbox
-          class="text-sm"
-          :class="[idx < autoML.modelSettingAlgorithms.length - 1 ? 'mb-5' : '']"
-          :name="item.name"
-          :labelName="item.labelName"
-          :defVal="item.isChecked"
-          checkedColor="bg-sky-600"
-          @changed="autoML.setModelSettingAlgorithms"
-        />
-        <p v-if="item.name === 'LightGBM'" class="text-gray-500 text-sm">(*您必須要具備 mmlSpark 套件)</p>
+    <div class="flex flex-col w-2/3">
+      <div class="flex flex-col" v-for="(item, idx) in autoML.modelSettingAlgorithms">
+        <div class="flex">
+          <Checkbox
+            class="text-sm"
+            :class="[idx < autoML.modelSettingAlgorithms.length - 1 ? 'mb-5' : '']"
+            :name="item.name"
+            :labelName="item.labelName"
+            :defVal="item.isChecked"
+            checkedColor="bg-sky-600"
+            @changed="autoML.setModelSettingAlgorithms"
+          />
+          <p v-if="item.name === 'LightGBM'" class="text-gray-500 text-sm">(*您必須要具備 mmlSpark 套件)</p>
+        </div>
+        <div v-if="item.name === 'LightGBM' && item.isChecked" class="ml-5 mb-3">
+          <div class="mb-3">
+            <p class="text-sm text-gray-500 font-medium mb-2.5">MMLSpark 版本名稱</p>
+            <TextInput
+              class="!max-w-full w-full"
+              :defVal="autoML.viewData.sparkJarPackage"
+              @changed="autoML.setSparkJarPackage"
+            />
+          </div>
+          <div>
+            <p class="text-sm text-gray-500 font-medium mb-2.5">MMLSpark 檔案庫位置</p>
+            <Textarea
+              class="w-full"
+              :defVal="autoML.viewData.sparkJarRepositories"
+              @changed="autoML.setSparkJarRepositories"
+            />
+          </div>
+        </div>
       </div>
       <p
         class="text-alert text-xs mt-4"
@@ -42,8 +62,8 @@
     </div>
     <TextInput
       class="w-2/3"
-      :defVal="autoML.viewData.generation"
-      @changed="autoML.setModelSettingGeneration"
+      :defVal="autoML.viewData.numGenerations"
+      @changed="autoML.setModelSettingNumGenerations"
     />
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -58,10 +78,10 @@
     </div>
     <TextInput
       class="w-2/3"
-      :defVal="autoML.viewData.trainingTimeLimit"
-      :isError="autoML.errors.trainingTimeLimit.isError"
-      :errorMessage="autoML.errors.trainingTimeLimit.errorRes"
-      @changed="autoML.setModelSettingTrainingTimeLimit"
+      :defVal="autoML.viewData.timeout"
+      :isError="autoML.errors.timeout.isError"
+      :errorMessage="autoML.errors.timeout.errorRes"
+      @changed="autoML.setModelSettingTimeout"
     />
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -122,7 +142,7 @@
 </template>
 
 <script lang="ts" setup>
-import { TextInput, Checkbox } from '../../../../../common/frontend/src/components'
+import { TextInput, Checkbox, Textarea } from '../../../../../common/frontend/src/components'
 import { useAutoMLabStore } from '../../store'
 import Required from '../Required.vue'
 

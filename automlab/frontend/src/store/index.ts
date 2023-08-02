@@ -17,9 +17,10 @@ type ViewData = {
   includedFeatures: string,
   excludedFeatures: string,
   // modelSetting
-  algorithms: Array<ModelSettingAlgorithms>
-  generation: string,
-  trainingTimeLimit: string,
+  algorithms: Array<ModelSettingAlgorithms>,
+  isRandomSplitForTestingData: boolean,
+  numGenerations: string,
+  timeout: string,
   modelPeformanceRequirements: {
     auc: string,
     f1: string,
@@ -28,7 +29,7 @@ type ViewData = {
     acc: string
   }
   // otherSetting
-  maxTypeNum: string,
+  maxNumCategories: string,
   useSmote: boolean,
   isOutputVariableDistribution: boolean,
   sparkJarPackage: string,
@@ -39,7 +40,7 @@ type Errors = {
   projectName: ErrorDetail
   trainingData: ErrorDetail,
   labelCol: ErrorDetail,
-  trainingTimeLimit: ErrorDetail
+  timeout: ErrorDetail
 }
 
 type AutoMLab = {
@@ -54,7 +55,6 @@ type AutoMLab = {
   notificationMessage: string,
   notificationType: "normal" | "alert",
   projectName: string,
-  isOpenDataSettingRandomCut: boolean,
   modelSettingAlgorithms: Array<{
     name: ModelSettingAlgorithms,
     labelName: "LightGBM" | "Random Forest" | "Logistic Regression" | "GBT",
@@ -81,7 +81,6 @@ export const useAutoMLabStore = defineStore('automlab', {
     notificationMessage: "",
     notificationType: "normal",
     projectName: "",
-    isOpenDataSettingRandomCut: true,
     modelSettingAlgorithms: [
       {
         name: "LightGBM",
@@ -118,8 +117,9 @@ export const useAutoMLabStore = defineStore('automlab', {
       includedFeatures: "",
       excludedFeatures: "",
       algorithms: [],
-      generation: "1",
-      trainingTimeLimit: "2hr",
+      isRandomSplitForTestingData: true,
+      numGenerations: "1",
+      timeout: "2hr",
       modelPeformanceRequirements: {
         auc: "0",
         f1: "0",
@@ -127,7 +127,7 @@ export const useAutoMLabStore = defineStore('automlab', {
         precision: "0",
         acc: "0"
       },
-      maxTypeNum: "32",
+      maxNumCategories: "32",
       useSmote: true,
       isOutputVariableDistribution: true,
       sparkJarPackage: "com.microsoft.ml.spark:mmlspark_2.11:1.0.0-rc3",
@@ -146,7 +146,7 @@ export const useAutoMLabStore = defineStore('automlab', {
         isError: false,
         errorRes: ""
       },
-      trainingTimeLimit: {
+      timeout: {
         isError: false,
         errorRes: ""
       }
@@ -267,8 +267,8 @@ export const useAutoMLabStore = defineStore('automlab', {
       this.errors.trainingData.isError = errors.length > 0;
       this.errors.trainingData.errorRes = errors.map(v => v.errorRes).join("");
     },
-    setDataSettingRandomCut(val: boolean) {
-      this.isOpenDataSettingRandomCut = val
+    setDataSettingSplitForTestingData(val: boolean) {
+      this.viewData.isRandomSplitForTestingData = val
     },
     setDataSettingTestData(val: string) {
       this.viewData.testingData = val
@@ -296,14 +296,14 @@ export const useAutoMLabStore = defineStore('automlab', {
         this.viewData.algorithms.push(val.name) :
         this.viewData.algorithms = this.viewData.algorithms.filter(item => item !== val.name)
     },
-    setModelSettingGeneration(val: string) {
-      this.viewData.generation = val
+    setModelSettingNumGenerations(val: string) {
+      this.viewData.numGenerations = val
     },
-    setModelSettingTrainingTimeLimit(val: string) {
-      this.viewData.trainingTimeLimit = val
+    setModelSettingTimeout(val: string) {
+      this.viewData.timeout = val
       const errors = getValidator("RequiredField").validate(val);
-      this.errors.trainingTimeLimit.isError = errors.length > 0;
-      this.errors.trainingTimeLimit.errorRes = errors.map(v => v.errorRes).join("");
+      this.errors.timeout.isError = errors.length > 0;
+      this.errors.timeout.errorRes = errors.map(v => v.errorRes).join("");
     },
     setModelSettingModelPeformanceRequirementsAUC(val: string) {
       this.viewData.modelPeformanceRequirements.auc = val
@@ -320,8 +320,8 @@ export const useAutoMLabStore = defineStore('automlab', {
     setModelSettingModelPeformanceRequirementsACC(val: string) {
       this.viewData.modelPeformanceRequirements.acc = val
     },
-    setOtherSettingMaxTypeNum(val: string) {
-      this.viewData.maxTypeNum = val
+    setOtherSettingMaxNumCategories(val: string) {
+      this.viewData.maxNumCategories = val
     },
     setOtherSettingUseSmote(val: boolean) {
       this.viewData.useSmote = val
@@ -329,10 +329,10 @@ export const useAutoMLabStore = defineStore('automlab', {
     setOtherSettingIsOutputVariableDistribution(val: boolean) {
       this.viewData.isOutputVariableDistribution = val
     },
-    setOtherSettingSparkJarPackage(val: string) {
+    setSparkJarPackage(val: string) {
       this.viewData.sparkJarPackage = val
     },
-    setOtherSettingSparkJarRepositories(val: string) {
+    setSparkJarRepositories(val: string) {
       this.viewData.sparkJarRepositories = val
     },
     /**
@@ -343,7 +343,7 @@ export const useAutoMLabStore = defineStore('automlab', {
       this.setDataSettingTrainingData(this.viewData.trainingData)
       this.setDataSettingLabelColData(this.viewData.labelCol)
       this.modelSettingAlgorithms.forEach(item => this.setModelSettingAlgorithms(item))
-      this.setModelSettingTrainingTimeLimit(this.viewData.trainingTimeLimit)
+      this.setModelSettingTimeout(this.viewData.timeout)
     },
     getViewErrorsByName(viewName: ViewNames): Array<ErrorDetail> {
       let _errors: Array<ErrorDetail> = [];
@@ -366,7 +366,7 @@ export const useAutoMLabStore = defineStore('automlab', {
               isError: this.viewData.algorithms.length === 0,
               errorRes: ""
             },
-            this.errors.trainingTimeLimit
+            this.errors.timeout
           ];
           break;
       }
