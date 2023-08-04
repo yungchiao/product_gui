@@ -6,7 +6,8 @@ from flask import Flask
 from beaver_api import create_beaver_app
 from pathlib import Path
 
-logger = logging.getLogger(__name__)
+LOG_FORMAT = "%(asctime)s | %(name)s | %(levelname)s | %(message)s"
+logging.basicConfig(format=LOG_FORMAT, level=logging.INFO)
 config = Config.from_env()
 
 # setup the path for static files and code-templates(jinja).

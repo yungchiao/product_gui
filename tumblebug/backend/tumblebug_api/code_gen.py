@@ -182,7 +182,7 @@ def download_snippet(snippet_id):
                 return send_file(file_buffer, 
                         as_attachment=True,
                         mimetype="text/plain", 
-                        download_name=f"tumblebug_code_{snippet_id}.py")
+                        download_name=f"{snippet_id}")
 
 
     logger.info(f"Code body not found with id={snippet_id}")
@@ -222,6 +222,7 @@ def generate():
     try:
         code_snippet = engine.build(template_file=file, template_data=td)
         logger.info(f"OK. code generated, file_name={file_name}")
+        simple_gen_code_cache(file_name, code_snippet)
 
         return {
             "code": code_snippet,

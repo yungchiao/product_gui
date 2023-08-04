@@ -3779,7 +3779,7 @@ export const useMoleStore = defineStore('mole', {
           let link = document.createElement("a")
           link.style.display = "none"
           link.href = url
-          link.setAttribute("download", `mole_code_${this.startView.projectName}_${this.sourceCodeId}.conf`)
+          link.setAttribute("download", `${id}`)
 
           document.body.appendChild(link)
           link.click()
