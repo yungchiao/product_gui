@@ -3,6 +3,7 @@ from flask import Blueprint, Flask
 from api.config import Config
 from api.base_app import create_app as create_base_app
 from .code_gen import bp as code_gen_bp
+import logging
 
 
 def create_app(config: Config):
@@ -12,6 +13,7 @@ def create_app(config: Config):
 
     # rshiue: 從跟 DS 大整合開始，我把 parent blueprints 都移到 create_app() 的方法之中
     # 因此, 各自 product api 需要加上 /v1/automlab 的 prefix
+    logging.info(f"API_VERSION={config.api_version}")
     aml_bp = Blueprint("automlab", __name__, url_prefix=f"/{config.api_version}/automlab")
 
     # inherit the base_app's blueprint and register product-specific blueprints.

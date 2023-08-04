@@ -19,13 +19,6 @@ ALLOWED_EXTENSIONS = {'txt', 'conf'}
 bp = Blueprint("mole_code_gen", __name__)
 logger = logging.getLogger(__name__)
 
-
-@bp.route("/health", methods=["GET"])
-def healthy_check():
-    """just return a service time"""
-    return {"status": "ok", "datetime": datetime.now().isoformat()}
-
-
 MAX_NUM_CACHED_CODE_SNIPPET = 200
 
 
@@ -175,6 +168,7 @@ def remove_quotes_from_env_like_values(text: str) -> str:
     pattern = re.compile(r'(\w+)(\s*)=(\s*)([\"\'])(\$\w+)([\"\'])')
     return pattern.sub(r'\1\2=\3\5', text)
 
+
 def surround_env_like_values_with_quotes(text: str) -> str:
     """
     find text like `name = $VALUE` and surround the $VALUE with quotes, like `name = "$VALUE"`
@@ -214,6 +208,7 @@ def surround_env_like_values_with_quotes(text: str) -> str:
     pattern = re.compile(r'(\w+)(\s*)=(\s*)(\$\w+)')
     return pattern.sub(r'\1\2=\3"\4"', text)
 
+
 def convert_to_hocon(rawJson: str) -> str:
     source_file = os.path.join(
         current_app.instance_path,
@@ -229,7 +224,7 @@ def convert_to_hocon(rawJson: str) -> str:
     HOCONConverter.convert_from_file(source_file, dest_file, "hocon", 4, False)
 
     with open(dest_file, mode="r") as r:
-        hocon_text = remove_quotes_from_env_like_values( r.read() )
+        hocon_text = remove_quotes_from_env_like_values(r.read())
         logger.debug(f"hocon text output = \n{hocon_text}")
         r.close()
 
@@ -249,7 +244,7 @@ def convert_to_json(rawHocon: str) -> str:
     dest_file = os.path.join(
         current_app.instance_path,
         f"{TEMP_HOCON_FILE}_{secrets.token_hex()[:4]}.json")
-    
+
     with open(source_file, mode="w+") as f:
         rawHocon = surround_env_like_values_with_quotes(rawHocon)
         f.write(rawHocon)

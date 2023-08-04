@@ -2,18 +2,35 @@ import logging
 from pathlib import Path
 import json
 
-from flask import Blueprint, request, current_app, send_file
+from flask import Blueprint, Flask, request, current_app, send_file
+from api.base_app import create_app
+from api.clients import DocFileNameBuilder
+
+from api.config import Config
+
 
 LOG_FORMAT = "%(asctime)s | %(name)s | %(levelname)s | %(message)s"
 logging.basicConfig(format=LOG_FORMAT, level=logging.DEBUG)
 logger = logging.getLogger(__name__)
 
-whale_bp = Blueprint("whale", __name__, url_prefix="whale")
 DEFAULT_JINJA_TEMPLATE = "whale_1.0.jinja"
 # per whale_1.0.jinja
 CUSTOM_CODE_BLOCK_START = "# === your dataframe logic === 編寫串流商業邏輯"
 CUSTOM_CODE_BLOCK_END = "# === your dataframe logic end ==="
 
+whale_bp = Blueprint("whale_code_gen", __name__)
+
+def create_whale_app(config: Config):
+    """creates Flask app for Whale services."""
+    if config is None:
+        raise Exception("Config object is not set.")
+
+    bp = Blueprint("whale", __name__, url_prefix=f"/{config.api_version}/whale")
+    bp.register_blueprint(whale_bp)
+    app: Flask = create_app(name=__name__, config=config)
+    app.register_blueprint(bp)
+
+    return app
 
 def get_template_folder_location():
     """get the template folder from the config
@@ -344,12 +361,9 @@ def create_package(event_name, sources, sinks, custom_code=None):
         # create a zip archive from `tmpdirname`
         logger.info("creating archive...")
 
-        # get current timestamp in yyyy-MM-dd_HH-mm format
-        import datetime
-        now = datetime.datetime.now()
-        timestamp = now.strftime("%Y-%m-%d_%H-%M")
-        logger.debug("archive timestamp: %s", timestamp)
-        return shutil.make_archive(f"workspaces/{event_name}__{timestamp}", "zip", tmpdirname)
+        dfn = DocFileNameBuilder()
+        out_name = dfn.build(product_name="WHL", name=event_name, file_extension=None)
+        return shutil.make_archive(f"workspaces/{out_name}", "zip", tmpdirname)
 
 
 def read_package(archive):
