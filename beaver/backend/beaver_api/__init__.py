@@ -434,7 +434,7 @@ def generate_download_url():
     
     if file:
         file_name_builder = DocFileNameBuilder()
-        filename = file_name_builder.build("BVR", "cfg", "zip")
+        filename = file_name_builder.build("BEAVER", "configs", "zip")
         # filename = secure_filename(file.filename)
         
         filepath = os.path.join(current_app.config["SHARED_UPLOADS_FOLDER"], filename) 

@@ -18,6 +18,7 @@ import {
   Grafana
 } from '../components/serviceSettingModals'
 import getValidator, { type ErrorDetail } from '../../../../common/frontend/src/validator'
+import DateUtil from '../../../../common/frontend/src/utils/index'
 
 type ServiceSettingModalComponentMap = {
   "HadoopSpark": typeof HadoopSpark,
@@ -1344,14 +1345,15 @@ export const useBeaverStore = defineStore('beaver', {
     },
     async getDownloadFile() {
       const zip = new JSZip()
-      const beaverResultFolder = zip.folder(`BeaverConfigs_${this.getCurDate()}`)
+      const name = `BEAVER-configs-${DateUtil.getISOTimeForNow()}`
+      const beaverResultFolder = zip.folder(`${name}`)
       this.createResultStructure(this.originalData, beaverResultFolder)
 
       zip.generateAsync({ type: "blob" }).then((content) => {
         let link = document.createElement("a")
         link.style.display = "none"
         link.href = window.URL.createObjectURL(content)
-        link.setAttribute("download", `BeaverConfigs_${this.getCurDate()}.zip`)
+        link.setAttribute("download", `${name}.zip`)
         document.body.appendChild(link)
         link.click()
       })

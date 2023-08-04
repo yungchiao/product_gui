@@ -66,19 +66,7 @@
         v-if="beaver.getCurRoute === 'serviceSetting' || beaver.getCurRoute === 'editorView'"
         class="flex items-center"
       >
-        <button
-          type="button"
-          class="
-            mr-4 grow-0 px-8 py-3 inline-flex items-center rounded-md border
-            border-transparent bg-yellow-200 text-sm font-medium leading-4
-            text-gray-600 hover:bg-product-500 focus:outline-none
-            focus:ring-2 focus:ring-product-500 focus:ring-offset-0
-          "
-          @click="triggerGetSharableLink"
-        >
-          <ShareIcon class="-ml-0.5 mr-2 h-4 w-4" />
-          <p>分享叢集設定包</p>
-        </button>
+        
           <button
             type="button"
             class="

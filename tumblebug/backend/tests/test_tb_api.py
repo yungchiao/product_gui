@@ -111,6 +111,11 @@ def test_create_snippet_with_valid_data_should_return_200(client):
     assert result['snippet_id'] is not None
     assert len(result['snippet_id']) > 0
 
+    # the snippet should be cached and can be retrieved
+    resp2 = client.get(f"/v1/tumblebug/code_snippet/{result['snippet_id']}")
+    assert resp2.status_code == 200
+
+
 def test_get_snippet_by_random_id_should_return_error(client):
 
     # Arrange

@@ -194,7 +194,8 @@ def generate():
 
     return send_file(path_or_file=path_archive, 
                      mimetype="application/zip", 
-                     as_attachment=True)
+                     as_attachment=True,
+                     download_name=path_archive)
     
 
 def create_main_program_file(**kwargs):

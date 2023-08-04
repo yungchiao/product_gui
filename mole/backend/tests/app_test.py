@@ -44,6 +44,7 @@ def valid_user_json_data():
         },
         "action": "code generation",
         "params": {
+            "uiProjectName": "my-test-project123",
             "postWork": [{
                 "type": "LOGPRINTER_POSTWORK_Plugin"
             }],
@@ -152,6 +153,45 @@ def invalid_user_json_data():
 
 
 @pytest.fixture
+def invalid_user_json_data_no_project_name():
+    data = {
+        "product": {
+            "name": "mole",
+            "version": "1"
+        },
+        "action": "code generation",
+        "params": {
+            "sink": {
+                "destinations": [],
+                "preStart": {
+                    "checkStatements": [{
+                        "column": "customer_id",
+                        "type": "DisallowValues",
+                        "value": ["2", "3", "A123456789"]
+                    }]
+                }
+            },
+            "source": {
+                "authentication": "Authentication",
+                "database": "String",
+                "partitionBy": {
+                    "allowColNull": "Boolean",
+                    "columnName": "String",
+                    "partitionNum": "Int",
+                    "whereClause": "String"
+                },
+                "query": "String",
+                "type": "HIVEJDBC_SOURCE_Plugin",
+                "uri": "String"
+            },
+            "transform": {}
+        }
+    }
+    yield data
+
+
+
+@pytest.fixture
 def app_ctx(app):
     with app.app_context() as ctx:
         yield ctx
@@ -191,11 +231,26 @@ def test_code_gen_with_valid_data_should_succeed(client, app,
     assert resp.status_code == 200
     result = resp.get_json()
     assert result.get('result') == "ok"
+    out_snippet_id = result.get('snippet_id')
+    assert 'my-test-project123' in out_snippet_id
     code = result.get('code')
     assert code is not None
     logger.debug(code)
     assert "HIVEJDBC_SOURCE_Plugin" in code
 
+
+def test_code_gen_with_valid_data_should_be_able_to_retrieve(client, app,
+                                                 valid_user_json_data):
+    # Arrange
+    url = f'/v1/mole/code_snippet'
+    resp = client.post(url, json=valid_user_json_data)
+    snippet_id = resp.get_json().get('snippet_id')
+
+    # Act
+    resp2 = client.get(f'v1/mole/code_snippet/download/{snippet_id}')
+
+    # Assert
+    assert resp2.status_code == 200
 
 def test_code_gen_with_invalid_data_should_return_error(
         client, app, invalid_user_json_data):
@@ -207,3 +262,16 @@ def test_code_gen_with_invalid_data_should_return_error(
 
     # Assert
     assert resp.status_code == 400
+
+def test_code_gen_without_project_name_should_return_error(client, 
+                                                           invalid_user_json_data_no_project_name):
+    # Arrange
+    url = f'/v1/mole/code_snippet'
+
+    # Act
+    resp = client.post(url, json=invalid_user_json_data_no_project_name)
+
+    # Assert
+    assert resp.status_code == 400
+    returned_text = resp.get_data(as_text=True)
+    assert "no uiProjectName found" in returned_text

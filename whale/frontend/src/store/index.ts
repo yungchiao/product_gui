@@ -4,6 +4,7 @@ import axios from '../api/axiosConfig'
 import { useRouter, Router } from 'vue-router'
 import { viewStacks } from '../router'
 import getValidator, { type ErrorDetail } from '../../../../common/frontend/src/validator'
+import DateUtil from '../../../../common/frontend/src/utils/index'
 import ItemManager from '../components/common/ItemManager'
 
 import {
@@ -2437,7 +2438,14 @@ export const useWhaleStore = defineStore('whale', {
           const link = document.createElement("a")
           const file = new Blob([res.data])
           link.href = URL.createObjectURL(file)
-          link.download = `${this.dataStreamEventName}__${this.getCurDate()}.zip`
+          let cd = res.headers["Content-Disposition"]
+          let filename = `WHL-config-${DateUtil.getISOTimeForNow()}.zip`
+          if(cd){
+            // find filename in content-disposition
+            // e.g. attachment; filename="/../ws/WHL-OOP-2023-08-04T16_21_11.zip"
+            filename = cd.split("=")[1].split("/").pop()
+          }
+          link.download = `${filename}`
           document.body.appendChild(link)
           link.click()
         } else {

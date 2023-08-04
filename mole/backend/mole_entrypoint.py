@@ -1,6 +1,10 @@
 from api.config import Config
 from mole_api import create_mole_app
 import os
+import logging
+
+LOG_FORMAT = "%(asctime)s | %(name)s | %(levelname)s | %(message)s"
+logging.basicConfig(format=LOG_FORMAT, level=logging.INFO)
 
 config = Config.from_env()
 

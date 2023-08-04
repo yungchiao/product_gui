@@ -8,6 +8,7 @@ from datetime import datetime
 from pathlib import Path
 from shlex import quote
 from typing import AnyStr, Dict
+from api.clients import DocFileNameBuilder
 from pyhocon.converter import HOCONConverter
 
 from flask import (Blueprint, Request, current_app, g, request, send_file,
@@ -61,7 +62,7 @@ def download_snippet(snippet_id):
                 return send_file(file_buffer,
                                  as_attachment=True,
                                  mimetype="text/plain",
-                                 download_name=f"mole_{snippet_id}.conf")
+                                 download_name=f"{snippet_id}")
 
     logger.info(f"Code body not found with id={snippet_id}")
     return "File not found.", 400
@@ -77,6 +78,9 @@ def generate():
     source = data.get("params")
     if source is None:
         return "invalid request. no params found", 400
+    
+    if source.get("uiProjectName") is None:
+        return "invalid request. no uiProjectName found", 400
 
     # ensure the `mole` is the root element according to Mole spec.
     if source.get("mole") is None:
@@ -84,15 +88,18 @@ def generate():
 
     # append timestamp
     source["mole"]["generatedTimestamp"] = datetime.now().isoformat()
+    user_project_name = source["mole"]["uiProjectName"]
     src = json.dumps(source)
     logger.info(f"current app instance path = {current_app.instance_path}")
     logger.info("incoming params to generate: \n" + src)
 
-    uid = secrets.token_hex()[:4]
+    file_name = DocFileNameBuilder().build(product_name="MOLE", 
+                                           name=f"{user_project_name}", 
+                                           file_extension='conf')
     hocon = convert_to_hocon(src)
-    simple_gen_code_cache(uid, hocon)
+    simple_gen_code_cache(file_name, hocon)
 
-    return {"result": "ok", "snippet_id": uid, "code": hocon}, 200
+    return {"result": "ok", "snippet_id": file_name, "code": hocon}, 200
 
 
 EXT_JAR_LOCATION = r'json-hocon.jar'
