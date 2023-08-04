@@ -13,6 +13,11 @@ import time
 from beaver_api.user_content import UserContentController
 from beaver_api.property_file import get_properties_by_string
 
+from api.base_app import create_app
+from api.config import Config
+from api.clients import DocFileNameBuilder
+
+
 
 # server 是否連線特定的 k8s cluster 
 FAKE_SLEEP_TIME = int( os.getenv("FAKE_SLEEP_TIME", 0) )
@@ -30,7 +35,7 @@ SAMPLE_DIR = "sample"
 
 logging.basicConfig(format=LOG_FORMAT, level=logging.getLevelName(os.getenv("LOG_LEVEL", "INFO")))
 logger = logging.getLogger(__name__)
-beaver_bp = Blueprint("beaver", __name__, url_prefix="beaver")
+beaver_bp = Blueprint("beaver", __name__)
 
 def get_ignore_file():
     """gets a list of files or directory names which should be ignored when walk through config files."""
@@ -44,6 +49,17 @@ def get_custom_keywords():
     with open(os.path.join( os.path.dirname(__file__), './beaver_keywords.txt'), "r") as file:
         return file.read().splitlines()
 
+
+def create_beaver_app(config: Config):
+    """creates Flask app for Beaver services."""
+    if config is None:
+        raise Exception("Config object is not set.")
+    
+    base_bp = Blueprint("beaver", __name__, url_prefix=f"/{config.api_version}/beaver/")
+    base_bp.register_blueprint(beaver_bp)
+    app = create_app(name=__name__, config=config)
+    app.register_blueprint(base_bp)
+    return app
 
 @beaver_bp.route("/keywords", methods=["GET"])
 def beaver_keywords():
@@ -417,7 +433,10 @@ def generate_download_url():
         return "No selected file", 400
     
     if file:
-        filename = secure_filename(file.filename)
+        file_name_builder = DocFileNameBuilder()
+        filename = file_name_builder.build("BVR", "cfg", "zip")
+        # filename = secure_filename(file.filename)
+        
         filepath = os.path.join(current_app.config["SHARED_UPLOADS_FOLDER"], filename) 
         file.save(filepath)
         controller = UserContentController.get_default(USER_CONTENT_BUCKET_NAME)

@@ -7,6 +7,7 @@ from enum import Enum
 import secrets
 from typing import AnyStr, Dict
 from pathlib import Path
+from api.clients import DocFileNameBuilder
 
 from api.config import Config
 from api.model import ensure_request_content
@@ -192,6 +193,7 @@ def download_snippet(snippet_id):
 @bp.route("/code_snippet", methods=["POST"])
 def generate():
     """Build a code snippet from user's parameters."""
+    logger.info(f"creating code snippet...")
     engine = CodeGenFactory().get_engine()
     file = default_template_name
     data: dict = request.get_json()
@@ -214,14 +216,16 @@ def generate():
     convert_to_list_of_str_repr_in_dict(params, Keys.PROFILING_REFERENCE_PROFILE_TABLES.value)
 
     td = TbCodeData(params)
-
+    file_name_builder = DocFileNameBuilder()
+    file_name = file_name_builder.build(product_name="TB", name=params.get("project", "untitled") ,file_extension="py")
+    
     try:
         code_snippet = engine.build(template_file=file, template_data=td)
-        snippet_id = simple_gen_code_cache(td["file_hash"], code_snippet)
+        logger.info(f"OK. code generated, file_name={file_name}")
 
         return {
             "code": code_snippet,
-            "snippet_id": td["file_hash"],
+            "snippet_id": file_name,
             "result": "ok",
         }
     except Exception as e:

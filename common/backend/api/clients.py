@@ -45,8 +45,9 @@ class DocFileNameBuilder:
     Valid example:
     ----
     
-    - AML-foobar-2020-07-20T10_00_00Z.py
-    - TB-my_fancy_project-2020-07-20T10_00_00Z.yaml
+    - AML-foobar-2020-07-20T10_00_00.py
+    - TB-my_fancy_project-2020-07-20T10_00_00.yaml
+    - WHL-foooobar-2023-07-04T02_01_42
 
     Invalid Examples:
     ----
@@ -55,9 +56,20 @@ class DocFileNameBuilder:
     - foo.txt
     - bar
 
+    Args:
+        product_name (str): The name of the product.
+        name (str): The name of the file.
+        file_extension (str|None): The file extension of the file.
+        
+    
     """
-    def build(self, product_name: str, name: str, file_extension: str) -> str:
+    def build(self, product_name: str, name: str, file_extension: str = None) -> str:
         """Build a file name from user input name and file extension"""
+        
+        # if file_extension is None, return without extension
+        if file_extension is None:
+            return f'{product_name}-{name}-{self.timestamp()}'
+        
         return f'{product_name}-{name}-{self.timestamp()}.{file_extension}'
     
     def timestamp(self) -> str:

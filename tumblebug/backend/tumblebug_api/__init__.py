@@ -5,28 +5,22 @@ from flask import Blueprint, Flask
 from .code_gen import bp as code_gen_bp
 import os
 
-"""
-Creates product specified API endpoints
-"""
-from api.base_app import v1_main_bp
-from api.git import git_bp
+import logging
 
 def create_tb_app(config: Config):
     """creates Flask app for Tumblebug services."""
     if config is None:
         raise Exception("Config object is not set.")
-
-    tb_bp = Blueprint("tumblebug", __name__, url_prefix="/tumblebug")
-
-    # inherit the base_app's blueprint and register product-specific blueprints.
-    v1_main_bp.register_blueprint(tb_bp)
-    tb_bp.register_blueprint(code_gen_bp)
-    tb_bp.register_blueprint(git_bp)
+    
+    logging.info(f"API_VERSION={config.api_version}")
     # config.app_prefix = "/tb"
     # 整合 kubeflow -- 根據 APP_PREFIX 改變實體 api 的 prefix 
     # if config.app_prefix != '/':
     #     v1_main_bp.url_prefix = config.app_prefix + v1_main_bp.url_prefix
+    tb_bp = Blueprint("tumblebug", __name__, url_prefix=f"/{config.api_version}/tumblebug")
+    tb_bp.register_blueprint(code_gen_bp)
     app: Flask = create_app(name=__name__, config=config)
+    app.register_blueprint(tb_bp)
     
     """
     NOTE: For now, we're NOT integrating any user-identity system, so the user is always anonymous by default.
