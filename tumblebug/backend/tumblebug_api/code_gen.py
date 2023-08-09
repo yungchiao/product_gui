@@ -265,14 +265,11 @@ def upload_code_snippet():
     if not allowed_file_name(fn):
         return {"result": "error", "reason": "file name is not allowed"}
 
-    # with open(file.stream, "r", encoding="utf-8"):
-    #     print(file.stream)
-
     text = file.read()
     print(f"incoming \n{text}")
 
-    pared_code_model = parse_generated_code(text)
-    vm = build_parameter_value_map(pared_code_model)
+    parsed_code_model = parse_generated_code(text)
+    vm = build_parameter_value_map(parsed_code_model)
 
     if len(vm.get("exceptions", [])) > 0 or vm is None:
         return {"result": "error", "params": vm.get("params"), "reason": "some fields could not be recognized.", "detail": vm.get("exceptions")}

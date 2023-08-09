@@ -89,14 +89,37 @@ def parse_generated_code(src:str) -> Dict:
     for fc in v.calls:
         walk_call_object_and_save(fc, all_args)
 
+    # save the assignments. e.g. `timeout = 1`
+    for asn in v.assigns:
+        # print(asn)
+        for _target in asn.targets:
+            # print(_target)
+            if isinstance(_target, ast.Name):
+                # print(_target.id)
+                if _target.id not in all_args:
+                    all_args[_target.id] = []
+
+                all_args[_target.id].append((_target.id, asn.value, _target.id))
+
     for dct in v.dicts:
         print(dct.keys)
+        print("-" * 20)
         print(dct.values)
+
         for k, v in zip(dct.keys, dct.values):
-            if k.s not in all_args:
-                all_args[k.s] = []
+            K = None
+            if( isinstance(k, ast.Str) ):
+                K = k.s # pure string key
+            elif( isinstance(k, ast.Attribute) ): # for those keys defined in NamedEnum, like Conf.Foo
+                K = k.attr
             
-            all_args[k.s].append((k, v, k)) # FIXME append key-value into arsg..but lookup() needs to change as well.
+            # print(f"K = {K}")
+            if K not in all_args:
+                all_args[K] = []
+            
+            # print(f"v = {v}")
+            all_args[K].append((k, v, k)) # FIXME append key-value into arsg..but lookup() needs to change as well.
+
     
     return all_args
 
@@ -143,6 +166,11 @@ def lookup(key_name:str, arg_map: Dict):
             if hasattr(keywords, '__len__') and  len(keywords) > 0:
                 # find in keyword args
                 for k in keywords:
+                    # Yields values from assignments, like `timeout = 1`
+                    # But this solution has tradeoffs. Random names for `lookup()` will return
+                    # none, not raising stop iteration exception.
+                    if isinstance(k, str):
+                        yield try_get_value(k)
                     if( k.arg == key_name ):
                         yield try_get_value(k.value)
 

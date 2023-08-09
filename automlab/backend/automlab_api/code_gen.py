@@ -9,6 +9,7 @@ from typing import AnyStr, Dict
 from api.clients import DocFileNameBuilder
 from api.config import Config
 from api.model import ensure_request_content
+from code_generator.code_parse import lookup, parse_generated_code
 from code_generator.engines import (BaseEngine, CodeTemplateLookUp,
                                     EngineFactory)
 from flask import (Blueprint, Request, current_app, g, request, send_file,
@@ -18,6 +19,7 @@ from werkzeug.utils import secure_filename
 bp = Blueprint("aml_code_gen", __name__)
 logger = logging.getLogger(__name__)
 default_template_name = "aml_1.2.jinja"
+ALLOWED_EXTENSIONS = {'txt', 'py'}
 
 
 class AmlCodeData(UserDict):
@@ -228,9 +230,172 @@ def generate():
         logger.error(e, exc_info=True)
         return {"result": "error", "reason": "can not generate code snippet."}
 
+def allowed_file_name(name:str) -> bool:
+    """simple validates the file name uploaded by user."""
+    return "." in name and name.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
 @ensure_request_content
 @bp.route("/code_snippet/upload", methods=["POST"])
 def upload_code_snippet():
-    return 500, "Not implemented yet."
+
+    file = None
+
+    if "file" in request.files:
+        file = request.files['file']
+        if file.filename == "":
+            return {"result": "error", "reason": "no file selected"}
+    
+    if file is None:
+        return {"result": "error", "reason": "no file uploaded"}
+
+    fn = secure_filename(file.filename)
+    if fn == "":
+        return {"result": "error", "reason": "file name is not valid"}
+
+    if not allowed_file_name(fn):
+        return {"result": "error", "reason": "file name is not allowed"}
+
+    text = file.read()
+    # logger.info(f"uploaded: \n{text}")
+
+    parsed_code_model = parse_generated_code(text)
+    vm = build_parameter_value_map(parsed_code_model)
+
+    if len(vm.get("exceptions", [])) > 0 or vm is None:
+        return {"result": "error", "params": vm.get("params"), "reason": "some fields could not be recognized.", "detail": vm.get("exceptions")}
+    else:
+        return {"result": "ok", "params": vm.get("params"), "detail": "", "reason": ""}
+
+
+def build_parameter_value_map(parsed_map) -> dict:
+    if not parsed_map:
+        return None
+
+    vm = {}
+    vm["params"] = map = {}
+    vm["exceptions"] = []
+
+    try:
+        g = lookup("APP_NAME", parsed_map)
+        map["APP_NAME"] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"APP_NAME")
+
+    try:
+        g = lookup("DATASET_TRAINING", parsed_map)
+        map["DATASET_TRAINING"] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"DATASET_TRAINING")
+    
+    try:
+        g = lookup("DATASET_TEST", parsed_map)
+        map["DATASET_TEST"] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"DATASET_TEST")
+
+    try:
+        g = lookup("SPLIT_TRAINING_DATA_AS_TEST", parsed_map)
+        map["SPLIT_TRAINING_DATA_AS_TEST"] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"SPLIT_TRAINING_DATA_AS_TEST")
+
+    try:
+        g = lookup("LABEL_COLUMN", parsed_map)
+        map["LABEL_COLUMN"] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"LABEL_COLUMN")
+
+    try:
+        g = lookup("MODELS_TO_RUN", parsed_map)
+        map["MODELS_TO_RUN"] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"MODELS_TO_RUN")
+
+    try:
+        g = lookup("MAX_GENERATION", parsed_map)
+        map["MAX_GENERATION"] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"MAX_GENERATION")
+    
+    try:
+        g = lookup("MAX_CATEGORIES_THRESHOLD", parsed_map)
+        map["MAX_CATEGORIES_THRESHOLD"] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"MAX_CATEGORIES_THRESHOLD")
+
+    try:
+        g = lookup("FEATURE_COLUMNS", parsed_map)
+        map["FEATURE_COLUMNS"] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"FEATURE_COLUMNS")
+
+    try:
+        g = lookup("EXCLUDED_FEATURE_COLUMNS", parsed_map)
+        map["EXCLUDED_FEATURE_COLUMNS"] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"EXCLUDED_FEATURE_COLUMNS")
+
+    try:
+        g = lookup("ENABLE_SMOTE", parsed_map)
+        map["ENABLE_SMOTE"] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"ENABLE_SMOTE")
+
+    try:
+        g = lookup("IS_AUTOVISUALIZATION", parsed_map)
+        map["IS_AUTOVISUALIZATION"] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"IS_AUTOVISUALIZATION")
+
+    try:
+        g = lookup("user_timeout", parsed_map)
+        map["user_timeout"] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"user_timeout")
+    
+    try:
+        g = lookup("threshold_auc", parsed_map)
+        map["threshold_auc"] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"threshold_auc")
+
+    try:
+        g = lookup("threshold_f1", parsed_map)
+        map["threshold_f1"] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"threshold_f1")
+
+    try:
+        g = lookup("threshold_acc", parsed_map)
+        map["threshold_acc"] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"threshold_acc")
+
+    try:
+        g = lookup("threshold_recall", parsed_map)
+        map["threshold_recall"] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"threshold_recall")
+
+    try:
+        g = lookup("threshold_precision", parsed_map)
+        map["threshold_precision"] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"threshold_precision")
+
+    try:
+        g = lookup("mmlspark_repositories", parsed_map)
+        map["mmlspark_repositories"] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"mmlspark_repositories")
+    
+    try:
+        g = lookup("mmlspark_version_string", parsed_map)
+        map["mmlspark_version_string"] = next(g)
+    except StopIteration:
+        vm["exceptions"].append( f"mmlspark_version_string")
+
+
+
+    return vm
 

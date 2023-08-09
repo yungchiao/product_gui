@@ -1,3 +1,5 @@
+import datetime
+import io
 import json
 import logging
 import os
@@ -35,6 +37,92 @@ def app(caplog):
 def client(app):
     return app.test_client()
 
+
+@pytest.fixture
+def valid_snippet(app):
+    text="""
+# ┌───────────────────────────────────────┐
+# │ │
+# │ This file is auto-generated. │
+# │ Please do not modify. │
+# │ │
+# └───────────────────────────────────────┘
+# time generated: 2023-08-09T10:01:33.167332
+# project name: foooooobar
+
+import pyspark.sql.types as T
+import pydeequ
+from pyspark.sql import SparkSession
+import pandas as pd
+
+from automlab import AutoMLab
+from automlab import AUC, Recall, F1Score, Precision, ACC, MlModelName
+from automlab import Application, BuildApproach
+from automlab import ConfKey
+
+
+# 設定
+user_timeout = "4hr"
+timeout_object = pd.to_timedelta(user_timeout)
+mmlspark_version_string = "0.18.1"
+mmlspark_repositories = "['https://mmlspark.azureedge.net/0.18.1-rc1', 'http://1.2.3.4/mmlspark']"
+# LightGBM jars
+AutoMLab.MMLSPARK_JARS_PKG = mmlspark_version_string
+AutoMLab.MMLSPARK_JARS_REPOS = mmlspark_repositories
+
+user_properties = {
+ConfKey.APP_NAME: "foooooobar" ,
+ConfKey.DATASET_TRAINING : "https://automlab.blob.core.windows.net/datasets/iris.csv" ,
+ConfKey.DATASET_TEST: "https://automlab.blob.core.windows.net/datasets/iris.csv" ,
+ConfKey.SPLIT_TRAINING_DATA_AS_TEST: True,
+ConfKey.LABEL_COLUMN: "LLLL" ,
+ConfKey.MODELS_TO_RUN: "['logistic_regression', 'random_forest']" ,
+ConfKey.MAX_GENERATION: 2,
+ConfKey.TRAINING_TIMEOUT: timeout_object,
+ConfKey.MAX_CATEGORIES_THRESHOLD: 10,
+ConfKey.FEATURE_COLUMNS: "[]",
+ConfKey.EXCLUDED_FEATURE_COLUMNS: "[]",
+ConfKey.ENABLE_SMOTE: False,
+ConfKey.IS_AUTOVISUALIZATION: False,
+}
+
+# BuildApproach
+build_approach_gen = BuildApproach.Generation(num_generations=2)
+
+# Performance Thresholds
+threshold_auc = 0.1
+threshold_recall = 0.5
+threshold_f1 = 0.3
+threshold_precision = 0.4
+threshold_acc = 0.2
+
+build_approach_perf = BuildApproach.Performance(
+conditions=[
+AUC.greater_than( threshold_auc ),
+Recall.greater_than( threshold_recall ),
+F1Score.greater_than( threshold_f1 ),
+Precision.greater_than( threshold_precision ),
+ACC.greater_than( threshold_acc )
+]
+)
+
+# 初始化 AutoMLab
+app = AutoMLab( approach=build_approach_gen, configs=user_properties )
+
+# 開始訓練
+# app.build()
+
+# ====== 等待 ======
+
+# 取得最佳模型
+# model = AutoMLab.best['fitted_model']
+
+# 產生預測
+# model.transform(pred_data_frame)
+
+# ================= end of geneated code =================
+"""
+    yield text
 
 def test_home_page_should_return_200(client):
     resp = client.get('/')
@@ -105,11 +193,11 @@ def test_valid_aml_input_should_generate_valid_source_code(
         "num_generations": NUM_GEN,
         "timeout": '4hr',
         "performance_threshold": {
-            "auc": 0.9,
-            "acc": 0.9,
-            "f1": 0.9,
-            "precision": 0.9,
-            "recall": 0.9
+            "auc": 0.91,
+            "acc": 0.92,
+            "f1": 0.93,
+            "precision": 0.94,
+            "recall": 0.95
         },
         "num_max_categories": 10,
         "enable_smote": False,
@@ -144,6 +232,11 @@ def test_valid_aml_input_should_generate_valid_source_code(
     snippet = result.get('code')
     logger.debug("\n" + snippet + "\n")
     assert snippet.find(f'ConfKey.MAX_GENERATION: {NUM_GEN}') > 0
+    assert snippet.find(f'threshold_auc = 0.91') > 0
+    assert snippet.find(f'threshold_recall = 0.95') > 0
+    assert snippet.find(f'threshold_f1 = 0.93') > 0
+    assert snippet.find(f'threshold_precision = 0.94') > 0
+    assert snippet.find(f'threshold_acc = 0.92') > 0
     assert file_name.startswith(f"{PRODUCT_NAME}-{PROJECT_NAME}-")
     assert file_name.endswith(f".{EXT_NAME}")
     assert resp2.status_code == 200
@@ -152,3 +245,47 @@ def test_valid_aml_input_should_generate_valid_source_code(
     assert resp2.data.decode('utf-8') == snippet
     assert resp2.data.decode('utf-8').find(
         f'ConfKey.MAX_GENERATION: {NUM_GEN}') > 0
+
+def test_upload_valid_snippet_should_return_valid_json_object(client, monkeypatch, valid_snippet):
+    # Arrange
+    # create a mock text file to upload with
+    # the content is the valid_snippet
+    file_object = io.BytesIO(valid_snippet.encode('utf-8'))
+
+    # Act
+    # upload the file
+    resp = client.post('/v1/automlab/code_snippet/upload', data={
+        'file': (file_object, 'test.py')
+    })
+
+    # Assert
+
+    assert resp.status_code == 200
+    result = resp.get_json()
+    param_map = result.get('params')
+    assert param_map is not None
+    assert param_map.get('DATASET_TRAINING') == "https://automlab.blob.core.windows.net/datasets/iris.csv"
+    assert param_map.get('DATASET_TEST') == "https://automlab.blob.core.windows.net/datasets/iris.csv"
+    assert param_map.get('SPLIT_TRAINING_DATA_AS_TEST') == True
+    assert param_map.get('LABEL_COLUMN') == "LLLL"
+    assert param_map.get('MODELS_TO_RUN') == "['logistic_regression', 'random_forest']"
+    assert param_map.get('MAX_GENERATION') == 2
+    assert param_map.get('TRAINING_TIMEOUT') is None
+    # assert isinstance( param_map.get('TRAINING_TIMEOUT'), datetime.timedelta)
+    assert param_map.get('MAX_CATEGORIES_THRESHOLD') == 10
+    assert param_map.get('FEATURE_COLUMNS') == '[]'
+    assert param_map.get('EXCLUDED_FEATURE_COLUMNS') == '[]'
+    assert param_map.get('ENABLE_SMOTE') == False
+    assert param_map.get('IS_AUTOVISUALIZATION') == False
+    assert param_map.get('FAKE_PARAM') is None
+    assert param_map.get("user_timeout") == "4hr"
+    assert param_map.get("threshold_auc") == 0.1
+    assert param_map.get("threshold_acc") == 0.2
+    assert param_map.get("threshold_f1") == 0.3
+    assert param_map.get("threshold_recall") == 0.5
+    assert param_map.get("threshold_precision") == 0.4
+    assert param_map.get("APP_NAME") == "foooooobar"
+    assert param_map.get("mmlspark_version_string") == "0.18.1"
+    assert param_map.get("mmlspark_repositories") == "['https://mmlspark.azureedge.net/0.18.1-rc1', 'http://1.2.3.4/mmlspark']"
+
+
