@@ -468,8 +468,9 @@ export type SinkOracle = WithVaildationErrors<{
 
 export type SinkMongoDb = WithVaildationErrors<{
   path: string,
-  operation: string
-  operatorListActiveIndex: number
+  operation: string,
+  operatorListActiveIndex: number,
+  primaryKey: string
 }> & Item
 
 export type SinkTeradata = WithVaildationErrors<{
@@ -748,7 +749,8 @@ type Mole = {
   modeList: Readonly<Array<HdfsMode>>,
   databaseList: Readonly<Array<JdbcDatabaseType>>,
   transformOperatorList: Readonly<Array<FilterOperator>>,
-  sinkOperatorList: Readonly<Array<OperationType>>
+  sinkOperatorList: Readonly<Array<OperationType>>,
+  sinkMongoDbOperatorList: Readonly<Array<OperationType>>,
   aggregateList: Readonly<Array<FilterAggregate>>,
   stringCutTypeList: Readonly<Array<TrimerCutType>>,
   checkerIoCountCompareList: Readonly<Array<CheckerIoCountCompareType>>,
@@ -852,6 +854,9 @@ export const useMoleStore = defineStore('mole', {
     sinkOperatorList: [
       { name: "OVERWRITE" },
       { name: "APPEND" }
+    ],
+    sinkMongoDbOperatorList: [
+      { name: "OVERWRITE" }
     ],
     aggregateList: [
       { name: "sum" },
@@ -1631,12 +1636,17 @@ export const useMoleStore = defineStore('mole', {
           path: "",
           operation: "",
           operatorListActiveIndex: 0,
+          primaryKey: "",
           errors: {
             path: {
               isError: false,
               errorRes: ""
             },
             operation: {
+              isError: false,
+              errorRes: ""
+            },
+            primaryKey: {
               isError: false,
               errorRes: ""
             }
@@ -2867,6 +2877,12 @@ export const useMoleStore = defineStore('mole', {
     setSinkMongoDbOperationListActiveIndex(val: number) {
       this.getSinkCurTargetItem.operatorListActiveIndex = val
     },
+    setSinkMongoDbPrimaryKey(val: string) {
+      this.getSinkCurTargetItem.primaryKey = val
+      const errors = getValidator("RequiredField").validate(val)
+      this.getSinkCurTargetItem.errors!.primaryKey!.isError = errors.length > 0
+      this.getSinkCurTargetItem.errors!.primaryKey!.errorRes = errors.map((v, i, _) => v.errorRes).join("")
+    },
     setSinkTeradataUri(val: string) {
       this.getSinkCurTargetItem.uri = val
       const errors = getValidator("RequiredField").validate(val)
@@ -3606,7 +3622,8 @@ export const useMoleStore = defineStore('mole', {
           setPartitionSize: this.setSinkCsvPartitionSize
         },
         "MongoDB": {
-          setPath: this.setSinkMongoDbPath
+          setPath: this.setSinkMongoDbPath,
+          setPrimaryKey: this.setSinkMongoDbPrimaryKey
         },
         "MySQL": {
           setUri: this.setSinkMySqlUri,

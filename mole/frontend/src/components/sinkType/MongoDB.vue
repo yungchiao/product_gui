@@ -20,14 +20,27 @@
     />
   </div>
 
-  <div class="flex flex-col items-start">
+  <div class="flex flex-col items-start mb-6">
     <p class="text-sm font-medium text-product-700 w-1/3 mb-1">
       <span class="text-red-600 mr-1">(必填)</span>Operation
     </p>
     <Dropdown
-      :list="mole.sinkOperatorList"
+      :list="mole.sinkMongoDbOperatorList"
       :selectedIndex="operatorListActiveIndex"
       @changed="mole.setSinkMongoDbOperation"
+    />
+  </div>
+
+  <div class="flex flex-col items-start">
+    <p class="whitespace-nowrap text-sm font-medium text-product-700 w-1/3 mb-1">
+      <span class="text-red-600 mr-1">(必填)</span>Primary Key
+    </p>
+    <TextInput
+      class="w-[46%]"
+      :defVal="primaryKey"
+      :isError="errors.primaryKey?.isError"
+      :errorMessage="errors.primaryKey?.errorRes"
+      @changed="mole.setSinkMongoDbPrimaryKey"
     />
   </div>
 </div>
@@ -48,7 +61,7 @@ const props = defineProps({
   }
 })
 
-const { path, errors, operatorListActiveIndex } = toRefs(props.data)
+const { path, errors, operatorListActiveIndex, primaryKey } = toRefs(props.data)
 
 const pathPlaceholder = ref<string>("mongodb://mongodb0.example.com:27017")
 const isPathEnabled = ref<boolean>(true)
