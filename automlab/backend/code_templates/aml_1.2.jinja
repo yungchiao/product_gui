@@ -5,7 +5,7 @@
 # │                                       │
 # └───────────────────────────────────────┘
 # time generated: {{ generated_timestamp }}
-#
+# project name: {{ project_name }}
 
 import pyspark.sql.types as T
 import pydeequ
@@ -17,31 +17,49 @@ from automlab import AUC, Recall, F1Score, Precision, ACC, MlModelName
 from automlab import Application, BuildApproach
 from automlab import ConfKey
 
+
 # 設定
+user_timeout = "{{ timeout }}"
+timeout_object = pd.to_timedelta(user_timeout)
+mmlspark_version_string = "{{ mmlspark_version_string }}"
+mmlspark_repositories = "{{ mmlspark_repos }}"
+# LightGBM jars
+AutoMLab.MMLSPARK_JARS_PKG = mmlspark_version_string
+AutoMLab.MMLSPARK_JARS_REPOS = mmlspark_repositories
+
 user_properties = { 
-                  ConfKey.DATASET_TRAINING : {{ training_data }} ,
-                  ConfKey.DATASET_TEST: {{ test_data }} ,
+                  ConfKey.APP_NAME: "{{ project_name }}" ,
+                  ConfKey.DATASET_TRAINING : "{{ training_data }}" ,
+                  ConfKey.DATASET_TEST: "{{ test_data }}" ,
                   ConfKey.SPLIT_TRAINING_DATA_AS_TEST: {{ is_random_split}},
-                  ConfKey.LABEL_COLUMN: {{ label_column }} ,
-                  ConfKey.MODELS_TO_RUN: {{ models_to_run }} ,
+                  ConfKey.LABEL_COLUMN: "{{ label_column }}" ,
+                  ConfKey.MODELS_TO_RUN: "{{ models_to_run }}" ,
                   ConfKey.MAX_GENERATION: {{ num_generations }},
-                  ConfKey.TRAINING_TIMEOUT, pd.to_timedelta('{{ timeout }}') ,
-                  ConfKey.MAX_CATEGORIES_THRESHOLD, {{ num_max_categories }},
-                  ConfKey.FEATURE_COLUMNS: {{ feature_columns }},
-                  ConfKey.EXCLUDED_FEATURE_COLUMNS: {{ excluded_feature_columns }}, 
+                  ConfKey.TRAINING_TIMEOUT:  timeout_object,
+                  ConfKey.MAX_CATEGORIES_THRESHOLD: {{ num_max_categories }},
+                  ConfKey.FEATURE_COLUMNS: "{{ feature_columns }}",
+                  ConfKey.EXCLUDED_FEATURE_COLUMNS: "{{ excluded_feature_columns }}", 
                   ConfKey.ENABLE_SMOTE: {{ enable_smote }},
                   ConfKey.IS_AUTOVISUALIZATION: {{ enable_autovisualization }},
                 }
 
 # BuildApproach
-build_approach_gen = BuildApproach.Generation(num_generations={{num_generations}})
+build_approach_gen = BuildApproach.Generation(num_generations={{ num_generations }})
+
+# Performance Thresholds
+threshold_auc = {{ performance_threshold.auc }}
+threshold_recall = {{ performance_threshold.recall }}
+threshold_f1 = {{ performance_threshold.f1 }}
+threshold_precision = {{ performance_threshold.precision }}
+threshold_acc = {{ performance_threshold.acc }}
+
 build_approach_perf = BuildApproach.Performance(
         conditions=[
-            AUC.greater_than(0),
-            Recall.greater_than(0),
-            F1Score.greater_than(0),
-            Precision.greater_than(0),
-            ACC.greater_than(0)
+            AUC.greater_than( threshold_auc ),
+            Recall.greater_than( threshold_recall ),
+            F1Score.greater_than( threshold_f1 ),
+            Precision.greater_than( threshold_precision ),
+            ACC.greater_than( threshold_acc )
         ]
     )
 

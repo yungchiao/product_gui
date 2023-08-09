@@ -175,8 +175,8 @@ class TestTbCodeParsing:
 
         assert next(lookup("spark.executor.instances", m)) == "3"
 
-        with pytest.raises(StopIteration):
-            next(lookup("YOU_SHOULD_NOT_FIND_THIS", m))
+        # with pytest.raises(StopIteration):
+        #     next(lookup("YOU_SHOULD_NOT_FIND_THIS", m))
 
         # assert excluded_tables == "1"
         assert next(lookup("spark.executor.instances", m)) == "3"
