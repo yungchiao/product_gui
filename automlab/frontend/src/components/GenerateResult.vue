@@ -34,19 +34,20 @@
             </DialogDescription>
 
             <div class="flex w-full" v-if="autoML.sourceCode !== ''">
-              <button class="border border-gray-300 text-sm py-4 w-1/3 shadow-sm rounded-md text-gray-700 bg-white"
-                @click="closeDailog">關閉</button>
-              <button v-if="isGitEnabled"
-                class="border border-gray-300 text-sm mx-3 py-4 w-1/3 shadow-sm rounded-md text-gray-700 bg-lime-400"
+              <button
+                v-if="isGitEnabled"
+                class="border border-gray-300 text-sm mx-3 py-4 w-1/3 shadow-sm rounded-md text-gray-700 bg-sky-400"
                 @click="saveCode">儲存</button>
               <button
-                class="border border-gray-300 text-sm mx-3 py-4 w-1/3 shadow-sm rounded-md text-gray-700 bg-lime-400"
+                class="border border-gray-300 text-sm mx-1.5 py-4 w-1/3 shadow-sm rounded-md bg-sky-600 text-white"
                 @click="downloadCode">下載</button>
-              <button class="border border-gray-300 text-sm py-4 w-1/3 shadow-sm rounded-md bg-emerald-800 text-white"
-                :class="{ 'text-lime-400': isCopySuccess }" @click="copyCode">
+              <button class="border border-gray-300 text-sm mx-3 py-4 w-1/3 shadow-sm rounded-md text-white"
+                :class="[isCopySuccess ? 'bg-sky-400' : 'bg-sky-600']" @click="copyCode">
                 <p v-if="!isCopySuccess">複製到剪貼簿</p>
                 <p v-else>複製成功</p>
               </button>
+              <button class="border border-gray-300 text-sm py-4 w-1/3 shadow-sm rounded-md text-gray-700 bg-white"
+                @click="closeDailog">關閉</button>
             </div>
           </DialogPanel>
         </TransitionChild>
@@ -118,7 +119,7 @@ const downloadCode = async () => {
 }
 const copyCode = async () => {
   try {
-    await toClipboard("")
+    await toClipboard(autoML.sourceCode)
     isCopySuccess.value = true
   } catch (e) {
     console.log("copy error", e)

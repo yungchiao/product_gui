@@ -19,17 +19,17 @@ type ViewData = {
   // modelSetting
   algorithms: Array<ModelSettingAlgorithms>,
   isRandomSplitForTestingData: boolean,
-  numGenerations: string,
+  numGenerations: number,
   timeout: string,
   modelPeformanceRequirements: {
-    auc: string,
-    f1: string,
-    recall: string,
-    precision: string,
-    acc: string
+    auc: number,
+    f1: number,
+    recall: number,
+    precision: number,
+    acc: number
   }
   // otherSetting
-  maxNumCategories: string,
+  maxNumCategories: number,
   useSmote: boolean,
   isOutputVariableDistribution: boolean,
   sparkJarPackage: string,
@@ -41,6 +41,12 @@ type Errors = {
   trainingData: ErrorDetail,
   labelCol: ErrorDetail,
   timeout: ErrorDetail
+}
+
+type ModelSettingAlgorithmsItem = {
+  name: ModelSettingAlgorithms,
+  labelName: "LightGBM" | "Random Forest" | "Logistic Regression" | "GBT",
+  isChecked: boolean
 }
 
 type AutoMLab = {
@@ -55,11 +61,7 @@ type AutoMLab = {
   notificationMessage: string,
   notificationType: "normal" | "alert",
   projectName: string,
-  modelSettingAlgorithms: Array<{
-    name: ModelSettingAlgorithms,
-    labelName: "LightGBM" | "Random Forest" | "Logistic Regression" | "GBT",
-    isChecked: boolean
-  }>
+  modelSettingAlgorithms: Array<ModelSettingAlgorithmsItem>
   sourceCode: string,
   sourceCodeId: string,
   isGenerateCodeSuccess: boolean,
@@ -118,16 +120,16 @@ export const useAutoMLabStore = defineStore('automlab', {
       excludedFeatures: "",
       algorithms: [],
       isRandomSplitForTestingData: true,
-      numGenerations: "1",
+      numGenerations: 1,
       timeout: "2hr",
       modelPeformanceRequirements: {
-        auc: "0",
-        f1: "0",
-        recall: "0",
-        precision: "0",
-        acc: "0"
+        auc: 0,
+        f1: 0,
+        recall: 0,
+        precision: 0,
+        acc: 0
       },
-      maxNumCategories: "32",
+      maxNumCategories: 32,
       useSmote: true,
       isOutputVariableDistribution: true,
       sparkJarPackage: "com.microsoft.ml.spark:mmlspark_2.11:1.0.0-rc3",
@@ -221,6 +223,35 @@ export const useAutoMLabStore = defineStore('automlab', {
         }, timeoutInMilliseconds);
       }
     },
+    setAllViewData(kv: { [k: string]: any }) {
+      const dataTransformer = (val: string): Array<string> => JSON.parse(val.replace(/'/g, '"'))
+
+      this.setProjectName(kv["APP_NAME"])
+      this.setDataSettingTestData(kv["DATASET_TEST"])
+      this.setDataSettingTrainingData(kv["DATASET_TRAINING"])
+      this.setOtherSettingUseSmote(kv["ENABLE_SMOTE"])
+      this.setDataSettingExcludedFeatures(dataTransformer(kv["EXCLUDED_FEATURE_COLUMNS"]).join(", "))
+      this.setDataSettingIncludedFeatures(dataTransformer(kv["FEATURE_COLUMNS"]).join(", "))
+      this.setOtherSettingIsOutputVariableDistribution(kv["IS_AUTOVISUALIZATION"])
+      this.setDataSettingLabelColData(kv["LABEL_COLUMN"])
+      this.setOtherSettingMaxNumCategories(kv["MAX_CATEGORIES_THRESHOLD"])
+      this.setModelSettingNumGenerations(kv["MAX_GENERATION"])
+      this.viewData.algorithms = []
+      const models = dataTransformer(kv["MODELS_TO_RUN"]) as Array<ModelSettingAlgorithms>
+      this.modelSettingAlgorithms.forEach((item: ModelSettingAlgorithmsItem) => {
+        const hasModel = models.includes(item.name)
+        this.setModelSettingAlgorithms({ name: item.name, isChecked: hasModel })
+      })
+      this.setDataSettingSplitForTestingData(kv["SPLIT_TRAINING_DATA_AS_TEST"])
+      this.setSparkJarPackage(kv["mmlspark_version_string"])
+      this.setSparkJarRepositories(dataTransformer(kv["mmlspark_repositories"]).join(", "))
+      this.setModelSettingModelPeformanceRequirementsACC(kv["threshold_acc"])
+      this.setModelSettingModelPeformanceRequirementsAUC(kv["threshold_auc"])
+      this.setModelSettingModelPeformanceRequirementsF1(kv["threshold_f1"])
+      this.setModelSettingModelPeformanceRequirementsPrecision(kv["threshold_precision"])
+      this.setModelSettingModelPeformanceRequirementsRecall(kv["threshold_recall"])
+      this.setModelSettingTimeout(kv["user_timeout"])
+    },
     /**
      * 上傳先前已經產生過的 python 檔案. API 回傳檔案中的各種參數設定
      *  
@@ -229,31 +260,30 @@ export const useAutoMLabStore = defineStore('automlab', {
      * 
      */
     async uploadUserFile(files: any): Promise<boolean> {
-      // try {
-      //   console.log(`try to upload ${files}`)
-      //   const res = await axios.post(`v1/tumblebug/code_snippet/upload`, files, {
-      //     headers: { 'Content-Type': 'multipart/form-data' },
-      //     timeout: 120 * 1000
-      //   });
+      try {
+        console.log(`try to upload ${files}`)
+        const res = await axios.post(`v1/automlab/code_snippet/upload`, files, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+          timeout: 120 * 1000
+        });
 
-      //   if (res.data.result == 'ok') {
-      //     console.log('OK. upload completed');
-      //     const params = res.data.params;
-      //     this.setAllViewData(params);
-      //     return true;
+        if (res.data.result == 'ok') {
+          console.log('OK. upload completed');
+          const params = res.data.params;
+          console.log("params", params)
+          this.setAllViewData(params);
+          return true;
 
-      //   } else {
-      //     console.log("upload failed...", res.data.reason);
-      //     return false;
-      //   }
+        } else {
+          console.log("upload failed...", res.data.reason);
+          return false;
+        }
 
-      // } catch (e) {
-      //   console.log("error", e)
-      //   // rethrows, let the UI handle.
-      //   throw e;
-      // }
-
-      return false
+      } catch (e) {
+        console.log("error", e)
+        // rethrows, let the UI handle.
+        throw e;
+      }
     },
     setProjectName(name: string) {
       this.projectName = name;
@@ -297,7 +327,7 @@ export const useAutoMLabStore = defineStore('automlab', {
         this.viewData.algorithms = this.viewData.algorithms.filter(item => item !== val.name)
     },
     setModelSettingNumGenerations(val: string) {
-      this.viewData.numGenerations = val
+      this.viewData.numGenerations = Number(val)
     },
     setModelSettingTimeout(val: string) {
       this.viewData.timeout = val
@@ -306,22 +336,22 @@ export const useAutoMLabStore = defineStore('automlab', {
       this.errors.timeout.errorRes = errors.map(v => v.errorRes).join("");
     },
     setModelSettingModelPeformanceRequirementsAUC(val: string) {
-      this.viewData.modelPeformanceRequirements.auc = val
+      this.viewData.modelPeformanceRequirements.auc = Number(val)
     },
     setModelSettingModelPeformanceRequirementsF1(val: string) {
-      this.viewData.modelPeformanceRequirements.f1 = val
+      this.viewData.modelPeformanceRequirements.f1 = Number(val)
     },
     setModelSettingModelPeformanceRequirementsRecall(val: string) {
-      this.viewData.modelPeformanceRequirements.recall = val
+      this.viewData.modelPeformanceRequirements.recall = Number(val)
     },
     setModelSettingModelPeformanceRequirementsPrecision(val: string) {
-      this.viewData.modelPeformanceRequirements.precision = val
+      this.viewData.modelPeformanceRequirements.precision = Number(val)
     },
     setModelSettingModelPeformanceRequirementsACC(val: string) {
-      this.viewData.modelPeformanceRequirements.acc = val
+      this.viewData.modelPeformanceRequirements.acc = Number(val)
     },
     setOtherSettingMaxNumCategories(val: string) {
-      this.viewData.maxNumCategories = val
+      this.viewData.maxNumCategories = Number(val)
     },
     setOtherSettingUseSmote(val: boolean) {
       this.viewData.useSmote = val
@@ -375,7 +405,7 @@ export const useAutoMLabStore = defineStore('automlab', {
     },
     async getDownloadFile(id: string) {
       try {
-        const res = await axios.get(``, {
+        const res = await axios.get(`v1/automlab/code_snippet/${id}`, {
           responseType: "blob"
         })
 
@@ -384,7 +414,7 @@ export const useAutoMLabStore = defineStore('automlab', {
           let link = document.createElement('a')
           link.style.display = 'none'
           link.href = url
-          link.setAttribute('download', `aml_code_${this.projectName}_${this.sourceCodeId}.py`)
+          link.setAttribute('download', `${id}`)
 
           document.body.appendChild(link)
           link.click()
@@ -395,11 +425,57 @@ export const useAutoMLabStore = defineStore('automlab', {
     },
     async generateCode() {
       try {
-        const params = {}
-        const payload = {}
-        const res = await axios.post("", payload)
+        const {
+          trainingData,
+          testingData,
+          labelCol,
+          includedFeatures,
+          excludedFeatures,
+          algorithms,
+          isRandomSplitForTestingData,
+          numGenerations,
+          timeout,
+          modelPeformanceRequirements,
+          maxNumCategories,
+          useSmote,
+          isOutputVariableDistribution,
+          sparkJarPackage,
+          sparkJarRepositories
+        } = this.viewData
+
+        const params = {
+          project_name: this.projectName,
+          training_data: trainingData,
+          test_data: testingData,
+          is_random_split: isRandomSplitForTestingData,
+          label_column: labelCol,
+          feature_columns: [...includedFeatures.split(", ")],
+          excluded_feature_columns: [...excludedFeatures.split(", ")],
+          models_to_run: algorithms,
+          mmlspark_version_string: sparkJarPackage,
+          mmlspark_repos: [...sparkJarRepositories.split(", ")],
+          num_generations: numGenerations,
+          timeout: timeout,
+          performance_threshold: modelPeformanceRequirements,
+          num_max_categories: maxNumCategories,
+          enable_smote: useSmote,
+          enable_autovisualization: isOutputVariableDistribution
+        }
+
+        const payload = {
+          product: {
+            name: "automlab",
+            version: "1"
+          },
+          action: "code generation",
+          params: params
+        }
+        console.log("payload", payload)
+
+        const res = await axios.post("v1/automlab/code_snippet", payload)
 
         if (res.data.result === "ok") {
+          console.log("data", res.data)
           this.sourceCode = res.data.code
           this.sourceCodeId = res.data.snippet_id
           this.isGenerateCodeSuccess = true

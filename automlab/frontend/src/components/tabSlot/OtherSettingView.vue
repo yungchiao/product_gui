@@ -55,42 +55,11 @@
     />
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
-
-  <div class="flex items-center w-full">
-    <div class="w-1/3">
-      <p class="font-medium text-gray-700	text-sm">MML Spark Jar<br />Package 名稱</p>
-      <p class="font-normal text-gray-500	text-sm">
-        啟用 Spark LightGBM 必須輸入
-      </p>
-    </div>
-    <TextInput
-      class="w-2/3"
-      :defVal="autoML.viewData.sparkJarPackage"
-      @changed="autoML.setSparkJarPackage"
-    />
-  </div>
-  <div class="h-0.5 w-full my-5 bg-grey-200"></div>
-
-  <div class="flex items-center w-full">
-    <div class="w-1/3">
-      <p class="font-medium text-gray-700	text-sm">MML Spark Jar<br />Repositories 位置</p>
-      <p class="font-normal text-gray-500	text-sm">
-        讀取 Jar 儲存庫位置<br />
-        可輸入多組，用逗號分開
-      </p>
-    </div>
-    <Textarea
-      class="w-2/3"
-      :defVal="autoML.viewData.sparkJarRepositories"
-      @changed="autoML.setSparkJarRepositories"
-    />
-  </div>
-  <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 </div>
 </template>
 
 <script lang="ts" setup>
-import { TextInput, Textarea, Switcher } from '../../../../../common/frontend/src/components'
+import { TextInput, Switcher } from '../../../../../common/frontend/src/components'
 import { useAutoMLabStore } from '../../store'
 
 const autoML = useAutoMLabStore()

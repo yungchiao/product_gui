@@ -15,8 +15,8 @@
     <p class="font-normal text-gray-500	text-sm">根據您的設定產生 Python 程式碼</p>
   </div>
 
-  <div class="border-2 border-product-500 rounded-full inline-block self-end mb-8 px-0.5 py-0.5">
-    <button class="text-base leading-6 font-medium text-white bg-product-800 w-52 rounded-3xl py-3" @click="genertate" 
+  <div class="border-2 border-green-500 rounded-full inline-block self-end mb-8 px-0.5 py-0.5">
+    <button class="text-base leading-6 font-medium text-white bg-sky-700 w-52 rounded-3xl py-3" @click="genertate" 
     data-cy="code-gen-button">產生原始碼</button>
   </div>
 
@@ -100,14 +100,6 @@
     <div class="py-5 px-6 flex items-center bg-grey-200">
       <p class="w-3/6 text-gray-500 text-sm font-medium">輸出變數分佈圖</p>
       <p class="w-3/6 text-gray-900 text-sm font-normal">{{ viewData.isOutputVariableDistribution }}</p>
-    </div>
-    <div class="py-5 px-6 flex items-center">
-      <p class="w-3/6 text-gray-500 text-sm font-medium">MML Spark Jar Package</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal">{{ viewData.sparkJarPackage }}</p>
-    </div>
-    <div class="py-5 px-6 flex items-center bg-grey-200">
-      <p class="w-3/6 text-gray-500 text-sm font-medium">MML Spark Jar Repostitory</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal">{{ viewData.sparkJarRepositories}}</p>
     </div>
   </div>
 </div>
