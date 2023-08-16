@@ -62,7 +62,7 @@
               <div class="pt-3 pb-2">
                 <div class="flex items-center justify-between px-4">
                   <div>
-                    <img class="h-8 w-auto" src="../assets/logo_16.png" alt="logo" />
+                    <!-- <img class="h-8 w-auto" src="../assets/logo_16.png" alt="logo" /> -->
                   </div>
                   <div class="-mr-2">
                     <PopoverButton
