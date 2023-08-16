@@ -592,6 +592,22 @@
           :onClickClosed="closeNotification"
         />
       </template>
+
+      <!-- ProjectSettingList -->
+      <template v-if="selectedTarget.name === 'ProjectSettingList'">
+        <UserDataList
+          :list="lister.filterItems"
+          :headerCols="lister.headerCols"
+          :searchVal="lister.searchVal"
+          :sortedType="lister.sortedType"
+          :productColor="'text-sky-500'"
+          @download="lister.downloadItem"
+          @edit="lister.copyItem"
+          @remove="lister.removeItem"
+          @searchChanged="lister.search"
+          @sort="lister.sort"
+        />
+      </template>
     </div>
   </div>
 </div>
@@ -631,6 +647,9 @@ import {
   SimpleNotification
 } from '../../../frontend/src/components'
 
+import { useListStore } from './store'
+import { UserDataList } from '../../../frontend/src/components/userDataList'
+
 const nameList = reactive([
   { name: "Buttons" },
   { name: "AlertPopup" },
@@ -654,7 +673,8 @@ const nameList = reactive([
   { name: "ProgressTab" },
   { name: "ForwardBackwardButtonGroup" },
   { name: "SingleFileUpload" },
-  { name: "SimpleNotification" }
+  { name: "SimpleNotification" },
+  { name: "ProjectSettingList" }
 ])
 
 const curIdx = ref<number>(0)
@@ -878,6 +898,11 @@ const displayNotification = (
     }, timeoutInMilliseconds)
   }
 }
+
+// ProjectSettingList
+const lister = useListStore()
+lister.initSorters()
+console.log("get sorters", lister.listManager.sorters)
 
 </script>
 

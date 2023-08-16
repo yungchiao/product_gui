@@ -2,25 +2,32 @@
 <div class="max-w-[70%] min-w-[33.3333%] relative text-lg inline-flex flex-col">
   <div
     class="
-      relative inline-block py-2 px-3 shadow-sm
+      relative flex items-center py-2 px-3 shadow-sm
       text-ellipsis overflow-hidden box-border
       rounded border border-solid border-gray-300"
-    :class="textInputClassList"
+    :class="[
+      [isFocus && !isError ? 'border-primary' : ''],
+      [isError ? 'border-alert' : ''],
+      [!isEnabled ? 'bg-enabled pointer-events-none border-grey-400' : '']
+    ]"
   >
-    <span class="opacity-0 inline-block whitespace-pre box-border	select-none align-top">{{ defVal }}</span>
-    <input
-      class="
-        border-0 px-3 py-2 bg-transparent outline-none
-        absolute text-ellipsis left-0 top-0
-        w-full h-full box-border text-base text-gray-500"
-      type="text"
-      :value="defVal"
-      @blur="isFocus = false"
-      @focus="isFocus = true"
-      @input="emitResult"
-      :placeholder="placeholder"
-      :spellcheck="isSpellcheckEnabled"
-    >
+    <slot name="icon"></slot>
+    <div class="w-full">
+      <span class="absolute opacity-0 inline-block whitespace-pre box-border	select-none align-top">{{ defVal }}</span>
+      <input
+        class="
+          border-0 bg-transparent outline-none
+          text-ellipsis left-0 top-0 text-gray-500
+          w-full h-full box-border text-base"
+        type="text"
+        :value="defVal"
+        @blur="isFocus = false"
+        @focus="isFocus = true"
+        @input="emitResult"
+        :placeholder="placeholder"
+        :spellcheck="isSpellcheckEnabled"
+      >
+    </div>
   </div>
   <div class="text-alert text-xs mt-0.5" v-if="isError">
     <p>{{ errorMessage }}</p>
@@ -29,7 +36,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, toRefs, computed } from 'vue'
+import { ref, toRefs } from 'vue'
 
 const emits = defineEmits(["valueCommit", "changed", "isError"])
 const props = defineProps({
@@ -61,14 +68,6 @@ const props = defineProps({
 
 const { isError, errorMessage, isEnabled, defVal, placeholder } = toRefs(props)
 const isFocus = ref<boolean>(false)
-
-const textInputClassList = computed(() => {
-  return [
-    { 'border-primary': isFocus.value && !isError.value },
-    { 'border-alert':  isError.value },
-    { 'bg-enabled pointer-events-none border-grey-400': !isEnabled.value }
-  ]
-})
 
 const emitResult = (event:Event) => {
   const v =  (event.target as HTMLInputElement).value;
