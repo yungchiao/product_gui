@@ -973,10 +973,11 @@ export const useTumblebugStore = defineStore('tumblebug', {
      * @param files 
      * 
      */
-    async uploadUserFile(files: any): Promise<boolean> {
+    async uploadUserFile(file: any): Promise<boolean> {
       try {
-        console.log(`try to upload ${files}`)
-        const res = await axios.post(`v1/tumblebug/code_snippet/upload`, files, {
+        const fd = new FormData()
+        fd.append("file", file as Blob)
+        const res = await axios.post(`v1/tumblebug/code_snippet/upload`, fd, {
           headers: { 'Content-Type': 'multipart/form-data' },
           timeout: 120 * 1000
         });

@@ -98,9 +98,8 @@ const onFileInput = async (newFile: any, oldFile: any) => {
 
   if (newFile) {
     isUploading.value = true;
-    await handleFileUpload(newFile);
+    await handleFileUpload(newFile.file);
     isUploading.value = false;
-
   }
 
 
@@ -110,11 +109,10 @@ const onFileFilter = () => {
 
 }
 
-const handleFileUpload = async (fd: unknown) => {
+const handleFileUpload = async (file: unknown) => {
   try {
-
     tumblebug.displayNotification(false);
-    const isOK = await tumblebug.uploadUserFile(fd);
+    const isOK = await tumblebug.uploadUserFile(file);
     if (isOK) {
       tumblebug.displayNotification(true, "normal", "檔案已經成功載入", true, 3000);
     } else {
@@ -150,13 +148,11 @@ const onDrop = async (e: Event) => {
   if (files && files.length > 0) {
     // we only upload ONE file.
     const file = files.item(0);
-    let fd = new FormData();
-    fd.append("file", file as Blob);
     isUploading.value = true;
     if (files.length > 1) {
       console.warn("We only accpet only file. Only the first file will upload.");
     }
-    await handleFileUpload(fd);
+    await handleFileUpload(file);
   }
 
   isUploading.value = false;
