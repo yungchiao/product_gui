@@ -1,9 +1,9 @@
 class ListManager<T> {
-  private _items: Array<T> | undefined = [];
-  private _filterItems: Array<T> | undefined = [];
+  private _items: Array<T> = [];
+  private _filterItems: Array<T> = [];
   private _sorters = new Map<string, Function>();
 
-  constructor(items?: Array<T>) {
+  constructor(items: Array<T>) {
     this._items = items
     this._filterItems = items
   }
@@ -52,7 +52,7 @@ class ListManager<T> {
     this._filterItems = this._filterItems?.sort(sorter)
   }
 
-  public get items(): Array<T> | undefined {
+  public get items(): Array<T> {
     return this._items
   }
 
@@ -60,7 +60,7 @@ class ListManager<T> {
     this._items = items
   }
 
-  public get filterItems(): Array<T> | undefined {
+  public get filterItems(): Array<T> {
     return this._filterItems
   }
 

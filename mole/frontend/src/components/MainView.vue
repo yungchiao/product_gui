@@ -202,6 +202,7 @@ import { useMoleStore } from '../store'
 import { ExclamationCircleIcon } from '@heroicons/vue/24/solid'
 
 const mole = useMoleStore()
+mole.initListerSorters()
 
 /** 監聽Source Hive Jdbc type中authenticationMode狀態的變化來切換目前authentication的類別 **/
 const getSourceHiveJbdcAuthMode = computed(() => mole.sourceView.hiveJdbc.authenticationMode)

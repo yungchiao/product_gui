@@ -72,6 +72,21 @@
         </div>
       </div>
     </div>
+
+    <hr class="my-7" />
+
+    <UserDataList
+      :headerCols="mole.lister.headerCols"
+      :list="mole.listerfilterItems"
+      :searchVal="mole.lister.searchVal"
+      :sortedType="mole.lister.sortedType"
+      :productColor="'text-indigo-500'"
+      @download="mole.downloadListerItem"
+      @edit="mole.copyListerItem"
+      @remove="mole.removeListerItem"
+      @searchChanged="mole.listerSearch"
+      @sort="mole.listerSort"
+    />
   </div>
 </div>
 
@@ -82,6 +97,7 @@ import { reactive, ref } from 'vue'
 import { TextInput, SingleFileUpload } from '../../../../../common/frontend/src/components'
 import { PhotoIcon } from '@heroicons/vue/24/outline'
 import { useMoleStore } from '../../store'
+import { UserDataList } from '../../../../../common/frontend/src/components/userDataList'
 
 const mole = useMoleStore()
 

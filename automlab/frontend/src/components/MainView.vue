@@ -146,6 +146,8 @@ import { MenuIcon, XIcon } from '@heroicons/vue/outline'
 import { SimpleNotification, ForwardBackwardButtonGroup, ProgressTab } from '../../../../common/frontend/src/components'
 
 const autoML = useAutoMLabStore()
+autoML.initListerSorters()
+
 const { notificationMessage, notificationType, isNotificationVisible } = storeToRefs(autoML)
 
 autoML.validateAllViewData()

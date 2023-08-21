@@ -143,6 +143,9 @@ import { MenuIcon, XIcon } from '@heroicons/vue/outline'
 import { ForwardBackwardButtonGroup, ProgressTab, SimpleNotification } from '../../../../common/frontend/src/components'
 import { getVersionString } from '../main'
 
+const tumblebug = useTumblebugStore()
+tumblebug.initListerSorters()
+
 onMounted(() => {
   // window.onbeforeunload = () => ""
   tumblebug.validateAllViewData();
@@ -161,7 +164,6 @@ const userNavigation = [
 
 ]
 
-const tumblebug = useTumblebugStore()
 const userAuthStore = useAuthStore()
 const errorKeys: Array<string> = reactive([])
 const getErrorKeys = computed(() => tumblebug.errors)
