@@ -80,6 +80,7 @@ import { SimpleNotification } from '../../../../common/frontend/src/components'
 import ErrorMessageModal from '../components/ErrorMessageModal.vue'
 
 const whale = useWhaleStore()
+whale.initListerSorters()
 
 const route = useRoute()
 const getRoute = computed(() => route.name)

@@ -4,3 +4,7 @@ export type HeaderCol<T> = {
   'canSort': boolean,
   'isAsc'?: boolean
 }
+
+export type ListerItem<T extends string> = {
+  [key in T]: any
+}

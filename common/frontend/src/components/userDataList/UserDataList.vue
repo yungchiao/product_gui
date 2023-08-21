@@ -1,5 +1,5 @@
 <template>
-<div>
+<div class="w-full">
   <div class="flex justify-between items-end mb-4">
     <div>
       <p class="text-lg text-gray-900 mb-1 font-medium">您的檔案紀錄</p>
@@ -19,8 +19,8 @@
     </div>
   </div>
 
-  <div class="overflow-auto max-h-[20rem] border border-gray-200 rounded-lg shadow">
-    <table class="text-left table-auto w-[46.5rem]">
+  <div class="w-full overflow-auto max-h-[20rem] border border-gray-200 rounded-lg shadow">
+    <table class="text-left table-auto w-full">
       <thead class="text-gray-500 text-xs border-b border-gray-200 overflow-auto h-[3rem]">
         <tr>
           <th
@@ -29,7 +29,7 @@
             :colspan="index === headerCols.length - 1 ? 2 : 1"
           >
             <div
-              class="flex items-start"
+              class="inline-flex items-start"
               :class="[headerCol.canSort && list.length > 1 ? 'cursor-pointer' : 'pointer-events-none']"
               @click="emits('sort', headerCol)"
             >
@@ -39,10 +39,10 @@
               >{{ headerCol.name }}</p>
               <ChevronUpIcon
                 v-if="headerCol.canSort"
-                class="w-5 h-5 -translate-y-[0.25rem] duration-200 text-gray-900"
+                class="w-5 h-5 -translate-y-[0.25rem] duration-200"
                 :class="[
                   [headerCol.isAsc ? 'rotate-0' : 'rotate-180'],
-                  [list.length <= 1 ? 'text-gray-300' : ''],
+                  [list.length <= 1 ? 'text-gray-300' : 'text-gray-900'],
                   [(sortedType === headerCol.key && list.length > 1) ? productColor : '']
                 ]"
               />

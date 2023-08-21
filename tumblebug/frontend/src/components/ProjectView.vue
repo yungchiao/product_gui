@@ -1,6 +1,6 @@
 <template>
-  <div class="left-0 top-0 w-full flex items-start flex-col">
-
+<div>
+  <div class="w-full flex items-start flex-col">
     <div class="w-2/3">
       <div class="mb-6">
         <p class="font-medium text-xl mb-1">建立 新的Tumblebug 專案</p>
@@ -57,16 +57,31 @@
     </div>
   </div>
 
+  <hr class="my-7" />
+
+  <UserDataList
+    :headerCols="tumblebug.lister.headerCols"
+    :list="tumblebug.listerfilterItems"
+    :searchVal="tumblebug.lister.searchVal"
+    :sortedType="tumblebug.lister.sortedType"
+    :productColor="'text-product-500'"
+    @download="tumblebug.downloadListerItem"
+    @edit="tumblebug.copyListerItem"
+    @remove="tumblebug.removeListerItem"
+    @searchChanged="tumblebug.listerSearch"
+    @sort="tumblebug.listerSort"
+  />
+</div>
 </template>
 
 <script lang="ts" setup>
-
 import { PhotographIcon } from '@heroicons/vue/outline';
 import { ref } from '@vue/reactivity';
 import { SingleFileUpload } from '../../../../common/frontend/src/components';
 import LoadingIndicator from '../../../../common/frontend/src/components/LoadingIndicator.vue';
 import { useTumblebugStore } from '../store';
 import Required from './Required.vue';
+import { UserDataList } from '../../../../common/frontend/src/components/userDataList'
 
 const tumblebug = useTumblebugStore()
 

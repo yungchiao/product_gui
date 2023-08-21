@@ -4,8 +4,21 @@ import axios from '../api/axiosConfig'
 import { ViewNames, viewStacks } from '../router'
 import { type ErrorDetail } from '../../../../common/frontend/src/validator';
 import getValidator from '../../../../common/frontend/src/validator'
+import { ListManager } from '../../../../common/frontend/src/components/userDataList'
+import { type HeaderCol, type ListerItem } from '../../../../common/frontend/src/components/userDataList/type'
 
 let _notificationCloseTimeoutId: number = NaN
+
+type TableItem = ListerItem<ListerHeaderColKeys>
+type ListerHeaderColKeys = "name" | "description" | "date"
+
+type Lister = {
+  headerCols: Array<HeaderCol<ListerHeaderColKeys>>,
+  sortedType: string,
+  isAsc: boolean | undefined,
+  searchVal: string,
+  listManager: ListManager<TableItem>
+}
 
 type ModelSettingAlgorithms = "LightGBM" | "Random Forest" | "Logistic Regression" | "GBT"
 
@@ -51,6 +64,7 @@ type ModelSettingAlgorithmsItem = {
 
 type AutoMLab = {
   router: Router,
+  lister: Lister,
   tabList: Array<{ displayName: string, path: string, name: string }>,
   curTabIdx: number,
   isBackwardEnabled: boolean,
@@ -73,6 +87,38 @@ type AutoMLab = {
 export const useAutoMLabStore = defineStore('automlab', {
   state: (): AutoMLab => ({
     router: useRouter(),
+    lister: {
+      headerCols: [
+        {
+          key: "name",
+          name: "檔案名稱",
+          canSort: true,
+          isAsc: false
+        },
+        {
+          key: "description",
+          name: "註解",
+          canSort: true,
+          isAsc: false
+        },
+        {
+          key: "date",
+          name: "修改日期",
+          canSort: false
+        }
+      ],
+      sortedType: "",
+      isAsc: undefined,
+      searchVal: "",
+      listManager: new ListManager<TableItem>([
+        { name: "1-project", description: "aa-comment", date: "2023/1/1" },
+        { name: "3-project", description: "yy-comment", date: "2023/5/4" },
+        { name: "4-project", description: "ff-comment", date: "2023/4/3" },
+        { name: "6-project", description: "gg-comment", date: "2023/2/28" },
+        { name: "5-project", description: "tt-comment", date: "2023/3/22" },
+        { name: "2-project", description: "dd-comment", date: "2023/6/16" }
+      ])
+    },
     tabList: [...viewStacks],
     curTabIdx: 0,
     isBackwardEnabled: true,
@@ -155,6 +201,83 @@ export const useAutoMLabStore = defineStore('automlab', {
     }
   }),
   actions: {
+    getSortResult<T>(prev: T[keyof T], next: T[keyof T]): number {
+      return prev < next ? -1 : prev > next ? 1 : 0
+    },
+    sortByName<T>(keyName: keyof T) {
+      return (prev: T, next: T) => {
+        const prevName = `${prev[keyName]}`.toUpperCase()
+        const nextName = `${next[keyName]}`.toUpperCase()
+
+        return this.getSortResult<TableItem>(prevName, nextName)
+      }
+    },
+    sortByComment<T>(keyName: keyof T) {
+      return (prev: T, next: T) => {
+        const prevComment = `${prev[keyName]}`.toUpperCase()
+        const nextComment = `${next[keyName]}`.toUpperCase()
+
+        return this.getSortResult<TableItem>(prevComment, nextComment)
+      }
+    },
+    sortByAbstract<T>(keyName: keyof T) {
+      return (prev: T, next: T) => {
+        const prevAbstract = `${prev[keyName]}`.toUpperCase()
+        const nextAbstract = `${next[keyName]}`.toUpperCase()
+
+        return this.getSortResult<TableItem>(prevAbstract, nextAbstract)
+      }
+    },
+    initListerSorters() {
+      this.lister.listManager.addSorter("name", this.sortByName<TableItem>("name"))
+      this.lister.listManager.addSorter("description", this.sortByComment<TableItem>("description"))
+      // this.lister.listManager.addSorter("abstract", this.sortByAbstract<TableItem>("abstract"))
+    },
+    listerSort(col: HeaderCol<ListerHeaderColKeys>) {
+      this.lister.sortedType = col.key
+      this.lister.headerCols.forEach(item => {
+        if (item.key === this.lister.sortedType) {
+          item.isAsc = !item.isAsc
+        }
+      })
+
+      this.lister.isAsc = col.isAsc
+      if (this.listerItems.length > 1 && col.canSort) {
+        this.lister.listManager.sortBy(col.key, col.isAsc)
+      } else return
+    },
+    listerSearch(val: string) {
+      this.lister.searchVal = val
+      this.updateListerFilterItems(val)
+    },
+    updateListerFilterItems(val: string) {
+      this.lister.listManager.filterItems = this.listerItems.filter((item: TableItem) => {
+        const regexp = new RegExp(String(val), "gi")
+        return (
+          regexp.test(item.name) ||
+          regexp.test(item.description)
+        )
+      })
+    },
+    removeListerItem(_item: TableItem) {
+      const targetIdx = this.listerItems.findIndex(item => item.name === _item.name)
+      // 刪除指定位置
+      this.lister.listManager.removeItemAt(targetIdx)
+      // 承上，items改變，更新filterItems
+      this.updateListerFilterItems(this.lister.searchVal)
+      // sort更新的filterItems
+      if (this.lister.sortedType !== "" && this.lister.isAsc !== undefined) {
+        this.lister.listManager.sortBy(this.lister.sortedType, this.lister.isAsc)
+      }
+    },
+    copyListerItem(index: number) {
+      // do something
+      this.lister.listManager.copyItem(index)
+    },
+    downloadListerItem(index: number) {
+      // do something
+      this.lister.listManager.downloadItem(index)
+    },
     changeMainViewBy(displayName: string): boolean {
       let target = this.tabList.findIndex(o => o.displayName === displayName)
       if (target < 0) {
@@ -507,6 +630,12 @@ export const useAutoMLabStore = defineStore('automlab', {
     },
     currentViewDisplayName(): string {
       return this.tabList[this.curTabIdx].displayName
+    },
+    listerItems(): Array<TableItem> {
+      return this.lister.listManager.items as Array<TableItem>
+    },
+    listerfilterItems(): Array<TableItem> {
+      return this.lister.listManager.filterItems as Array<TableItem>
     }
   }
 })
