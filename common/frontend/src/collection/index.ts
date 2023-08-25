@@ -1,5 +1,3 @@
-import { thresholdScott } from "d3";
-
 /**
  * 
  * ListCollection

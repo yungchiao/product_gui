@@ -2,6 +2,7 @@ import os
 from flask import Blueprint, Flask
 from api.config import Config
 from api.base_app import create_app as create_base_app
+from api.settings import is_ds_deployment
 from .code_gen import bp as code_gen_bp
 import logging
 
@@ -15,15 +16,13 @@ def create_app(config: Config):
     # 因此, 各自 product api 需要加上 /v1/automlab 的 prefix
     logging.info(f"API_VERSION={config.api_version}")
     aml_bp = Blueprint("automlab", __name__, url_prefix=f"/{config.api_version}/automlab")
-
-    # inherit the base_app's blueprint and register product-specific blueprints.
-    # 不要: v1_main_bp.register_blueprint(aml_bp)
     aml_bp.register_blueprint(code_gen_bp)
     # config.app_prefix = "/tb"
     # 整合 kubeflow -- 根據 APP_PREFIX 改變實體 api 的 prefix
     # if config.app_prefix != '/':
     #     v1_main_bp.url_prefix = config.app_prefix + v1_main_bp.url_prefix
-    app: Flask = create_base_app(name=__name__, config=config)
+    is_ds = is_ds_deployment()
+    app: Flask = create_base_app(name=__name__, config=config, k8s_app=is_ds)
     app.register_blueprint(aml_bp)
     # add template folder for code-gen
     app.config['static_template_folder'] = os.path.join(os.path.abspath( os.path.dirname(__file__) ), '../code_templates')

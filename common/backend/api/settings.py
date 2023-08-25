@@ -19,7 +19,15 @@ SECURE_COOKIES = os.getenv("APP_SECURE_COOKIES", "true").lower() == "true"
 DISABLE_AUTH = os.getenv("APP_DISABLE_AUTH", "false").lower() == "true"
 USER_HEADER = os.getenv("USERID_HEADER", "kubeflow-userid")
 USER_PREFIX = os.getenv("USERID_PREFIX", ":")
-APP_PREFIX = os.getenv("APP_PREFIX", "/tb")
-GIT_CONFIG_FILE = os.getenv("GIT_CONFIG_FILE")
+APP_PREFIX = os.getenv("APP_PREFIX", "") # 讓 deployment yaml 寫入
+# GIT_CONFIG_FILE = os.getenv("GIT_CONFIG_FILE") # deprecated
 # 是否在 DataStudio(Kubeflow) 運行
-DS_DEPLOYMENT = os.getenv("DS_DEPLOYMENT", "false").lower() == "true"
+# DS_DEPLOYMENT = os.getenv("DS_DEPLOYMENT", "false").lower() == "true" # 讓 deployment yaml 寫入
+
+def get_app_prefix() -> str:
+    """Gets the prefix to visit the application"""
+    return os.getenv("APP_PREFIX")
+
+def is_ds_deployment() -> bool:
+    """Determine if the current app deployed onto DataStudio."""
+    return os.getenv("DS_DEPLOYMENT", "false").lower() == "true"

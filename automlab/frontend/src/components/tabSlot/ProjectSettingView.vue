@@ -73,6 +73,7 @@
   <hr class="my-7" />
 
   <UserDataList
+    v-if="authStore.hasUserDocFeature"
     :headerCols="autoML.lister.headerCols"
     :list="autoML.listerfilterItems"
     :searchVal="autoML.lister.searchVal"
@@ -88,14 +89,23 @@
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import Required from '../Required.vue'
 import { LoadingIndicator, SingleFileUpload } from '../../../../../common/frontend/src/components'
 import { PhotographIcon } from '@heroicons/vue/outline'
 import { useAutoMLabStore } from '../../store'
 import { UserDataList } from '../../../../../common/frontend/src/components/userDataList'
+import { useAuthStore } from '../../store/auth'
 
 const autoML = useAutoMLabStore()
+const authStore = useAuthStore()
+
+onMounted( () => {
+  setTimeout(() => {
+    console.log('(test only)set items...')
+    autoML.lister.listManager.filterItems = autoML.lister.listManager.items = authStore.displayDocs
+  },1000)
+})
 
 const isDragging = ref<boolean>(false)
 const isUploading = ref<boolean>(false)

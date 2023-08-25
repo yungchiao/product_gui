@@ -4,7 +4,7 @@ import axios from '../api/axiosConfig'
 type RemoteStorage = {
   snippets: Array<Object>
 }
-
+// DEPRECATED
 export const useRemoteStorage = defineStore("remoteStorage", {
   state: (): RemoteStorage => ({
     snippets: []

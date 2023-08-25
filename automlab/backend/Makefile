@@ -21,4 +21,17 @@ run-dev:
     python3 -m gunicorn -w 1 --bind 0.0.0.0:4400 --access-logfile - aml_entrypoint:app --timeout 240
 
 
+run-dev-ds:
+	pip install -e .
+	DEPLOYMENT_MODE=standalone \
+	DEPLOYMENT_TARGET=development \
+	APP_DISABLE_AUTH=True \
+	DS_DEPLOYMENT=True \
+	APP_SECRET_KEY=61b160580f5c027e09125512e23b5ce1f51c4259bf60f6fc286a9c95b0370a7f \
+    APP_PREFIX=/ \
+    APP_SECURE_COOKIES=False \
+	DOC_API_HOST=http://data-studio-api-server-kubeflow.apps-crc.testing \
+	DOC_API_NAMESPACE=demo \
+    python3 -m gunicorn -w 1 --bind 0.0.0.0:4400 --access-logfile - aml_entrypoint:app --timeout 240
+
 

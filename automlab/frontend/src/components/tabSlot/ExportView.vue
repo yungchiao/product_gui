@@ -7,7 +7,8 @@
   @cancel="cancelAlertPopup"
 />
 
-<GenerateResult :isOpen="isOpenCodeResult" @isOpen="closeDailog"/>
+<GenerateResult :isOpen="isOpenCodeResult" @isOpen="closeDailog" @trigger-save="onTriggerSave"/>
+<SaveDocDialog :isOpen="isOpenSaveDoc" :doc-id="autoML.sourceCodeId" @isOpen="closeDailog" @close="isOpenSaveDoc = false"/>
 
 <div class="flex flex-col">
   <div>
@@ -110,6 +111,7 @@ import { ref, computed, watch, toRefs } from 'vue'
 import { useAutoMLabStore } from '../../store'
 import { AlertPopup } from '../../../../../common/frontend/src/components'
 import GenerateResult from '../GenerateResult.vue'
+import SaveDocDialog from '../SaveDocDialog.vue'
 
 const autoML = useAutoMLabStore()
 const viewData = computed(() => autoML.viewData)
@@ -123,6 +125,7 @@ const getGenerateFailRes = computed(() => autoML.generateCodeFailRes)
 const { title, content } = toRefs(getGenerateFailRes.value)
 
 const isOpenAlertPopup = ref<boolean>(false)
+const isOpenSaveDoc = ref<boolean>(false)
 const alertPopupTitle = ref<string>("")
 const alertPopupDescription = ref<string>("")
 
@@ -143,4 +146,5 @@ const genertate = async () => {
     : isOpenAlertPopup.value = true
 }
 
+const onTriggerSave = () => isOpenSaveDoc.value = true ;
 </script>

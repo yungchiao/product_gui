@@ -9,7 +9,8 @@ TAG ?= $(shell git log -n 1 --pretty=format:"%h" ./)
 # Now on AWS, the image repo is created by owner. The product maintainer can change this AWS_OWNER_NAME anytime.
 # This image repository is hosted on AWS ECR. Visit: https://ap-northeast-1.console.aws.amazon.com/ecr/repositories?region=ap-northeast-1 for more info.
 # Before pushing the image, the user MUST login via AWS CLI with the same credentials as well the owners, or have valid IAM permission.
-AWS_OWNER_NAME ?= 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com
+# AWS_OWNER_NAME ?= 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com
+AWS_OWNER_NAME ?= docker.io/rshiue
 
 # just a simple demo application
 # IMG_ID_DEMO ?= ${AWS_OWNER_NAME}/product-gui-demo
@@ -26,6 +27,8 @@ IMG_ID_MOLE ?= ${AWS_OWNER_NAME}/product-gui-mole
 IMG_ID_BEAVER ?= ${AWS_OWNER_NAME}/product-gui-beaver
 # Whale
 IMG_ID_WHALE ?= ${AWS_OWNER_NAME}/product-gui-whale
+# AutoMLab
+IMG_ID_AUTOMLAB ?= ${AWS_OWNER_NAME}/product-gui-automlab
 
 
 # run all build targets
@@ -57,6 +60,14 @@ docker-build-gui-beaver:
 docker-build-gui-whale:
 	docker build . -f ci/Dockerfile-ui-whale -t ${IMG_ID_WHALE}:${TAG} --build-arg VITE_VERSION_STRING=${TAG}
 
+docker-build-gui-automlab-standalone:
+	docker build . -f ci/Dockerfile-ui-automlab-standalone -t ${IMG_ID_AUTOMLAB}:${TAG} --build-arg VITE_VERSION_STRING=${TAG}
+
+docker-build-gui-automlab-ds:
+	docker build . -f ci/Dockerfile-ui-automlab -t ${IMG_ID_AUTOMLAB}:${TAG} --build-arg VITE_VERSION_STRING=${TAG} --build-arg VITE_ENABLE_AUTH=true
+
+
+
 docker-run-gui-tumblebug:
 	docker run -p 8080:8080 ${IMG_ID_TUMBLEBUG}:${TAG}
 
@@ -75,6 +86,9 @@ docker-push-gui-playground:
 
 docker-push-gui-tumblebug:
 	docker push ${IMG_ID_TUMBLEBUG}:${TAG}
+
+docker-push-gui-automlab:
+	docker push ${IMG_ID_AUTOMLAB}:${TAG}
 
 docker-push-gui-mole:
 	docker push ${IMG_ID_MOLE}:${TAG}
@@ -123,4 +137,4 @@ rollback-to-official-dashboard-image:
 	k set image deployment/centraldashboard centraldashboard=docker.io/kubeflownotebookswg/centraldashboard:v1.6.1
 
 rollout-custom-dashboard-image:
-	 k set image deployment/centraldashboard centraldashboard=${IMAGE_URL}:${TAG}
+	k set image deployment/centraldashboard centraldashboard=${IMAGE_URL}:${TAG}

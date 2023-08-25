@@ -1,0 +1,102 @@
+<template>
+    <TransitionRoot appear :show="props.isOpen" as="template">
+        <Dialog as="div" @close="closeModal" class="relative z-10">
+            <TransitionChild as="template" enter="duration-300 ease-out" enter-from="opacity-0" enter-to="opacity-100"
+                leave="duration-200 ease-in" leave-from="opacity-100" leave-to="opacity-0">
+                <div class="fixed inset-0 bg-black bg-opacity-25" />
+            </TransitionChild>
+
+            <div class="fixed inset-0 overflow-y-auto">
+                <div class="flex min-h-full items-center justify-center p-4 text-center">
+                    <TransitionChild as="template" enter="duration-300 ease-out" enter-from="opacity-0 scale-95"
+                        enter-to="opacity-100 scale-100" leave="duration-200 ease-in" leave-from="opacity-100 scale-100"
+                        leave-to="opacity-0 scale-95">
+                        <DialogPanel
+                            class="w-full max-w-md transform overflow-hidden rounded-2xl bg-white p-6 text-left align-middle shadow-xl transition-all">
+                            <DialogTitle as="h3" class="text-lg font-medium leading-6 text-gray-900">
+                                儲存文件到 Data Studio
+                            </DialogTitle>
+                            <div class="mt-2">
+                                <p class="text-sm text-gray-500">
+                                    儲存的文件, 可以在 Jupyte Notebook 之中使用
+                                </p>
+                                <p class="text-xs text-gray-400">
+                                   ( {{ props.docId }} )
+                                </p>
+                            </div>
+
+                            <div class="mt-2">
+                                <label for="description" class="block text-sm font-medium leading-6 text-gray-500">註解 (最多 {{
+                                    MAX_NUM_CHAR }} 個文字)</label>
+                                <div class="mt-2">
+                                    <textarea v-model="docDescription" v-bind:disabled="isSaving" rows="2" name="description" id="description" v-bind:maxlength="MAX_NUM_CHAR"
+                                        class="disabled:opacity-50 text-3xl block w-full rounded-md border-0 px-2 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6" />
+                                </div>
+                            </div>
+
+                            <div class="mt-4 flex flex-row justify-end">
+                                <button type="button"
+                                    class="disabled:opacity-10 mr-2 border border-gray-300 text-sm py-4 w-1/3 shadow-sm rounded-md text-gray-700 bg-white"
+                                    v-bind:disabled="isSaving"
+                                    @click="closeModal">
+                                    取消
+                                </button>
+                                <button type="button" v-bind:disabled="isSaving"
+                                    class="disabled:opacity-25 border border-gray-300 text-sm mx-3 py-4 w-1/3 shadow-sm rounded-md text-gray-700 bg-sky-400"
+                                    @click="closeModelAndSave">
+                                    {{ saveButtonLabel }}
+                                </button>
+                            </div>
+                        </DialogPanel>
+                    </TransitionChild>
+                </div>
+            </div>
+        </Dialog>
+    </TransitionRoot>
+</template>
+  
+<script setup lang="ts">
+import { computed, ref, toRefs } from 'vue'
+import {
+    TransitionRoot,
+    TransitionChild,
+    Dialog,
+    DialogPanel,
+    DialogTitle,
+} from '@headlessui/vue'
+
+import { useAuthStore } from '../store/auth';
+import { useAutoMLabStore } from '../store/index';
+
+type Props = {
+    isOpen: boolean,
+    docId: string
+}
+
+const props = defineProps<Props>()
+const emits = defineEmits(['close', 'open'])
+const userStore = useAuthStore()
+const amlStore = useAutoMLabStore()
+const MAX_NUM_CHAR: number = 20
+const isSaving = ref<boolean>(false)
+const docDescription = ref<string>("")
+const saveButtonLabel = computed(() => isSaving.value ? "儲存中..." : "確認儲存")
+
+async function closeModal() {
+    emits('close')
+}
+
+async function closeModelAndSave() {
+    isSaving.value = true;
+    const result = await userStore.saveUserDoc(props.docId, docDescription.value)
+    if(!result){
+        amlStore.displayNotification(true, "alert", "儲存失敗了", true, 3000);
+        isSaving.value = false;
+        return;
+    }
+    userStore.loadUserDoc(); // refresh
+    isSaving.value = false;
+    emits('close')
+}
+</script>
+  

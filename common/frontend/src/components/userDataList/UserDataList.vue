@@ -58,7 +58,8 @@
               :class="[idx === Object.keys(item).length - 1 ? 'flex justify-between px-6' : 'pl-6']"
               v-for="(i, _, idx) in item"
             >
-              <p>{{ item[headerCols[idx]?.key] }}</p>
+              <!-- <p>{{ item[headerCols[idx].key] }}</p> -->
+              <p>{{ renderValue(item, Number(idx), props.headerCols) }}</p>
               <div v-if="idx === Object.keys(item).length - 1" class="text-indigo-600 text-sm flex">
                 <button class="mx-5 whitespace-nowrap" @click="emits('download', index)">下載</button>
                 <button class="mx-5 whitespace-nowrap" @click="emits('copy', index)">建立副本</button>
@@ -83,32 +84,23 @@ import { HeaderCol } from '../userDataList/type'
 import { SearchCircleIcon } from '@heroicons/vue/outline'
 import { ChevronUpIcon } from '@heroicons/vue/solid'
 
-const props = defineProps({
-  headerCols: {
-    type: Array<HeaderCol<string>>,
-    required: true
-  },
-  list: {
-    type: Array<any>,
-    required: true
-  },
-  searchVal: {
-    type: String,
-    required: true
-  },
-  sortedType: {
-    type: String,
-    required: true
-  },
-  productColor: {
-    type: String,
-    required: true
-  }
-})
+type P = {
+  headerCols: HeaderCol<string>[]
+  list: any[]
+  searchVal: string
+  sortedType: string
+  productColor: string
+}
+
+const props = defineProps<P>()
 
 const { list, searchVal, headerCols, sortedType, productColor } = toRefs(props)
 const emits = defineEmits(["download", "copy", "remove", "searchChanged", "sort"])
 
 const searchChange = (val: string) => emits("searchChanged", val)
+
+function renderValue(item:any, index:number, headers:any):string{
+  return item[headers[index].key]
+}
 
 </script>

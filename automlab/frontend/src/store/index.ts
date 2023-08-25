@@ -6,11 +6,12 @@ import { type ErrorDetail } from '../../../../common/frontend/src/validator';
 import getValidator from '../../../../common/frontend/src/validator'
 import { ListManager } from '../../../../common/frontend/src/components/userDataList'
 import { type HeaderCol, type ListerItem } from '../../../../common/frontend/src/components/userDataList/type'
+import { useAuthStore } from './auth';
 
 let _notificationCloseTimeoutId: number = NaN
 
 type TableItem = ListerItem<ListerHeaderColKeys>
-type ListerHeaderColKeys = "name" | "description" | "date"
+type ListerHeaderColKeys = "name" | "description" | "date" | "id"
 
 type Lister = {
   headerCols: Array<HeaderCol<ListerHeaderColKeys>>,
@@ -90,6 +91,12 @@ export const useAutoMLabStore = defineStore('automlab', {
     lister: {
       headerCols: [
         {
+          key: "id",
+          name: "ID",
+          canSort: false,
+          isAsc: false
+        },
+        {
           key: "name",
           name: "檔案名稱",
           canSort: true,
@@ -104,20 +111,15 @@ export const useAutoMLabStore = defineStore('automlab', {
         {
           key: "date",
           name: "修改日期",
-          canSort: false
+          canSort: true,
+          isAsc: false
+
         }
       ],
       sortedType: "",
       isAsc: undefined,
       searchVal: "",
-      listManager: new ListManager<TableItem>([
-        { name: "1-project", description: "aa-comment", date: "2023/1/1" },
-        { name: "3-project", description: "yy-comment", date: "2023/5/4" },
-        { name: "4-project", description: "ff-comment", date: "2023/4/3" },
-        { name: "6-project", description: "gg-comment", date: "2023/2/28" },
-        { name: "5-project", description: "tt-comment", date: "2023/3/22" },
-        { name: "2-project", description: "dd-comment", date: "2023/6/16" }
-      ])
+      listManager: new ListManager<TableItem>([])
     },
     tabList: [...viewStacks],
     curTabIdx: 0,
@@ -229,6 +231,7 @@ export const useAutoMLabStore = defineStore('automlab', {
       }
     },
     initListerSorters() {
+      this.lister.listManager.addSorter("id", this.sortByName<TableItem>("id"))
       this.lister.listManager.addSorter("name", this.sortByName<TableItem>("name"))
       this.lister.listManager.addSorter("description", this.sortByComment<TableItem>("description"))
       // this.lister.listManager.addSorter("abstract", this.sortByAbstract<TableItem>("abstract"))
@@ -259,7 +262,16 @@ export const useAutoMLabStore = defineStore('automlab', {
         )
       })
     },
-    removeListerItem(_item: TableItem) {
+    async removeListerItem(_item: TableItem) {
+
+      console.log(`start to delete ${_item.id}`)
+      if(!_item.id) return;
+
+      const useStore = useAuthStore()
+      const isOK = await useStore.deleteUserDoc(_item.id);
+      
+      if(!isOK) return;
+
       const targetIdx = this.listerItems.findIndex(item => item.name === _item.name)
       // 刪除指定位置
       this.lister.listManager.removeItemAt(targetIdx)
@@ -274,9 +286,27 @@ export const useAutoMLabStore = defineStore('automlab', {
       // do something
       this.lister.listManager.copyItem(index)
     },
-    downloadListerItem(index: number) {
+    async downloadListerItem(index: number) {
       // do something
-      this.lister.listManager.downloadItem(index)
+      let item = this.lister.listManager.getItemAt(index)
+      if(!item) return;
+
+      console.log(`downloading item=${item.id}`)
+      const useStore = useAuthStore()
+      const data:any = await useStore.downloadUserDocContent(item.id)
+      console.log(`done. data=${JSON.stringify(data)}`)
+      if(data.data.content.config_map.file){
+        let url = window.URL.createObjectURL(new Blob([data.data.content.config_map.file]))
+        let link = document.createElement('a')
+        link.style.display = 'none'
+        link.href = url
+        link.setAttribute('download', `${item.name}`)
+
+        document.body.appendChild(link)
+        link.click()
+      }
+
+      // this.lister.listManager.downloadItem(index)
     },
     changeMainViewBy(displayName: string): boolean {
       let target = this.tabList.findIndex(o => o.displayName === displayName)

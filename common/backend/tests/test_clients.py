@@ -1,8 +1,9 @@
 import time
 import pytest
-
+import logging
 from api.clients import DocFileNameBuilder, create_client
 
+logger = logging.getLogger(__name__)
 
 def test_default_client_should_be_created_by_factory_method():
     c = create_client({'foo': 'bar'})
@@ -25,7 +26,7 @@ def test_docApiClient_ensure_options_without_required_option_should_raise_except
     assert "namespace is not set" in str(excinfo.value)
 
 
-def test_docApiClient_ensure_options_without_required_option_should_raise_exception2(
+def test_docApiClient_ensure_options_without_product_name_should_be_ok(
 ):
     # Arrange
     c = create_client()
@@ -34,11 +35,10 @@ def test_docApiClient_ensure_options_without_required_option_should_raise_except
     c.namespace = "foobar_ns"
 
     # Act
-    with pytest.raises(Exception) as excinfo:
-        c.ensure_options()
+    c.ensure_options()
 
     # Assert
-    assert "product_name is not set" in str(excinfo.value)
+    assert c is not None
 
 
 def test_docApiClient_ensure_options_without_required_option_should_raise_exception3(
@@ -84,3 +84,36 @@ def test_file_name_build_should_build_file_name_correctly():
     assert file_name != file_name2, "timestamp should be different"
     assert file_name.startswith("AML-foobar-")
     assert file_name.endswith(".py")
+
+
+def test_doc_object_should_have_default_uid():
+    # Arrange
+    from api.clients import Doc
+    # Act
+    doc = Doc("foo", 'bar')
+    # Assert
+    assert doc.id is not None
+
+def test_doc_object_uid_should_not_collide():
+    # Arrange
+    from api.clients import Doc
+    # Act
+    doc = Doc( content="foo", description='bar')
+    doc2 = Doc( content="foo", description='bar')
+    # Assert
+    assert doc.id != doc2.id
+
+def test_doc_object_uid_can_sort(caplog):
+    caplog.set_level(logging.INFO)
+    # Arrange
+    from api.clients import Doc
+    # Act
+    doc = Doc("foo", 'bar')
+    # sleep 0.1 s
+    time.sleep(0.1)
+    doc2 = Doc("foo", 'bar')
+
+    doc3 = Doc('foo', 'bar')
+    # Assert
+    logging.info("doc.ordered_id: %s, doc2.ordered_id: %s", doc.ordered_id, doc2.ordered_id)
+    assert doc.ordered_id < doc2.ordered_id and doc2.ordered_id < doc3.ordered_id

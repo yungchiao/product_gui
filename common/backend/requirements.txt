@@ -9,6 +9,7 @@ Werkzeug >= 0.16.0
 Jinja2 == 3.1.*
 GitPython == 3.1.29
 gunicorn
+jsons
 
 # dev only
 pytest == 7.1.2
