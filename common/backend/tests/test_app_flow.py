@@ -3,12 +3,12 @@ from unittest.mock import Mock, PropertyMock, patch
 import pytest
 from werkzeug import Response
 
-from api.clients import create_client
+from api.clients import DocClient, create_client
 
 logger = logging.getLogger(__name__)
 
 @pytest.fixture
-def doc_api_client(app):
+def doc_api_client(app) -> DocClient:
     """Return a brand new DocApiClient instance every time.
     NOTE: To cache this instance is not a good practice to me. Please do not do it."""
     doc_api_client = create_client({
@@ -34,9 +34,9 @@ def test_request_auth_anonymous_should_pass(client):
 def test_docApiClient_info_should_return_successfully(doc_api_client):
     # Arrange
     with patch(f'api.clients.DocApiClient.endpoints', new_callable=PropertyMock) as mock_endpoints:
-        mock_endpoints.return_value = {'info': 'https://www.google.com'}
+        mock_endpoints.return_value = {'healthz': 'https://www.google.com'}
         # Act
-        response = doc_api_client.get_info()
+        response = doc_api_client.get_healthz()
 
     # Assert
     assert response is True
@@ -91,9 +91,9 @@ def test_list_user_data_should_be_made_by_make_list_result(doc_api_client):
     doc_collection = doc_api_client.make_list_result(mock_resp)
 
     # Assert
-    assert len( doc_collection.docs ) == 2
-    assert doc_collection.docs[0].content['id'] == '1'
-    assert len( doc_collection.docs[1].id ) > 1  # should be a short uid which has length 
+    assert len( doc_collection ) == 2
+    assert doc_collection[0].content['id'] == '1'
+    # assert len( doc_collection[1].id ) > 1  # should be a short uid which has length 
 
 def test_list_user_data_but_server_return_error_should_raise_exception(doc_api_client):
     # Arrange

@@ -35,7 +35,7 @@
 
             <div class="flex w-full" v-if="autoML.sourceCode !== ''">
               <button
-                v-if="isGitEnabled"
+                v-if="true || authStore.hasUserDocFeature"
                 class="border border-gray-300 text-sm mx-3 py-4 w-1/3 shadow-sm rounded-md text-gray-700 bg-sky-400"
                 @click="saveCode">儲存</button>
               <button
@@ -81,9 +81,6 @@ const autoML = useAutoMLabStore()
 const remoteStorage = useRemoteStorage()
 const authStore = useAuthStore()
 
-const { features } = storeToRefs(authStore)
-const isGitEnabled = computed(() => features.value.includes("git"))
-
 onBeforeMount(() => {
   Prism.manual = true
 })
@@ -95,7 +92,7 @@ const props = defineProps({
   }
 })
 
-const emits = defineEmits(["isOpen"])
+const emits = defineEmits(["isOpen", "triggerSave"])
 const { isOpen } = toRefs(props)
 
 const { toClipboard } = useClipboard()
@@ -131,11 +128,6 @@ const copyCode = async () => {
 }
 
 const saveCode = async () => {
-  autoML.displayNotification(true, "normal", "正在儲存...")
-  await remoteStorage.saveCodeSnippet(autoML.sourceCodeId)
-  setTimeout(() => {
-    autoML.displayNotification(false, "normal", "儲存完成")
-  }, 2000)
-  remoteStorage.getCodeSnippets()
+  emits("triggerSave")
 }
 </script>

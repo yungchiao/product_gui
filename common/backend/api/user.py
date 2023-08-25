@@ -1,7 +1,102 @@
 
 from enum import Enum
+import os
+import jsons
 from flask_login import AnonymousUserMixin, UserMixin
 from typing import Dict, List, Set
+from flask import Blueprint, request
+
+from api.datastudio import DataStudioUserDoc
+from api.clients import DocApiClient
+
+
+# initialize a new Blueprint object for user's document services
+bp_user_doc = Blueprint('user_doc', __name__,)
+
+def get_client() -> 'DocApiClient':
+    """factory method to get a client object to interact with
+    remote services.
+    The factory looks into the environment variables:
+        - DOC_API_HOST
+        - DOC_API_PRODUCT_NAME
+        - DOC_API_NAMESPACE
+        - DOC_API_TIMEOUT
+
+    """
+    from api.datastudio import create_client
+    client = create_client({
+        "host": os.getenv("DOC_API_HOST"),
+        "product_name": os.getenv("DOC_API_PRODUCT_NAME"),
+        "namespace": os.getenv("DOC_API_NAMESPACE"),
+        "timeout": os.getenv("DOC_API_TIMEOUT", 3)
+    })
+    return client
+
+
+
+@bp_user_doc.route('/doc/list', methods=['GET'])
+def list_user_docs():
+    
+    """get the user's documentations via DocApiClient.
+    """
+    client = get_client()
+
+    collection = client.list()
+
+    return {'result': "ok", 'data': jsons.dump(collection)}, 200
+
+@bp_user_doc.route('/doc', methods=['POST'])
+def create_user_doc():
+    """creates a new doc from GUI(user)"""
+
+    client = get_client()
+
+    # gets file content from POST body. file content is bytes.
+    file_object = request.files.get('file')
+    file_name = request.form.get('file_name')
+    description = request.form.get('description')
+
+    # built the doc from env and user's input
+    doc = DataStudioUserDoc.from_dict({
+        'file_name': file_name,
+        'description': description,
+        'file': file_object.read(),
+        'namespace': client.host,
+        'product_name': client.product_name,
+        'labels': [ client.product_name ]
+    })
+
+    resp = client.create(doc)
+
+    if resp is not None:
+        return {'result': "ok", 'data': resp}, 200
+    else:
+        return {'result': "error", 'data': None}, 500
+    
+@bp_user_doc.route('/doc/<string:doc_id>', methods=['DELETE'])
+def delete_user_doc(doc_id:str): 
+    """Deletes the doc. the doc_id is actually pod-default id for now. (might change in the future)
+    """
+    client = get_client()
+    doc = client.get_doc(doc_id)
+    if doc is None:
+        return {'result': "error", 'reason': 'This doc not found. we can not delete.'}, 500
+    
+    isOK = client.delete(doc)
+    if isOK:
+        return {'result': "ok", 'id': doc_id}, 200
+    return {'result': "error"}, 500
+    
+@bp_user_doc.route('/doc/<string:doc_id>', methods=['GET'])
+def get_user_doc_details(doc_id:str):
+    """gets the complete detail of the doc. the doc_id is actually pod-default id for now. (might change in the future)
+    """
+    client = get_client()
+    doc = client.get_doc(doc_id)
+    if doc is not None:
+        return {'result': "ok", 'data': jsons.dump(doc) }, 200
+    return {'result': "error"}, 500
+
 
 class Permission(Enum):
     PROFILE = "PROFILE"

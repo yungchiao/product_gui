@@ -1,4 +1,5 @@
 import logging
+import os
 from typing import Dict, Set, Type, List
 
 from flask import Blueprint, current_app, g, jsonify, session
@@ -6,7 +7,7 @@ from requests import request
 from werkzeug.exceptions import Unauthorized
 
 from api.kubeflow.crud_backend import settings
-from api.settings import DS_DEPLOYMENT
+from api.settings import is_ds_deployment
 from .kubeflow.crud_backend import authn
 
 
@@ -43,11 +44,12 @@ def logout():
 
 def get_features() -> List:
     """根據系統設定回傳能使用的功能"""
-    from .settings import GIT_CONFIG_FILE
     features = []
 
-    if GIT_CONFIG_FILE:
-        features.append('git')
+
+    if is_ds_deployment():
+        features.append('user_doc')
+
 
     if settings.DISABLE_AUTH:
         features.append('no_auth')

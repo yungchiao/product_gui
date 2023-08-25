@@ -10,7 +10,8 @@ REQUIRES = [
     "Werkzeug >= 0.16.0",
     "Flask-Cors >= 3.0.8",
     "Jinja2 == 3.1.*",
-    "GitPython == 3.1.29"
+    "GitPython == 3.1.29",
+    "jsons"
 ]
 
 setuptools.setup(
