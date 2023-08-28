@@ -80,7 +80,7 @@
     :sortedType="autoML.lister.sortedType"
     :productColor="'text-product-500'"
     @download="autoML.downloadListerItem"
-    @edit="autoML.copyListerItem"
+    @copy="autoML.duplicateItem"
     @remove="autoML.removeListerItem"
     @searchChanged="autoML.listerSearch"
     @sort="autoML.listerSort"

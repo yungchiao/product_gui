@@ -94,6 +94,7 @@ async function closeModelAndSave() {
         isSaving.value = false;
         return;
     }
+    amlStore.displayNotification(true, "normal", "儲存成功", true, 5000);
     userStore.loadUserDoc(); // refresh
     isSaving.value = false;
     emits('close')

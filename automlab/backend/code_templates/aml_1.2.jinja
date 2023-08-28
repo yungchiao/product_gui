@@ -8,7 +8,6 @@
 # project name: {{ project_name }}
 
 import pyspark.sql.types as T
-import pydeequ
 from pyspark.sql import SparkSession
 import pandas as pd
 
@@ -22,7 +21,7 @@ from automlab import ConfKey
 user_timeout = "{{ timeout }}"
 timeout_object = pd.to_timedelta(user_timeout)
 mmlspark_version_string = "{{ mmlspark_version_string }}"
-mmlspark_repositories = "{{ mmlspark_repos }}"
+mmlspark_repositories = {{ mmlspark_repos }}
 # LightGBM jars
 AutoMLab.MMLSPARK_JARS_PKG = mmlspark_version_string
 AutoMLab.MMLSPARK_JARS_REPOS = mmlspark_repositories
@@ -33,12 +32,12 @@ user_properties = {
                   ConfKey.DATASET_TEST: "{{ test_data }}" ,
                   ConfKey.SPLIT_TRAINING_DATA_AS_TEST: {{ is_random_split}},
                   ConfKey.LABEL_COLUMN: "{{ label_column }}" ,
-                  ConfKey.MODELS_TO_RUN: "{{ models_to_run }}" ,
+                  ConfKey.MODELS_TO_RUN: {{ models_to_run }} ,
                   ConfKey.MAX_GENERATION: {{ num_generations }},
                   ConfKey.TRAINING_TIMEOUT:  timeout_object,
                   ConfKey.MAX_CATEGORIES_THRESHOLD: {{ num_max_categories }},
-                  ConfKey.FEATURE_COLUMNS: "{{ feature_columns }}",
-                  ConfKey.EXCLUDED_FEATURE_COLUMNS: "{{ excluded_feature_columns }}", 
+                  ConfKey.FEATURE_COLUMNS: {{ feature_columns }},
+                  ConfKey.EXCLUDED_FEATURE_COLUMNS: {{ excluded_feature_columns }}, 
                   ConfKey.ENABLE_SMOTE: {{ enable_smote }},
                   ConfKey.IS_AUTOVISUALIZATION: {{ enable_autovisualization }},
                 }
@@ -64,7 +63,12 @@ build_approach_perf = BuildApproach.Performance(
     )
 
 # 初始化 AutoMLab
-app = AutoMLab( approach=build_approach_gen, configs=user_properties )
+{% if performance_threshold.auc != 0 or performance_threshold.recall != 0 or performance_threshold.f1 != 0 or performance_threshold.precision != 0 or performance_threshold.acc != 0 %}
+app = AutoMLab( training_data="{{training_data}}", approach=build_approach_perf, configs=user_properties )
+{% else %}
+app = AutoMLab( training_data="{{training_data}}", approach=build_approach_gen, configs=user_properties )
+{% endif %}
+
 
 # 開始訓練
 # app.build()
