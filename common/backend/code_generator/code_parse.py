@@ -102,9 +102,9 @@ def parse_generated_code(src:str) -> Dict:
                 all_args[_target.id].append((_target.id, asn.value, _target.id))
 
     for dct in v.dicts:
-        print(dct.keys)
-        print("-" * 20)
-        print(dct.values)
+        # print(dct.keys)
+        # print("-" * 20)
+        # print(dct.values)
 
         for k, v in zip(dct.keys, dct.values):
             K = None

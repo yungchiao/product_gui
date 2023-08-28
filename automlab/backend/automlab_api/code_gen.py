@@ -82,19 +82,34 @@ class AmlCodeData(UserDict):
             return False
 
         if not self.data.get("project_name"):
+            logger.info('project name is not provided.')
             return False
 
         if not self.data.get("training_data"):
+            logger.info('training_data is not provided.')
             return False
 
         if not self.data.get("label_column"):
+            logger.info('label_column is not provided.')
             return False
 
         if not self.data.get("timeout"):
+            logger.info('timeout is not provided.')
             return False
 
         if not self.data.get("models_to_run"):
+            logger.info('models_to_run is not provided.')
             return False
+        
+        if self.data.get('feature_columns'):
+            if not isinstance(self.data.get('feature_columns'), list):
+                logger.info('feature_columns is not a list.')
+                return False
+            
+        if self.data.get('excluded_feature_columns'):
+            if not isinstance(self.data.get('excluded_feature_columns'), list):
+                logger.info('excluded_feature_columns is not a list.')
+                return False
 
         # check invalid value for algorithms
         for algo in self.data.get("models_to_run"):
@@ -102,19 +117,24 @@ class AmlCodeData(UserDict):
                     "logistic_regression", "random_forest", "lightgbm",
                     "gradient_boosted_tree"
             ]:
+                logger.info(f'invalid algorithm name: {algo}')
                 return False
 
         if not self.data.get("num_generations"):
+            logger.info('num_generations is not provided.')
             return False
 
         # check num_generations is positive integer and less than 100
         try:
             num_generations = int(self.data.get("num_generations"))
             if num_generations <= 0:
+                logger.info('num_generations is not a positive integer.')
                 return False
             if num_generations > 100:
+                logger.info('num_generations is too large. max is 100.')
                 return False
         except ValueError:
+            logger.info('num_generations is not a valid integer.')
             return False
 
         return True
@@ -213,7 +233,16 @@ def generate():
             logger.info("No params found in the request body.")
             return {"result": "error", "reason": "no params found."}
         params = body.get('params')
+        # convert to valid model names(algorithm names)
+        params['models_to_run']  = convert_model_names( params.get('models_to_run', []) )
+        # convert_to_list_of_str_repr_in_dict(params, "feature_columns")
+        # convert_to_list_of_str_repr_in_dict(params, "excluded_feature_columns")
+        
+        logger.debug(f'converted models_to_run={params.get("models_to_run")}')
         o = AmlCodeData(params)
+        if( o.is_valid() == False):
+            return {"result": "error", "reason": "invalid params."}, 400
+        
         logger.info(f"creating code snippet with data={o.data}")
         code_snippet = engine.build(template_file=default_template_name,
                                     template_data=o)
@@ -480,3 +509,73 @@ def save_code_snippet_by_id():
     else:
         return {"result": "error", "reason": "failed to save the snippet."}, 400
     
+
+
+def convert_model_names(models: list) -> list:
+    """Converts the model names to the format that can be used in the code generation engine.
+    For example, the model name "LogisticRegression" will be converted to "logistic_regression".
+
+    - LightGBM will convert to "lightgbm"
+    - Random Forest will convert to "random_forest"
+    - GBT will conver to "gradient_boosted_tree"
+    - Logistic Regression will convert to "logistic_regression"
+    """
+    if models is None:
+        return []
+
+    if len(models) == 0:
+        return []
+
+    converted = []
+    for m in models:
+        if m == "LightGBM":
+            converted.append("lightgbm")
+        elif m == "Random Forest":
+            converted.append("random_forest")
+        elif m == "GBT":
+            converted.append("gradient_boosted_tree")
+        elif m == "Logistic Regression":
+            converted.append("logistic_regression")
+        else:
+            converted.append(m.lower())
+
+    return converted
+
+
+def conver_to_list_of_str_repr(val: str, sep: str = ",") -> str:
+    """Utility function to ensure list of str can output valid Python statement.
+
+    When input a string: 'a, b, c'
+    Then output a string: "["a", "b", "c"]"
+
+    When input a string: 'a'
+    Then output: '['a']'
+
+    When input a string: '[ ... ]'
+    Then output: '[...]' (unchanged)
+    """
+
+    if not val or not val.strip():
+        return "[]"
+
+    test = val.strip()
+
+    if test.startswith("[") and test.endswith("]"):
+        return val
+
+    test = test.split(sep)
+    test = [f"""{item.strip()}""" for item in test]
+
+    return test
+
+
+def convert_to_list_of_str_repr_in_dict(data: dict, key: str) -> dict:
+    """checkout the value according to the key in data(map) collection
+    and ensure the value is a propery list of str representation"""
+    if key not in data:
+        raise ValueError("key not found")
+
+    logger.info(f"converting {conver_to_list_of_str_repr(data.get(key))}")
+    data[key] = conver_to_list_of_str_repr(data.get(key))
+
+    return data

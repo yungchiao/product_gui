@@ -270,7 +270,10 @@ export const useAutoMLabStore = defineStore('automlab', {
       const useStore = useAuthStore()
       const isOK = await useStore.deleteUserDoc(_item.id);
       
-      if(!isOK) return;
+      if(!isOK) {
+        this.displayNotification(true, "alert", "刪除失敗", true, 5000)
+        return;
+      }
 
       const targetIdx = this.listerItems.findIndex(item => item.name === _item.name)
       // 刪除指定位置
@@ -281,13 +284,9 @@ export const useAutoMLabStore = defineStore('automlab', {
       if (this.lister.sortedType !== "" && this.lister.isAsc !== undefined) {
         this.lister.listManager.sortBy(this.lister.sortedType, this.lister.isAsc)
       }
-    },
-    copyListerItem(index: number) {
-      // do something
-      this.lister.listManager.copyItem(index)
+      this.displayNotification(true, "normal", "刪除成功", true, 3000)
     },
     async downloadListerItem(index: number) {
-      // do something
       let item = this.lister.listManager.getItemAt(index)
       if(!item) return;
 
@@ -308,6 +307,35 @@ export const useAutoMLabStore = defineStore('automlab', {
 
       // this.lister.listManager.downloadItem(index)
     },
+
+    async duplicateItem(index: number){
+      let item = this.lister.listManager.getItemAt(index)
+      if(!item) return;
+
+      console.log(`download source item=${item.id}`)
+      const useStore = useAuthStore()
+      const data:any = await useStore.downloadUserDocContent(item.id)
+      console.log(`done. data=${JSON.stringify(data)}`)
+      if(data.data.content.config_map.file){
+        let text = data.data.content.config_map.file
+        // create file object from text
+        let file = new File([text], `${item.name}`, {type: "text/plain;charset=utf-8"});
+        let fd = new FormData();
+        fd.append("file", file as Blob);
+        // call upload api
+        const res = await this.uploadUserFile(fd)
+        if(res) 
+          this.displayNotification(true, "normal", "副本建立成功", true, 3000)
+        else
+          this.displayNotification(true, "alert", "副本建立但無法顯示", true, 3000)
+
+      }else{
+
+        this.displayNotification(true, "alert", "副本建立失敗", true, 3000)
+      }
+
+    },
+
     changeMainViewBy(displayName: string): boolean {
       let target = this.tabList.findIndex(o => o.displayName === displayName)
       if (target < 0) {
@@ -383,14 +411,16 @@ export const useAutoMLabStore = defineStore('automlab', {
       this.setDataSettingTestData(kv["DATASET_TEST"])
       this.setDataSettingTrainingData(kv["DATASET_TRAINING"])
       this.setOtherSettingUseSmote(kv["ENABLE_SMOTE"])
-      this.setDataSettingExcludedFeatures(dataTransformer(kv["EXCLUDED_FEATURE_COLUMNS"]).join(", "))
-      this.setDataSettingIncludedFeatures(dataTransformer(kv["FEATURE_COLUMNS"]).join(", "))
+      this.setDataSettingExcludedFeatures(kv["EXCLUDED_FEATURE_COLUMNS"])
+      this.setDataSettingIncludedFeatures(kv["FEATURE_COLUMNS"])
       this.setOtherSettingIsOutputVariableDistribution(kv["IS_AUTOVISUALIZATION"])
       this.setDataSettingLabelColData(kv["LABEL_COLUMN"])
       this.setOtherSettingMaxNumCategories(kv["MAX_CATEGORIES_THRESHOLD"])
       this.setModelSettingNumGenerations(kv["MAX_GENERATION"])
       this.viewData.algorithms = []
-      const models = dataTransformer(kv["MODELS_TO_RUN"]) as Array<ModelSettingAlgorithms>
+      let models = String(kv["MODELS_TO_RUN"]).split(',')
+      const algoKeys = new Map([ ["logistic_regression", "Logistic Regression"], ["lightgbm", "LightGBM"], ["random_forest", "Random Forest"], ["gradient_boosted_tree", "GBT"] ])
+      models = models.map( (v, i, _) => algoKeys.get(v)!)
       this.modelSettingAlgorithms.forEach((item: ModelSettingAlgorithmsItem) => {
         const hasModel = models.includes(item.name)
         this.setModelSettingAlgorithms({ name: item.name, isChecked: hasModel })
@@ -602,11 +632,11 @@ export const useAutoMLabStore = defineStore('automlab', {
           test_data: testingData,
           is_random_split: isRandomSplitForTestingData,
           label_column: labelCol,
-          feature_columns: [...includedFeatures.split(", ")],
-          excluded_feature_columns: [...excludedFeatures.split(", ")],
+          feature_columns: includedFeatures.trim() == "" ? [] : includedFeatures.replaceAll(/\s/g, '').split(","),
+          excluded_feature_columns: excludedFeatures.trim() == "" ? [] : excludedFeatures.replaceAll(/\s/g, '').split(","),
           models_to_run: algorithms,
           mmlspark_version_string: sparkJarPackage,
-          mmlspark_repos: [...sparkJarRepositories.split(", ")],
+          mmlspark_repos: sparkJarRepositories.trim() == "" ? [] : sparkJarRepositories.replaceAll(/\s/g, '').split(","),
           num_generations: numGenerations,
           timeout: timeout,
           performance_threshold: modelPeformanceRequirements,

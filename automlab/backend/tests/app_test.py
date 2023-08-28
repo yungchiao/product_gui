@@ -3,7 +3,7 @@ import io
 import json
 import logging
 import os
-from automlab_api.code_gen import AmlCodeData
+from automlab_api.code_gen import AmlCodeData, convert_model_names
 import pytest
 from api.config import Config
 from automlab_api import create_app
@@ -165,6 +165,20 @@ def test_call_api_with_wrong_version_should_return_404(client, monkeypatch):
     # Assert
     assert resp.status_code == 404
 
+def test_convert_model_names_should_return_valid_model_names(client, monkeypatch):
+    # Arrange
+    t = ['LightGBM']
+    # Act
+    model_names = convert_model_names(t)
+    # Assert
+    assert "lightgbm" in model_names
+
+    t = ['Logistic Regression']
+    # Act
+    model_names = convert_model_names(t)
+    # Assert
+    assert "logistic_regression" in model_names
+
 
 def test_valid_aml_input_should_generate_valid_source_code(
         client, monkeypatch):
@@ -186,8 +200,8 @@ def test_valid_aml_input_should_generate_valid_source_code(
         "is_random_split": True,
         "label_column": LABLE_COLUMN,
         "feature_columns": [],
-        "excluded_feature_columns": [],
-        "models_to_run": ["logistic_regression", "random_forest"],
+        "excluded_feature_columns": ['customer_id'],
+        "models_to_run": ["Logistic Regression", "Random Forest", "LightGBM", "GBT"],
         "mmlspark_version_string": "0.18.1",
         "mmlspark_repos": ["https://mmlspark.azureedge.net/0.18.1-rc1"],
         "num_generations": NUM_GEN,
@@ -214,12 +228,16 @@ def test_valid_aml_input_should_generate_valid_source_code(
     }
 
     # Act
-
+    # generate the code snippet
     resp = client.post('/v1/automlab/code_snippet', json=mock_request_body)
+    mock_json['models_to_run'] = convert_model_names(mock_request_body.get('params').get('models_to_run'))
     data_obj = AmlCodeData(mock_json)
+    assert resp.get_json().get('result') == 'ok'
+    snippet_id = resp.get_json().get('snippet_id')
+    logger.info(f"code gen response={resp.get_json()}")
+    assert snippet_id is not None
 
-    resp2 = client.get('/v1/automlab/code_snippet/' +
-                       resp.json.get('snippet_id'))
+    resp2 = client.get('/v1/automlab/code_snippet/' + snippet_id )
 
     # Assert
     assert data_obj.get('generated_timestamp') is not None
@@ -239,6 +257,8 @@ def test_valid_aml_input_should_generate_valid_source_code(
     assert snippet.find(f'threshold_acc = 0.92') > 0
     assert file_name.startswith(f"{PRODUCT_NAME}-{PROJECT_NAME}-")
     assert file_name.endswith(f".{EXT_NAME}")
+    
+    assert snippet.find("""['logistic_regression', 'random_forest', 'lightgbm', 'gradient_boosted_tree']""") > 0
     assert resp2.status_code == 200
 
     # check the snippet has been stored
