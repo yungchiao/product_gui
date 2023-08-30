@@ -25,7 +25,7 @@ spec:
         # add menu item : https://www.kubeflow.org/docs/components/central-dash/customizing-menu/
         # https://gitlab.com/cathay-lab-ui-team/product-gui/-/tags/tb-ds-intg-user-repo
         # fixes multi-user git repo resolution issue.
-        image: docker.io/rshiue/product-gui-automlab:7b433bc
+        image: docker.io/rshiue/product-gui-automlab:28bef95
         imagePullPolicy: Always
         ports:
         - containerPort: 8080      

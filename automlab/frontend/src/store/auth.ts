@@ -45,10 +45,6 @@ export const useAuthStore = defineStore("auth", {
           return Promise.reject("unable to login")
         }
 
-        // if (this.hasUserDocFeature) {
-        //   this.loadUserDoc();
-        // }
-
         return Promise.resolve(true)
       } catch (e: any) {
         console.log("login failed", e)

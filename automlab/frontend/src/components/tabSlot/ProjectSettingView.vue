@@ -81,10 +81,17 @@
     :productColor="'text-product-500'"
     @download="autoML.downloadListerItem"
     @copy="autoML.duplicateItem"
-    @remove="autoML.removeListerItem"
+    @remove="onTryDeleting"
     @searchChanged="autoML.listerSearch"
     @sort="autoML.listerSort"
   />
+
+  <ConfirmDeletingAction 
+    :is-open="isConfirmActionVisible" 
+    :is-in-progress="isDeletingInProgress"
+    @close="isConfirmActionVisible = false"
+    @confirm="onConfirmDeleting(confirmingItem)">
+  </ConfirmDeletingAction>
 </div>
 </template>
 
@@ -96,23 +103,18 @@ import { PhotographIcon } from '@heroicons/vue/outline'
 import { useAutoMLabStore } from '../../store'
 import { UserDataList } from '../../../../../common/frontend/src/components/userDataList'
 import { useAuthStore } from '../../store/auth'
+import ConfirmDeletingAction from '../ConfirmAction.vue'
 
 const autoML = useAutoMLabStore()
 const authStore = useAuthStore()
-
-onMounted( () => {
-  setTimeout(() => {
-    console.log('(test only)set items...')
-    autoML.lister.listManager.filterItems = autoML.lister.listManager.items = authStore.displayDocs
-  },1000)
-})
-
 const isDragging = ref<boolean>(false)
 const isUploading = ref<boolean>(false)
+const isConfirmActionVisible = ref<boolean>(false)
 const onNameChange = (e: any): void => {
   autoML.setProjectName(e.target.value)
 }
-
+let confirmingItem: unknown = null;
+const isDeletingInProgress = ref<boolean>(false)
 const onTriggerUpload = (files: any, instance: any): void => {}
 const onFileFilter = () => {}
 const onFileInput = async (newFile: any, oldFile: any) => {
@@ -180,6 +182,23 @@ const onDrop = async (e: Event) => {
   }
 
   isUploading.value = false;
+}
+
+const onTryDeleting = (value: any) => {
+  isConfirmActionVisible.value = true;
+  confirmingItem = value;
+}
+
+const onConfirmDeleting = async (value: any) => {
+  if(value == null ){
+    throw new Error("item can not be null")
+  }
+  isDeletingInProgress.value = true;
+  await autoML.removeListerItem(value);
+  confirmingItem = null;
+  isConfirmActionVisible.value = false;
+  isDeletingInProgress.value = false;
+
 }
 
 </script>

@@ -14,8 +14,8 @@
           <img class="w-8 h-8" src="../assets/logo.png">
           <p class="text-product-200 pl-4 text-2xl drop-shadow">
             AutoMLab GUI
-            <span class="text-xs">{{ "" }}</span>
-            <span class="text-sm font-bold"> | user id: {{ "" }}</span>
+            <span class="text-xs">{{ "(" + version + ")"}}</span>
+            <span class="text-sm font-bold"> | user id: {{ userAuthStore.user }}</span>
           </p>
         </div>
 
@@ -61,9 +61,6 @@
             <div class="rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 bg-white divide-y divide-gray-200">
               <div class="pt-3 pb-2">
                 <div class="flex items-center justify-between px-4">
-                  <div>
-                    <!-- <img class="h-8 w-auto" src="../assets/logo_16.png" alt="logo" /> -->
-                  </div>
                   <div class="-mr-2">
                     <PopoverButton
                       class="
@@ -134,6 +131,7 @@
 <script lang="ts" setup>
 import { storeToRefs } from 'pinia'
 import { useAutoMLabStore } from '../store'
+import { useAuthStore } from '../store/auth'
 import {
   Popover,
   PopoverButton,
@@ -144,11 +142,15 @@ import {
 } from '@headlessui/vue'
 import { MenuIcon, XIcon } from '@heroicons/vue/outline'
 import { SimpleNotification, ForwardBackwardButtonGroup, ProgressTab } from '../../../../common/frontend/src/components'
+import { getVersionString } from '../main'
+import { ref } from 'vue'
 
+const userAuthStore = useAuthStore()
 const autoML = useAutoMLabStore()
 autoML.initListerSorters()
 
 const { notificationMessage, notificationType, isNotificationVisible } = storeToRefs(autoML)
+const version = ref(getVersionString())
 
 autoML.validateAllViewData()
 

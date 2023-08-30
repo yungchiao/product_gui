@@ -28,11 +28,16 @@
         <div v-if="item.name === 'LightGBM' && item.isChecked" class="ml-5 mb-3">
           <div class="mb-3">
             <p class="text-sm text-gray-500 font-medium mb-2.5">MMLSpark 版本名稱</p>
-            <TextInput
-              class="!max-w-full w-full"
-              :defVal="autoML.viewData.sparkJarPackage"
-              @changed="autoML.setSparkJarPackage"
-            />
+            <div>
+              <input type="text" 
+                name="mmlsparkversion" 
+                id="mmlsparkversion" 
+                class="block w-full rounded-md border-0 py-1.5 px-2 text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-1 focus:ring-inset focus:ring-product-600 sm:text-sm sm:leading-6" 
+                placeholder="MMLSpark 版號"
+                :value="autoML.viewData.sparkJarPackage"
+                @input="event => autoML.setSparkJarPackage( (event.target as HTMLInputElement)?.value)"
+                 />
+            </div>
           </div>
           <div>
             <p class="text-sm text-gray-500 font-medium mb-2.5">MMLSpark 檔案庫位置</p>

@@ -124,18 +124,53 @@ app = AutoMLab( approach=build_approach_gen, configs=user_properties )
 """
     yield text
 
+
+@pytest.fixture
+def valid_user_input_json(app):
+    PROJECT_NAME = "FOOBAR"
+    PRODUCT_NAME = "AML"
+    LABLE_COLUMN = "my_label"
+    NUM_GEN = 10
+    ts = "2021-01-01T00:00:00.000Z"
+    yield {
+        "generated_timestamp": ts,
+        "project_name": PROJECT_NAME,
+        "training_data":
+        "https://automlab.blob.core.windows.net/datasets/iris.csv",
+        "test_data":
+        "https://automlab.blob.core.windows.net/datasets/iris.csv",
+        "is_random_split": True,
+        "label_column": LABLE_COLUMN,
+        "feature_columns": [],
+        "excluded_feature_columns": ['customer_id'],
+        "models_to_run": ["Logistic Regression", "Random Forest", "LightGBM", "GBT"],
+        "mmlspark_version_string": "0.18.1",
+        "mmlspark_repos": ["https://mmlspark.azureedge.net/0.18.1-rc1"],
+        "num_generations": NUM_GEN,
+        "timeout": '4hr',
+        "performance_threshold": {
+            "auc": 0.91,
+            "acc": 0.92,
+            "f1": 0.93,
+            "precision": 0.94,
+            "recall": 0.95
+        },
+        "num_max_categories": 10,
+        "enable_smote": False,
+        "enable_autovisualization": False
+    }
+
 def test_home_page_should_return_200(client):
     resp = client.get('/')
     assert resp.status_code == 200
     # assert response.data == b'Hello, World!'
 
 
-@pytest.mark.skip("not impl - wait for common feature implementation for DS")
+# @pytest.mark.skip("not impl - wait for common feature implementation for DS")
 def test_get_features_should_return_list(client):
-    # resp = client.get('/features')
-    # assert resp.status_code == 200
-    # assert isinstance(resp.json, list)
-    pass
+    resp = client.post('/v1/user/login')
+    assert resp.status_code == 200
+    assert isinstance(resp.get_json()['features'], list)
 
 
 def test_create_code_snippet_with_empty_data_should_return_error(client):
@@ -181,42 +216,10 @@ def test_convert_model_names_should_return_valid_model_names(client, monkeypatch
 
 
 def test_valid_aml_input_should_generate_valid_source_code(
-        client, monkeypatch):
+        client, monkeypatch, valid_user_input_json):
     # Arrange
 
-    PROJECT_NAME = "FOOBAR"
-    PRODUCT_NAME = "AML"
-    EXT_NAME = "py"
-    NUM_GEN = 10
-    LABLE_COLUMN = "my_label"
-    ts = "2021-01-01T00:00:00.000Z"
-    mock_json = {
-        "generated_timestamp": ts,
-        "project_name": PROJECT_NAME,
-        "training_data":
-        "https://automlab.blob.core.windows.net/datasets/iris.csv",
-        "test_data":
-        "https://automlab.blob.core.windows.net/datasets/iris.csv",
-        "is_random_split": True,
-        "label_column": LABLE_COLUMN,
-        "feature_columns": [],
-        "excluded_feature_columns": ['customer_id'],
-        "models_to_run": ["Logistic Regression", "Random Forest", "LightGBM", "GBT"],
-        "mmlspark_version_string": "0.18.1",
-        "mmlspark_repos": ["https://mmlspark.azureedge.net/0.18.1-rc1"],
-        "num_generations": NUM_GEN,
-        "timeout": '4hr',
-        "performance_threshold": {
-            "auc": 0.91,
-            "acc": 0.92,
-            "f1": 0.93,
-            "precision": 0.94,
-            "recall": 0.95
-        },
-        "num_max_categories": 10,
-        "enable_smote": False,
-        "enable_autovisualization": False
-    }
+    mock_json = valid_user_input_json
 
     mock_request_body = {
         'product': {
@@ -249,14 +252,15 @@ def test_valid_aml_input_should_generate_valid_source_code(
     file_name = result.get('snippet_id')
     snippet = result.get('code')
     logger.debug("\n" + snippet + "\n")
-    assert snippet.find(f'ConfKey.MAX_GENERATION: {NUM_GEN}') > 0
+    assert snippet.find(f'ConfKey.MAX_GENERATION: 10') > 0
     assert snippet.find(f'threshold_auc = 0.91') > 0
     assert snippet.find(f'threshold_recall = 0.95') > 0
     assert snippet.find(f'threshold_f1 = 0.93') > 0
     assert snippet.find(f'threshold_precision = 0.94') > 0
     assert snippet.find(f'threshold_acc = 0.92') > 0
-    assert file_name.startswith(f"{PRODUCT_NAME}-{PROJECT_NAME}-")
-    assert file_name.endswith(f".{EXT_NAME}")
+    assert file_name.startswith(f"AML-FOOBAR-")
+    assert file_name.endswith(f".py")
+    assert snippet.find("""['https://mmlspark.azureedge.net/0.18.1-rc1']""") > 0
     
     assert snippet.find("""['logistic_regression', 'random_forest', 'lightgbm', 'gradient_boosted_tree']""") > 0
     assert resp2.status_code == 200
@@ -264,7 +268,7 @@ def test_valid_aml_input_should_generate_valid_source_code(
     # check the snippet has been stored
     assert resp2.data.decode('utf-8') == snippet
     assert resp2.data.decode('utf-8').find(
-        f'ConfKey.MAX_GENERATION: {NUM_GEN}') > 0
+        f'ConfKey.MAX_GENERATION: 10') > 0
 
 def test_upload_valid_snippet_should_return_valid_json_object(client, monkeypatch, valid_snippet):
     # Arrange
@@ -309,3 +313,70 @@ def test_upload_valid_snippet_should_return_valid_json_object(client, monkeypatc
     assert param_map.get("mmlspark_repositories") == "['https://mmlspark.azureedge.net/0.18.1-rc1', 'http://1.2.3.4/mmlspark']"
 
 
+def test_when_performance_threshold_specified_app_should_use_performance_approach(app, client, valid_user_input_json, monkeypatch):
+    # Arrange
+    valid_user_input_json['performance_threshold'] = {
+        "auc": 0.1,
+        "acc": 0.1,
+        "f1": 0.1,
+        "precision": 0.1,
+        "recall": 0.1
+
+    }
+
+    # Act
+
+    mock_request_body = {
+        'product': {
+            'name': 'automlab',
+            'version': 1
+        },
+        'action': 'code generation',
+        'params': valid_user_input_json
+    }
+
+    # Act
+    # generate the code snippet
+    resp = client.post('/v1/automlab/code_snippet', json=mock_request_body)
+
+    # Assert
+
+    assert resp.get_json().get('result') == 'ok'
+    result = resp.get_json()
+
+    assert result['code'].find('approach=build_approach_gen') < 0
+    assert result['code'].find('approach=build_approach_perf') > 0
+
+def test_when_performance_threshold_specified_app_should_use_performance_approach(app, client, valid_user_input_json, monkeypatch):
+    # Arrange
+    valid_user_input_json['performance_threshold'] = {
+        "auc": 0,
+        "acc": 0,
+        "f1": 0,
+        "precision": 0,
+        "recall": 0
+
+    }
+
+    # Act
+
+    mock_request_body = {
+        'product': {
+            'name': 'automlab',
+            'version': 1
+        },
+        'action': 'code generation',
+        'params': valid_user_input_json
+    }
+
+    # Act
+    # generate the code snippet
+    resp = client.post('/v1/automlab/code_snippet', json=mock_request_body)
+
+    # Assert
+
+    assert resp.get_json().get('result') == 'ok'
+    result = resp.get_json()
+
+    assert result['code'].find('approach=build_approach_gen') > 0
+    assert result['code'].find('approach=build_approach_perf') < 0

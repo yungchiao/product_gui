@@ -235,8 +235,6 @@ def generate():
         params = body.get('params')
         # convert to valid model names(algorithm names)
         params['models_to_run']  = convert_model_names( params.get('models_to_run', []) )
-        # convert_to_list_of_str_repr_in_dict(params, "feature_columns")
-        # convert_to_list_of_str_repr_in_dict(params, "excluded_feature_columns")
         
         logger.debug(f'converted models_to_run={params.get("models_to_run")}')
         o = AmlCodeData(params)
