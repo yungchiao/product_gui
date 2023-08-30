@@ -50,11 +50,11 @@
           </th>
         </tr>
       </thead>
-      <tbody>
+      <tbody class="overflow-y-auto">
         <template v-if="list.length > 0">
-          <tr v-for="(item, index) in list" class="text-sm break-all">
+          <tr v-for="(item, index) in list" class="text-sm break-all hover:bg-product-100">
             <td
-              class="py-3 text-gray-900 whitespace-nowrap"
+              class="py-3 text-gray-900"
               :class="[idx === Object.keys(item).length - 1 ? 'flex justify-between px-6' : 'pl-6']"
               v-for="(i, _, idx) in item"
             >

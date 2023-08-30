@@ -8,7 +8,12 @@
 />
 
 <GenerateResult :isOpen="isOpenCodeResult" @isOpen="closeDailog" @trigger-save="onTriggerSave"/>
-<SaveDocDialog :isOpen="isOpenSaveDoc" :doc-id="autoML.sourceCodeId" @isOpen="closeDailog" @close="isOpenSaveDoc = false"/>
+<SaveDocDialog 
+  :isOpen="isOpenSaveDoc" 
+  :doc-id="autoML.sourceCodeId"
+  @isOpen="closeDailog" 
+  @close="isOpenSaveDoc = false"
+  @navigate-to-list="$router.push('/main/projectSetting')"/>
 
 <div class="flex flex-col">
   <div>

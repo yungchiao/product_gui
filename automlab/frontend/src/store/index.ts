@@ -203,6 +203,28 @@ export const useAutoMLabStore = defineStore('automlab', {
     }
   }),
   actions: {
+    async refreshUserDocs():Promise<boolean>{
+      const authStore = useAuthStore()
+      if(authStore.hasUserDocFeature){
+
+        try{
+
+          await authStore.loadUserDoc();
+          this.setUserDocs(authStore.displayDocs)
+        }catch(err){
+          this.setUserDocs([])
+          return Promise.reject("unable to load user docs")
+        }
+
+      }else{
+        this.setUserDocs([])
+      }
+      return Promise.resolve(true)
+
+    },
+    setUserDocs(collection: Array<any>) {
+      this.lister.listManager.filterItems = this.lister.listManager.items = collection;
+    },
     getSortResult<T>(prev: T[keyof T], next: T[keyof T]): number {
       return prev < next ? -1 : prev > next ? 1 : 0
     },
@@ -287,7 +309,7 @@ export const useAutoMLabStore = defineStore('automlab', {
       this.displayNotification(true, "normal", "刪除成功", true, 3000)
     },
     async downloadListerItem(index: number) {
-      let item = this.lister.listManager.getItemAt(index)
+      let item = this.lister.listManager.filterItems[index]
       if(!item) return;
 
       console.log(`downloading item=${item.id}`)
@@ -309,7 +331,7 @@ export const useAutoMLabStore = defineStore('automlab', {
     },
 
     async duplicateItem(index: number){
-      let item = this.lister.listManager.getItemAt(index)
+      let item = this.lister.listManager.filterItems[index]
       if(!item) return;
 
       console.log(`download source item=${item.id}`)
@@ -323,15 +345,21 @@ export const useAutoMLabStore = defineStore('automlab', {
         let fd = new FormData();
         fd.append("file", file as Blob);
         // call upload api
-        const res = await this.uploadUserFile(fd)
-        if(res) 
-          this.displayNotification(true, "normal", "副本建立成功", true, 3000)
-        else
-          this.displayNotification(true, "alert", "副本建立但無法顯示", true, 3000)
+        try{
+
+          const res = await this.uploadUserFile(fd)
+          if(res) 
+            this.displayNotification(true, "normal", "副本建立成功", true, 3000)
+          else
+            this.displayNotification(true, "alert", "沒有副本", true, 5000)
+
+        }catch(e){
+          this.displayNotification(true, "alert", "部分副本內容無法顯示", true, 5000)
+        }
 
       }else{
 
-        this.displayNotification(true, "alert", "副本建立失敗", true, 3000)
+        this.displayNotification(true, "alert", "找不到副本", true, 5000)
       }
 
     },
@@ -427,7 +455,7 @@ export const useAutoMLabStore = defineStore('automlab', {
       })
       this.setDataSettingSplitForTestingData(kv["SPLIT_TRAINING_DATA_AS_TEST"])
       this.setSparkJarPackage(kv["mmlspark_version_string"])
-      this.setSparkJarRepositories(dataTransformer(kv["mmlspark_repositories"]).join(", "))
+      this.setSparkJarRepositories(kv["mmlspark_repositories"].replaceAll(/\s/g, ''))
       this.setModelSettingModelPeformanceRequirementsACC(kv["threshold_acc"])
       this.setModelSettingModelPeformanceRequirementsAUC(kv["threshold_auc"])
       this.setModelSettingModelPeformanceRequirementsF1(kv["threshold_f1"])
@@ -463,7 +491,7 @@ export const useAutoMLabStore = defineStore('automlab', {
         }
 
       } catch (e) {
-        console.log("error", e)
+        console.error("error while set all view data from params", e)
         // rethrows, let the UI handle.
         throw e;
       }

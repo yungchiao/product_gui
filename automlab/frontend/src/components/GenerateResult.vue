@@ -11,7 +11,7 @@
         <TransitionChild as="template" enter="duration-300 ease-out" enter-from="opacity-0" enter-to="opacity-100"
           leave="duration-200 ease-in" leave-from="opacity-100" leave-to="opacity-0">
           <DialogPanel
-            class="max-h-[720px] overflow-y-auto h-3/4 w-1/2 relative flex flex-col rounded-lg bg-white shadow-lg p-6">
+            class="overflow-y-auto h-5/6 w-2/3 pb-10 relative flex flex-col rounded-lg bg-white shadow-lg p-6">
             <DialogTitle class="flex flex-col items-center">
               <div class="mb-5 flex justify-center items-center w-12 h-12 bg-product-100 rounded-full">
                 <CheckIcon class="w-6 h-5 text-product-600" />
@@ -59,12 +59,10 @@
 
 <script lang="ts" setup>
 import { onBeforeMount, toRefs, computed, ref } from 'vue'
-import { storeToRefs } from 'pinia'
 import Prism from 'prismjs';
 import 'prismjs/components/prism-python'
 import 'prismjs/themes/prism-solarizedlight.css'
 import { useAutoMLabStore } from '../store'
-import { useRemoteStorage } from '../store/storage'
 import { useAuthStore } from '../store/auth'
 import { CheckIcon } from '@heroicons/vue/solid'
 import useClipboard from 'vue-clipboard3'
@@ -78,7 +76,6 @@ import {
 } from '@headlessui/vue'
 
 const autoML = useAutoMLabStore()
-const remoteStorage = useRemoteStorage()
 const authStore = useAuthStore()
 
 onBeforeMount(() => {

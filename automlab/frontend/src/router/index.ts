@@ -17,6 +17,7 @@ import {
   ExportView,
   ExportRemarks
 } from '../components/tabSlot'
+import MainShell from '../components/MainShell.vue'
 
 export type ViewNames = "projectSetting" | "dataSetting" | "modelSetting" | "otherSetting" | "export"
 
@@ -74,7 +75,7 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: "/",
     name: "home",
-    component: AppView
+    component: MainShell
   },
   {
     path: "/main",
