@@ -43,7 +43,7 @@ spec:
           value: http://data-studio-api-server-kubeflow.apps-crc.testing
         - name: DOC_API_NAMESPACE
           value: demo
-        - name: DOC_API_PRODUCT_NAME
+        - name: DOC_API_PRODUCT_NAME # required
           value: aml
         - name: DS_DEPLOYMENT
           value: "true"

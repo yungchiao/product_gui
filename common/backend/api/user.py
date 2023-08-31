@@ -6,7 +6,7 @@ from flask_login import AnonymousUserMixin, UserMixin
 from typing import Dict, List, Set
 from flask import Blueprint, request
 
-from api.datastudio import DataStudioUserDoc
+from api.datastudio import DataStudioUserDoc, create_description
 from api.clients import DocApiClient
 
 
@@ -47,7 +47,12 @@ def list_user_docs():
 
 @bp_user_doc.route('/doc', methods=['POST'])
 def create_user_doc():
-    """creates a new doc from GUI(user)"""
+    """creates a new doc from GUI(user)
+
+    Per [issue](https://lab-prjt-mgmt.cfhlab.studio/issues/4162), 
+    the actual description will append timestamp and prodcut name. See `datastudio/create_description()`
+
+    """
 
     client = get_client()
 
@@ -59,7 +64,7 @@ def create_user_doc():
     # built the doc from env and user's input
     doc = DataStudioUserDoc.from_dict({
         'file_name': file_name,
-        'description': description,
+        'description': create_description(client.product_name, description),
         'file': file_object.read(),
         'namespace': client.host,
         'product_name': client.product_name,
