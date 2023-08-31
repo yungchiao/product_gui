@@ -415,3 +415,16 @@ def create_client(options: dict) -> DocApiClient:
         client.timeout = options.get('timeout', 3)
 
     return client
+
+
+def create_description(product_name, description, timestamp=None) -> str:
+    if timestamp is None:
+        timestamp = DocFileNameBuilder().timestamp()
+
+    if product_name is None:
+        raise Exception("product_name is required")
+    
+    if description is None:
+        raise Exception("description is required")
+    
+    return f'{product_name}-{description}-{timestamp}'

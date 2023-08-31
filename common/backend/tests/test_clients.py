@@ -2,6 +2,7 @@ import time
 import pytest
 import logging
 from api.clients import DocFileNameBuilder, create_client
+from api.datastudio import create_description
 
 logger = logging.getLogger(__name__)
 
@@ -117,3 +118,45 @@ def test_doc_object_uid_can_sort(caplog):
     # Assert
     logging.info("doc.ordered_id: %s, doc2.ordered_id: %s", doc.ordered_id, doc2.ordered_id)
     assert doc.ordered_id < doc2.ordered_id and doc2.ordered_id < doc3.ordered_id
+
+
+def test_description_of_doc_should_follow_pattern():
+    # Arrange
+    notes = 'foobar foobar'
+    project_name = 'AML'
+    time = "2020-07-20T10_00_00"
+    # Act
+    value = create_description(project_name, notes, time)
+    # Assert
+    assert value == 'AML-foobar foobar-2020-07-20T10_00_00'
+
+def test_description_of_doc_without_specific_timestamp_should_use_now_as_default():
+    # Arrange
+    notes = 'foobar foobar'
+    product_name = 'AML'
+    # Act
+    value = create_description(product_name, notes)
+    # create timestamp in ISO8601 format
+    now = DocFileNameBuilder().timestamp()
+    # Assert
+    assert value == "AML-foobar foobar-{}".format(now)
+
+def test_description_of_doc_must_have_project_name():
+    # Arrange
+    notes = 'foobar foobar'
+    product_name = None
+    # Act
+    with pytest.raises(Exception) as excinfo:
+        create_description(product_name, notes)
+    # Assert
+    assert "product_name is required" in str(excinfo.value)
+
+def test_description_of_doc_must_have_description_text():
+    # Arrange
+    notes = None
+    project_name = 'AML'
+    # Act
+    with pytest.raises(Exception) as excinfo:
+        create_description(project_name, notes)
+    # Assert
+    assert "description is required" in str(excinfo.value)

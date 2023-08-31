@@ -9,7 +9,7 @@ from typing import AnyStr, Dict
 
 from api.clients import DocFileNameBuilder
 from api.config import Config
-from api.datastudio import DataStudioUserDoc, create_client
+from api.datastudio import DataStudioUserDoc, create_client, create_description
 from api.model import ensure_request_content
 from code_generator.code_parse import lookup, parse_generated_code
 from code_generator.engines import (BaseEngine, CodeTemplateLookUp,
@@ -487,7 +487,7 @@ def save_code_snippet_by_id():
         'file_name': snippet_id,
         'file': file_obj,
         'file_content': snippet_content,
-        'description': params.get('description', 'undefined'),
+        'description':create_description(os.getenv("DOC_API_PRODUCT_NAME"), params.get('description', 'undefined')),
         'labels': {},
         'mountPath': mount_path 
     })
