@@ -47,16 +47,22 @@
             </DialogDescription>
 
             <div class="flex w-full" v-if="sourceCode !== ''">
-              <button class="border border-gray-300 text-sm py-4 w-1/3 shadow-sm rounded-md text-gray-700 bg-white" @click="closeDailog">關閉</button>
-              <button class="border border-gray-300 text-sm mx-3 py-4 w-1/3 shadow-sm rounded-md text-gray-700 bg-productForm-200" @click="downloadCode">下載</button>
               <button
-                class="border border-gray-300 text-sm py-4 w-1/3 shadow-sm rounded-md bg-productForm-600 text-white"
+                v-if="authStore.hasUserDocFeature"
+                class="border border-gray-300 text-sm mx-3 py-4 w-1/4 shadow-sm rounded-md text-gray-700 bg-sky-400"
+                @click="$emit('triggerSave')">儲存
+              </button>
+              <button class="border border-gray-300 text-sm mx-3 py-4 w-1/4 shadow-sm rounded-md text-gray-700 bg-productForm-200" @click="downloadCode">下載</button>
+              <button
+                class="border border-gray-300 text-sm py-4 w-1/4 shadow-sm rounded-md bg-productForm-600 text-white"
                 :class="{ 'text-productForm-200': isCopySuccess }"
                 @click="copyCode"
               >
                 <p v-if="!isCopySuccess">複製到剪貼簿</p>
                 <p v-else>複製成功</p>
               </button>
+              <button class="border border-gray-300 text-sm py-4 w-1/4 shadow-sm rounded-md text-gray-700 bg-white" @click="closeDailog">關閉</button>
+
             </div>
           </DialogPanel>
         </TransitionChild>
@@ -83,6 +89,7 @@ import {
   TransitionChild
 } from '@headlessui/vue'
 import { CheckIcon } from '@heroicons/vue/24/solid'
+import { useAuthStore } from '../store/auth';
 
 onBeforeMount(() => {
   Prism.manual = true;
@@ -95,10 +102,11 @@ const props = defineProps({
   }
 })
 
-const emits = defineEmits(["isOpen"])
+const emits = defineEmits(["isOpen", "triggerSave"])
 
 const { isOpen } = toRefs(props)
 const mole = useMoleStore()
+const authStore = useAuthStore()
 const { toClipboard } = useClipboard()
 
 const sourceCode = computed(() => mole.sourceCode)

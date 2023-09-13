@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc --noEmit && vite build --mode=$modeName",
+    "build": "vue-tsc --noEmit && vite build --emptyOutDir --base=$baseUrl --mode=$modeName",
     "preview": "vite preview"
   },
   "dependencies": {

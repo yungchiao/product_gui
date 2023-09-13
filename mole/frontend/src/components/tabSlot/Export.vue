@@ -7,7 +7,13 @@
   @cancel="alertPopupCancel"
 />
 
-<Code :isOpen="isOpenCodeResult" @isOpen="closeDailog" />
+<Code :isOpen="isOpenCodeResult" @isOpen="closeDailog" @trigger-save="isOpenSaveDoc=true" />
+<SaveDocDialog 
+  :isOpen="isOpenSaveDoc" 
+  :doc-id="mole.sourceCodeId"
+  @isOpen="closeDailog" 
+  @close="isOpenSaveDoc = false"
+  @navigate-to-list="mole.updateTabIndex(0)"/>
 
 <div>
   <p class="text-3xl font-bold text-product-300 mb-6">輸出 Mole DSL</p>
@@ -319,6 +325,7 @@ import { AlertPopup } from '../../../../../common/frontend/src/components'
 import Code from '../Code.vue'
 import { CheckIcon } from '@heroicons/vue/24/solid'
 import { ExclamationTriangleIcon } from '@heroicons/vue/24/solid'
+import SaveDocDialog from '../SaveDocDialog.vue'
 
 const mole = useMoleStore()
 
@@ -352,6 +359,8 @@ const alertPopup = reactive({
 
 const isOpenAlertPopup = ref<boolean>(false)
 const isOpenCodeResult = ref<boolean>(false)
+const isOpenSaveDoc = ref<boolean>(false)
+
 
 const closeDailog = (val: boolean) => isOpenCodeResult.value = val
 const alertPopupConfirm = () => { isOpenAlertPopup.value = false }
@@ -369,5 +378,7 @@ const genertate = async () => {
   isOpenCodeResult.value = mole.isGenerateCodeSuccess
   isOpenAlertPopup.value = !mole.isGenerateCodeSuccess
 }
+
+const onTriggerSave = () => isOpenSaveDoc.value = true ;
 
 </script>

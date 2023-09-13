@@ -16,6 +16,7 @@ FROM node:18-buster-slim as frontend
 
 # 注入版本文字, 必須由外部的傳入, e.g docker build --build-arg VITE_VERSION_STRING=${TAG}
 ARG VITE_VERSION_STRING=unknown
+ARG VITE_ENABLE_AUTH=true
 
 WORKDIR /src
 COPY ./common/frontend/ ./common/frontend
@@ -46,6 +47,22 @@ COPY ./mole/backend/mole_entrypoint.py .
 COPY --from=frontend src/mole/frontend/dist ./static
 # deploy the temp folder for converting hocon and json file
 COPY ./mole/backend/instance ./instance
+
+# 給予 instance 目錄權限, 否則會丟出 permission denied. 在產出 code (dsl)
+# {"mole": {"source": {"type": "MYSQL_SOURCE_Plugin", "database": "db2", "uri": "9.9.9.1", "user": "admin", "password": "password", "query": "select * temp", "partitionBy": {"columnName": "id", "partitionNum": "5", "allowColNull": false}}, "transform": {"flow": [], "preStart": {"checkStatements": []}}, "sink": {"destinations": [{"database": "db1", "operation": "OVERWRITE", "table": "tbale1", "partitionBy": "yyyymm", "partitionSize": 1, "dateCast": false, "timeCast": false, "decimalCast": false, "type": "HIVE"}], "preStart": {"checkStatements": []}}, "postWork": [], "uiProjectName": "momo2", "generatedTimestamp": "2023-09-13T08:11:12.629081"}}
+# 2023-09-13 08:11:12,629 | api.kubeflow.crud_backend.errors.handlers | ERROR | Caught and unhandled Exception!
+# 2023-09-13 08:11:12,629 | api.kubeflow.crud_backend.errors.handlers | ERROR | [Errno 13] Permission denied: '/src/instance/_temp_93fc.json'
+# Traceback (most recent call last):
+#   File "/usr/local/lib/python3.7/site-packages/flask/app.py", line 1823, in full_dispatch_request
+#     rv = self.dispatch_request()
+#   File "/usr/local/lib/python3.7/site-packages/flask/app.py", line 1799, in dispatch_request
+#     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)
+#   File "/usr/local/lib/python3.7/site-packages/mole_api/code_gen.py", line 101, in generate
+#     hocon = convert_to_hocon(src)
+#   File "/usr/local/lib/python3.7/site-packages/mole_api/code_gen.py", line 228, in convert_to_hocon
+#     with open(source_file, mode="w+") as f:
+# PermissionError: [Errno 13] Permission denied: '/src/instance/_temp_93fc.json'
+RUN chmod -R 777 ./instance
 
 # start gunicorn
 # the default PORT to be listened is 8080 by Cloud Run
