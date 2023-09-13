@@ -1,50 +1,56 @@
 <template>
     <div class="bg-white h-screen px-4 py-16 sm:px-6 sm:py-24 md:grid md:place-items-center lg:px-8">
         <div class="max-w-max mx-auto h-full grid place-content-center">
-            <main class="sm:flex ">
-                <p class="text-4xl tracking-tight font-bold text-product-600 sm:text-4xl">
+            <main class="sm:flex">
+                <p v-if="errorMessage == ''" class="text-4xl tracking-tight font-bold text-product-600 sm:text-4xl">
                     Tumblebug</p>
-                <div class="sm:ml-6">
+                <div class="sm:ml-6" v-if="errorMessage == ''">
                     <div class="sm:border-l sm:border-gray-200 sm:pl-6">
                         <p class="text-m font-bold text-gray-700 tracking-tight sm:text-m">Please wait...</p>
                         <p class="mt-1 text-base text-gray-500">The system is signing you in.
                         </p>
                     </div>
                 </div>
-                <div class="w-1/2 sm:border-red-500">
-                    <p class="text-black text-m"> {{ errorMessage }}</p>
+                <div v-if="errorMessage != ''" class="min-w-[96] w-1/2 px-4 text-red-900">
+                    <ExclamationIcon class="h-12 w-12"></ExclamationIcon>
+                    <p class="text-4xl tracking-tight font-bold text-red-900 sm:text-4xl">Oops...</p>
+                    <p class="text-gray-900 font-mono text-s">{{ errorMessage }}</p>
                 </div>
             </main>
         </div>
     </div>
 </template>
 
-<script lang="ts" setup>
+<script setup lang="ts">
 
-import { onMounted, Ref, ref } from 'vue';
+import { onMounted, onUnmounted, Ref, ref } from 'vue';
 import { viewStacks } from '../router';
-import { useAuthStore, useTumblebugStore } from '../store';
+import { useTumblebugStore } from '../store';
+import { ExclamationIcon } from '@heroicons/vue/solid';
+import { useAuthStore } from '../store/auth'
 
-const auth = useAuthStore()
 const tumblebug = useTumblebugStore();
-const errorMessage:Ref<string> = ref("")
-
+const errorMessage: Ref<string> = ref("")
+let timeoutId: any = NaN
 onMounted(async () => {
-
+    const authStore = useAuthStore()
     try {
-        await auth.login();
-        setTimeout(() => {
-                tumblebug.changeMainViewBy(viewStacks[0].displayName);
-            }, 1500)
 
-    } catch (e:any) {
-        console.debug(e)
-        errorMessage.value = e.toString()
+        await authStore.login();
+        tumblebug.refreshUserDocs()
+
+    } catch (err) {
+        errorMessage.value = String(err)
+        return
     }
+    timeoutId = setTimeout(() => {
+        tumblebug.changeMainViewBy(viewStacks[0].displayName);
 
-
+    }, 1000)
 })
 
-
+onUnmounted(() => {
+    clearTimeout(timeoutId)
+})
 
 </script>

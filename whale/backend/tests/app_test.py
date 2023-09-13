@@ -37,8 +37,44 @@ def app(caplog):
 
 
 @pytest.fixture
+def ds_app(caplog, monkeypatch):
+    caplog.set_level(logging.DEBUG)
+    monkeypatch.setenv("DS_DEPLOYMENT", "true")
+     # use the real 'static' folder
+    static_dir = os.path.join(os.path.abspath(os.path.dirname(__file__)),
+                              "../static")
+    template_dir = os.path.join(os.path.abspath(os.path.dirname(__file__)),
+                                "../code_templates")
+    cfg = Config.from_env()
+    cfg.static_folder = static_dir
+    cfg.static_template_folder = os.path.join(static_dir, "config_templates")
+
+    app = create_whale_app(config=cfg)
+
+    logger.info(f"app={app.blueprints}")
+    app.secret_key = "whale421ac430386f58c0165801dd5339d9b32e904f3f00b3e6ef65555987d4104d62"
+    app.instance_path = os.path.join(
+        os.path.abspath(os.path.dirname(__file__)), "../instance")
+
+    app.config.update({
+        'TESTING': True,
+        # 'static_folder': 'static',
+    })
+
+    # patch the get_username() to bypass authn
+    monkeypatch.setattr('api.kubeflow.crud_backend.authn.get_username',
+                        lambda: 'monkey_user')
+    
+    yield app
+
+
+@pytest.fixture
 def client(app):
     yield app.test_client()
+
+@pytest.fixture
+def ds_client(ds_app):
+    yield ds_app.test_client()
 
 
 @pytest.fixture
@@ -274,11 +310,52 @@ def invalid_whale_config_text(app):
     return text
 
 
-@pytest.mark.skip("yet implemented due to common api not implemented")
-def test_home_page_should_return_200(client):
-    resp = client.get('/')
+
+
+@pytest.fixture
+def test_ns1(app):
+    yield 'dev'
+
+
+@pytest.fixture
+def test_host(app):
+    yield 'http://localhost:5000'
+
+
+@pytest.fixture
+def intg_host1(app, caplog):
+    yield "http://data-studio-api-server-kubeflow.apps-crc.testing"
+
+
+@pytest.fixture
+def intg_ns1(app):
+    yield "demo"
+
+
+@pytest.fixture
+def intg_product_name1(app):
+    yield "whale"
+
+
+
+def test_home_should_return_200(ds_client):
+    # Arrange
+
+    # Act
+    resp = ds_client.get("/")
+
+    # Assert
+
     assert resp.status_code == 200
 
+
+def test_healthz_should_return_200(ds_client):
+    # Arrange
+    # Act
+    resp = ds_client.get('/healthz')
+
+    # Assert
+    assert resp.status_code == 200
 
 def test_get_template_with_invalid_args_should_return_error(client, app):
     # Arrange

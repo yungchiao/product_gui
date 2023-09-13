@@ -25,7 +25,7 @@ COPY ./mole/frontend/ ./mole/frontend
 RUN cd ./common/frontend; npm install
 RUN cd ./common/frontend; npm run build
 RUN cd ./mole/frontend; npm install
-RUN cd ./mole/frontend; npm run build production
+RUN cd ./mole/frontend; baseUrl=/mole/ modeName=production npm run build
 
 # ------ Built Flask and deploy frontend build into Flask static website ---------
 FROM python:3.7-slim-buster as web-server

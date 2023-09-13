@@ -113,7 +113,6 @@ export const useAutoMLabStore = defineStore('automlab', {
           name: "修改日期",
           canSort: true,
           isAsc: false
-
         }
       ],
       sortedType: "",

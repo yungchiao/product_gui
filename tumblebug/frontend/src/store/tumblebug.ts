@@ -6,11 +6,12 @@ import getValidator, { type NumberRange } from '../../../../common/frontend/src/
 import { type ErrorDetail } from '../../../../common/frontend/src/validator';
 import { ListManager } from '../../../../common/frontend/src/components/userDataList'
 import { type HeaderCol, type ListerItem } from '../../../../common/frontend/src/components/userDataList/type'
+import { useAuthStore } from './auth'
 
 let _notificationCloseTimeoutId:number = NaN;
 
 type TableItem = ListerItem<ListerHeaderColKeys>
-type ListerHeaderColKeys = "name" | "description" | "date"
+type ListerHeaderColKeys = "id" | "name" | "description" | "date"
 
 type Lister = {
   headerCols: Array<HeaderCol<ListerHeaderColKeys>>,
@@ -137,6 +138,12 @@ export const useTumblebugStore = defineStore('tumblebug', {
     lister: {
       headerCols: [
         {
+          key: "id",
+          name: "ID",
+          canSort: false,
+          isAsc: false
+        },
+        {
           key: "name",
           name: "檔案名稱",
           canSort: true,
@@ -157,14 +164,7 @@ export const useTumblebugStore = defineStore('tumblebug', {
       sortedType: "",
       isAsc: undefined,
       searchVal: "",
-      listManager: new ListManager<TableItem>([
-        { name: "1-project", description: "aa-comment", date: "2023/1/1" },
-        { name: "3-project", description: "yy-comment", date: "2023/5/4" },
-        { name: "4-project", description: "ff-comment", date: "2023/4/3" },
-        { name: "6-project", description: "gg-comment", date: "2023/2/28" },
-        { name: "5-project", description: "tt-comment", date: "2023/3/22" },
-        { name: "2-project", description: "dd-comment", date: "2023/6/16" }
-      ])
+      listManager: new ListManager<TableItem>([])
     },
     generateCodeFailRes: {
       title: "",
@@ -378,6 +378,28 @@ export const useTumblebugStore = defineStore('tumblebug', {
   }),
 
   actions: {
+    async refreshUserDocs():Promise<boolean>{
+      const authStore = useAuthStore()
+      if(authStore.hasUserDocFeature){
+
+        try{
+
+          await authStore.loadUserDoc();
+          this.setUserDocs(authStore.displayDocs)
+        }catch(err){
+          this.setUserDocs([])
+          return Promise.reject("unable to load user docs")
+        }
+
+      }else{
+        this.setUserDocs([])
+      }
+      return Promise.resolve(true)
+
+    },
+    setUserDocs(collection: Array<any>) {
+      this.lister.listManager.filterItems = this.lister.listManager.items = collection;
+    },
     getSortResult<T>(prev: T[keyof T], next: T[keyof T]): number {
       return prev < next ? -1 : prev > next ? 1 : 0
     },
@@ -436,7 +458,19 @@ export const useTumblebugStore = defineStore('tumblebug', {
         )
       })
     },
-    removeListerItem(_item: TableItem) {
+    async removeListerItem(_item: TableItem) {
+
+      console.log(`start to delete ${_item.id}`)
+      if(!_item.id) return;
+
+      const useStore = useAuthStore()
+      const isOK = await useStore.deleteUserDoc(_item.id);
+      
+      if(!isOK) {
+        this.displayNotification(true, "alert", "刪除失敗", true, 5000)
+        return;
+      }
+
       const targetIdx = this.listerItems.findIndex(item => item.name === _item.name)
       // 刪除指定位置
       this.lister.listManager.removeItemAt(targetIdx)
@@ -446,14 +480,61 @@ export const useTumblebugStore = defineStore('tumblebug', {
       if (this.lister.sortedType !== "" && this.lister.isAsc !== undefined) {
         this.lister.listManager.sortBy(this.lister.sortedType, this.lister.isAsc)
       }
+      this.displayNotification(true, "normal", "刪除成功", true, 3000)
     },
-    copyListerItem(index: number) {
-      // do something
-      this.lister.listManager.copyItem(index)
+    async downloadListerItem(index: number) {
+      let item = this.lister.listManager.filterItems[index]
+      if(!item) return;
+
+      console.log(`downloading item=${item.id}`)
+      const useStore = useAuthStore()
+      const data:any = await useStore.downloadUserDocContent(item.id)
+      console.log(`done. data=${JSON.stringify(data)}`)
+      if(data.data.content.config_map.file){
+        let url = window.URL.createObjectURL(new Blob([data.data.content.config_map.file]))
+        let link = document.createElement('a')
+        link.style.display = 'none'
+        link.href = url
+        link.setAttribute('download', `${item.name}`)
+
+        document.body.appendChild(link)
+        link.click()
+      }
+
     },
-    downloadListerItem(index: number) {
-      // do something
-      this.lister.listManager.downloadItem(index)
+
+    async duplicateItem(index: number){
+      let item = this.lister.listManager.filterItems[index]
+      if(!item) return;
+
+      console.log(`download source item=${item.id}`)
+      const useStore = useAuthStore()
+      const data:any = await useStore.downloadUserDocContent(item.id)
+      console.log(`done. data=${JSON.stringify(data)}`)
+      if(data.data.content.config_map.file){
+        let text = data.data.content.config_map.file
+        // create file object from text
+        let file = new File([text], `${item.name}`, {type: "text/plain;charset=utf-8"});
+        // let fd = new FormData();
+        // fd.append("file", file as Blob);
+        // call upload api
+        try{
+
+          const res = await this.uploadUserFile(file)
+          if(res) 
+            this.displayNotification(true, "normal", "副本建立成功", true, 3000)
+          else
+            this.displayNotification(true, "alert", "沒有副本", true, 5000)
+
+        }catch(e){
+          this.displayNotification(true, "alert", "部分副本內容無法顯示", true, 5000)
+        }
+
+      }else{
+
+        this.displayNotification(true, "alert", "找不到副本", true, 5000)
+      }
+
     },
     //#region setters
 

@@ -60,17 +60,24 @@
   <hr class="my-7" />
 
   <UserDataList
+    v-if="authStore.hasUserDocFeature"
     :headerCols="tumblebug.lister.headerCols"
     :list="tumblebug.listerfilterItems"
     :searchVal="tumblebug.lister.searchVal"
     :sortedType="tumblebug.lister.sortedType"
     :productColor="'text-product-500'"
     @download="tumblebug.downloadListerItem"
-    @edit="tumblebug.copyListerItem"
-    @remove="tumblebug.removeListerItem"
+    @copy="tumblebug.duplicateItem"
+    @remove="onTryDeleting"
     @searchChanged="tumblebug.listerSearch"
     @sort="tumblebug.listerSort"
   />
+  <ConfirmDeletingAction 
+    :is-open="isConfirmActionVisible" 
+    :is-in-progress="isDeletingInProgress"
+    @close="isConfirmActionVisible = false"
+    @confirm="onConfirmDeleting(confirmingItem)">
+  </ConfirmDeletingAction>
 </div>
 </template>
 
@@ -80,15 +87,22 @@ import { ref } from '@vue/reactivity';
 import { SingleFileUpload } from '../../../../common/frontend/src/components';
 import LoadingIndicator from '../../../../common/frontend/src/components/LoadingIndicator.vue';
 import { useTumblebugStore } from '../store';
+import { useAuthStore } from '../store';
 import Required from './Required.vue';
 import { UserDataList } from '../../../../common/frontend/src/components/userDataList'
+import ConfirmDeletingAction from './ConfirmAction.vue'
+
 
 const tumblebug = useTumblebugStore()
+const authStore = useAuthStore()
 
 const uploaderInstance = ref(null);
 
 const isDragging = ref<boolean>(false);
 const isUploading = ref<boolean>(false);
+const isConfirmActionVisible = ref<boolean>(false)
+let confirmingItem: unknown = null;
+const isDeletingInProgress = ref<boolean>(false)
 
 const onNameChange = (e: any): void => {
   tumblebug.setProjectName(e.target.value);
@@ -175,8 +189,23 @@ const onDrop = async (e: Event) => {
 }
 
 
+
+const onTryDeleting = (value: any) => {
+  isConfirmActionVisible.value = true;
+  confirmingItem = value;
+}
+
+const onConfirmDeleting = async (value: any) => {
+  if(value == null ){
+    throw new Error("item can not be null")
+  }
+  isDeletingInProgress.value = true;
+  await tumblebug.removeListerItem(value)
+  confirmingItem = null;
+  isConfirmActionVisible.value = false;
+  isDeletingInProgress.value = false;
+
+}
+
 </script>
 
-<style scoped>
-
-</style>

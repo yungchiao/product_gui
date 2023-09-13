@@ -10,8 +10,6 @@ import { Env, Export, FeatureTable, LabelTable } from '../components/tabSlot'
 import ProjectViewRemark from '../components/tabSlot/ProjectViewRemarks.vue'
 import MainView from '../components/MainView.vue';
 import ProjectView from '../components/ProjectView.vue';
-import AppView from '../App.vue';
-import { useAuthStore } from '../store'
 import LoginView from '../components/Login.vue';
 import EnvViewRemarksVue from '../components/tabSlot/EnvViewRemarks.vue';
 import LabelTableRemarksVue from '../components/tabSlot/LabelTableRemarks.vue';
@@ -86,29 +84,7 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: "/",
     name: "home",
-    component: AppView,
-    // children: [
-    //   {
-    //     path: "/login",
-    //     name: "login",
-    //     component: LoginView,
-        
-    //   },
-    //   {
-    //     path: "/main",
-    //     name: "main",
-    //     component: MainView,
-    //     meta: { requiresAuth: true },
-    //     children: viewStacks
-    //   }
-    // ]
-  },
-  // DS-intg usage, 移除多餘的 path 層次
-  {
-    path: "/login",
-    name: "login",
     component: LoginView,
-    
   },
   {
     path: "/main",
@@ -126,14 +102,6 @@ const router = createRouter({
 })
 
 router.beforeEach((to, from) => {
-  const auth = useAuthStore()
-  if (to.meta.requiresAuth) {
-    // if (!auth.isLogin) {
-    //   router.push("/login")
-
-    //   return false
-    // }
-  }
 })
 
 export default router

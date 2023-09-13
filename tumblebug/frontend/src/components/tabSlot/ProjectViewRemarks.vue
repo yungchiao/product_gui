@@ -20,13 +20,10 @@
       </div>
     </dl>
 
-    <GitViewVue></GitViewVue>
   </div>
 </template>
 
 <script setup>
-
-import GitViewVue from '../GitView.vue';
 
 import { LightningBoltIcon, ScaleIcon } from '@heroicons/vue/outline'
 

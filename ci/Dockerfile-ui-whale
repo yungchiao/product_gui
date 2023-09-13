@@ -25,7 +25,7 @@ COPY ./whale/frontend/ ./whale/frontend
 RUN cd ./common/frontend; npm install
 RUN cd ./common/frontend; npm run build
 RUN cd ./whale/frontend; npm install
-RUN cd ./whale/frontend; npm run build production
+RUN cd ./whale/frontend; baseUrl=/whl/ modeName=production npm run build
 
 # ------ Built Flask and deploy frontend build into Flask static website ---------
 FROM python:3.7-slim-buster as web-server
