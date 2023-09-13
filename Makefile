@@ -51,8 +51,11 @@ docker-build-gui-tumblebug-standalone:
 docker-build-gui-tumblebug-ds:
 	docker build . -f ci/Dockerfile-ui-tumblebug -t ${IMG_ID_TUMBLEBUG}:${TAG} --build-arg VITE_VERSION_STRING=${TAG} --build-arg VITE_ENABLE_AUTH=true
 
-docker-build-gui-mole:
-	docker build . -f ci/Dockerfile-ui-mole -t ${IMG_ID_MOLE}:${TAG} --build-arg VITE_VERSION_STRING=${TAG}
+docker-build-gui-mole-standalone:
+	docker build . -f ci/Dockerfile-ui-mole-standalone -t ${IMG_ID_MOLE}:${TAG} --build-arg VITE_VERSION_STRING=${TAG}
+
+docker-build-gui-mole-ds:
+	docker build . -f ci/Dockerfile-ui-mole -t ${IMG_ID_MOLE}:${TAG} --build-arg VITE_VERSION_STRING=${TAG} --build-arg VITE_ENABLE_AUTH=true
 
 docker-build-gui-beaver:
 	docker build . -f ci/Dockerfile-ui-beaver -t ${IMG_ID_BEAVER}:${TAG} --build-arg VITE_VERSION_STRING=${TAG}

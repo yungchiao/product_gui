@@ -15,8 +15,14 @@ config = Config.from_env()
 static_dir = os.path.join(os.path.abspath(os.path.dirname(__file__)), "static")
 config.static_folder = static_dir
 
+logging.info(f"APP_PREFIX={config.app_prefix}")
+logging.info(f"STATIC_FOLDER={config.static_folder}")
+
 app = create_mole_app(config=config)
 app.instance_path = os.path.join( os.path.abspath(os.path.dirname(__file__)), "instance")
+# 沿用 kubeflow 的 config 實作，把 app_prefix...等環境變數傳入
+app.config["PREFIX"] = config.app_prefix
+app.config["STATIC_DIR"] = static_dir
 
 if __name__ == "__main__":
     app.run()

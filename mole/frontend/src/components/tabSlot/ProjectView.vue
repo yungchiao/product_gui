@@ -84,10 +84,16 @@
       :productColor="'text-indigo-500'"
       @download="mole.downloadListerItem"
       @copy="mole.duplicateItem"
-      @remove="mole.removeListerItem"
+      @remove="onTryDeleting"
       @searchChanged="mole.listerSearch"
       @sort="mole.listerSort"
     />
+    <ConfirmDeletingAction 
+      :is-open="isConfirmActionVisible" 
+      :is-in-progress="isDeletingInProgress"
+      @close="isConfirmActionVisible = false"
+      @confirm="onConfirmDeleting(confirmingItem)">
+    </ConfirmDeletingAction>
   </div>
 </div>
 
@@ -100,9 +106,16 @@ import { PhotoIcon } from '@heroicons/vue/24/outline'
 import { useMoleStore } from '../../store'
 import { useAuthStore } from '../../store/auth'
 import { UserDataList } from '../../../../../common/frontend/src/components/userDataList'
+import ConfirmDeletingAction from '../ConfirmAction.vue'
+
 
 const mole = useMoleStore()
 const authStore = useAuthStore()
+const isConfirmActionVisible = ref<boolean>(false)
+let confirmingItem: unknown = null;
+const isDeletingInProgress = ref<boolean>(false)
+
+
 
 const projectNameConfig = reactive({
   errorText: "此欄位必填。請輸入英文、中文、數字、底線符號(_)、連結符號(-)，長度限制3~100",
@@ -181,4 +194,21 @@ const handleFileUpload = async (fd: unknown) => {
   }
 }
 
+
+const onTryDeleting = (value: any) => {
+  isConfirmActionVisible.value = true;
+  confirmingItem = value;
+}
+
+const onConfirmDeleting = async (value: any) => {
+  if(value == null ){
+    throw new Error("item can not be null")
+  }
+  isDeletingInProgress.value = true;
+  await mole.removeListerItem(value);
+  confirmingItem = null;
+  isConfirmActionVisible.value = false;
+  isDeletingInProgress.value = false;
+
+}
 </script>
