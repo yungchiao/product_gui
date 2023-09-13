@@ -1,0 +1,14 @@
+{
+  "name": "lab-product-portal",
+  "version": "1.0.0",
+  "description": "a showcase for all lab products",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
