@@ -76,13 +76,14 @@
     <hr class="my-7" />
 
     <UserDataList
+      v-if="authStore.hasUserDocFeature"
       :headerCols="mole.lister.headerCols"
       :list="mole.listerfilterItems"
       :searchVal="mole.lister.searchVal"
       :sortedType="mole.lister.sortedType"
       :productColor="'text-indigo-500'"
       @download="mole.downloadListerItem"
-      @edit="mole.copyListerItem"
+      @copy="mole.duplicateItem"
       @remove="mole.removeListerItem"
       @searchChanged="mole.listerSearch"
       @sort="mole.listerSort"
@@ -97,9 +98,11 @@ import { reactive, ref } from 'vue'
 import { TextInput, SingleFileUpload } from '../../../../../common/frontend/src/components'
 import { PhotoIcon } from '@heroicons/vue/24/outline'
 import { useMoleStore } from '../../store'
+import { useAuthStore } from '../../store/auth'
 import { UserDataList } from '../../../../../common/frontend/src/components/userDataList'
 
 const mole = useMoleStore()
+const authStore = useAuthStore()
 
 const projectNameConfig = reactive({
   errorText: "此欄位必填。請輸入英文、中文、數字、底線符號(_)、連結符號(-)，長度限制3~100",

@@ -5,9 +5,9 @@ import {
 } from 'vue-router'
 
 import MainView from '../components/MainView.vue'
-import AppView from '../App.vue'
 import StartView from '../components/tabSlot/StartView.vue'
 import DataStreamView from '../components/tabSlot/DataStreamView.vue'
+import MainShell from '../components/MainShell.vue'
 
 export type ViewNames = "startView" | "dataStreamView"
 type CustomRouterRecord = { name: ViewNames, displayName: string } & RouteRecordRaw
@@ -31,7 +31,7 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: "/",
     name: "home",
-    component: AppView
+    component: MainShell
   },
   {
     path: "/main",

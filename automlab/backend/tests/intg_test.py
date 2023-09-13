@@ -255,11 +255,20 @@ def test_get_automlab_snippet_content_should_return_text(ds_client, monkeypatch,
 
     # get the list of snippets via dev server
     URL = '/v1/user/doc/list'
+    PRODUCT_NAME = "AML"
     resp = ds_client.get(URL)
     # Act
     # get the first doc
     # logger.info(resp.get_json())
-    doc = resp.get_json()['data'][0]
+    docs = resp.get_json()['data']
+    doc = None
+    for d in docs:
+        if d['content']['config_map']['file_name'].startswith(PRODUCT_NAME):
+            d = doc
+            break
+    
+    if doc is None:
+        pytest.skip("Not AutoMLab doc created for testing. How about creating one?")
 
     # get the doc detils via dev server 
     URL = f'/v1/user/doc/{doc["content"]["pod_default"]["id"]}'
@@ -272,4 +281,4 @@ def test_get_automlab_snippet_content_should_return_text(ds_client, monkeypatch,
     logger.info('doc_content=\n%s', doc_content)
     assert isinstance(doc_content['content']['config_map']['file'], str)
 
-    assert'from automlab import AutoMLa' in doc_content['content']['config_map']['file']
+    assert'from automlab import AutoMLab' in doc_content['content']['config_map']['file']

@@ -34,11 +34,11 @@
               </DialogDescription>
 
               <div class="flex w-full" v-if="sourceCode !== ''">
-                <button class="border border-gray-300 text-sm py-4 w-1/3 shadow-sm rounded-md text-gray-700 bg-white"
-                  @click="closeDailog">關閉</button>
-                <button v-if="isGitEnabled"
-                  class="border border-gray-300 text-sm mx-3 py-4 w-1/3 shadow-sm rounded-md text-gray-700 bg-lime-400"
-                  @click="saveCode">儲存</button>
+                <button
+                  v-if="authStore.hasUserDocFeature"
+                  class="border border-gray-300 text-sm mx-3 py-4 w-1/3 shadow-sm rounded-md text-gray-700 bg-sky-400"
+                  @click="$emit('triggerSave')">儲存</button>
+                
                 <button
                   class="border border-gray-300 text-sm mx-3 py-4 w-1/3 shadow-sm rounded-md text-gray-700 bg-lime-400"
                   @click="downloadCode">下載</button>
@@ -47,6 +47,9 @@
                   <p v-if="!isCopySuccess">複製到剪貼簿</p>
                   <p v-else>複製成功</p>
                 </button>
+                <button class="border border-gray-300 text-sm py-4 w-1/3 shadow-sm rounded-md text-gray-700 bg-white"
+                  @click="closeDailog">關閉</button>
+                
               </div>
             </DialogPanel>
           </TransitionChild>
@@ -63,7 +66,6 @@ import 'prismjs/components/prism-python'
 import 'prismjs/themes/prism-solarizedlight.css'
 import { computed, ref, onBeforeMount, toRefs, onMounted } from 'vue'
 import { useTumblebugStore } from '../../store'
-import { useRemoteStorage } from '../../store/storage'
 import { useAuthStore } from '../../store';
 import useClipboard from 'vue-clipboard3'
 import {
@@ -75,15 +77,11 @@ import {
   TransitionChild
 } from '@headlessui/vue'
 import { CheckIcon } from '@heroicons/vue/solid'
-import { storeToRefs } from 'pinia';
 
 onBeforeMount(() => {
   Prism.manual = true;
 })
 
-onMounted(() => {
-  remoteStorage.getCodeSnippets()
-})
 
 const props = defineProps({
   isOpen: {
@@ -92,14 +90,11 @@ const props = defineProps({
   }
 })
 
-const emits = defineEmits(["isOpen"])
+const emits = defineEmits(["isOpen", "triggerSave"])
 
 const { isOpen } = toRefs(props)
 const tumblebug = useTumblebugStore()
-const remoteStorage = useRemoteStorage()
 const authStore = useAuthStore()
-const { features } = storeToRefs(authStore)
-const isGitEnabled = computed(() => features.value.includes('git'))
 const { toClipboard } = useClipboard()
 
 const sourceCode = computed(() => tumblebug.sourceCode)
@@ -136,13 +131,5 @@ const copyCode = async () => {
   }, 1000)
 }
 
-const saveCode = async () => {
-  tumblebug.displayNotification(true, "normal", "正在儲存...")
-  await remoteStorage.saveCodeSnippet(sourceCodeId.value)
-  setTimeout(() => {
-    tumblebug.displayNotification(false, "normal", "儲存完成")
-  }, 2000)
-  remoteStorage.getCodeSnippets()
-}
 
 </script>

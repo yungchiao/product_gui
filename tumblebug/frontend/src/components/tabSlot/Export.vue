@@ -7,7 +7,13 @@
   @cancel="alertPopupCancel"
 />
 
-<Code :isOpen="isOpenCodeResult" @isOpen="closeDailog" />
+<Code :isOpen="isOpenCodeResult" @isOpen="closeDailog" @trigger-save="onTriggerSave"/>
+<SaveDocDialog 
+  :isOpen="isOpenSaveDoc" 
+  :doc-id="tumblebug.sourceCodeId"
+  @isOpen="closeDailog" 
+  @close="isOpenSaveDoc = false"
+  @navigate-to-list="$router.push('/main/project')"/>
 
 <div class="flex flex-col">
   <div>
@@ -183,9 +189,14 @@ import { ref, computed, toRefs, watch } from 'vue'
 import { useTumblebugStore } from '../../store'
 import { AlertPopup } from '../../../../../common/frontend/src/components'
 import { Code } from '../tabSlot'
+import SaveDocDialog from './SaveDocDialog.vue'
 
 // use tumblebug store
 const tumblebug = useTumblebugStore()
+const isOpenSaveDoc = ref<boolean>(false)
+const onTriggerSave = (evt:unknown) => isOpenSaveDoc.value = true ;
+
+
 
 // spark
 const dynamicalAllocation = computed(() => tumblebug.viewData.sparkDynamicalAllocation)

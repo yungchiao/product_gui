@@ -118,13 +118,14 @@
   <hr class="my-7" />
 
   <UserDataList
+    v-if="authStore.hasUserDocFeature"
     :headerCols="whale.lister.headerCols"
     :list="whale.listerfilterItems"
     :searchVal="whale.lister.searchVal"
     :sortedType="whale.lister.sortedType"
     :productColor="'text-blue-500'"
     @download="whale.downloadListerItem"
-    @edit="whale.copyListerItem"
+    @copy="whale.copyListerItem"
     @remove="whale.removeListerItem"
     @searchChanged="whale.listerSearch"
     @sort="whale.listerSort"
@@ -140,9 +141,11 @@ import { TextInput, AlertPopup } from '../../../../../common/frontend/src/compon
 import { ItemCreator, ItemEditor } from '../common/index'
 import DataStreamSettingReview from '../DataStreamSettingReview.vue'
 import { useWhaleStore } from '../../store'
+import { useAuthStore } from '../../store/auth'
 import { UserDataList } from '../../../../../common/frontend/src/components/userDataList'
 
 const whale = useWhaleStore()
+const authStore = useAuthStore()
 
 const dataStreamTypeActionMap = {
   "Source": {

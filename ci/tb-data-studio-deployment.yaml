@@ -24,7 +24,8 @@ spec:
       - name: tb-ui-pod
         # https://gitlab.com/cathay-lab-ui-team/product-gui/-/tags/tb-ds-intg-user-repo
         # fixes multi-user git repo resolution issue.
-        image: 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/product-gui-tumblebug:546130b4 # dev done - refactorings
+        image: docker.io/rshiue/product-gui-tumblebug:3a3f89e
+        imagePullPolicy: Always
         ports:
         - containerPort: 8080      
           protocol: TCP  
@@ -37,14 +38,14 @@ spec:
           value: "false"  # 測試環境如果不支援 https 就設定為 false
         - name: USERID_PREFIX
           value: 
-        - name: GIT_REPO_URL
-          value: gitea-http-kubeflow.apps-crc.testing/data-studio-org/alice.git # 給 backend 跟 git service integration
-        - name: GIT_REPO_SCHEME
-          value: http://
-        - name: GIT_LOCAL_DIR
-          value: /tmp/datastudio-git
-        - name: GIT_CONFIG_FILE
-        - value: /datastudio/git/git-info.json
+        - name: DOC_API_HOST
+          value: http://data-studio-api-server-kubeflow.apps-crc.testing
+        - name: DOC_API_NAMESPACE
+          value: demo
+        - name: DOC_API_PRODUCT_NAME # required
+          value: tb
+        - name: DS_DEPLOYMENT
+          value: "true"
       serviceAccountName: service-account    
 
 ---

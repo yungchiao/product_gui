@@ -6,6 +6,7 @@ import { viewStacks } from '../router'
 import getValidator, { type ErrorDetail } from '../../../../common/frontend/src/validator'
 import DateUtil from '../../../../common/frontend/src/utils/index'
 import ItemManager from '../components/common/ItemManager'
+import { useAuthStore } from './auth'
 
 import {
   SinkElasticSearch,
@@ -842,6 +843,28 @@ export const useWhaleStore = defineStore('whale', {
     }
   }),
   actions: {
+    async refreshUserDocs():Promise<boolean>{
+      const authStore = useAuthStore()
+      if(authStore.hasUserDocFeature){
+
+        try{
+
+          await authStore.loadUserDoc();
+          this.setUserDocs(authStore.displayDocs)
+        }catch(err){
+          this.setUserDocs([])
+          return Promise.reject("unable to load user docs")
+        }
+
+      }else{
+        this.setUserDocs([])
+      }
+      return Promise.resolve(true)
+
+    },
+    setUserDocs(collection: Array<any>) {
+      this.lister.listManager.filterItems = this.lister.listManager.items = collection;
+    },
     getSortResult<T>(prev: T[keyof T], next: T[keyof T]): number {
       return prev < next ? -1 : prev > next ? 1 : 0
     },
@@ -2563,7 +2586,8 @@ export const useWhaleStore = defineStore('whale', {
           const file = new Blob([res.data])
           link.href = URL.createObjectURL(file)
           let cd = res.headers["Content-Disposition"]
-          let filename = `WHL-config-${DateUtil.getISOTimeForNow()}.zip`
+          // 這是統一的命名規格, 不要隨便改掉
+          let filename = `WHL-${this.dataStreamEventName}-${DateUtil.getISOTimeForNow()}.zip`
           if(cd){
             // find filename in content-disposition
             // e.g. attachment; filename="/../ws/WHL-OOP-2023-08-04T16_21_11.zip"

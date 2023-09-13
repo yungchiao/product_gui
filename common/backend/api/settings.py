@@ -31,3 +31,7 @@ def get_app_prefix() -> str:
 def is_ds_deployment() -> bool:
     """Determine if the current app deployed onto DataStudio."""
     return os.getenv("DS_DEPLOYMENT", "false").lower() == "true"
+
+def get_product_name() -> str:
+    """Gets the product name. e.g. aml, tb, mole, whale, beaver etc."""
+    return os.getenv("DOC_API_PRODUCT_NAME")

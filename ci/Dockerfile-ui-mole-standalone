@@ -1,0 +1,54 @@
+# --- Build the backend lab production API  ---
+FROM python:3.7-slim-buster AS backend-common-wheel
+
+# 這裡應要 build backend common api 產出 wheel file
+WORKDIR /src
+
+COPY ./common/backend ./
+# RUN pip3 install -r requirements.txt
+RUN pip3 install build
+RUN python3 -m build
+# ==>  {WORKDIR}/dist 
+
+
+# # --- Build the frontend ---
+FROM node:18-buster-slim as frontend
+
+# 注入版本文字, 必須由外部的傳入, e.g docker build --build-arg VITE_VERSION_STRING=${TAG}
+ARG VITE_VERSION_STRING=unknown
+
+WORKDIR /src
+COPY ./common/frontend/ ./common/frontend
+COPY ./mole/frontend/ ./mole/frontend
+# install vue, vite AND project file
+# NOTE: we should maintain the source project structures to ensure module lookup path is correct.
+RUN cd ./common/frontend; npm install
+RUN cd ./common/frontend; npm run build
+RUN cd ./mole/frontend; npm install
+RUN cd ./mole/frontend; npm run build production
+
+# ------ Built Flask and deploy frontend build into Flask static website ---------
+FROM python:3.7-slim-buster as web-server
+
+WORKDIR /src
+# copy commons and install it
+COPY --from=backend-common-wheel /src ./common
+RUN cd ./common; pip3 install .
+
+# build product backend
+COPY ./mole/backend ./api
+RUN cd ./api; pip3 install -r requirements.txt
+RUN cd ./api; pip3 install . 
+COPY ./mole/backend/mole_entrypoint.py .
+
+
+# deploy frontend build into webserver
+COPY --from=frontend src/mole/frontend/dist ./static
+# deploy the temp folder for converting hocon and json file
+COPY ./mole/backend/instance ./instance
+
+# start gunicorn
+# the default PORT to be listened is 8080 by Cloud Run
+# https://cloud.google.com/run/docs/container-contract#port
+# set worker to 1 due to there is no persistent session so far(TB1.0). 
+ENTRYPOINT ["/bin/bash","-c","gunicorn -w 1 --bind 0.0.0.0:8080 --access-logfile - mole_entrypoint:app"]

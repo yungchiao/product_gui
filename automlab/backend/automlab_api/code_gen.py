@@ -9,7 +9,7 @@ from typing import AnyStr, Dict
 
 from api.clients import DocFileNameBuilder
 from api.config import Config
-from api.datastudio import DataStudioUserDoc, create_client, create_description
+from api.datastudio import DataStudioUserDoc, create_client, create_description, save_doc_by_request
 from api.model import ensure_request_content
 from code_generator.code_parse import lookup, parse_generated_code
 from code_generator.engines import (BaseEngine, CodeTemplateLookUp,
@@ -431,81 +431,17 @@ def build_parameter_value_map(parsed_map) -> dict:
 
 @bp.route("/code_snippet/save", methods=["POST"])
 def save_code_snippet_by_id():
-    """Per user request, save the code snippet to the Doc API.
-    
-    ```
-    json params:
-    {
-        "snippet_id": "the id of the code snippet",
-        "description": "the description of the code snippet"
-    }
-    ```
-
-    returns:
-    ```
-    {
-        "result": "ok",
-        "reason": ""
-    }
-    ```
-    """
-
-    # gets the snippet content by id from the cache
-    # and calls DataStudioDocClient to save the snippet
-    params = request.get_json(True)
-
-    if 'snippet_id' not in params:
-        logger.info("No snippet_id found in the request body.")
-        return {"result": "error", "reason": "no snippet_id found."}
-    
-    if 'description' not in params:
-        logger.warn("No description found in the request body.")
-        
-    snippet_id = params.get('snippet_id')
-
-    snippet_content = None
-    if current_app.internal_code_cache:
-        for uid, code_body in current_app.internal_code_cache:
-            if uid == snippet_id:
-                logger.info(f"Found code snippet with id={snippet_id}")
-                snippet_content = code_body
-                break
-
-    if snippet_content is None:
-        logger.info(f"Code body not found with id={snippet_id}")
-        return False
-    
-    # wrap snippet_content to bytes
-    file_obj = bytes(snippet_content, 'utf-8')
-
-    mount_path = DEFAULT_MOUNT_PATH.rstrip("/") +  "/" + str(snippet_id).lstrip('/') 
-    logger.info(f"mount_path={mount_path}")
-    # create Doc object 
-    doc = DataStudioUserDoc.from_dict({
-        'namespace': os.getenv("DOC_API_NAMESPACE"),
-        'product_name': os.getenv("DOC_API_PRODUCT_NAME"),
-        'file_name': snippet_id,
-        'file': file_obj,
-        'file_content': snippet_content,
-        'description':create_description(os.getenv("DOC_API_PRODUCT_NAME"), params.get('description', 'undefined')),
-        'labels': {},
-        'mountPath': mount_path 
-    })
-
-    # use DataStudioDocClient
-    doc_client = create_client({
-        "host": os.getenv("DOC_API_HOST"),
-        "product_name": os.getenv("DOC_API_PRODUCT_NAME"),
-        "namespace": os.getenv("DOC_API_NAMESPACE"),
-        "timeout": 5
-    })
-
-    result = doc_client.create(doc)
-
-    if result:
-        return {"result": "ok", "reason": "", "doc": jsons.dump(doc)}, 200
-    else:
-        return {"result": "error", "reason": "failed to save the snippet."}, 400
+    def get_from_cache(id):
+        if current_app.internal_code_cache:
+            for uid, code_body in current_app.internal_code_cache:
+                if uid == id:
+                    logger.info(f"Found code snippet with id={id}")
+                    return code_body
+                
+        return None
+            
+    resp = save_doc_by_request(request, DEFAULT_MOUNT_PATH, get_from_cache )
+    return resp
     
 
 

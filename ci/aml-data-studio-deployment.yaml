@@ -24,8 +24,10 @@ spec:
       - name: aml-ui-pod
         # add menu item : https://www.kubeflow.org/docs/components/central-dash/customizing-menu/
         # https://gitlab.com/cathay-lab-ui-team/product-gui/-/tags/tb-ds-intg-user-repo
-        # fixes multi-user git repo resolution issue.
-        image: docker.io/rshiue/product-gui-automlab:28bef95
+        # step1: `kubectl edit cm centraldashboard-config -n kubeflow`
+        # step2: add new item to `items` list
+        # step3: `kubectl rollout restart deployment centraldashboard -n kubeflow`
+        image: docker.io/rshiue/product-gui-automlab:6001c57
         imagePullPolicy: Always
         ports:
         - containerPort: 8080      

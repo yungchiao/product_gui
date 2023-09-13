@@ -32,29 +32,29 @@ const axiosInstance = axios.create({
 
 
 // interceptors
-axiosInstance.interceptors.request.use(
-  (config) => {
-    if(!isAuthEnabled){
-      config.headers = {
-        "kubeflow-userid" : "fake user",
-        "X-XSRF-TOKEN": "foobar",
-      }
+// axiosInstance.interceptors.request.use(
+//   (config) => {
+//     if(!isAuthEnabled){
+//       config.headers = {
+//         "kubeflow-userid" : "fake user",
+//         "X-XSRF-TOKEN": "foobar",
+//       }
 
-    }
+//     }
 
-  return config
-}, (error) => {
+//   return config
+// }, (error) => {
 
-  return Promise.reject(error)
-})
+//   return Promise.reject(error)
+// })
 
-axiosInstance.interceptors.response.use(
-  (config) => {
+// axiosInstance.interceptors.response.use(
+//   (config) => {
 
-  return config
-}, (error) => {
+//   return config
+// }, (error) => {
 
-  return Promise.reject(error)
-})
+//   return Promise.reject(error)
+// })
 
 export default axiosInstance

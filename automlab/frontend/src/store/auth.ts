@@ -1,6 +1,5 @@
 import { AxiosResponse } from 'axios'
 import { defineStore } from 'pinia'
-import { useAutoMLabStore } from './index'
 import axios from '../api/axiosConfig'
 type UserDoc = {
   content: {

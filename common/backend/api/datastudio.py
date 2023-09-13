@@ -1,5 +1,8 @@
-from typing import Union
+import os
+from typing import Union, Callable
+import jsons
 import requests
+from flask import Blueprint, Flask, current_app, request
 
 from api.clients import Doc, DocApiClient, DocFileNameBuilder, get_random_uid
 import logging
@@ -380,11 +383,18 @@ class DataStudioDocClient(DocApiClient):
         response = requests.get(url, timeout=self.timeout)
         if response.ok:
             logger.info(f"done listing docs. response={response}")
+            if not pod_default_list_has_user_docs(response.json()):
+                return []
+
             items = response.json().get('items')
             # use from_dict to create DataStudioUserDoc
             # the pod_default_id and config_map_id must preserve
             docs = []
             for item in items:
+                
+                if not is_pod_default_object_like_user_doc(item):
+                    continue
+
                 docs.append(DataStudioUserDoc.from_dict({
                     'pod_default_id': item.get('metadata').get('name'),
                     'config_map_id': item.get('spec').get('volumes')[0].get('configMap').get('name'),
@@ -428,3 +438,183 @@ def create_description(product_name, description, timestamp=None) -> str:
         raise Exception("description is required")
     
     return f'{product_name}-{description}-{timestamp}'
+
+
+def save_doc_by_request(req: request, default_mount_path:str, get_content_func: Callable[[any], any] ) -> object:
+    """The common routine to save a user doc via Flask request.
+    Generally, the request contains a json object with this pattern:
+
+    ```
+    incoming params in json:
+    {
+        "snippet_id": "the id of the code snippet",
+        "description": "the description of the code snippet"
+    }
+    ```
+
+    This routine will try to fetch the code snippet from the internal cod e cache(by the `get_content_func`),
+    and save the code snippet via the DocClient.
+
+    example of `get_content_func`:
+    ```
+    def get_content_func(snippet_id):
+        return _internal_cache[snippet_id]
+    ```
+
+    This routine returns:
+    ```
+    {
+        "result": "ok",
+        "reason": ""
+    }
+    ```
+
+    Or
+    ```
+    {
+        "result": "failed/error",
+        "reason": "invalid params"
+    }
+    ```
+    """
+    if req is None:
+        raise Exception("request is required")
+    
+    if default_mount_path is None:
+        raise Exception("mount_path is required")
+    
+    if get_content_func is None:
+        raise Exception("get_content_func is required")
+    
+    
+    params = req.get_json(True)
+
+    if 'snippet_id' not in params:
+        logger.info("No snippet_id found in the request body.")
+        return {"result": "error", "reason": "no snippet_id found."}
+    
+    if 'description' not in params:
+        logger.warn("No description found in the request body.")
+        
+    snippet_id = params.get('snippet_id')
+    snippet_content = get_content_func(snippet_id)
+
+    if snippet_content is None:
+        logger.info(f"Code body not found with id={snippet_id}")
+        return "File not found", 400
+    
+    # wrap snippet_content to bytes
+    file_obj = bytes(snippet_content, 'utf-8')
+
+    mount_path = default_mount_path.rstrip("/") +  "/" + str(snippet_id).lstrip('/') 
+    logger.info(f"mount_path={mount_path}")
+    # create Doc object 
+    doc = DataStudioUserDoc.from_dict({
+        'namespace': os.getenv("DOC_API_NAMESPACE"),
+        'product_name': os.getenv("DOC_API_PRODUCT_NAME"),
+        'file_name': snippet_id,
+        'file': file_obj,
+        'file_content': snippet_content,
+        'description':create_description(os.getenv("DOC_API_PRODUCT_NAME"), params.get('description', 'undefined')),
+        'labels': {},
+        'mountPath': mount_path 
+    })
+
+    # use DataStudioDocClient
+    doc_client = create_client({
+        "host": os.getenv("DOC_API_HOST"),
+        "product_name": os.getenv("DOC_API_PRODUCT_NAME"),
+        "namespace": os.getenv("DOC_API_NAMESPACE"),
+        "timeout": 5
+    })
+
+    result = doc_client.create(doc)
+
+    if result:
+        return {"result": "ok", "reason": "", "doc": jsons.dump(doc)}, 200
+    else:
+        return {"result": "error", "reason": "failed to save the snippet."}, 400
+
+
+def is_pod_default_object_like_user_doc( item ) -> bool:
+    """item is a dictionary-like objec.
+
+    - for every item, if `metadata` can not be found, return False
+    - for every item, if `metadata` is an empty dict, return False
+    - for every item, if `metadata` has no `name` field, return False
+    - for every item, if item.get('spec').get('volumes')[0].get('configMap').get('name') is None, return False
+    - for every item, if item.get('spec').get('volumeMounts')[0].get('subPath') is None, return False
+    - for every item, if item.get('spec').get('desc') is None, return False
+    - for every item, if item.get('metadata').get('creationTimestamp') is None, return False
+    - for every item, if item.get('spec').get('volumeMounts')[0].get('mountPath') is None, return False
+
+    """
+    if 'metadata' not in item:
+            return False
+        
+    if not item.get('metadata'):
+        return False
+    
+    if 'name' not in item.get('metadata'):
+        return False
+    
+    if 'spec' not in item:
+        return False
+
+    if len(item.get('spec').get('volumes')) == 0:
+        return False
+    
+    try:
+        if item.get('spec').get('volumes')[0].get('configMap').get('name') is None:
+            return False
+        
+        if item.get('spec').get('volumeMounts')[0].get('subPath') is None:
+            return False
+        
+        if item.get('spec').get('desc') is None:
+            return False
+        
+        if item.get('metadata').get('creationTimestamp') is None:
+            return False
+        
+        if item.get('spec').get('volumeMounts')[0].get('mountPath') is None:
+            return False
+
+    except Exception as e:
+        logger.debug(f"error checking the item: {e}")
+        return False
+    
+    return True
+
+def pod_default_list_has_user_docs( json_obj ) -> bool:
+    """looks into the json object from the remote response of pod-default. see if there is any use doc has been created.
+    
+    The flow:
+
+    - if `api_version` can not be found at the root level, return False
+    - if `items` can not be found at the root level, return False
+    - if `items` is an empty list, return False
+    - iterate every `item` in `items`, 
+        validate the item by `is_pod_default_object_like_user_doc`
+        once found a valid item, return True
+    - if no valid item found, return False
+
+    """
+    if 'apiVersion' not in json_obj:
+        return False
+    
+    if 'items' not in json_obj:
+        return False
+    
+    if len(json_obj.get('items')) == 0:
+        return False
+    
+    for item in json_obj.get('items'):
+        if is_pod_default_object_like_user_doc(item):
+            return True
+        
+    return False
+
+def config_map_list_has_user_doc( json_obj ) -> bool:
+    """looks into the json object from config-map api. see if there is any user doc has been created"""
+    return True

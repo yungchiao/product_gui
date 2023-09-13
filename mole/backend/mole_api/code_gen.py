@@ -9,6 +9,7 @@ from pathlib import Path
 from shlex import quote
 from typing import AnyStr, Dict
 from api.clients import DocFileNameBuilder
+from api.datastudio import save_doc_by_request
 from pyhocon.converter import HOCONConverter
 
 from flask import (Blueprint, Request, current_app, g, request, send_file,
@@ -16,6 +17,7 @@ from flask import (Blueprint, Request, current_app, g, request, send_file,
 from werkzeug.utils import secure_filename
 
 ALLOWED_EXTENSIONS = {'txt', 'conf'}
+DEFAULT_MOUNT_PATH = "/home/jovyan/mole/"
 
 bp = Blueprint("mole_code_gen", __name__)
 logger = logging.getLogger(__name__)
@@ -345,6 +347,27 @@ def upload_code_snippet():
         }
 
     return {"result": "ok", "params": result}
+
+
+
+@bp.route('/code_snippet/save', methods=['POST'])
+def save_code_snippet_by_id():
+    """save the code snippet via the doc api."""
+    # define the snippet lookup function for the save_doc_by_request() to use
+    def get_from_cache(id):
+        if current_app.internal_code_cache:
+            for uid, code_body in current_app.internal_code_cache:
+                if uid == id:
+                    logger.info(f"Found code snippet with id={id}")
+                    return code_body
+                
+        return None
+
+
+    # calls the common save doc routine
+    resp = save_doc_by_request(request, DEFAULT_MOUNT_PATH, get_from_cache )
+    return resp
+
 
 
 if __name__ == "__main__":

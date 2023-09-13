@@ -10,11 +10,6 @@
     </p>
     </p>
 
-    <p class="text-xl product-color-500">您儲存的 code </p>
-    <div v-for="item in remoteStorage.snippets">
-      {{item}}
-    </div>
-
     <dl class="mt-10 space-y-10">
       <div v-for="item in features" :key="item.id" class="relative">
         <dt>
@@ -36,9 +31,6 @@
 
 
 import { DocumentDownloadIcon, DocumentDuplicateIcon } from '@heroicons/vue/outline'
-import { useRemoteStorage } from '../../store/storage';
-const remoteStorage = useRemoteStorage()
-
 
 const features = [
   {

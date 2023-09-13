@@ -2,10 +2,19 @@
 from api.base_app import create_app
 from api.config import Config
 from flask import Blueprint, Flask
+
+from api.settings import is_ds_deployment
 from .code_gen import bp as code_gen_bp
 import os
 
 import logging
+
+healthz_bp = Blueprint("healthz", __name__)
+
+@healthz_bp.route("/healthz")
+def get_healthz():
+    """health check endpoint."""
+    return "OK", 200
 
 def create_tb_app(config: Config):
     """creates Flask app for Tumblebug services."""
@@ -13,14 +22,11 @@ def create_tb_app(config: Config):
         raise Exception("Config object is not set.")
     
     logging.info(f"API_VERSION={config.api_version}")
-    # config.app_prefix = "/tb"
-    # 整合 kubeflow -- 根據 APP_PREFIX 改變實體 api 的 prefix 
-    # if config.app_prefix != '/':
-    #     v1_main_bp.url_prefix = config.app_prefix + v1_main_bp.url_prefix
     tb_bp = Blueprint("tumblebug", __name__, url_prefix=f"/{config.api_version}/tumblebug")
     tb_bp.register_blueprint(code_gen_bp)
-    app: Flask = create_app(name=__name__, config=config)
+    app: Flask = create_app(name=__name__, config=config, k8s_app=is_ds_deployment())
     app.register_blueprint(tb_bp)
+    app.register_blueprint(healthz_bp)
     
     """
     NOTE: For now, we're NOT integrating any user-identity system, so the user is always anonymous by default.
@@ -32,3 +38,4 @@ def create_tb_app(config: Config):
 
 
     return app
+

@@ -35,7 +35,7 @@
 
             <div class="flex w-full" v-if="autoML.sourceCode !== ''">
               <button
-                v-if="true || authStore.hasUserDocFeature"
+                v-if="authStore.hasUserDocFeature"
                 class="border border-gray-300 text-sm mx-3 py-4 w-1/3 shadow-sm rounded-md text-gray-700 bg-sky-400"
                 @click="saveCode">儲存</button>
               <button
