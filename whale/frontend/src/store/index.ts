@@ -26,7 +26,7 @@ import { ListManager } from '../../../../common/frontend/src/components/userData
 import { type HeaderCol, type ListerItem } from '../../../../common/frontend/src/components/userDataList/type'
 
 type TableItem = ListerItem<ListerHeaderColKeys>
-type ListerHeaderColKeys = "name" | "description" | "date"
+type ListerHeaderColKeys = "id" | "name" | "description" | "date"
 
 type Lister = {
   headerCols: Array<HeaderCol<ListerHeaderColKeys>>,
@@ -488,6 +488,12 @@ export const useWhaleStore = defineStore('whale', {
     lister: {
       headerCols: [
         {
+          key: "id",
+          name: "ID",
+          canSort: false,
+          isAsc: false
+        },
+        {
           key: "name",
           name: "檔案名稱",
           canSort: true,
@@ -508,14 +514,7 @@ export const useWhaleStore = defineStore('whale', {
       sortedType: "",
       isAsc: undefined,
       searchVal: "",
-      listManager: new ListManager<TableItem>([
-        { name: "1-project", description: "aa-comment", date: "2023/1/1" },
-        { name: "3-project", description: "yy-comment", date: "2023/5/4" },
-        { name: "4-project", description: "ff-comment", date: "2023/4/3" },
-        { name: "6-project", description: "gg-comment", date: "2023/2/28" },
-        { name: "5-project", description: "tt-comment", date: "2023/3/22" },
-        { name: "2-project", description: "dd-comment", date: "2023/6/16" }
-      ])
+      listManager: new ListManager<TableItem>([])
     },
     router: useRouter(),
     isOpenErrorMessageModal: false,

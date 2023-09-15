@@ -24,13 +24,12 @@
 <script setup lang="ts">
 import { ExclamationCircleIcon } from '@heroicons/vue/24/solid'
 import { onUnmounted, ref } from 'vue';
-
-const errorMessage = ref<string>("")
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../store/auth'
 import { onBeforeMount, onMounted } from 'vue';
 import { useWhaleStore } from '../store';
 
+const errorMessage = ref<string>("")
 const router = useRouter()
 let timeoutId: any = NaN
 onMounted(async () => {

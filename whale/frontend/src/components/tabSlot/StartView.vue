@@ -40,6 +40,28 @@
       透過 Whale UI，您可以使用視覺化介面設定：資料來源與目標，讓您專<br />
       注在資料商業邏輯
     </div>
+    <div class="w-3/4">
+      <UserDataList
+        v-if="authStore.hasUserDocFeature"
+        class="bg-white"
+        :headerCols="whale.lister.headerCols"
+        :list="whale.listerfilterItems"
+        :searchVal="whale.lister.searchVal"
+        :sortedType="whale.lister.sortedType"
+        :productColor="'text-blue-500'"
+        @download="whale.downloadListerItem"
+        @copy="void"
+        @remove="onTryDeleting"
+        @searchChanged="whale.listerSearch"
+        @sort="whale.listerSort"
+      />
+      <ConfirmDeletingAction 
+        :is-open="isConfirmActionVisible" 
+        :is-in-progress="isDeletingInProgress"
+        @close="isConfirmActionVisible = false"
+        @confirm="onConfirmDeleting(confirmingItem)">
+      </ConfirmDeletingAction>
+    </div>
   </div>
 </div>
 
@@ -50,11 +72,18 @@ import { ref } from 'vue'
 import whaleImg from '../../assets/whale.jpg'
 import { DocumentPlusIcon, ArrowUpTrayIcon } from '@heroicons/vue/24/outline'
 import { SingleFileUpload } from '../../../../../common/frontend/src/components'
-
+import { UserDataList } from '../../../../../common/frontend/src/components/userDataList'
+import ConfirmDeletingAction from '../ConfirmAction.vue'
 import { useWhaleStore } from '../../store'
+import { useAuthStore } from '../../store/auth'
 
+const authStore = useAuthStore()
 const whale = useWhaleStore()
 const isUploading = ref<boolean>(false)
+const isConfirmActionVisible = ref<boolean>(false)
+let confirmingItem: unknown = null;
+const isDeletingInProgress = ref<boolean>(false)
+
 const onFileInput = async (newFile: any, oldFile: any) => {
   if (newFile && oldFile) {
     // add
@@ -96,6 +125,22 @@ const handleFileUpload = async (fd: unknown) => {
   }
 }
 
+const onTryDeleting = (value: any) => {
+  isConfirmActionVisible.value = true;
+  confirmingItem = value;
+}
+
+const onConfirmDeleting = async (value: any) => {
+  if(value == null ){
+    throw new Error("item can not be null")
+  }
+  isDeletingInProgress.value = true;
+  await whale.removeListerItem(value);
+  confirmingItem = null;
+  isConfirmActionVisible.value = false;
+  isDeletingInProgress.value = false;
+
+}
 </script>
 
 <style>

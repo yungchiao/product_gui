@@ -1,0 +1,261 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  namespace: kubeflow
+  name: service-account
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: whl-ui
+  namespace: kubeflow
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: whl-web-ui
+  template:
+    metadata:
+      labels:
+        app: whl-web-ui
+    spec:
+      
+      containers:
+      - name: whl-ui-pod
+        # add menu item : https://www.kubeflow.org/docs/components/central-dash/customizing-menu/
+        # https://gitlab.com/cathay-lab-ui-team/product-gui/-/tags/tb-ds-intg-user-repo
+        # step1: `kubectl edit cm centraldashboard-config -n kubeflow`
+        # step2: add new item to `items` list
+        # step3: `kubectl rollout restart deployment centraldashboard -n kubeflow`
+        image: docker.io/rshiue/product-gui-whale:7b23027
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080      
+          protocol: TCP  
+        env:
+        - name: APP_PREFIX
+          value: /whl # 這個值不要亂改，會壞掉，前後端都會採用同一個 PREFIX
+        - name: USERID_HEADER
+          value: kubeflow-userid
+        - name: APP_SECURE_COOKIES
+          value: "false"  # 測試環境如果不支援 https 就設定為 false
+        - name: USERID_PREFIX
+          value: 
+        - name: DOC_API_HOST
+          value: http://data-studio-api-server-kubeflow.apps-crc.testing
+        - name: DOC_API_NAMESPACE
+          value: demo
+        - name: DOC_API_PRODUCT_NAME # required
+          value: whl
+        - name: DS_DEPLOYMENT
+          value: "true"
+      serviceAccountName: service-account    
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+  name: whl-ui
+  namespace: kubeflow
+spec:
+  ports:
+  - name: http-whl-ui
+    port: 80
+    targetPort: 8080
+  selector:
+    app: whl-web-ui
+  type: ClusterIP
+
+---
+
+apiVersion: networking.istio.io/v1alpha3
+kind: VirtualService
+metadata:
+  name: whl-ui
+  namespace: kubeflow
+spec:
+  gateways:
+  - kubeflow-gateway
+  hosts:
+  - '*'
+  http:
+  - headers:
+      request:
+        add:
+          x-forwarded-prefix: /whl
+    match: # 修正: OKD 測試發現的設定問題, 多一個 `-` 導致 service 路徑不生效
+    - uri:
+        prefix: /whl/
+    rewrite:
+      uri: /  # 在 forward 前，改變 uri
+    route:
+    - destination:
+        host: whl-ui.kubeflow.svc.cluster.local
+        port:
+          number: 80
+    timeout: 300s
+  
+---
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kubeflow-whale-view
+  labels:
+    rbac.authorization.kubeflow.org/aggregate-to-kubeflow-view: "true"
+rules:
+- apiGroups:
+  - kubeflow.org
+  resources:
+  - whl
+  verbs:
+  - get
+  - list
+  - watch
+
+---
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: profiles-whlui
+  namespace: kubeflow
+spec:
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            
+  selector:
+    matchLabels:
+      app: whl-web-ui # 這裡決定可不可以 access `DOMAIN.com/tb/`
+      
+---
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: whl-web-app
+spec:
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/istio-system/sa/istio-ingressgateway-service-account
+  selector:
+    matchLabels:
+      app: whl-web-ui
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: cluster-role-binding
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-role
+subjects:
+- kind: ServiceAccount
+  namespace: kubeflow
+  name: service-account
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: cluster-role
+rules:
+- apiGroups:
+  - ""
+  resources:
+  - namespaces
+  - pods
+  verbs:
+  - get
+  - list
+- apiGroups:
+  - authorization.k8s.io
+  resources:
+  - subjectaccessreviews
+  verbs:
+  - create
+- apiGroups:
+  - ""
+  resources:
+  - persistentvolumeclaims
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - watch
+  - update
+  - patch
+- apiGroups:
+  - storage.k8s.io
+  resources:
+  - storageclasses
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - ""
+  resources:
+  - events
+  verbs:
+  - list
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: whl-ui-admin
+  labels:
+    rbac.authorization.kubeflow.org/aggregate-to-kubeflow-admin: "true"
+rules: []
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: whl-ui-edit
+  labels:
+    rbac.authorization.kubeflow.org/aggregate-to-kubeflow-edit: "true"
+rules:
+- apiGroups:
+  - ""
+  resources:
+  - persistentvolumeclaims
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - watch
+  - update
+  - patch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: whl-ui-view
+  labels:
+    rbac.authorization.kubeflow.org/aggregate-to-kubeflow-view: "true"
+rules:
+- apiGroups:
+  - ""
+  resources:
+  - persistentvolumeclaims
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - storage.k8s.io
+  resources:
+  - storageclasses
+  verbs:
+  - get
+  - list
+  - watch
+---

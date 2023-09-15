@@ -16,6 +16,7 @@ FROM node:18-buster-slim as frontend
 
 # 注入版本文字, 必須由外部的傳入, e.g docker build --build-arg VITE_VERSION_STRING=${TAG}
 ARG VITE_VERSION_STRING=unknown
+ARG VITE_ENABLE_AUTH=true
 
 WORKDIR /src
 COPY ./common/frontend/ ./common/frontend
@@ -47,6 +48,9 @@ COPY --from=frontend src/whale/frontend/dist ./static
 # deploy the code-template files(jinja) for code-generation.
 COPY ./whale/backend/config_templates ./static/config_templates
 
+# create a directory 'workspace'
+RUN mkdir ./workspaces
+RUN chmod -R 777 ./workspaces
 
 # start gunicorn
 # the default PORT to be listened is 8080 by Cloud Run
