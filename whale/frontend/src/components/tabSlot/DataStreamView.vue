@@ -42,7 +42,16 @@
   :canGenerate="whale.canGenerate"
   @cancel="whale.isOpenSettingsReview = false"
   @download="whale.getDownloadFile"
+  @trigger-save="onTriggerSave"
 />
+
+<SaveDocDialog 
+  class="z-[100]"
+  :isOpen="isOpenSaveDoc" 
+  :doc-id="'yet-impl'"
+  @isOpen="closeDailog" 
+  @close="isOpenSaveDoc = false"
+  @navigate-to-list="void"/>
 
 <div class="py-12 px-10">
   <div class="flex items-start">
@@ -117,24 +126,11 @@
 
   <hr class="my-7" />
 
-  <UserDataList
-    v-if="authStore.hasUserDocFeature"
-    :headerCols="whale.lister.headerCols"
-    :list="whale.listerfilterItems"
-    :searchVal="whale.lister.searchVal"
-    :sortedType="whale.lister.sortedType"
-    :productColor="'text-blue-500'"
-    @download="whale.downloadListerItem"
-    @copy="whale.copyListerItem"
-    @remove="whale.removeListerItem"
-    @searchChanged="whale.listerSearch"
-    @sort="whale.listerSort"
-  />
 </div>
 </template>
 
 <script lang="ts" setup>
-import { computed, watch } from 'vue'
+import { computed, watch, ref } from 'vue'
 import { EventModal } from '../common'
 import whaleFlowImg from '../../assets/whaleFlow.png'
 import { TextInput, AlertPopup } from '../../../../../common/frontend/src/components'
@@ -142,7 +138,7 @@ import { ItemCreator, ItemEditor } from '../common/index'
 import DataStreamSettingReview from '../DataStreamSettingReview.vue'
 import { useWhaleStore } from '../../store'
 import { useAuthStore } from '../../store/auth'
-import { UserDataList } from '../../../../../common/frontend/src/components/userDataList'
+import SaveDocDialog from '../SaveDocDialog.vue'
 
 const whale = useWhaleStore()
 const authStore = useAuthStore()
@@ -167,6 +163,12 @@ const getCurDataStreamModalTypeActions = computed(() => {
 })
 
 const userAction = computed(() => whale.curUserActionType)
+const isOpenSaveDoc = ref<boolean>(false)
+const onTriggerSave = (evt:unknown) => isOpenSaveDoc.value = true ;
+const isOpenCodeResult = ref<boolean>(false)
+const closeDailog = (val: boolean) => isOpenCodeResult.value = val
+
+
 
 watch(userAction, (val) => {
   if (

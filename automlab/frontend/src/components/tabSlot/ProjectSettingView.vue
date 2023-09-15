@@ -107,12 +107,12 @@ import ConfirmDeletingAction from '../ConfirmAction.vue'
 
 const autoML = useAutoMLabStore()
 const authStore = useAuthStore()
-const isDragging = ref<boolean>(false)
-const isUploading = ref<boolean>(false)
-const isConfirmActionVisible = ref<boolean>(false)
 const onNameChange = (e: any): void => {
   autoML.setProjectName(e.target.value)
 }
+const isDragging = ref<boolean>(false)
+const isUploading = ref<boolean>(false)
+const isConfirmActionVisible = ref<boolean>(false)
 let confirmingItem: unknown = null;
 const isDeletingInProgress = ref<boolean>(false)
 const onTriggerUpload = (files: any, instance: any): void => {}

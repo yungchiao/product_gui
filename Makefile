@@ -60,8 +60,12 @@ docker-build-gui-mole-ds:
 docker-build-gui-beaver:
 	docker build . -f ci/Dockerfile-ui-beaver -t ${IMG_ID_BEAVER}:${TAG} --build-arg VITE_VERSION_STRING=${TAG}
 
-docker-build-gui-whale:
-	docker build . -f ci/Dockerfile-ui-whale -t ${IMG_ID_WHALE}:${TAG} --build-arg VITE_VERSION_STRING=${TAG}
+docker-build-gui-whale-ds:
+	docker build . -f ci/Dockerfile-ui-whale -t ${IMG_ID_WHALE}:${TAG} --build-arg VITE_VERSION_STRING=${TAG} --build-arg VITE_ENABLE_AUTH=true
+
+docker-build-gui-whale-standalone:
+# ignore the base url
+	docker build . -f ci/Dockerfile-ui-whale-standalone -t ${IMG_ID_WHALE}:${TAG} --build-arg VITE_VERSION_STRING=${TAG} --build-arg VITE_API_BASE_URL=/
 
 docker-build-gui-automlab-standalone:
 	docker build . -f ci/Dockerfile-ui-automlab-standalone -t ${IMG_ID_AUTOMLAB}:${TAG} --build-arg VITE_VERSION_STRING=${TAG}

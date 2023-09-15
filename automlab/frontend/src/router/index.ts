@@ -3,7 +3,6 @@ import {
   createRouter,
   RouteRecordRaw
 } from 'vue-router'
-import AppView from '../App.vue'
 import MainView from '../components/MainView.vue'
 import {
   ProjectSettingView,

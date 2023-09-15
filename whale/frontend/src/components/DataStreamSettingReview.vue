@@ -224,6 +224,10 @@
             </DialogDescription>
             <div class="w-full flex justify-center">
               <button
+                  v-if="authStore.hasUserDocFeature"
+                  class="border border-gray-300 text-sm mx-3 py-4 w-1/3 shadow-sm rounded-md text-gray-700 bg-sky-400"
+                  @click="$emit('triggerSave')">儲存</button>
+              <button
                 @click="cancel"
                 class="border border-gray-300 py-2 w-[10.5rem] rounded-md mx-1.5"
               >取消</button>
@@ -256,6 +260,7 @@ import {
 } from '@headlessui/vue'
 
 import { useWhaleStore } from '../store'
+import { useAuthStore } from '../store/auth'
 import { ExclamationTriangleIcon } from '@heroicons/vue/24/solid'
 
 onBeforeMount(() => {
@@ -263,6 +268,7 @@ onBeforeMount(() => {
 })
 
 const whale = useWhaleStore()
+const authStore = useAuthStore()
 
 const props = defineProps({
   isOpen: {

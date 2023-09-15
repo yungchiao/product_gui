@@ -82,7 +82,7 @@ export const useAuthStore = defineStore("auth", {
 
     async saveUserDoc(docId: any, description: string): Promise<Boolean> {
       console.debug(`try to save doc ${docId} with description ${description}`)
-      const resp: AxiosResponse<UserDocResponse> = await axios.post("v1/automlab/code_snippet/save", {
+      const resp: AxiosResponse<UserDocResponse> = await axios.post("v1/whale/code_snippet/save", {
         snippet_id: docId,
         description: description
       });

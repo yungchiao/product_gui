@@ -2,15 +2,14 @@
   "name": "whale-frontend",
   "private": true,
   "version": "0.0.0",
-  "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build --emptyOutDir --base=$baseUrl --mode=$modeName",
     "preview": "vite preview"
   },
   "dependencies": {
-    "@headlessui/vue": "^1.7.12",
-    "@heroicons/vue": "^2.0.16",
+    "@headlessui/vue": "^1.6.7",
+    "@heroicons/vue": "^2.0.11",
     "@types/prismjs": "^1.26.0",
     "axios": "^1.3.4",
     "pinia": "^2.0.33",
