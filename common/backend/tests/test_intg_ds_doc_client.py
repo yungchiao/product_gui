@@ -438,10 +438,11 @@ def test_valid_client_get_list_of_doc_should_return_successfully(
     # Arrange
 
     # Action
-    docs = valid_ds_doc_client.list()
+    docs = valid_ds_doc_client.list(
+        labelSelector="unknown-label=unknown_value")
 
     # Assert
-    pass
+    assert len(docs) == 0
 
 
 def test_valid_client_get_one_doc_from_list_should_return_successfully(
@@ -450,7 +451,7 @@ def test_valid_client_get_one_doc_from_list_should_return_successfully(
     # get the list first
 
     docs = valid_ds_doc_client.list()
-    if(len(docs) == 0):
+    if (len(docs) == 0):
         pytest.skip('not user docs found. skipped')
     # get the first doc
     first = docs[0]
@@ -471,7 +472,7 @@ def test_valid_client_get_one_doc_details_from_list_should_return_successfully(
     # get the list first
 
     docs = valid_ds_doc_client.list()
-    if len(docs) == 0 :
+    if len(docs) == 0:
         pytest.skip('not user docs found. skipped')
     # get the first doc
     first = docs[0]
@@ -497,6 +498,7 @@ def test_valid_client_create_doc_from_local_text_file_and_delete_should_return_s
     # create a DataStudioUserDoc for testing, using DataStudioUserDoc.from_dict()
     temp_file_name = DocFileNameBuilder().build(intg_product_name1, intg_ns1,
                                                 "py")
+    labels = {}
     doc = DataStudioUserDoc.from_dict({
         'namespace':
         intg_ns1,
@@ -508,7 +510,8 @@ def test_valid_client_create_doc_from_local_text_file_and_delete_should_return_s
         b'helloworld',
         'description':
         'test doc',
-        'labels': {},
+        'labels':
+        labels,
         'mountPath':
         "/home/jovyan/automlab/" + temp_file_name,
     })
@@ -536,31 +539,86 @@ def test_valid_client_create_doc_from_local_text_file_and_delete_should_return_s
 
 
 def test_when_user_not_create_any_doc_client_get_list_should_return_empty_list(
-        valid_ds_doc_client, monkeypatch, json_pod_defaults_without_user_doc_yet,
+        valid_ds_doc_client, monkeypatch,
+        json_pod_defaults_without_user_doc_yet,
         json_config_map_without_user_doc_yet):
     # pytest.fail('not implemented %s', json.dumps(config_map_without_user_doc_yet)[:20] + '...' )
     # Arrange
     from api.datastudio import pod_default_list_has_user_docs
 
-    # Act 
-    result = pod_default_list_has_user_docs(json_pod_defaults_without_user_doc_yet)
+    # Act
+    result = pod_default_list_has_user_docs(
+        json_pod_defaults_without_user_doc_yet)
 
     # Assert
     assert result is False
 
 
-def test_when_user_has_created_any_doc_client_list_should_return_non_empty_list(monkeypatch):
-    pytest.skip('not implemented')
+def test_when_user_has_created_doc_and_label_then_client_list_by_label_should_return_non_empty_list(
+        monkeypatch, intg_host1, intg_ns1, intg_product_name1,
+        valid_ds_doc_client):
+    # Arrange
+    # create a DataStudioUserDoc for testing, using DataStudioUserDoc.from_dict()
+    temp_file_name = DocFileNameBuilder().build(intg_product_name1, intg_ns1,
+                                                "py")
+
+    labels = {"lab-prod-name": "AutoMLab", "version": "0.9"}
+
+    doc = DataStudioUserDoc.from_dict({
+        'namespace':
+        intg_ns1,
+        'product_name':
+        intg_product_name1,
+        'file_name':
+        temp_file_name,
+        'file':
+        b'AML fake doc content',
+        'description':
+        'AML test doc',
+        'labels':
+        labels,
+        'mountPath':
+        "/home/jovyan/automlab/" + temp_file_name,
+    })
+
+    # call client  to create a doc from the DataStudioUserDoc object.
+    resp = valid_ds_doc_client.create(doc)
+    assert resp.id is not None
+
+    # list by the label we just specified
+    docs = valid_ds_doc_client.list(labelSelector="lab-prod-name=AutoMLab")
+    num_docs = len(docs)
+
+    # Assert
+    assert resp is not None
+    assert resp.description == doc.description
+    assert resp.id == doc.id
+    assert resp.content.config_map.file_name == doc.content.config_map.file_name
+
+    # call client to delete the doc that just created
+    resp3 = valid_ds_doc_client.delete(doc)
+
+    assert resp3 is True, 'should delete successfully'
+
+    # call client to get the doc that just deleted, should return None
+
+    resp4 = valid_ds_doc_client.get_doc(doc.id)
+
+    assert resp4 is None, "should return none(not found)"
+
+    # finally we assert the numbers
+    assert num_docs > 0, "the client should have had returned non empty list"
 
 
 def test_when_user_not_create_any_doc_client_get_list_should_return_empty_list2(
-        valid_ds_doc_client, monkeypatch, json_pod_defaults_without_user_doc_yet,
+        valid_ds_doc_client, monkeypatch,
+        json_pod_defaults_without_user_doc_yet,
         json_config_map_without_user_doc_yet):
     # pytest.fail('not implemented %s', json.dumps(config_map_without_user_doc_yet)[:20] + '...' )
     # Arrange
     from api.datastudio import config_map_list_has_user_doc
 
-    # Act 
+    # Act
     result = config_map_list_has_user_doc(json_config_map_without_user_doc_yet)
 
     # Assert

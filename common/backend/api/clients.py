@@ -150,7 +150,7 @@ class DocClient(ABC):
         pass
 
     @abstractmethod
-    def list(self):
+    def list(self, **kwargs):
         """
         List all documents.
         """
@@ -260,10 +260,10 @@ class DocApiClient(DocClient):
             resp.raise_for_status()
         return resp.ok
 
-    def list(self) -> list:
+    def list(self, **kwargs) -> list:
         """list all documents from the server by user's namespace"""
         self.generate_endpoints()
-        resp = requests.get(self.endpoints['list'])
+        resp = requests.get(self.endpoints['list'], params=kwargs, timeout=self.timeout)
         if not resp.ok:
             resp.raise_for_status()
         return self.make_list_result(resp)
@@ -291,7 +291,7 @@ class DocApiClient(DocClient):
             raise Exception("doc.id is not set")
 
         self.generate_endpoints()
-        resp = requests.delete(f"{self.endpoints['doc']}/{doc.id}")
+        resp = requests.delete(f"{self.endpoints['doc']}/{doc.id}", timeout=self.timeout)
         if not resp.ok:
             resp.raise_for_status()
         return resp.ok
