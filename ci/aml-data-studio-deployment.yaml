@@ -27,7 +27,7 @@ spec:
         # step1: `kubectl edit cm centraldashboard-config -n kubeflow`
         # step2: add new item to `items` list
         # step3: `kubectl rollout restart deployment centraldashboard -n kubeflow`
-        image: docker.io/rshiue/product-gui-automlab:6001c57
+        image: docker.io/rshiue/product-gui-automlab:0111d70
         imagePullPolicy: Always
         ports:
         - containerPort: 8080      

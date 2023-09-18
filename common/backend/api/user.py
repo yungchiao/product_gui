@@ -6,12 +6,14 @@ from flask_login import AnonymousUserMixin, UserMixin
 from typing import Dict, List, Set
 from flask import Blueprint, request
 
-from api.datastudio import DataStudioUserDoc, create_description
+from api.datastudio import DEFAULT_LABEL_FOR_PRODUCT_NAME, DataStudioUserDoc, create_description, get_default_product_labels
 from api.clients import DocApiClient
 
 
 # initialize a new Blueprint object for user's document services
 bp_user_doc = Blueprint('user_doc', __name__,)
+
+
 
 def get_client() -> 'DocApiClient':
     """factory method to get a client object to interact with
@@ -26,7 +28,7 @@ def get_client() -> 'DocApiClient':
     from api.datastudio import create_client
     client = create_client({
         "host": os.getenv("DOC_API_HOST"),
-        "product_name": os.getenv("DOC_API_PRODUCT_NAME"),
+        DEFAULT_LABEL_FOR_PRODUCT_NAME: os.getenv("DOC_API_PRODUCT_NAME"),
         "namespace": os.getenv("DOC_API_NAMESPACE"),
         "timeout": os.getenv("DOC_API_TIMEOUT", 3)
     })
@@ -41,7 +43,11 @@ def list_user_docs():
     """
     client = get_client()
 
-    collection = client.list()
+    # by default, the list is filtered by product name
+    if client.product_name is not None:
+        collection = client.list(labelSelector=f"{DEFAULT_LABEL_FOR_PRODUCT_NAME}={client.product_name}")
+    else:
+        collection = client.list()
 
     return {'result': "ok", 'data': jsons.dump(collection)}, 200
 
@@ -68,7 +74,7 @@ def create_user_doc():
         'file': file_object.read(),
         'namespace': client.host,
         'product_name': client.product_name,
-        'labels': [ client.product_name ]
+        'labels': get_default_product_labels()
     })
 
     resp = client.create(doc)

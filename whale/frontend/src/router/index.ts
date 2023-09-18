@@ -1,6 +1,7 @@
 import { 
   createMemoryHistory,
   createRouter,
+  createWebHashHistory,
   RouteRecordRaw
 } from 'vue-router'
 

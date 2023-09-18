@@ -9,6 +9,11 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+# 表達 lab 產品的名稱 在 pod default 的紀錄中
+DEFAULT_LABEL_FOR_PRODUCT_NAME = "lab_prod_name"
+DEFAULT_LABEL_FOR_DOC_VERSION = "lab_doc_version"
+DOC_VERSION = "0.9"
+
 
 class ConfigMapOfFile():
     """Represents a config map of a concrete file"""
@@ -362,9 +367,9 @@ class DataStudioDocClient(DocApiClient):
             return None
         
     
-    def list(self) -> list:
+    def list(self, **kwargs) -> list:
         """
-        use requests. 
+        use the lib, `requests`. 
 
         use http get to get the list of pod default.
         url pattern is:
@@ -376,11 +381,21 @@ class DataStudioDocClient(DocApiClient):
             "items": [...] // a list of pod default objects
         }
 
-        we should return the items.
+        We should return the items.
+
+        Per: https://lab-prjt-mgmt.cfhlab.studio/issues/4290
+        
+        Now we can pass query for the list, e.g.:
+        To find doc by labels, use self.list(labels=LABEL_NAME=LABEL_VALUE)
+        The url under the hood is: `http://data-studio-api-server-kubeflow.apps-crc.testing/namespace/demo/poddefaults?labelSelector=lab-prod-name%3DAUTOMLAB&limit=2`
+
         """
         url = self.generate_endpoints().get('poddefault_list')
         logger.info(f"listing docs(pod-defaults)... url={url}")
-        response = requests.get(url, timeout=self.timeout)
+        merged_params = {"labelSelector": f"{DEFAULT_LABEL_FOR_PRODUCT_NAME}={os.getenv('DOC_API_PRODUCT_NAME')}"}
+        if kwargs:
+            merged_params.update(kwargs)
+        response = requests.get(url, params=merged_params, timeout=self.timeout)
         if response.ok:
             logger.info(f"done listing docs. response={response}")
             if not pod_default_list_has_user_docs(response.json()):
@@ -440,7 +455,7 @@ def create_description(product_name, description, timestamp=None) -> str:
     return f'{product_name}-{description}-{timestamp}'
 
 
-def save_doc_by_request(req: request, default_mount_path:str, get_content_func: Callable[[any], any] ) -> object:
+def save_doc_by_request(req: request, default_mount_path:str, get_content_func: Callable[[any], any], labels:dict=None ) -> object:
     """The common routine to save a user doc via Flask request.
     Generally, the request contains a json object with this pattern:
 
@@ -508,6 +523,7 @@ def save_doc_by_request(req: request, default_mount_path:str, get_content_func: 
 
     mount_path = default_mount_path.rstrip("/") +  "/" + str(snippet_id).lstrip('/') 
     logger.info(f"mount_path={mount_path}")
+
     # create Doc object 
     doc = DataStudioUserDoc.from_dict({
         'namespace': os.getenv("DOC_API_NAMESPACE"),
@@ -516,7 +532,7 @@ def save_doc_by_request(req: request, default_mount_path:str, get_content_func: 
         'file': file_obj,
         'file_content': snippet_content,
         'description':create_description(os.getenv("DOC_API_PRODUCT_NAME"), params.get('description', 'undefined')),
-        'labels': {},
+        'labels': labels if labels else get_default_product_labels(),
         'mountPath': mount_path 
     })
 
@@ -618,3 +634,9 @@ def pod_default_list_has_user_docs( json_obj ) -> bool:
 def config_map_list_has_user_doc( json_obj ) -> bool:
     """looks into the json object from config-map api. see if there is any user doc has been created"""
     return True
+
+def get_default_product_labels() -> dict:
+    """returns the default product labels"""
+    return { DEFAULT_LABEL_FOR_PRODUCT_NAME: os.getenv("DOC_API_PRODUCT_NAME"), 
+             DEFAULT_LABEL_FOR_DOC_VERSION: DOC_VERSION }
+

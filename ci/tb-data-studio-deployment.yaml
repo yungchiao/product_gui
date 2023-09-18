@@ -24,7 +24,7 @@ spec:
       - name: tb-ui-pod
         # https://gitlab.com/cathay-lab-ui-team/product-gui/-/tags/tb-ds-intg-user-repo
         # fixes multi-user git repo resolution issue.
-        image: docker.io/rshiue/product-gui-tumblebug:3a3f89e
+        image: docker.io/rshiue/product-gui-tumblebug:0111d70
         imagePullPolicy: Always
         ports:
         - containerPort: 8080      
