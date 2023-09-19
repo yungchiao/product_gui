@@ -36,7 +36,6 @@ let timeoutId = NaN
 onMounted( async () => {
   const authStore = useAuthStore()
   const autoMLabStore = useAutoMLabStore()
-  console.log(`main shell.vue onMounted`)
   try{
 
     await authStore.login();

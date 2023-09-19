@@ -6,7 +6,7 @@ from unittest import mock
 import pytest
 
 from api.clients import Doc, DocApiClient, DocFileNameBuilder, create_client
-from api.datastudio import DataStudioUserDoc, DocContent
+from api.datastudio import DataStudioUserDoc, DocContent, get_selected_namespace_or_default
 from api.datastudio import DataStudioDocClient
 
 
@@ -49,7 +49,7 @@ def valid_ds_doc_client(monkeypatch, intg_host1, intg_ns1, intg_product_name1,
     client = create_client_ds({
         "host": os.getenv("DOC_API_HOST"),
         "product_name": os.getenv("DOC_API_PRODUCT_NAME"),
-        "namespace": os.getenv("DOC_API_NAMESPACE")
+        "namespace": get_selected_namespace_or_default()
     })
     client.timeout = 2
     yield client
@@ -410,7 +410,7 @@ def test_get_valid_client_by_env_vars_should_return_concret_client(
     client = create_client({
         "host": os.getenv("DOC_API_HOST"),
         "product_name": os.getenv("DOC_API_PRODUCT_NAME"),
-        "namespace": os.getenv("DOC_API_NAMESPACE")
+        "namespace": get_selected_namespace_or_default()
     })
 
     # Act

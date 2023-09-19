@@ -40,10 +40,6 @@ RUN cd ./tumblebug/frontend; baseUrl=/tb/ modeName=production npm run build
 # ------ Built Flask and deploy frontend build into Flask static website ---------
 FROM python:3.7-slim-buster as web-server
 
-# FOR Data Studio -- add Git support
-RUN apt update
-RUN apt install git -y
-
 WORKDIR /src
 # copy commons and install it
 COPY --from=backend-common-wheel /src ./common

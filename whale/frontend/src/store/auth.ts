@@ -30,6 +30,11 @@ export const useAuthStore = defineStore("auth", {
 
   },
   actions: {
+    async setNamespace(n: string): Promise<void> {
+      console.debug("set namespace to " + n)
+      await axios.post("v1/user/ns/" + n);
+    },
+    
     async login(): Promise<boolean> {
       try {
         let res: AxiosResponse<UserResponse>
@@ -119,4 +124,41 @@ export const useAuthStore = defineStore("auth", {
 
     }
   }
-})
+});
+
+
+function bindParentDashboard(w: any) {
+  if (!w) {
+    return;
+  }
+
+  w.addEventListener('DOMContentLoaded', function (event: any) {
+    try {
+
+      if (w.centraldashboard.CentralDashboardEventHandler) {
+        // Init method will invoke the callback with the event handler instance
+        // and a boolean indicating whether the page is iframed or not
+        w.centraldashboard.CentralDashboardEventHandler
+          .init(function (cdeh: any, isIframed: boolean) {
+            // var namespaceSelector = document.getElementById('ns-select');
+            // namespaceSelector.disabled = isIframed;
+            // Binds a callback that gets invoked anytime the Dashboard's
+            // namespace is changed (parent is using namespace-selected via postMessage)
+            cdeh.onNamespaceSelected = function (namespace: string) {
+              // namespaceSelector.value = namespace;
+              console.log("namespace: " + namespace);
+              w.centraldashboard.currNamespace = namespace;
+              requestAnimationFrame(() => {
+                const s = useAuthStore()
+                s.setNamespace(namespace)
+              })
+            };
+          });
+      }
+    } catch (e) {
+      // do nothing.
+      console.log(`System can not find central dashboard. It should be standalone mode.`)
+    }
+  });
+};
+bindParentDashboard(window);

@@ -4,11 +4,14 @@ import os
 import jsons
 from flask_login import AnonymousUserMixin, UserMixin
 from typing import Dict, List, Set
-from flask import Blueprint, request
+from flask import Blueprint, current_app, request
 
-from api.datastudio import DEFAULT_LABEL_FOR_PRODUCT_NAME, DataStudioUserDoc, create_description, get_default_product_labels
+from api.datastudio import DEFAULT_LABEL_FOR_PRODUCT_NAME, DataStudioUserDoc, create_description, get_default_product_labels, get_selected_namespace_or_default
 from api.clients import DocApiClient
 
+import logging
+
+logger = logging.getLogger(__name__)
 
 # initialize a new Blueprint object for user's document services
 bp_user_doc = Blueprint('user_doc', __name__,)
@@ -26,10 +29,11 @@ def get_client() -> 'DocApiClient':
 
     """
     from api.datastudio import create_client
+    
     client = create_client({
         "host": os.getenv("DOC_API_HOST"),
         DEFAULT_LABEL_FOR_PRODUCT_NAME: os.getenv("DOC_API_PRODUCT_NAME"),
-        "namespace": os.getenv("DOC_API_NAMESPACE"),
+        "namespace": get_selected_namespace_or_default(),
         "timeout": os.getenv("DOC_API_TIMEOUT", 3)
     })
     return client
@@ -107,6 +111,23 @@ def get_user_doc_details(doc_id:str):
     if doc is not None:
         return {'result': "ok", 'data': jsons.dump(doc) }, 200
     return {'result': "error"}, 500
+
+
+@bp_user_doc.route('/ns/<string:ns>', methods=['POST'])
+def set_user_namespace(ns:str):
+    """save selected namespace in global variable.
+    """
+    # check if the string is safe
+    if not ns.isalnum():
+        return {'result': 'error', 'reason': 'invalid namespace'}, 500
+
+    # if ns is empty string, raise error
+    if ns == '':
+        return {'result': 'error', 'reason': 'empty namespace'}, 500
+    
+    logger.info(f"user set namespace to {ns}")
+    current_app.config['SELECTED_NAMESPACE'] = ns
+    return { 'result': 'ok', 'namespace': ns }, 200
 
 
 class Permission(Enum):
