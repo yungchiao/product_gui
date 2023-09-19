@@ -526,7 +526,7 @@ def save_doc_by_request(req: request, default_mount_path:str, get_content_func: 
 
     # create Doc object 
     doc = DataStudioUserDoc.from_dict({
-        'namespace': os.getenv("DOC_API_NAMESPACE"),
+        'namespace': get_selected_namespace_or_default(),
         'product_name': os.getenv("DOC_API_PRODUCT_NAME"),
         'file_name': snippet_id,
         'file': file_obj,
@@ -540,7 +540,7 @@ def save_doc_by_request(req: request, default_mount_path:str, get_content_func: 
     doc_client = create_client({
         "host": os.getenv("DOC_API_HOST"),
         "product_name": os.getenv("DOC_API_PRODUCT_NAME"),
-        "namespace": os.getenv("DOC_API_NAMESPACE"),
+        "namespace": get_selected_namespace_or_default(),
         "timeout": 5
     })
 
@@ -640,3 +640,11 @@ def get_default_product_labels() -> dict:
     return { DEFAULT_LABEL_FOR_PRODUCT_NAME: os.getenv("DOC_API_PRODUCT_NAME"), 
              DEFAULT_LABEL_FOR_DOC_VERSION: DOC_VERSION }
 
+def get_selected_namespace_or_default() -> str:
+    """returns the selected namespace or default(from env)"""
+    DEAFULT = os.getenv("DOC_API_NAMESPACE")
+    try:
+        return current_app.config.get('SELECTED_NAMESPACE', DEAFULT)
+    except Exception as e:
+        logger.warning(f"error getting the selected namespace: {e}")
+        return DEAFULT
