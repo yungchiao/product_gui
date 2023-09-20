@@ -75,7 +75,7 @@
 
   <div class="flex items-center w-full">
     <div class="w-1/3">
-      <p class="font-medium text-gray-700	text-sm"><Required /> 訓練時間上限</p>
+      <p class="font-medium text-gray-700	text-sm">訓練時間上限</p>
       <p class="font-normal text-gray-500	text-sm">
         超過時間，會強制停止訓練<br />
         並回傳當前最好的模型結果
@@ -86,6 +86,7 @@
       :defVal="mainStore.viewData.timeout"
       :isError="mainStore.errors.timeout.isError"
       :errorMessage="mainStore.errors.timeout.errorRes"
+      :placeholder="MAX_TIMEOUT"
       @changed="mainStore.setModelSettingTimeout"
     />
   </div>
@@ -148,7 +149,7 @@
 
 <script lang="ts" setup>
 import { TextInput, Checkbox, Textarea } from '../../../../../common/frontend/src/components'
-import { useAutoMLabStore } from '../../store'
+import { useAutoMLabStore, MAX_TIMEOUT } from '../../store/index'
 import Required from '../Required.vue'
 
 const mainStore = useAutoMLabStore()
