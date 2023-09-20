@@ -1,7 +1,7 @@
 <template>
 <div>
   <div class="w-full flex items-start">
-    <div class="w-1/2">
+    <div class="w-1/3">
       <div class="mb-6">
         <p class="font-medium text-xl mb-1">建立 新的 AutoMLab 專案</p>
         <p class="font-normal	text-sm text-gray-500">專案設定會帶入到最後的程式碼輸出之中</p>
@@ -44,8 +44,7 @@
                     relative cursor-pointer bg-white rounded-md font-medium text-product-600
                     hover:text-product-500 focus-within:outline-none focus-within:ring-2
                     focus-within:ring-offset-2 focus-within:ring-product-500">
-                  <!-- <span>上傳檔案</span>
-                  <input id="file-upload" name="file-upload" type="file" class="sr-only" /> -->
+                  
                   <SingleFileUpload
                     ref="uploaderInstance"
                     form-label="選擇之前的檔案"
@@ -65,12 +64,12 @@
       </div>
     </div>
 
-    <div class="border border-gray w-1/2 mt-9 ml-4 h-[21rem] flex justify-center items-center">
-      AutoMLab User Process Image
+    <div class="w-2/3 mt-20 h-full ml-6 grid place-content-center">
+      <img class="w-full" :src="mainFlow" alt="主要流程">
     </div>
   </div>
 
-  <hr class="my-7" />
+  <hr v-if="authStore.hasUserDocFeature" class="my-7" />
 
   <UserDataList
     v-if="authStore.hasUserDocFeature"
@@ -97,6 +96,7 @@
 
 <script lang="ts" setup>
 import { onMounted, ref } from 'vue'
+import mainFlow from '../../assets/main-flow.png'
 import Required from '../Required.vue'
 import { LoadingIndicator, SingleFileUpload } from '../../../../../common/frontend/src/components'
 import { PhotographIcon } from '@heroicons/vue/outline'

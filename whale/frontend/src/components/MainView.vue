@@ -8,15 +8,15 @@
 />
 
 <ErrorMessageModal
-  :isOpen="whale.isOpenErrorMessageModal"
-  :errorMsg="whale.resErrorMsg"
-  @confirm="whale.isOpenErrorMessageModal = false"
+  :isOpen="mainStore.isOpenErrorMessageModal"
+  :errorMsg="mainStore.resErrorMsg"
+  @confirm="mainStore.isOpenErrorMessageModal = false"
 />
 
 <div>
   <TabGroup
-    :selectedIndex="whale.tabSelectedIndex"
-    @change="whale.updateCurTabIndex"
+    :selectedIndex="mainStore.tabSelectedIndex"
+    @change="mainStore.updateCurTabIndex"
   >
     <TabList
       class="
@@ -34,7 +34,7 @@
             class="flex items-center"
             v-slot="{ selected }"
             as="template"
-            v-for="tab in whale.tabList"
+            v-for="tab in mainStore.tabList"
             :key="tab.id"
           >
             <button
@@ -56,8 +56,8 @@
       <button
         v-if="getRoute === 'dataStreamView'"
         class="rounded-md text-base font-medium px-6 py-2 text-white duration-150"
-        :class="[whale.canDownload ? 'bg-blue-700' : 'bg-gray-500 pointer-events-none']"
-        @click="whale.openSettingReview"
+        :class="[mainStore.canDownload ? 'bg-blue-700' : 'bg-gray-500 pointer-events-none']"
+        @click="mainStore.openSettingReview"
       >下載Whale設定包</button>
     </TabList>
   </TabGroup>
@@ -79,20 +79,20 @@ import {
 import { SimpleNotification } from '../../../../common/frontend/src/components'
 import ErrorMessageModal from '../components/ErrorMessageModal.vue'
 
-const whale = useWhaleStore()
-whale.initListerSorters()
+const mainStore = useWhaleStore()
+mainStore.initListerSorters()
 
 const route = useRoute()
 const getRoute = computed(() => route.name)
 
 watch(getRoute, (val) => {
   if (val) {
-    const tabIdx = whale.tabList.findIndex((item: any) => item.id === val)
-    whale.updateCurTabIndex(tabIdx)
+    const tabIdx = mainStore.tabList.findIndex((item: any) => item.id === val)
+    mainStore.updateCurTabIndex(tabIdx)
   }
 })
 
-const { notificationMessage, notificationType, isNotificationVisible } = storeToRefs(whale)
-const onClickClosed = (e: any): void => whale.displayNotification(false)
+const { notificationMessage, notificationType, isNotificationVisible } = storeToRefs(mainStore)
+const onClickClosed = (e: any): void => mainStore.displayNotification(false)
 
 </script>
