@@ -9,8 +9,8 @@
       <p class="font-normal text-gray-500 text-sm mb-1">為了確保 Spark 環境資源的良好分配，建議開啟動態資源分配</p>
       <Switcher
         :errorMessage="dynamicalAllocationErrorMessage"
-        :defVal="tumblebug.viewData.sparkDynamicalAllocation"
-        @changed="tumblebug.setSparkDynamicalAllocation"
+        :defVal="mainStore.viewData.sparkDynamicalAllocation"
+        @changed="mainStore.setSparkDynamicalAllocation"
       />
     </div>
     <div class="mb-24">
@@ -29,11 +29,11 @@
           :min="cpuCoreNumMin"
           :max="cpuCoreNumMax"
           :step="cpuCoreNumStep"
-          :defVal="tumblebug.viewData.sparkCpuCoreNum"
+          :defVal="mainStore.viewData.sparkCpuCoreNum"
           :isEnabled="isCpuCoreNumEnabled"
-          :isError="tumblebug.errors.sparkCpuCoreNum.isError"
-          :errorMessage="tumblebug.errors.sparkCpuCoreNum.errorRes"
-          @changed="tumblebug.setSparkCpuCoreNum"
+          :isError="mainStore.errors.sparkCpuCoreNum.isError"
+          :errorMessage="mainStore.errors.sparkCpuCoreNum.errorRes"
+          @changed="mainStore.setSparkCpuCoreNum"
         />
       </div>
       <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -46,10 +46,10 @@
         <TextInput
           :placeholder="ramDriverPlaceholder"
           :isEnabled="isRamDriverEnabled"
-          :defVal="tumblebug.viewData.sparkRamDriver"
-          :isError="tumblebug.errors.sparkRamDriver.isError"
-          :errorMessage="tumblebug.errors.sparkRamDriver.errorRes"
-          @changed="tumblebug.setSparkRamDriver"
+          :defVal="mainStore.viewData.sparkRamDriver"
+          :isError="mainStore.errors.sparkRamDriver.isError"
+          :errorMessage="mainStore.errors.sparkRamDriver.errorRes"
+          @changed="mainStore.setSparkRamDriver"
         />
       </div>
       <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -62,10 +62,10 @@
         <TextInput
           :placeholder="masterUrlPlaceholder"
           :isEnabled="isMasterUrlEnabled"
-          :defVal="tumblebug.viewData.sparkMasterUrl"
-          :isError="tumblebug.errors.sparkMasterUrl.isError"
-          :errorMessage="tumblebug.errors.sparkMasterUrl.errorRes"
-          @changed="tumblebug.setSparkMasterUrl"
+          :defVal="mainStore.viewData.sparkMasterUrl"
+          :isError="mainStore.errors.sparkMasterUrl.isError"
+          :errorMessage="mainStore.errors.sparkMasterUrl.errorRes"
+          @changed="mainStore.setSparkMasterUrl"
         />
       </div>
       <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -87,11 +87,11 @@
           :min="executorsMin"
           :max="executorsMax"
           :step="executorsStep"
-          :defVal="tumblebug.viewData.sparkExecutors"
+          :defVal="mainStore.viewData.sparkExecutors"
           :isEnabled="isExecutorsEnabled"
-          :isError="tumblebug.errors.sparkExecutors.isError"
-          :errorMessage="tumblebug.errors.sparkExecutors.errorRes"
-          @changed="tumblebug.setSparkExecutors"
+          :isError="mainStore.errors.sparkExecutors.isError"
+          :errorMessage="mainStore.errors.sparkExecutors.errorRes"
+          @changed="mainStore.setSparkExecutors"
         />
       </div>
       <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -105,11 +105,11 @@
           :min="cpuCoreExecutorMin"
           :max="cpuCoreExecutorMax"
           :step="cpuCoreExecutorStep"
-          :defVal="tumblebug.viewData.sparkCpuCoreExecutor"
+          :defVal="mainStore.viewData.sparkCpuCoreExecutor"
           :isEnabled="isCpuCoreExecutorEnabled"
-          :isError="tumblebug.errors.sparkCpuCoreExecutor.isError"
-          :errorMessage="tumblebug.errors.sparkCpuCoreExecutor.errorRes"
-          @changed="tumblebug.setSparkCpuCoreExecutor"
+          :isError="mainStore.errors.sparkCpuCoreExecutor.isError"
+          :errorMessage="mainStore.errors.sparkCpuCoreExecutor.errorRes"
+          @changed="mainStore.setSparkCpuCoreExecutor"
         />
       </div>
       <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -122,10 +122,10 @@
         <TextInput
           :placeholder="ramExecutorPlaceholder"
           :isEnabled="isRamExecutorEnabled"
-          :defVal="tumblebug.viewData.sparkRamExecutor"
-          :isError="tumblebug.errors.sparkRamExecutor.isError"
-          :errorMessage="tumblebug.errors.sparkRamExecutor.errorRes"
-          @changed="tumblebug.setSparkRamExecutor"
+          :defVal="mainStore.viewData.sparkRamExecutor"
+          :isError="mainStore.errors.sparkRamExecutor.isError"
+          :errorMessage="mainStore.errors.sparkRamExecutor.errorRes"
+          @changed="mainStore.setSparkRamExecutor"
         />
       </div>
       <div class="h-0.5 w-full mt-5 pt-8 text-sm text-red-700">請注意：實際上可獲得的資源取決於您的叢集環境</div>
@@ -139,7 +139,7 @@ import { ref } from 'vue'
 import { TextInput, NumberInput, Switcher } from '../../../../../common/frontend/src/components'
 import { useTumblebugStore } from '../../store'
 
-const tumblebug = useTumblebugStore()
+const mainStore = useTumblebugStore()
 
 const dynamicalAllocationErrorMessage = ref<string>("Switcher error")
 

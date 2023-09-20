@@ -14,10 +14,10 @@
       <TextInput
         :placeholder="hostPlaceholder"
         :isEnabled="isHostEnabled"
-        :defVal="mole.sourceView.sftp.host"
-        :isError="mole.sourceView.sftp.errors.host?.isError"
-        :errorMessage="mole.sourceView.sftp.errors.host?.errorRes"
-        @changed="mole.setSftpHost"
+        :defVal="mainStore.sourceView.sftp.host"
+        :isError="mainStore.sourceView.sftp.errors.host?.isError"
+        :errorMessage="mainStore.sourceView.sftp.errors.host?.errorRes"
+        @changed="mainStore.setSftpHost"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -29,10 +29,10 @@
       <TextInput
         :placeholder="portPlaceholder"
         :isEnabled="isPortEnabled"
-        :defVal="mole.sourceView.sftp.port"
-        :isError="mole.sourceView.sftp.errors.port?.isError"
-        :errorMessage="mole.sourceView.sftp.errors.port?.errorRes"
-        @changed="mole.setSftpPort"
+        :defVal="mainStore.sourceView.sftp.port"
+        :isError="mainStore.sourceView.sftp.errors.port?.isError"
+        :errorMessage="mainStore.sourceView.sftp.errors.port?.errorRes"
+        @changed="mainStore.setSftpPort"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -46,10 +46,10 @@
           class="w-1/2 mb-2"
           :placeholder="usernamePlaceholder"
           :isEnabled="isUsernameEnabled"
-          :defVal="mole.sourceView.sftp.username"
-          :isError="mole.sourceView.sftp.errors.username?.isError"
-          :errorMessage="mole.sourceView.sftp.errors.username?.errorRes"
-          @changed="mole.setSftpUsername"
+          :defVal="mainStore.sourceView.sftp.username"
+          :isError="mainStore.sourceView.sftp.errors.username?.isError"
+          :errorMessage="mainStore.sourceView.sftp.errors.username?.errorRes"
+          @changed="mainStore.setSftpUsername"
         />
         <p class="text-xs text-product-500">可使用 “$變數名” 讓 Mole 執行時帶入值</p>
       </div>
@@ -65,10 +65,10 @@
           class="w-1/2 mb-2"
           :placeholder="passwordPlaceholder"
           :isEnabled="isPasswordEnabled"
-          :defVal="mole.sourceView.sftp.password"
-          :isError="mole.sourceView.sftp.errors.password?.isError"
-          :errorMessage="mole.sourceView.sftp.errors.password?.errorRes"
-          @changed="mole.setSftpPassword"
+          :defVal="mainStore.sourceView.sftp.password"
+          :isError="mainStore.sourceView.sftp.errors.password?.isError"
+          :errorMessage="mainStore.sourceView.sftp.errors.password?.errorRes"
+          @changed="mainStore.setSftpPassword"
         />
         <p class="text-xs text-product-500">可使用 “$變數名” 讓 Mole 執行時帶入值</p>
       </div>
@@ -80,9 +80,9 @@
         <span class="text-red-600 mr-1">(必填)</span>Format
       </p>
       <Dropdown
-        :list="mole.sinkSftpFormatList"
-        :selectedIndex="mole.sourceView.sftp.formatListActiveIndex"
-        @changed="mole.setSftpFormat"
+        :list="mainStore.sinkSftpFormatList"
+        :selectedIndex="mainStore.sourceView.sftp.formatListActiveIndex"
+        @changed="mainStore.setSftpFormat"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -90,9 +90,9 @@
     <div class="flex items-center">
       <p class="text-sm font-medium text-product-700 w-1/3">Infer Schema</p>
       <Switcher
-        :defVal="mole.sourceView.sftp.inferSchema"
+        :defVal="mainStore.sourceView.sftp.inferSchema"
         :isEnabled="isInferSchemaEnabled"
-        @changed="mole.setSftpInferSchema"
+        @changed="mainStore.setSftpInferSchema"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -100,9 +100,9 @@
     <div class="flex items-center">
       <p class="text-sm font-medium text-product-700 w-1/3">Header</p>
       <Switcher
-        :defVal="mole.sourceView.sftp.header"
+        :defVal="mainStore.sourceView.sftp.header"
         :isEnabled="isHeaderEnabled"
-        @changed="mole.setSftpHeader"
+        @changed="mainStore.setSftpHeader"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -112,10 +112,10 @@
       <TextInput
         :placeholder="sepPlaceholder"
         :isEnabled="isSepEnabled"
-        :defVal="mole.sourceView.sftp.sep"
-        :isError="mole.sourceView.sftp.errors.sep?.isError"
-        :errorMessage="mole.sourceView.sftp.errors.sep?.errorRes"
-        @changed="mole.setSftpSep"
+        :defVal="mainStore.sourceView.sftp.sep"
+        :isError="mainStore.sourceView.sftp.errors.sep?.isError"
+        :errorMessage="mainStore.sourceView.sftp.errors.sep?.errorRes"
+        @changed="mainStore.setSftpSep"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -127,10 +127,10 @@
       <TextInput
         :placeholder="sourcePathPlaceholder"
         :isEnabled="isSourcePathEnabled"
-        :defVal="mole.sourceView.sftp.sourcePath"
-        :isError="mole.sourceView.sftp.errors.sourcePath?.isError"
-        :errorMessage="mole.sourceView.sftp.errors.sourcePath?.errorRes"
-        @changed="mole.setSftpSourcePath"
+        :defVal="mainStore.sourceView.sftp.sourcePath"
+        :isError="mainStore.sourceView.sftp.errors.sourcePath?.isError"
+        :errorMessage="mainStore.sourceView.sftp.errors.sourcePath?.errorRes"
+        @changed="mainStore.setSftpSourcePath"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -140,10 +140,10 @@
       <TextInput
         :placeholder="localTempPathPlaceholder"
         :isEnabled="isLocalTempPathEnabled"
-        :defVal="mole.sourceView.sftp.localTempPath"
-        :isError="mole.sourceView.sftp.errors.localTempPath?.isError"
-        :errorMessage="mole.sourceView.sftp.errors.localTempPath?.errorRes"
-        @changed="mole.setSftpLocalTempPath"
+        :defVal="mainStore.sourceView.sftp.localTempPath"
+        :isError="mainStore.sourceView.sftp.errors.localTempPath?.isError"
+        :errorMessage="mainStore.sourceView.sftp.errors.localTempPath?.errorRes"
+        @changed="mainStore.setSftpLocalTempPath"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -153,10 +153,10 @@
       <TextInput
         :placeholder="hdfsTempPathPlaceholder"
         :isEnabled="isHdfsTempPathEnabled"
-        :defVal="mole.sourceView.sftp.hdfsTempPath"
-        :isError="mole.sourceView.sftp.errors.hdfsTempPath?.isError"
-        :errorMessage="mole.sourceView.sftp.errors.hdfsTempPath?.errorRes"
-        @changed="mole.setSftpHdfsTempPath"
+        :defVal="mainStore.sourceView.sftp.hdfsTempPath"
+        :isError="mainStore.sourceView.sftp.errors.hdfsTempPath?.isError"
+        :errorMessage="mainStore.sourceView.sftp.errors.hdfsTempPath?.errorRes"
+        @changed="mainStore.setSftpHdfsTempPath"
       />
     </div>
   </div>
@@ -168,7 +168,7 @@ import { ref } from 'vue'
 import { TextInput, Switcher, Dropdown } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 
 const hostPlaceholder = ref<string>("10.10.10.10")
 const portPlaceholder = ref<string>("22")

@@ -12,10 +12,10 @@
     </div>
     <TextInput
       class="w-1/2 text-left"
-      :defVal="beaver.servicesHadoopYarnSite.keys['yarn.nodemanager.resource.cpu-vcores']"
-      :isError="beaver.servicesHadoopYarnSite.errors.cpuVcores.isError"
-      :errorMessage="beaver.servicesHadoopYarnSite.errors.cpuVcores.errorRes"
-      @changed="beaver.updateServicesHadoopYarnSiteNodemanagerResourceCpuVcores"
+      :defVal="mainStore.servicesHadoopYarnSite.keys['yarn.nodemanager.resource.cpu-vcores']"
+      :isError="mainStore.servicesHadoopYarnSite.errors.cpuVcores.isError"
+      :errorMessage="mainStore.servicesHadoopYarnSite.errors.cpuVcores.errorRes"
+      @changed="mainStore.updateServicesHadoopYarnSiteNodemanagerResourceCpuVcores"
     />
   </div>
 
@@ -32,10 +32,10 @@
     </div>
     <TextInput
       class="w-1/2 text-left"
-      :defVal="beaver.servicesHadoopYarnSite.keys['yarn.nodemanager.resource.memory-mb']"
-      :isError="beaver.servicesHadoopYarnSite.errors.memoryMb.isError"
-      :errorMessage="beaver.servicesHadoopYarnSite.errors.memoryMb.errorRes"
-      @changed="beaver.updateServicesHadoopYarnSiteNodemanagerResourceMemoryMb"
+      :defVal="mainStore.servicesHadoopYarnSite.keys['yarn.nodemanager.resource.memory-mb']"
+      :isError="mainStore.servicesHadoopYarnSite.errors.memoryMb.isError"
+      :errorMessage="mainStore.servicesHadoopYarnSite.errors.memoryMb.errorRes"
+      @changed="mainStore.updateServicesHadoopYarnSiteNodemanagerResourceMemoryMb"
     />
   </div>
 
@@ -52,8 +52,8 @@
     </div>
     <TextInput
       class="w-1/2"
-      :defVal="beaver.servicesHadoopYarnSite.keys['yarn.scheduler.maximum-allocation-mb']"
-      @changed="beaver.updateServicesHadoopYarnSiteShedulerMaximumAllocationMb"
+      :defVal="mainStore.servicesHadoopYarnSite.keys['yarn.scheduler.maximum-allocation-mb']"
+      @changed="mainStore.updateServicesHadoopYarnSiteShedulerMaximumAllocationMb"
     />
   </div>
 
@@ -70,8 +70,8 @@
     </div>
     <TextInput
       class="w-1/2"
-      :defVal="beaver.servicesHadoopYarnSite.keys['yarn.scheduler.minimum-allocation-mb']"
-      @changed="beaver.updateServicesHadoopYarnSiteShedulerMinimumAllocationMb"
+      :defVal="mainStore.servicesHadoopYarnSite.keys['yarn.scheduler.minimum-allocation-mb']"
+      @changed="mainStore.updateServicesHadoopYarnSiteShedulerMinimumAllocationMb"
     />
   </div>
 
@@ -84,6 +84,6 @@
 import { TextInput } from '../../../../../common/frontend/src/components'
 import { useBeaverStore } from '../../store'
 
-const beaver = useBeaverStore()
+const mainStore = useBeaverStore()
 
 </script>

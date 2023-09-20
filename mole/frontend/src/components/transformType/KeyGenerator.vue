@@ -15,7 +15,7 @@
       :defVal="keyFields"
       :isError="errors.keyFields?.isError"
       :errorMessage="errors.keyFields?.errorRes"
-      @changed="mole.setKeyGeneratorKeyFields"
+      @changed="mainStore.setKeyGeneratorKeyFields"
     />
   </div>
 
@@ -29,7 +29,7 @@
       :defVal="keyName"
       :isError="errors.keyName?.isError"
       :errorMessage="errors.keyName?.errorRes"
-      @changed="mole.setKeyGeneratorKeyName"
+      @changed="mainStore.setKeyGeneratorKeyName"
     />
   </div>
 </div>
@@ -42,7 +42,7 @@ import { TextInput } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
 import type { TransformKeyGenerator } from '../../store/mole'
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 
 const props = defineProps({
   data: {

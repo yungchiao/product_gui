@@ -12,16 +12,16 @@
       <p class="font-normal text-gray-500	text-sm">至少一個</p>
     </div>
     <div class="flex flex-col w-2/3">
-      <div class="flex flex-col" v-for="(item, idx) in autoML.modelSettingAlgorithms">
+      <div class="flex flex-col" v-for="(item, idx) in mainStore.modelSettingAlgorithms">
         <div class="flex">
           <Checkbox
             class="text-sm"
-            :class="[idx < autoML.modelSettingAlgorithms.length - 1 ? 'mb-5' : '']"
+            :class="[idx < mainStore.modelSettingAlgorithms.length - 1 ? 'mb-5' : '']"
             :name="item.name"
             :labelName="item.labelName"
             :defVal="item.isChecked"
             checkedColor="bg-sky-600"
-            @changed="autoML.setModelSettingAlgorithms"
+            @changed="mainStore.setModelSettingAlgorithms"
           />
           <p v-if="item.name === 'LightGBM'" class="text-gray-500 text-sm">(*您必須要具備 mmlSpark 套件)</p>
         </div>
@@ -34,8 +34,8 @@
                 id="mmlsparkversion" 
                 class="block w-full rounded-md border-0 py-1.5 px-2 text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-1 focus:ring-inset focus:ring-product-600 sm:text-sm sm:leading-6" 
                 placeholder="MMLSpark 版號"
-                :value="autoML.viewData.sparkJarPackage"
-                @input="event => autoML.setSparkJarPackage( (event.target as HTMLInputElement)?.value)"
+                :value="mainStore.viewData.sparkJarPackage"
+                @input="event => mainStore.setSparkJarPackage( (event.target as HTMLInputElement)?.value)"
                  />
             </div>
           </div>
@@ -43,15 +43,15 @@
             <p class="text-sm text-gray-500 font-medium mb-2.5">MMLSpark 檔案庫位置</p>
             <Textarea
               class="w-full"
-              :defVal="autoML.viewData.sparkJarRepositories"
-              @changed="autoML.setSparkJarRepositories"
+              :defVal="mainStore.viewData.sparkJarRepositories"
+              @changed="mainStore.setSparkJarRepositories"
             />
           </div>
         </div>
       </div>
       <p
         class="text-alert text-xs mt-4"
-        v-if="autoML.viewData.algorithms.length === 0"
+        v-if="mainStore.viewData.algorithms.length === 0"
       >請至少選擇一個演算法</p>
     </div>
   </div>
@@ -67,8 +67,8 @@
     </div>
     <TextInput
       class="w-2/3"
-      :defVal="autoML.viewData.numGenerations"
-      @changed="autoML.setModelSettingNumGenerations"
+      :defVal="mainStore.viewData.numGenerations"
+      @changed="mainStore.setModelSettingNumGenerations"
     />
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -83,10 +83,10 @@
     </div>
     <TextInput
       class="w-2/3"
-      :defVal="autoML.viewData.timeout"
-      :isError="autoML.errors.timeout.isError"
-      :errorMessage="autoML.errors.timeout.errorRes"
-      @changed="autoML.setModelSettingTimeout"
+      :defVal="mainStore.viewData.timeout"
+      :isError="mainStore.errors.timeout.isError"
+      :errorMessage="mainStore.errors.timeout.errorRes"
+      @changed="mainStore.setModelSettingTimeout"
     />
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -104,40 +104,40 @@
         <p class="w-1/4 text-sm text-gray-700">AUC</p>
         <TextInput
           class="w-1/4"
-          :defVal="autoML.viewData.modelPeformanceRequirements.auc"
-          @changed="autoML.setModelSettingModelPeformanceRequirementsAUC"
+          :defVal="mainStore.viewData.modelPeformanceRequirements.auc"
+          @changed="mainStore.setModelSettingModelPeformanceRequirementsAUC"
         />
       </div>
       <div class="flex mb-5">
         <p class="w-1/4 text-sm text-gray-700">F1</p>
         <TextInput
           class="w-1/4"
-          :defVal="autoML.viewData.modelPeformanceRequirements.f1"
-          @changed="autoML.setModelSettingModelPeformanceRequirementsF1"
+          :defVal="mainStore.viewData.modelPeformanceRequirements.f1"
+          @changed="mainStore.setModelSettingModelPeformanceRequirementsF1"
         />
       </div>
       <div class="flex mb-5">
         <p class="w-1/4 text-sm text-gray-700">Recall</p>
         <TextInput
           class="w-1/4"
-          :defVal="autoML.viewData.modelPeformanceRequirements.recall"
-          @changed="autoML.setModelSettingModelPeformanceRequirementsRecall"
+          :defVal="mainStore.viewData.modelPeformanceRequirements.recall"
+          @changed="mainStore.setModelSettingModelPeformanceRequirementsRecall"
         />
       </div>
       <div class="flex mb-5">
         <p class="w-1/4 text-sm text-gray-700">Precision</p>
         <TextInput
           class="w-1/4"
-          :defVal="autoML.viewData.modelPeformanceRequirements.precision"
-          @changed="autoML.setModelSettingModelPeformanceRequirementsPrecision"
+          :defVal="mainStore.viewData.modelPeformanceRequirements.precision"
+          @changed="mainStore.setModelSettingModelPeformanceRequirementsPrecision"
         />
       </div>
       <div class="flex">
         <p class="w-1/4 text-sm text-gray-700">ACC</p>
         <TextInput
           class="w-1/4"
-          :defVal="autoML.viewData.modelPeformanceRequirements.acc"
-          @changed="autoML.setModelSettingModelPeformanceRequirementsACC"
+          :defVal="mainStore.viewData.modelPeformanceRequirements.acc"
+          @changed="mainStore.setModelSettingModelPeformanceRequirementsACC"
         />
       </div>
     </div>
@@ -151,6 +151,6 @@ import { TextInput, Checkbox, Textarea } from '../../../../../common/frontend/sr
 import { useAutoMLabStore } from '../../store'
 import Required from '../Required.vue'
 
-const autoML = useAutoMLabStore()
+const mainStore = useAutoMLabStore()
 
 </script>

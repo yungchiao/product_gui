@@ -8,8 +8,8 @@
 
 <div>
   <TabGroup
-    :selectedIndex="mole.tabSelectedIndex"
-    @change="mole.updateTabIndex"
+    :selectedIndex="mainStore.tabSelectedIndex"
+    @change="mainStore.updateTabIndex"
   >
     <header class="
       flex justify-start flex-col
@@ -26,7 +26,7 @@
         <Tab
           v-slot="{ selected }"
           as="template"
-          v-for="tab in mole.tabList"
+          v-for="tab in mainStore.tabList"
           :key="tab.id"
         >
           <button
@@ -47,17 +47,17 @@
     </header>
 
     <TabPanels class="max-w-7xl mx-auto -mt-52">
-      <TabPanel v-for="(_, idx) in mole.tabList">
+      <TabPanel v-for="(_, idx) in mainStore.tabList">
         <template v-if="idx === 0">
           <ProjectView>
             <template #forwardBackwardButtonGroup>
               <ForwardBackwardButtonGroup
                 class="absolute right-0"
-                :isBackwardEnabled="mole.canBackward"
-                :isForwardEnabled="mole.canForward"
+                :isBackwardEnabled="mainStore.canBackward"
+                :isForwardEnabled="mainStore.canForward"
                 :btnBgColor="'bg-indigo-700'"
-                @backwardTriggered="mole.tabBackwardTriggered"
-                @fowardTriggered="mole.tabFowardTriggered"
+                @backwardTriggered="mainStore.tabBackwardTriggered"
+                @fowardTriggered="mainStore.tabFowardTriggered"
               />
             </template>
           </ProjectView>
@@ -68,11 +68,11 @@
             <template #forwardBackwardButtonGroup>
               <ForwardBackwardButtonGroup
                 class="absolute right-0"
-                :isBackwardEnabled="mole.canBackward"
-                :isForwardEnabled="mole.canForward"
+                :isBackwardEnabled="mainStore.canBackward"
+                :isForwardEnabled="mainStore.canForward"
                 :btnBgColor="'bg-indigo-700'"
-                @backwardTriggered="mole.tabBackwardTriggered"
-                @fowardTriggered="mole.tabFowardTriggered"
+                @backwardTriggered="mainStore.tabBackwardTriggered"
+                @fowardTriggered="mainStore.tabFowardTriggered"
               />
             </template>
           </Source>
@@ -83,11 +83,11 @@
             <template #forwardBackwardButtonGroup>
               <ForwardBackwardButtonGroup
                 class="absolute right-0"
-                :isBackwardEnabled="mole.canBackward"
-                :isForwardEnabled="mole.canForward"
+                :isBackwardEnabled="mainStore.canBackward"
+                :isForwardEnabled="mainStore.canForward"
                 :btnBgColor="'bg-indigo-700'"
-                @backwardTriggered="mole.tabBackwardTriggered"
-                @fowardTriggered="mole.tabFowardTriggered"
+                @backwardTriggered="mainStore.tabBackwardTriggered"
+                @fowardTriggered="mainStore.tabFowardTriggered"
               />
             </template>
           </TransformChecker>
@@ -98,11 +98,11 @@
             <template #forwardBackwardButtonGroup>
               <ForwardBackwardButtonGroup
                 class="absolute right-0"
-                :isBackwardEnabled="mole.canBackward"
-                :isForwardEnabled="mole.canForward"
+                :isBackwardEnabled="mainStore.canBackward"
+                :isForwardEnabled="mainStore.canForward"
                 :btnBgColor="'bg-indigo-700'"
-                @backwardTriggered="mole.tabBackwardTriggered"
-                @fowardTriggered="mole.tabFowardTriggered"
+                @backwardTriggered="mainStore.tabBackwardTriggered"
+                @fowardTriggered="mainStore.tabFowardTriggered"
               />
             </template>
           </Transform>
@@ -113,11 +113,11 @@
             <template #forwardBackwardButtonGroup>
               <ForwardBackwardButtonGroup
                 class="absolute right-0"
-                :isBackwardEnabled="mole.canBackward"
-                :isForwardEnabled="mole.canForward"
+                :isBackwardEnabled="mainStore.canBackward"
+                :isForwardEnabled="mainStore.canForward"
                 :btnBgColor="'bg-indigo-700'"
-                @backwardTriggered="mole.tabBackwardTriggered"
-                @fowardTriggered="mole.tabFowardTriggered"
+                @backwardTriggered="mainStore.tabBackwardTriggered"
+                @fowardTriggered="mainStore.tabFowardTriggered"
               />
             </template>
           </SinkChecker>
@@ -128,11 +128,11 @@
             <template #forwardBackwardButtonGroup>
               <ForwardBackwardButtonGroup
                 class="absolute right-0"
-                :isBackwardEnabled="mole.canBackward"
-                :isForwardEnabled="mole.canForward"
+                :isBackwardEnabled="mainStore.canBackward"
+                :isForwardEnabled="mainStore.canForward"
                 :btnBgColor="'bg-indigo-700'"
-                @backwardTriggered="mole.tabBackwardTriggered"
-                @fowardTriggered="mole.tabFowardTriggered"
+                @backwardTriggered="mainStore.tabBackwardTriggered"
+                @fowardTriggered="mainStore.tabFowardTriggered"
               />
             </template>
           </Sink>
@@ -143,11 +143,11 @@
             <template #forwardBackwardButtonGroup>
               <ForwardBackwardButtonGroup
                 class="absolute right-0"
-                :isBackwardEnabled="mole.canBackward"
-                :isForwardEnabled="mole.canForward"
+                :isBackwardEnabled="mainStore.canBackward"
+                :isForwardEnabled="mainStore.canForward"
                 :btnBgColor="'bg-indigo-700'"
-                @backwardTriggered="mole.tabBackwardTriggered"
-                @fowardTriggered="mole.tabFowardTriggered"
+                @backwardTriggered="mainStore.tabBackwardTriggered"
+                @fowardTriggered="mainStore.tabFowardTriggered"
               />
             </template>
           </Postwork>
@@ -158,11 +158,11 @@
             <template #forwardBackwardButtonGroup>
               <ForwardBackwardButtonGroup
                 class="self-end mb-4"
-                :isBackwardEnabled="mole.canBackward"
-                :isForwardEnabled="mole.canForward"
+                :isBackwardEnabled="mainStore.canBackward"
+                :isForwardEnabled="mainStore.canForward"
                 :btnBgColor="'bg-indigo-700'"
-                @backwardTriggered="mole.tabBackwardTriggered"
-                @fowardTriggered="mole.tabFowardTriggered"
+                @backwardTriggered="mainStore.tabBackwardTriggered"
+                @fowardTriggered="mainStore.tabFowardTriggered"
               />
             </template>
           </Export>
@@ -201,55 +201,55 @@ import { ForwardBackwardButtonGroup, SimpleNotification } from '../../../../comm
 import { useMoleStore } from '../store'
 import { ExclamationCircleIcon } from '@heroicons/vue/24/solid'
 
-const mole = useMoleStore()
-mole.initListerSorters()
+const mainStore = useMoleStore()
+mainStore.initListerSorters()
 
 /** 監聽Source Hive Jdbc type中authenticationMode狀態的變化來切換目前authentication的類別 **/
-const getSourceHiveJbdcAuthMode = computed(() => mole.sourceView.hiveJdbc.authenticationMode)
+const getSourceHiveJbdcAuthMode = computed(() => mainStore.sourceView.hiveJdbc.authenticationMode)
 watch(getSourceHiveJbdcAuthMode, (val) => {
   if (val) {
-    mole.setSourceViewHiveJdbcAuthenticationErrorState()
+    mainStore.setSourceViewHiveJdbcAuthenticationErrorState()
   }
 }, { immediate: true })
 
 /** 監聽目前選中的Sink Remote Hive type中authenticationMode狀態的變化來切換目前authentication的類別 **/
-const getSinkRemoteHiveAuthMode = computed(() => mole.getSinkCurTargetItem?.authenticationMode)
+const getSinkRemoteHiveAuthMode = computed(() => mainStore.getSinkCurTargetItem?.authenticationMode)
 watch(getSinkRemoteHiveAuthMode, (val) => {
   if (val) {
-    mole.setSinkRemoteHiveAuthenticationErrorState()
+    mainStore.setSinkRemoteHiveAuthenticationErrorState()
   }
 }, { immediate: true })
 
 const isShowErrorIcon = (id: string) => {
   switch(id) {
     case "start":
-      return mole.startView.errors.projectName?.isError
+      return mainStore.startView.errors.projectName?.isError
     case "source":
-      return mole.hasErrorsInSourceTab
+      return mainStore.hasErrorsInSourceTab
     case "transformChecker":
-      return mole.hasErrorsInTransformCheckerTab
+      return mainStore.hasErrorsInTransformCheckerTab
     case "transform":
-      return mole.hasErrorsInTransformTab
+      return mainStore.hasErrorsInTransformTab
     case "sinkChecker":
-      return mole.hasErrorsInSinkCheckerTab
+      return mainStore.hasErrorsInSinkCheckerTab
     case "sink":
-      return mole.hasErrorsInSinkTab
+      return mainStore.hasErrorsInSinkTab
     case "postwork":
       break
     case "export":
-      return mole.hasErrorsInExportTab
+      return mainStore.hasErrorsInExportTab
     default:
       break
   }
 }
 
 onMounted(() => {
-  mole.setProjectName("")
-  mole.setSourceViewData()
+  mainStore.setProjectName("")
+  mainStore.setSourceViewData()
 })
 
-const onClickClosed = (e: any): void => mole.displayNotification(false)
+const onClickClosed = (e: any): void => mainStore.displayNotification(false)
 
-const { notificationMessage, notificationType, isNotificationVisible } = storeToRefs(mole)
+const { notificationMessage, notificationType, isNotificationVisible } = storeToRefs(mainStore)
 
 </script>

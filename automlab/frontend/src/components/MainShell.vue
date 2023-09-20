@@ -35,11 +35,11 @@ const router = useRouter()
 let timeoutId = NaN
 onMounted( async () => {
   const authStore = useAuthStore()
-  const autoMLabStore = useAutoMLabStore()
+  const mainStore = useAutoMLabStore()
   try{
 
     await authStore.login();
-    autoMLabStore.refreshUserDocs()
+    mainStore.refreshUserDocs()
 
   }catch(err){
     errorMessage.value = String(err)

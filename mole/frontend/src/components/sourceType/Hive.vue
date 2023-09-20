@@ -14,10 +14,10 @@
       <Textarea
         :placeholder="queryPlaceholder"
         :isEnabled="isQueryEnabled"
-        :defVal="mole.sourceView.hive.query"
-        :isError="mole.sourceView.hive.errors.query?.isError"
-        :errorMessage="mole.sourceView.hive.errors.query?.errorRes"
-        @changed="mole.setHiveQuery"
+        :defVal="mainStore.sourceView.hive.query"
+        :isError="mainStore.sourceView.hive.errors.query?.isError"
+        :errorMessage="mainStore.sourceView.hive.errors.query?.errorRes"
+        @changed="mainStore.setHiveQuery"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -30,7 +30,7 @@ import { ref } from 'vue'
 import { useMoleStore } from '../../store'
 import { Textarea } from '../../../../../common/frontend/src/components'
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 
 const queryPlaceholder = ref<string>("")
 const isQueryEnabled = ref<boolean>(true)

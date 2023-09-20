@@ -37,7 +37,7 @@
             >
               <ListboxOption
                 v-slot="{ active, selected }"
-                v-for="option in mole.sourceView.sourceList"
+                v-for="option in mainStore.sourceView.sourceList"
                 :key="option.name"
                 :value="option"
                 as="template"
@@ -91,17 +91,17 @@ import { CheckIcon, ChevronDownIcon } from '@heroicons/vue/24/solid'
 import { useMoleStore } from '../../store'
 import { HDFS, Hive, MongoDB, JDBC, SFTP, HiveJDBC, S3 } from '../sourceType'
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 const defValIndex = ref<number>(0)
-defValIndex.value = mole.sourceView.sourceListActiveIndex
+defValIndex.value = mainStore.sourceView.sourceListActiveIndex
 
-const selectedTarget = ref(mole.sourceView.sourceList[defValIndex.value])
-const getCurSourceListType = computed(() => mole.sourceView.curSourceListType)
+const selectedTarget = ref(mainStore.sourceView.sourceList[defValIndex.value])
+const getCurSourceListType = computed(() => mainStore.sourceView.curSourceListType)
 
 watch(selectedTarget, (val) => {
-  const targetIndex = mole.sourceView.sourceList.findIndex((item: { name: string }) => item.name === val.name)
+  const targetIndex = mainStore.sourceView.sourceList.findIndex((item: { name: string }) => item.name === val.name)
 
-  if (val) mole.setSourceListType({ name: val.name, index: targetIndex })
+  if (val) mainStore.setSourceListType({ name: val.name, index: targetIndex })
 }, { immediate: true, deep: true })
 
 const dynamicComList = {

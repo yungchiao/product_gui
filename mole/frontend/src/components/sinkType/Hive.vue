@@ -18,7 +18,7 @@
           :defVal="database"
           :isError="errors.database?.isError"
           :errorMessage="errors.database?.errorRes"
-          @changed="mole.setSinkHiveDatabaseName"
+          @changed="mainStore.setSinkHiveDatabaseName"
           data-cy="sinkHiveDatabaseNameInput"
         />
       </div>
@@ -28,9 +28,9 @@
           <span class="text-red-600 mr-1">(必填)</span>Operation
         </p>
         <Dropdown
-          :list="mole.sinkOperatorList"
+          :list="mainStore.sinkOperatorList"
           :selectedIndex="operatorListActiveIndex"
-          @changed="mole.setSinkHiveOperation"
+          @changed="mainStore.setSinkHiveOperation"
         />
       </div>
 
@@ -45,7 +45,7 @@
           :defVal="externalTablePath"
           :isError="errors.externalTablePath?.isError"
           :errorMessage="errors.externalTablePath?.errorRes"
-          @changed="mole.setSinkExternalTablePath"
+          @changed="mainStore.setSinkExternalTablePath"
         />
       </div>
     </div>
@@ -61,7 +61,7 @@
           :defVal="table"
           :isError="errors.table?.isError"
           :errorMessage="errors.table?.errorRes"
-          @changed="mole.setSinkHiveTableName"
+          @changed="mainStore.setSinkHiveTableName"
           data-cy="sinkHiveTableNameInput"
         />
       </div>
@@ -75,7 +75,7 @@
           :defVal="partitionBy"
           :isError="errors.partitionBy?.isError"
           :errorMessage="errors.partitionBy?.errorRes"
-          @changed="mole.setSinkHivePartition"
+          @changed="mainStore.setSinkHivePartition"
         />
       </div>
 
@@ -88,7 +88,7 @@
           :defVal="partitionSize"
           :isError="errors.partitionSize?.isError"
           :errorMessage="errors.partitionSize?.errorRes"
-          @changed="mole.setSinkHivePartitionSize"
+          @changed="mainStore.setSinkHivePartitionSize"
         />
       </div>
 
@@ -97,7 +97,7 @@
         <Switcher
           :defVal="dateCast"
           :isEnabled="isDateCastEnabled"
-          @changed="mole.setSinkHiveDateCast"
+          @changed="mainStore.setSinkHiveDateCast"
         />
       </div>
 
@@ -106,7 +106,7 @@
         <Switcher
           :defVal="timeCast"
           :isEnabled="isTimeCastEnabled"
-          @changed="mole.setSinkHiveTimeCast"
+          @changed="mainStore.setSinkHiveTimeCast"
         />
       </div>
 
@@ -115,7 +115,7 @@
         <Switcher
           :defVal="decimalCast"
           :isEnabled="isDecimalCastEnabled"
-          @changed="mole.setSinkHiveDecimalCast"
+          @changed="mainStore.setSinkHiveDecimalCast"
         />
       </div>
     </div>
@@ -129,7 +129,7 @@ import { TextInput, Dropdown, Switcher, NumberInput } from '../../../../../commo
 import { useMoleStore } from '../../store'
 import type { SinkHive } from '../../store/mole'
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 
 const props = defineProps({
   data: {

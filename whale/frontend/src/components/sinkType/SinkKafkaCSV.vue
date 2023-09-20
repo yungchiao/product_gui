@@ -1,6 +1,6 @@
 <template>
 <div>
-  <KafkaCSV :data="main" :errors="whale.curEditItemData.errors" />
+  <KafkaCSV :data="main" :errors="mainStore.curEditItemData.errors" />
 </div>
 </template>
 
@@ -9,7 +9,7 @@ import { toRefs, PropType } from 'vue'
 import KafkaCSV from './KafkaCSV.vue'
 import { useWhaleStore, type SinkKafkaCsv } from '../../store'
 
-const whale = useWhaleStore()
+const mainStore = useWhaleStore()
 
 const props = defineProps({
   data: {

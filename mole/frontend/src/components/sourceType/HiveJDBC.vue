@@ -18,10 +18,10 @@
       <TextInput
         :placeholder="uriPlaceholder"
         :isEnabled="isUriEnabled"
-        :defVal="mole.sourceView.hiveJdbc.uri"
-        :isError="mole.sourceView.hiveJdbc.errors.uri?.isError"
-        :errorMessage="mole.sourceView.hiveJdbc.errors.uri?.errorRes"
-        @changed="mole.setHiveJdbcUri"
+        :defVal="mainStore.sourceView.hiveJdbc.uri"
+        :isError="mainStore.sourceView.hiveJdbc.errors.uri?.isError"
+        :errorMessage="mainStore.sourceView.hiveJdbc.errors.uri?.errorRes"
+        @changed="mainStore.setHiveJdbcUri"
         data-cy="hiveJdbc-uriInput"
       />
     </div>
@@ -34,10 +34,10 @@
       <TextInput
         :placeholder="databasePlaceholder"
         :isEnabled="isDatabaseEnabled"
-        :defVal="mole.sourceView.hiveJdbc.database"
-        :isError="mole.sourceView.hiveJdbc.errors.database?.isError"
-        :errorMessage="mole.sourceView.hiveJdbc.errors.database?.errorRes"
-        @changed="mole.setHiveJdbcDatabase"
+        :defVal="mainStore.sourceView.hiveJdbc.database"
+        :isError="mainStore.sourceView.hiveJdbc.errors.database?.isError"
+        :errorMessage="mainStore.sourceView.hiveJdbc.errors.database?.errorRes"
+        @changed="mainStore.setHiveJdbcDatabase"
         data-cy="hiveJdbc-databaseInput"
       />
     </div>
@@ -51,7 +51,7 @@
         <div class="flex items-start">
           <div class="flex w-1/3 relative">
             <input
-              v-model="mole.sourceView.hiveJdbc.authenticationMode"
+              v-model="mainStore.sourceView.hiveJdbc.authenticationMode"
               id="simple"
               name="authentication"
               value="simple"
@@ -67,7 +67,7 @@
                 border border-product-300
                 duration-300
               "
-              :class="[mole.sourceView.hiveJdbc.authenticationMode === 'simple' ? 'bg-productForm-600 border-productForm-600' : '']"
+              :class="[mainStore.sourceView.hiveJdbc.authenticationMode === 'simple' ? 'bg-productForm-600 border-productForm-600' : '']"
             >
               <span class="inline-block w-1.5 h-1.5 rounded-full bg-white"></span>
             </div>
@@ -81,10 +81,10 @@
                   class="w-full mb-2 max-w-[100%]"
                   :placeholder="userPlaceholder"
                   :isEnabled="isUserEnabled"
-                  :defVal="mole.sourceView.hiveJdbc.authentication.simple.username"
-                  :isError="mole.sourceView.hiveJdbc.errors.authentication.simple.username.isError"
-                  :errorMessage="mole.sourceView.hiveJdbc.errors.authentication.simple.username.errorRes"
-                  @changed="mole.setHiveJdbcAuthenticationUsername"
+                  :defVal="mainStore.sourceView.hiveJdbc.authentication.simple.username"
+                  :isError="mainStore.sourceView.hiveJdbc.errors.authentication.simple.username.isError"
+                  :errorMessage="mainStore.sourceView.hiveJdbc.errors.authentication.simple.username.errorRes"
+                  @changed="mainStore.setHiveJdbcAuthenticationUsername"
                   data-cy="hiveJdbc-usernameInput"
                 />
                 <p class="text-xs text-product-500">可使用 “$變數名” 讓 Mole 執行時帶入值</p>
@@ -97,10 +97,10 @@
                   class="w-full mb-2 max-w-[100%]"
                   :placeholder="passwordPlaceholder"
                   :isEnabled="isPasswordEnabled"
-                  :defVal="mole.sourceView.hiveJdbc.authentication.simple.password"
-                  :isError="mole.sourceView.hiveJdbc.errors.authentication.simple.password.isError"
-                  :errorMessage="mole.sourceView.hiveJdbc.errors.authentication.simple.password.errorRes"
-                  @changed="mole.setHiveJdbcAuthenticationPassword"
+                  :defVal="mainStore.sourceView.hiveJdbc.authentication.simple.password"
+                  :isError="mainStore.sourceView.hiveJdbc.errors.authentication.simple.password.isError"
+                  :errorMessage="mainStore.sourceView.hiveJdbc.errors.authentication.simple.password.errorRes"
+                  @changed="mainStore.setHiveJdbcAuthenticationPassword"
                   data-cy="hiveJdbc-passwordInput"
                 />
                 <p class="text-xs text-product-500">可使用 “$變數名” 讓 Mole 執行時帶入值</p>
@@ -113,7 +113,7 @@
         <div class="flex items-start">
           <div class="flex w-1/3 relative">
             <input
-              v-model="mole.sourceView.hiveJdbc.authenticationMode"
+              v-model="mainStore.sourceView.hiveJdbc.authenticationMode"
               id="kerberos"
               name="authentication"
               value="kerberos"
@@ -129,7 +129,7 @@
                 border border-product-300
                 duration-300
               "
-              :class="[mole.sourceView.hiveJdbc.authenticationMode === 'kerberos' ? 'bg-productForm-600 border-productForm-600' : '']"
+              :class="[mainStore.sourceView.hiveJdbc.authenticationMode === 'kerberos' ? 'bg-productForm-600 border-productForm-600' : '']"
             >
               <span class="inline-block w-1.5 h-1.5 rounded-full bg-white"></span>
             </div>
@@ -140,10 +140,10 @@
               class="w-[70%]"
               :placeholder="principalPlaceholder"
               :isEnabled="isPrincipalEnabled"
-              :defVal="mole.sourceView.hiveJdbc.authentication.kerberos.principal"
-              :isError="mole.sourceView.hiveJdbc.errors.authentication.kerberos.principal.isError"
-              :errorMessage="mole.sourceView.hiveJdbc.errors.authentication.kerberos.principal.errorRes"
-              @changed="mole.setHiveJdbcAuthenticationPrincipal"
+              :defVal="mainStore.sourceView.hiveJdbc.authentication.kerberos.principal"
+              :isError="mainStore.sourceView.hiveJdbc.errors.authentication.kerberos.principal.isError"
+              :errorMessage="mainStore.sourceView.hiveJdbc.errors.authentication.kerberos.principal.errorRes"
+              @changed="mainStore.setHiveJdbcAuthenticationPrincipal"
             />
           </div>
         </div>
@@ -158,10 +158,10 @@
       <Textarea
         :placeholder="queryPlaceholder"
         :isEnabled="isQueryEnabled"
-        :defVal="mole.sourceView.hiveJdbc.query"
-        :isError="mole.sourceView.hiveJdbc.errors.query?.isError"
-        :errorMessage="mole.sourceView.hiveJdbc.errors.query?.errorRes"
-        @changed="mole.setHiveJdbcQuery"
+        :defVal="mainStore.sourceView.hiveJdbc.query"
+        :isError="mainStore.sourceView.hiveJdbc.errors.query?.isError"
+        :errorMessage="mainStore.sourceView.hiveJdbc.errors.query?.errorRes"
+        @changed="mainStore.setHiveJdbcQuery"
         data-cy="hiveJdbc-queryInput"
       />
     </div>
@@ -172,9 +172,9 @@
         Enable Partition (Partition By)
       </p>
       <Switcher
-        :defVal="mole.sourceView.hiveJdbc.isPartitionEnabled"
+        :defVal="mainStore.sourceView.hiveJdbc.isPartitionEnabled"
         :isEnabled="isPartitionEnabled"
-        @changed="mole.setHiveJdbcPartitionBy"
+        @changed="mainStore.setHiveJdbcPartitionBy"
       />
     </div>
 
@@ -184,11 +184,11 @@
         <span class="text-red-600 mr-1">(必填)</span>Column Name</p>
       <TextInput
         :placeholder="columnNamePlaceholder"
-        :isEnabled="mole.sourceView.hiveJdbc.isPartitionEnabled"
-        :defVal="mole.sourceView.hiveJdbc.partitionBy.columnName"
-        :isError="mole.sourceView.hiveJdbc.errors.partitionBy.columnName?.isError"
-        :errorMessage="mole.sourceView.hiveJdbc.errors.partitionBy.columnName?.errorRes"
-        @changed="mole.setHiveJdbcColumnName"
+        :isEnabled="mainStore.sourceView.hiveJdbc.isPartitionEnabled"
+        :defVal="mainStore.sourceView.hiveJdbc.partitionBy.columnName"
+        :isError="mainStore.sourceView.hiveJdbc.errors.partitionBy.columnName?.isError"
+        :errorMessage="mainStore.sourceView.hiveJdbc.errors.partitionBy.columnName?.errorRes"
+        @changed="mainStore.setHiveJdbcColumnName"
         data-cy="hiveJdbc-columnNameInput"
       />
     </div>
@@ -197,11 +197,11 @@
       <p class="text-sm font-medium text-product-700 w-1/3">Partition Number</p>
       <TextInput
         :placeholder="partitionPlaceholder"
-        :isEnabled="mole.sourceView.hiveJdbc.isPartitionEnabled"
-        :defVal="mole.sourceView.hiveJdbc.partitionBy.partitionNum"
-        :isError="mole.sourceView.hiveJdbc.errors.partitionBy.partitionNum?.isError"
-        :errorMessage="mole.sourceView.hiveJdbc.errors.partitionBy.partitionNum?.errorRes"
-        @changed="mole.setHiveJdbcPartitionNumber"
+        :isEnabled="mainStore.sourceView.hiveJdbc.isPartitionEnabled"
+        :defVal="mainStore.sourceView.hiveJdbc.partitionBy.partitionNum"
+        :isError="mainStore.sourceView.hiveJdbc.errors.partitionBy.partitionNum?.isError"
+        :errorMessage="mainStore.sourceView.hiveJdbc.errors.partitionBy.partitionNum?.errorRes"
+        @changed="mainStore.setHiveJdbcPartitionNumber"
       />
     </div>
 
@@ -209,20 +209,20 @@
       <p class="text-sm font-medium text-product-700 w-1/3">Where Clause</p>
       <TextInput
         :placeholder="whereClausPlaceholder"
-        :isEnabled="mole.sourceView.hiveJdbc.isPartitionEnabled"
-        :defVal="mole.sourceView.hiveJdbc.partitionBy.whereClause"
-        :isError="mole.sourceView.hiveJdbc.errors.partitionBy.whereClause?.isError"
-        :errorMessage="mole.sourceView.hiveJdbc.errors.partitionBy.whereClause?.errorRes"
-        @changed="mole.setHiveJdbcWhereClause"
+        :isEnabled="mainStore.sourceView.hiveJdbc.isPartitionEnabled"
+        :defVal="mainStore.sourceView.hiveJdbc.partitionBy.whereClause"
+        :isError="mainStore.sourceView.hiveJdbc.errors.partitionBy.whereClause?.isError"
+        :errorMessage="mainStore.sourceView.hiveJdbc.errors.partitionBy.whereClause?.errorRes"
+        @changed="mainStore.setHiveJdbcWhereClause"
       />
     </div>
 
     <div class="flex items-center">
       <p class="text-sm font-medium text-product-700 w-1/3">Allow Column Null</p>
       <Switcher
-        :defVal="mole.sourceView.hiveJdbc.partitionBy.allowColNull"
-        :isEnabled="mole.sourceView.hiveJdbc.isPartitionEnabled"
-        @changed="mole.setHiveJdbcAllowColumnNull"
+        :defVal="mainStore.sourceView.hiveJdbc.partitionBy.allowColNull"
+        :isEnabled="mainStore.sourceView.hiveJdbc.isPartitionEnabled"
+        @changed="mainStore.setHiveJdbcAllowColumnNull"
       />
     </div>
     </div>
@@ -240,7 +240,7 @@ import {
 } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 
 const uriPlaceholder = ref<string>("")
 const databasePlaceholder = ref<string>("")

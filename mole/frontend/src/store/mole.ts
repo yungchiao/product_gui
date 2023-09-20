@@ -4683,6 +4683,14 @@ export const useMoleStore = defineStore('mole', {
           this.isNotificationVisible = false
         }, timeoutInMilliseconds)
       }
+    },
+    /**
+     * 重設 Ui Tab 狀態與正在使用的 view. 
+     */
+    resetAndNavigateToHome():void {
+      while(this.canBackward){
+        this.tabBackwardTriggered()
+      }
     }
   },
   getters: {

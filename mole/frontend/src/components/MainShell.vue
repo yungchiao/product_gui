@@ -35,11 +35,11 @@ const router = useRouter()
 let timeoutId: any = NaN
 onMounted(async () => {
     const authStore = useAuthStore()
-    const appStore = useMoleStore()
+    const mainStore = useMoleStore()
     try {
 
         await authStore.login();
-        appStore.refreshUserDocs()
+        mainStore.refreshUserDocs()
 
     } catch (err) {
         errorMessage.value = String(err)

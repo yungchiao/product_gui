@@ -7,16 +7,16 @@
           flex justify-center items-center bg-sky-600
           text-white shadow-sm
         "
-        @click="beaver.setCurTabPos('serviceSetting')"
+        @click="mainStore.setCurTabPos('serviceSetting')"
       >
         <ArrowLeftIcon class="w-5 mr-4" />
         <p>回到服務設定</p>
       </button>
 
-      <a-input-search class="mb-5" v-model:value="beaver.menuTreeSearchVal" placeholder="搜尋檔案名稱..." />
+      <a-input-search class="mb-5" v-model:value="mainStore.menuTreeSearchVal" placeholder="搜尋檔案名稱..." />
       <div class="w-full h-[76vh] overflow-auto pr-6">
-        <a-directory-tree show-icon :expanded-keys="beaver.expandedKeys" :auto-expand-parent="autoExpandParent"
-          :tree-data="data" :selectedKeys="[beaver.curEditorSelectedKeys]" @expand="onExpand" @select="beaver.setEditFile">
+        <a-directory-tree show-icon :expanded-keys="mainStore.expandedKeys" :auto-expand-parent="autoExpandParent"
+          :tree-data="data" :selectedKeys="[mainStore.curEditorSelectedKeys]" @expand="onExpand" @select="mainStore.setEditFile">
           <template #title="{ title }">
             <span v-if="title?.indexOf(searchValue) > -1">
               {{ title.substr(0, title?.indexOf(searchValue)) }}
@@ -49,8 +49,8 @@
           <div class="flex items-center mr-14">
             <p class="mr-3 font-normal text-lg">佈景主題</p>
             <div class="shadow-sm border px-3 py-1.5 border-gray-300 text-sm font-medium rounded-md">
-              <select class="outline-none" v-model="beaver.editorStates.theme">
-                <option v-for="theme in beaver.editorThemes" :value="theme.name">{{ theme.name }}</option>
+              <select class="outline-none" v-model="mainStore.editorStates.theme">
+                <option v-for="theme in mainStore.editorThemes" :value="theme.name">{{ theme.name }}</option>
               </select>
             </div>
           </div>
@@ -94,16 +94,16 @@
               />
               <p>Copy</p>
             </button>
-            <VAceEditor v-model:value="beaver.editorStates.file" class="w-full h-full border border-black overflow-auto"
-              :lang="beaver.editorStates.lang"
-              :theme="beaver.editorStates.theme"
+            <VAceEditor v-model:value="mainStore.editorStates.file" class="w-full h-full border border-black overflow-auto"
+              :lang="mainStore.editorStates.lang"
+              :theme="mainStore.editorStates.theme"
               :commands="{
                 name: 'searchCommond',
                 bindKey: { win: 'Ctrl-F', mac: 'Command-F' },
                 exec: editorTextSearch
               }"
               @init="initCustomEditor"
-              @change="beaver.updateCurEditFile(beaver.originalData)"
+              @change="mainStore.updateCurEditFile(mainStore.originalData)"
             />
           </div>
           <div class="w-1/4 ml-5">
@@ -131,14 +131,14 @@ import Remarks from '../Remarks.vue'
 
 import useClipboard from 'vue-clipboard3'
 
-const beaver = useBeaverStore()
-beaver.getCustomAutoCompleteList()
+const mainStore = useBeaverStore()
+mainStore.getCustomAutoCompleteList()
 
 const { toClipboard } = useClipboard()
 const isCopySuccess = ref<boolean>(false)
 const copyCurEditFile = async () => {
   try {
-    await toClipboard(beaver.editorStates.file)
+    await toClipboard(mainStore.editorStates.file)
     isCopySuccess.value = true
   } catch(e) {
     console.log("copy error", e)
@@ -172,7 +172,7 @@ const initCustomEditor = (editor: any) => {
       prefix: any,
       callback: any
     ) => {
-      callback(null, beaver.customAutoCompleteList.map((word: string) => {
+      callback(null, mainStore.customAutoCompleteList.map((word: string) => {
         return {
           caption: word,
           value: word,
@@ -197,7 +197,7 @@ const initCustomEditor = (editor: any) => {
 const editorTextSearch = () => extSearchbox.Search()
 
 // 原始資料
-const data = ref<TreeProps['treeData']>(beaver.editorMenuTreeData)
+const data = ref<TreeProps['treeData']>(mainStore.editorMenuTreeData)
 // 攤平後的原始資料
 const flatDataList: TreeProps['treeData'] = reactive([])
 
@@ -236,11 +236,11 @@ const getParentKey = (
   return parentKey;
 };
 
-const searchValue = computed(() => beaver.menuTreeSearchVal)
-const expandedId = computed(() => beaver.expandedId)
+const searchValue = computed(() => mainStore.menuTreeSearchVal)
+const expandedId = computed(() => mainStore.expandedId)
 const autoExpandParent = ref<boolean>(true);
 
-const onExpand = (keys: string[]) => beaver.updateExpandedKeys(keys)
+const onExpand = (keys: string[]) => mainStore.updateExpandedKeys(keys)
 const expanded = (val: string) => {
   return flatDataList
     .map((item: { [key: string]: any }) => {
@@ -255,7 +255,7 @@ const expanded = (val: string) => {
 watch(expandedId, val => {
   if (val) {
     const expandedKeys = expanded(val)
-    beaver.updateExpandedKeys(expandedKeys)
+    mainStore.updateExpandedKeys(expandedKeys)
   }
 }, { immediate: true, deep: true })
 
@@ -263,8 +263,8 @@ watch(searchValue, value => {
   const expandedKeys = expanded(value)
 
   if (value.length !== 0) {
-    beaver.updateExpandedKeys(expandedKeys)
-    beaver.updateMenuTreeSearchVal(value);
+    mainStore.updateExpandedKeys(expandedKeys)
+    mainStore.updateMenuTreeSearchVal(value);
     autoExpandParent.value = true;
   }
 }, { immediate: true, deep: true });

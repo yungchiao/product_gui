@@ -18,7 +18,7 @@
           :defVal="colName"
           :isError="errors.colName?.isError"
           :errorMessage="errors.colName?.errorRes"
-          @changed="mole.setExpressionTransformerColName"
+          @changed="mainStore.setExpressionTransformerColName"
         />
       </div>
 
@@ -33,7 +33,7 @@
           :defVal="operation"
           :isError="errors.operation?.isError"
           :errorMessage="errors.operation?.errorRes"
-          @changed="mole.setExpressionTransformerOperation"
+          @changed="mainStore.setExpressionTransformerOperation"
         />
       </div>
     </div>
@@ -61,7 +61,7 @@ import { TextInput, Textarea } from '../../../../../common/frontend/src/componen
 import { useMoleStore } from '../../store'
 import type { TransformExpressionTransformer } from '../../store/mole'
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 
 const props = defineProps({
   data: {

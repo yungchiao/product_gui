@@ -14,17 +14,17 @@
     <div class="w-2/3">
       <Textarea
         class="w-full mb-1"
-        :defVal="autoML.viewData.trainingData"
-        :isError="autoML.errors.trainingData.isError"
-        :errorMessage="autoML.errors.trainingData.errorRes"
+        :defVal="mainStore.viewData.trainingData"
+        :isError="mainStore.errors.trainingData.isError"
+        :errorMessage="mainStore.errors.trainingData.errorRes"
         :placeholder="traindDataPlaceholder"
-        @changed="autoML.setDataSettingTrainingData"
+        @changed="mainStore.setDataSettingTrainingData"
       />
       <div class="flex items-center">
         <Switcher
           class="mr-3"
-          :defVal="autoML.viewData.isRandomSplitForTestingData"
-          @changed="autoML.setDataSettingSplitForTestingData"
+          :defVal="mainStore.viewData.isRandomSplitForTestingData"
+          @changed="mainStore.setDataSettingSplitForTestingData"
         />
         <p class="text-gray-600 text-sm">訓練資料隨機切分 8:2 作為測試資料</p>
       </div>
@@ -41,9 +41,9 @@
     <div class="w-2/3">
       <Textarea
         class="w-full"
-        :defVal="autoML.viewData.testingData"
-        :isEnabled="!autoML.viewData.isRandomSplitForTestingData"
-        @changed="autoML.setDataSettingTestData"
+        :defVal="mainStore.viewData.testingData"
+        :isEnabled="!mainStore.viewData.isRandomSplitForTestingData"
+        @changed="mainStore.setDataSettingTestData"
       />
     </div>
   </div>
@@ -59,11 +59,11 @@
     </div>
     <TextInput
       class="w-2/3"
-      :defVal="autoML.viewData.labelCol"
-      :isError="autoML.errors.labelCol.isError"
-      :errorMessage="autoML.errors.labelCol.errorRes"
+      :defVal="mainStore.viewData.labelCol"
+      :isError="mainStore.errors.labelCol.isError"
+      :errorMessage="mainStore.errors.labelCol.errorRes"
       :placeholder="labelColPlaceholder"
-      @changed="autoML.setDataSettingLabelColData"
+      @changed="mainStore.setDataSettingLabelColData"
     />
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -78,9 +78,9 @@
     </div>
     <Textarea
       class="w-2/3"
-      :defVal="autoML.viewData.includedFeatures"
+      :defVal="mainStore.viewData.includedFeatures"
       :placeholder="includedFeaturesPlaceholder"
-      @changed="autoML.setDataSettingIncludedFeatures"
+      @changed="mainStore.setDataSettingIncludedFeatures"
     />
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -92,9 +92,9 @@
     </div>
     <Textarea
       class="w-2/3"
-      :defVal="autoML.viewData.excludedFeatures"
+      :defVal="mainStore.viewData.excludedFeatures"
       :placeholder="excludedFeaturesPlaceholder"
-      @changed="autoML.setDataSettingExcludedFeatures"
+      @changed="mainStore.setDataSettingExcludedFeatures"
     />
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -106,7 +106,7 @@ import { TextInput, Textarea, Switcher } from '../../../../../common/frontend/sr
 import { useAutoMLabStore } from '../../store'
 import Required from '../Required.vue'
 
-const autoML = useAutoMLabStore()
+const mainStore = useAutoMLabStore()
 
 const traindDataPlaceholder = "例子: SELECT label, customer_id, age, balance FROM table1"
 const labelColPlaceholder = "label"

@@ -3,9 +3,9 @@
   <AlertPopup
     :title="alertPopupTitle"
     :description="alertPopupDescription"
-    :isOpen="mole.isAlertPopupOpen"
-    @confirm="mole.deleteTransformCheckerProgramItemAt(curActiveProgramItemIdx)"
-    @cancel="mole.setIsOpenAlertPopup(false)"
+    :isOpen="mainStore.isAlertPopupOpen"
+    @confirm="mainStore.deleteTransformCheckerProgramItemAt(curActiveProgramItemIdx)"
+    @cancel="mainStore.setIsOpenAlertPopup(false)"
   />
 
   <p class="text-3xl font-bold text-product-300 mb-6">設定 Checker</p>
@@ -14,19 +14,19 @@
       <div class="grid grid-cols-1 lg:col-span-1">
         <p class="text-lg font-medium text-product-700 mb-5">Checker 清單</p>
         <ItemEditor
-          :list="mole.getTransformCheckerCurProgramList"
+          :list="mainStore.getTransformCheckerCurProgramList"
           :activeItemIdx="curActiveProgramItemIdx"
-          @add="mole.setIsOpenItemCreator(true)"
+          @add="mainStore.setIsOpenItemCreator(true)"
           @delete="deleteItem"
-          @changed="mole.setTransformCheckerCurActiveProgramItemIdx"
+          @changed="mainStore.setTransformCheckerCurActiveProgramItemIdx"
         >
           <template #linkCreater>
             <ItemCreator
-              :isOpen="mole.isItemCreatorOpen"
+              :isOpen="mainStore.isItemCreatorOpen"
               :name="creatorName"
-              :isEnabled="!mole.transformCheckerView.errors.checkerName.isError"
+              :isEnabled="!mainStore.transformCheckerView.errors.checkerName.isError"
               @confirm="confirm"
-              @cancel="mole.setIsOpenItemCreator(false)"
+              @cancel="mainStore.setIsOpenItemCreator(false)"
             >
               <template #name>
                 <p class="text-sm font-medium text-gray-700 mb-2">
@@ -35,10 +35,10 @@
                 <TextInput class="w-full text-left"
                   :placeholder="myCheckerNamePlaceholder"
                   :isEnabled="myCheckerNameIsEnabled"
-                  :defVal="mole.transformCheckerView.checkerName"
-                  :isError="mole.transformCheckerView.errors.checkerName.isError"
-                  :errorMessage="mole.transformCheckerView.errors.checkerName.errorRes"
-                  @changed="mole.setTransformCheckerName"
+                  :defVal="mainStore.transformCheckerView.checkerName"
+                  :isError="mainStore.transformCheckerView.errors.checkerName.isError"
+                  :errorMessage="mainStore.transformCheckerView.errors.checkerName.errorRes"
+                  @changed="mainStore.setTransformCheckerName"
                 />
               </template>
 
@@ -48,7 +48,7 @@
                   <Dropdown
                     class="text-left w-full"
                     :list="getCheckerProgramTypes"
-                    @changed="mole.setTransformCheckerKind"
+                    @changed="mainStore.setTransformCheckerKind"
                   />
                 </div>
               </template>
@@ -59,12 +59,12 @@
 
       <div class="grid grid-cols-1 lg:col-span-2 h-full relative">
         <slot name="forwardBackwardButtonGroup"></slot>
-        <div v-if="mole.hasSelectedTransformCheckerProgramItem">
-          <template v-for="(item, index) in mole.getTransformCheckerCurProgramList">
+        <div v-if="mainStore.hasSelectedTransformCheckerProgramItem">
+          <template v-for="(item, index) in mainStore.getTransformCheckerCurProgramList">
             <KeepAlive>
               <component
                 v-if="index === curActiveProgramItemIdx"
-                :is="mole.getTransformCheckerTypeCom"
+                :is="mainStore.getTransformCheckerTypeCom"
                 :data="item"
                 :actions="getTargetItemAction"
               />
@@ -91,56 +91,56 @@ import { ItemEditor, ItemCreator } from '../common'
 import { TextInput, Dropdown, AlertPopup } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 
-mole.setTransformCheckerName("")
+mainStore.setTransformCheckerName("")
 
 const getCheckerProgramTypes = computed(() => {
-  return mole.checkerViewCommon.checkerProgramTypes.filter(item => item.name !== "String Verifier")
+  return mainStore.checkerViewCommon.checkerProgramTypes.filter(item => item.name !== "String Verifier")
 })
 
 const checkerActionsMap = {
   "AllowRange": {
-    setColumn: mole.setTransformCheckerAllowRangeColumn,
-    setRange: mole.setTransformCheckerAllowRangeRange
+    setColumn: mainStore.setTransformCheckerAllowRangeColumn,
+    setRange: mainStore.setTransformCheckerAllowRangeRange
   },
   "AllowValues": {
-    setColumns: mole.setTransformCheckerAllowValuesColumns,
-    setValues: mole.setTransformCheckerAllowValuesValues
+    setColumns: mainStore.setTransformCheckerAllowValuesColumns,
+    setValues: mainStore.setTransformCheckerAllowValuesValues
   },
   "DisallowValues": {
-    setColumns: mole.setTransformCheckerDisallowValuesColumns,
-    setValues: mole.setTransformCheckerDisallowValuesValues
+    setColumns: mainStore.setTransformCheckerDisallowValuesColumns,
+    setValues: mainStore.setTransformCheckerDisallowValuesValues
   },
   "IOCount": {
-    setNumber: mole.setTransformCheckerIoCountNumber,
-    setCompare: mole.setTransformCheckerIoCountCompare
+    setNumber: mainStore.setTransformCheckerIoCountNumber,
+    setCompare: mainStore.setTransformCheckerIoCountCompare
   },
   "StringVerifier": {
-    setColumn: mole.setTransformCheckerStringVerifierColumn,
-    setCompare: mole.setTransformCheckerStringVerifierCompare,
-    setString: mole.setTransformCheckerStringVerifierString,
-    setEnableRegularExpression: mole.setTransformCheckerStringVerifierEnableRegularExpression
+    setColumn: mainStore.setTransformCheckerStringVerifierColumn,
+    setCompare: mainStore.setTransformCheckerStringVerifierCompare,
+    setString: mainStore.setTransformCheckerStringVerifierString,
+    setEnableRegularExpression: mainStore.setTransformCheckerStringVerifierEnableRegularExpression
   },
   "TimeVerifier": {
-    setColumn: mole.setTransformCheckerTimeVerifierColumn,
-    setCompare: mole.setTransformCheckerTimeVerifierCompare,
-    setTime: mole.setTransformCheckerTimeVerifierTime,
-    setFormat: mole.setTransformCheckerTimeVerifierFormat
+    setColumn: mainStore.setTransformCheckerTimeVerifierColumn,
+    setCompare: mainStore.setTransformCheckerTimeVerifierCompare,
+    setTime: mainStore.setTransformCheckerTimeVerifierTime,
+    setFormat: mainStore.setTransformCheckerTimeVerifierFormat
   },
   "Unique": {
-    setFields: mole.setTransformCheckerUniqueFields
+    setFields: mainStore.setTransformCheckerUniqueFields
   },
   "ValueVerifier": {
-    setColumn: mole.setTransformCheckerValueVerifierColumn,
-    setCompare: mole.setTransformCheckerValueVerifierCompare,
-    setNumber: mole.setTransformCheckerValueVerifierNumber
+    setColumn: mainStore.setTransformCheckerValueVerifierColumn,
+    setCompare: mainStore.setTransformCheckerValueVerifierCompare,
+    setNumber: mainStore.setTransformCheckerValueVerifierNumber
   }
 }
 
 const getTargetItemAction = computed(() => {
   for (const [key, value] of Object.entries(checkerActionsMap)) {
-    if (key === mole.getTransformCheckerCurTypeComName)
+    if (key === mainStore.getTransformCheckerCurTypeComName)
       return value
   }
 })
@@ -154,17 +154,17 @@ let alertPopupDescription = ref<string>("")
 const creatorName = ref<string>("新增 Checker")
 
 const confirm = () => {
-  mole.addTransformCheckerProgramItem()
-  mole.setIsOpenItemCreator(false)
+  mainStore.addTransformCheckerProgramItem()
+  mainStore.setIsOpenItemCreator(false)
 }
 
 const deleteItem = () => {
-  if (!mole.hasSelectedTransformCheckerProgramItem) return
-  mole.setIsOpenAlertPopup(true)
+  if (!mainStore.hasSelectedTransformCheckerProgramItem) return
+  mainStore.setIsOpenAlertPopup(true)
 }
 
-const getCurDeleteTarget = computed(() => mole.getTransformCheckerCurProgramList[curActiveProgramItemIdx.value]?.id)
-const curActiveProgramItemIdx = computed(() => mole.transformCheckerView.curActiveProgramItemIdx)
+const getCurDeleteTarget = computed(() => mainStore.getTransformCheckerCurProgramList[curActiveProgramItemIdx.value]?.id)
+const curActiveProgramItemIdx = computed(() => mainStore.transformCheckerView.curActiveProgramItemIdx)
 
 watch(curActiveProgramItemIdx, (newNum, oldNum) => {
   if (newNum !== oldNum && newNum !== -1) {

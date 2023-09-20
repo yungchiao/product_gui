@@ -17,7 +17,7 @@
           :defVal="path"
           :isError="errors.path?.isError"
           :errorMessage="errors.path?.errorRes"
-          @changed="mole.setSinkCsvPath"
+          @changed="mainStore.setSinkCsvPath"
         />
       </div>
 
@@ -26,9 +26,9 @@
           <span class="text-red-600 mr-1">(必填)</span>Operation
         </p>
         <Dropdown
-          :list="mole.sinkOperatorList"
+          :list="mainStore.sinkOperatorList"
           :selectedIndex="operatorListActiveIndex"
-          @changed="mole.setSinkCsvOperation"
+          @changed="mainStore.setSinkCsvOperation"
         />
       </div>
     </div>
@@ -44,7 +44,7 @@
           :defVal="partitionSize"
           :isError="errors.partitionSize?.isError"
           :errorMessage="errors.partitionSize?.errorRes"
-          @changed="mole.setSinkCsvPartitionSize"
+          @changed="mainStore.setSinkCsvPartitionSize"
           :step="1"
           :min="1"
           :max="100"
@@ -56,7 +56,7 @@
         <Switcher
           :defVal="header"
           :isEnabled="isHeaderEnabled"
-          @changed="mole.setSinkCsvHeader"
+          @changed="mainStore.setSinkCsvHeader"
         />
       </div>
 
@@ -69,7 +69,7 @@
           :defVal="sep"
           :isError="errors.sep?.isError"
           :errorMessage="errors.sep?.errorRes"
-          @changed="mole.setSinkCsvSep"
+          @changed="mainStore.setSinkCsvSep"
         />
       </div>
     </div>
@@ -83,7 +83,7 @@ import { TextInput, Dropdown, Switcher, NumberInput } from '../../../../../commo
 import { useMoleStore } from '../../store'
 import type { SinkCsv } from '../../store/mole'
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 
 const props = defineProps({
   data: {

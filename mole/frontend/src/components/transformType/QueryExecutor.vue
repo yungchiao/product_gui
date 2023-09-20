@@ -16,7 +16,7 @@
         :defVal="sourceViewName"
         :isError="errors.sourceViewName?.isError"
         :errorMessage="errors.sourceViewName?.errorRes"
-        @changed="mole.setQueryExecutorSourceViewName"
+        @changed="mainStore.setQueryExecutorSourceViewName"
       />
     </div>
 
@@ -34,7 +34,7 @@
             :defVal="tempViews[0].name"
             :isError="errors.tempViews.item1.name?.isError"
             :errorMessage="errors.tempViews.item1?.name.errorRes"
-            @changed="mole.setQueryExecutorTempViewTableOne"
+            @changed="mainStore.setQueryExecutorTempViewTableOne"
           />
         </div>
         <div class="w-1/2">
@@ -46,7 +46,7 @@
             :defVal="tempViews[0].query"
             :isError="errors.tempViews.item1.query?.isError"
             :errorMessage="errors.tempViews.item1.query?.errorRes"
-            @changed="mole.setQueryExecutorTempViewQueryOne"
+            @changed="mainStore.setQueryExecutorTempViewQueryOne"
           />
         </div>
       </div>
@@ -61,7 +61,7 @@
             :defVal="tempViews[1].name"
             :isError="errors.tempViews.item2.name?.isError"
             :errorMessage="errors.tempViews.item2?.name.errorRes"
-            @changed="mole.setQueryExecutorTempViewTableTwo"
+            @changed="mainStore.setQueryExecutorTempViewTableTwo"
           />
         </div>
         <div class="w-1/2">
@@ -73,7 +73,7 @@
             :defVal="tempViews[1].query"
             :isError="errors.tempViews.item2.query?.isError"
             :errorMessage="errors.tempViews.item2.query?.errorRes"
-            @changed="mole.setQueryExecutorTempViewQueryTwo"
+            @changed="mainStore.setQueryExecutorTempViewQueryTwo"
           />
         </div>
       </div>
@@ -90,7 +90,7 @@
         :defVal="query"
         :isError="errors.query?.isError"
         :errorMessage="errors.query?.errorRes"
-        @changed="mole.setQueryExecutorQuery"
+        @changed="mainStore.setQueryExecutorQuery"
       />
     </div>
   </div>
@@ -104,7 +104,7 @@ import { TextInput, Textarea } from '../../../../../common/frontend/src/componen
 import { useMoleStore } from '../../store'
 import type { TransformQueryExecutor } from '../../store/mole'
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 
 const props = defineProps({
   data: {

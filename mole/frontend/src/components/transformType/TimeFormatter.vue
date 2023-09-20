@@ -17,7 +17,7 @@
       :defVal="field"
       :isError="errors.field?.isError"
       :errorMessage="errors.field?.errorRes"
-      @changed="mole.setTimeFormatterField"
+      @changed="mainStore.setTimeFormatterField"
     />
   </div>
 
@@ -33,7 +33,7 @@
       :defVal="format"
       :isError="errors.format?.isError"
       :errorMessage="errors.format?.errorRes"
-      @changed="mole.setTimeFormatterFormat"
+      @changed="mainStore.setTimeFormatterFormat"
     />
   </div>
 
@@ -49,7 +49,7 @@
       :defVal="outputName"
       :isError="errors.outputName?.isError"
       :errorMessage="errors.outputName?.errorRes"
-      @changed="mole.setTimeFormatterOutputName"
+      @changed="mainStore.setTimeFormatterOutputName"
     />
   </div>
 </div>
@@ -62,7 +62,7 @@ import { TextInput } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
 import type { TransformTimeFormatter } from '../../store/mole'
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 
 const props = defineProps({
   data: {

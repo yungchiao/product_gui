@@ -16,7 +16,7 @@
       :defVal="field"
       :isError="errors.field?.isError"
       :errorMessage="errors.field?.errorRes"
-      @changed="mole.setFilterField"
+      @changed="mainStore.setFilterField"
     />
   </div>
 
@@ -26,15 +26,15 @@
     </p>
     <Dropdown
       v-if="hasNumber"
-      :list="mole.transformOperatorList"
+      :list="mainStore.transformOperatorList"
       :selectedIndex="operatorListActiveIndex"
-      @changed="mole.setFilterOperator"
+      @changed="mainStore.setFilterOperator"
     />
     <Dropdown
       v-else
       :list="getFilterOperatorList"
       :selectedIndex="operatorListActiveIndex"
-      @changed="mole.setFilterOperator"
+      @changed="mainStore.setFilterOperator"
     />
   </div>
 
@@ -49,7 +49,7 @@
       :defVal="value"
       :isError="errors.value?.isError"
       :errorMessage="errors.value?.errorRes"
-      @changed="mole.setFilterValue"
+      @changed="mainStore.setFilterValue"
     />
   </div>
 
@@ -62,7 +62,7 @@ import { TextInput, Dropdown } from '../../../../../common/frontend/src/componen
 import { useMoleStore } from '../../store'
 import type { TransformFilter } from '../../store/mole'
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 
 const props = defineProps({
   data: {
@@ -79,7 +79,7 @@ const {
 } = toRefs(props.data)
 
 const getFilterOperatorList = computed(() => {
-  return mole.transformOperatorList.filter(item => item.name === "!=" || item.name === "==" )
+  return mainStore.transformOperatorList.filter(item => item.name === "!=" || item.name === "==" )
 })
 
 const hasNumber = computed(() => /^[0-9]+$/g.test(value.value))

@@ -1,47 +1,47 @@
 <template>
 <EventModal
-  :isOpen="whale.isOpenEventModal"
-  :hasError="whale.hasErrorInCurEventModalItem"
-  @cancel="whale.isOpenEventModal = false"
-  @confirm="whale.eventModalUpdateMap"
+  :isOpen="mainStore.isOpenEventModal"
+  :hasError="mainStore.hasErrorInCurEventModalItem"
+  @cancel="mainStore.isOpenEventModal = false"
+  @confirm="mainStore.eventModalUpdateMap"
 >
   <template #content>
     <component
-      :is="whale.curEditComponent"
-      :data="whale.curEditItemData.clientTemplate"
+      :is="mainStore.curEditComponent"
+      :data="mainStore.curEditItemData.clientTemplate"
     />
   </template>
 </EventModal>
 
 <ItemCreator
-  :isOpen="whale.isOpenCreateDataStreamModal"
-  :title="whale.getCurDataStreamModalTypeOb.title"
-  :des="whale.getCurDataStreamModalTypeOb.des"
-  :dataStreamName="whale.getCurDataStreamModalTypeOb.name"
-  :dataStreamNameIsError="whale.getCurDataStreamModalTypeOb.isError"
-  :dataStreamNameErrorRes="whale.getCurDataStreamModalTypeOb.errorRes"
-  :dataStreamList="whale.getCurDataStreamModalTypeOb.list"
-  :dataStreamListActiveIdx="whale.getCurDataStreamModalTypeOb.listActiveIdx"
+  :isOpen="mainStore.isOpenCreateDataStreamModal"
+  :title="mainStore.getCurDataStreamModalTypeOb.title"
+  :des="mainStore.getCurDataStreamModalTypeOb.des"
+  :dataStreamName="mainStore.getCurDataStreamModalTypeOb.name"
+  :dataStreamNameIsError="mainStore.getCurDataStreamModalTypeOb.isError"
+  :dataStreamNameErrorRes="mainStore.getCurDataStreamModalTypeOb.errorRes"
+  :dataStreamList="mainStore.getCurDataStreamModalTypeOb.list"
+  :dataStreamListActiveIdx="mainStore.getCurDataStreamModalTypeOb.listActiveIdx"
   :updateDataStreamName="getCurDataStreamModalTypeActions?.updateName"
   :updateDataStreamListKind="getCurDataStreamModalTypeActions?.updateKind"
-  @close="whale.isOpenCreateDataStreamModal = false"
-  @confirm="whale.getNewDataStreamItem"
+  @close="mainStore.isOpenCreateDataStreamModal = false"
+  @confirm="mainStore.getNewDataStreamItem"
 />
 
 <AlertPopup
-  :isOpen="whale.isOpenAlertPopup"
-  :title="`確認刪除 ${whale.dataStreamType}`"
-  :description="whale.curRemoveItemName"
-  @confirm="whale.removeListItem"
-  @cancel="whale.isOpenAlertPopup = false"
+  :isOpen="mainStore.isOpenAlertPopup"
+  :title="`確認刪除 ${mainStore.dataStreamType}`"
+  :description="mainStore.curRemoveItemName"
+  @confirm="mainStore.removeListItem"
+  @cancel="mainStore.isOpenAlertPopup = false"
 />
 
 <DataStreamSettingReview
-  :isOpen="whale.isOpenSettingsReview"
-  :dataStreamEventName="whale.dataStreamEventName"
-  :canGenerate="whale.canGenerate"
-  @cancel="whale.isOpenSettingsReview = false"
-  @download="whale.getDownloadFile"
+  :isOpen="mainStore.isOpenSettingsReview"
+  :dataStreamEventName="mainStore.dataStreamEventName"
+  :canGenerate="mainStore.canGenerate"
+  @cancel="mainStore.isOpenSettingsReview = false"
+  @download="mainStore.getDownloadFile"
   @trigger-save="onTriggerSave"
 />
 
@@ -51,7 +51,7 @@
   :doc-id="'yet-impl'"
   @isOpen="closeDailog" 
   @close="isOpenSaveDoc = false"
-  @navigate-to-list="void"/>
+  @navigate-to-list="mainStore.resetAndNavigateToHome()"/>
 
 <div class="py-12 px-10">
   <div class="flex items-start">
@@ -68,10 +68,10 @@
           <p class="mb-2 text-2xl text-gray-700 font-normal">串流事件名稱</p>
           <TextInput
             class="w-full"
-            :defVal="whale.dataStreamEventName"
-            :isError="whale.dataStreamEventNameIsError"
-            :errorMessage="whale.dataStreamEventNameErrorRes"
-            @changed="whale.setDataStreamEventName"
+            :defVal="mainStore.dataStreamEventName"
+            :isError="mainStore.dataStreamEventNameIsError"
+            :errorMessage="mainStore.dataStreamEventNameErrorRes"
+            @changed="mainStore.setDataStreamEventName"
           />
         </div>
       </div>
@@ -87,13 +87,13 @@
 
           <div class="py-6 pl-6">
             <ItemEditor
-              :list="whale.getDataStreamSourceList"
-              :activeItemIdx="whale.eventSources.curActiveItemIdx"
+              :list="mainStore.getDataStreamSourceList"
+              :activeItemIdx="mainStore.eventSources.curActiveItemIdx"
               :dataStreamType="'Source'"
-              @add="whale.openItemCreator"
-              @delete="whale.openRemoveItemModal"
-              @changed="whale.setDataStreamSourceActiveItemIdx"
-              @edit="whale.getCurDataStreamEditItem"
+              @add="mainStore.openItemCreator"
+              @delete="mainStore.openRemoveItemModal"
+              @changed="mainStore.setDataStreamSourceActiveItemIdx"
+              @edit="mainStore.getCurDataStreamEditItem"
             />
           </div>
         </div>
@@ -108,13 +108,13 @@
 
           <div class="py-6 pl-6">
             <ItemEditor
-              :list="whale.getDataStreamSinkList"
-              :activeItemIdx="whale.eventSinks.curActiveItemIdx"
+              :list="mainStore.getDataStreamSinkList"
+              :activeItemIdx="mainStore.eventSinks.curActiveItemIdx"
               :dataStreamType="'Sink'"
-              @add="whale.openItemCreator"
-              @delete="whale.openRemoveItemModal"
-              @changed="whale.setDataStreamSinkActiveItemIdx"
-              @edit="whale.getCurDataStreamEditItem"
+              @add="mainStore.openItemCreator"
+              @delete="mainStore.openRemoveItemModal"
+              @changed="mainStore.setDataStreamSinkActiveItemIdx"
+              @edit="mainStore.getCurDataStreamEditItem"
             />
           </div>
         </div>
@@ -140,29 +140,29 @@ import { useWhaleStore } from '../../store'
 import { useAuthStore } from '../../store/auth'
 import SaveDocDialog from '../SaveDocDialog.vue'
 
-const whale = useWhaleStore()
+const mainStore = useWhaleStore()
 const authStore = useAuthStore()
 
 const dataStreamTypeActionMap = {
   "Source": {
-    updateName: whale.setDataStreamSourceName,
-    updateKind: whale.setDataStreamSourceKind
+    updateName: mainStore.setDataStreamSourceName,
+    updateKind: mainStore.setDataStreamSourceKind
   },
   "Sink": {
-    updateName: whale.setDataStreamSinkName,
-    updateKind: whale.setDataStreamSinkKind
+    updateName: mainStore.setDataStreamSinkName,
+    updateKind: mainStore.setDataStreamSinkKind
   }
 }
 
 const getCurDataStreamModalTypeActions = computed(() => {
   for (const [k, v] of Object.entries(dataStreamTypeActionMap)) {
-    if (k === whale.dataStreamType) {
+    if (k === mainStore.dataStreamType) {
       return v
     }
   }
 })
 
-const userAction = computed(() => whale.curUserActionType)
+const userAction = computed(() => mainStore.curUserActionType)
 const isOpenSaveDoc = ref<boolean>(false)
 const onTriggerSave = (evt:unknown) => isOpenSaveDoc.value = true ;
 const isOpenCodeResult = ref<boolean>(false)
@@ -173,10 +173,10 @@ const closeDailog = (val: boolean) => isOpenCodeResult.value = val
 watch(userAction, (val) => {
   if (
     val === "create" &&
-    whale.getDataStreamSourceList.length === 0 &&
-    whale.getDataStreamSinkList.length === 0
+    mainStore.getDataStreamSourceList.length === 0 &&
+    mainStore.getDataStreamSinkList.length === 0
   ) {
-    whale.setDataStreamEventName("")
+    mainStore.setDataStreamEventName("")
   }
 }, { immediate: true })
 

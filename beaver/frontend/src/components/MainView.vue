@@ -1,5 +1,5 @@
 <template>
-<LoadingIndicator :isVisible="beaver.isLoadingIndicator" />
+<LoadingIndicator :isVisible="mainStore.isLoadingIndicator" />
 
 <SimpleNotification
   class="z-50"
@@ -11,21 +11,21 @@
 
 <SharableLinkWindow
   :is-open="isSharableWindowOpen"
-  :url="beaver.generatedUrl"
-  :snippet="beaver.generatedSnippet"
+  :url="mainStore.generatedUrl"
+  :snippet="mainStore.generatedSnippet"
   @close="isSharableWindowOpen = false"
 />
 
 <ServiceSettingReview
-  :isOpen="beaver.isOpenServiceSettingReview"
-  @download="beaver.getDownloadFile"
-  @cancel="beaver.isOpenServiceSettingReview = false"
+  :isOpen="mainStore.isOpenServiceSettingReview"
+  @download="mainStore.getDownloadFile"
+  @cancel="mainStore.isOpenServiceSettingReview = false"
 />
 
 <div>
   <TabGroup
-    :selectedIndex="beaver.tabSelectedIndex"
-    @change="beaver.updateCurTabIndex"
+    :selectedIndex="mainStore.tabSelectedIndex"
+    @change="mainStore.updateCurTabIndex"
   >
     <TabList
       class="
@@ -44,7 +44,7 @@
             class="flex items-center"
             v-slot="{ selected }"
             as="template"
-            v-for="tab in beaver.tabList"
+            v-for="tab in mainStore.tabList"
             :key="tab.id"
           >
             <button
@@ -63,7 +63,7 @@
         </div>
       </div>
       <div
-        v-if="beaver.getCurRoute === 'serviceSetting' || beaver.getCurRoute === 'editorView'"
+        v-if="mainStore.getCurRoute === 'serviceSetting' || mainStore.getCurRoute === 'editorView'"
         class="flex items-center"
       >
         
@@ -76,7 +76,7 @@
               border border-gray-700
               hover:bg-yellow-900 leading-4
             "
-            @click="beaver.isOpenServiceSettingReview = true"
+            @click="mainStore.isOpenServiceSettingReview = true"
           >
             <ArrowDownTrayIcon class="text-gray-50 -ml-0.5 w-4 h-4 mr-2" />
             <p>下載叢集設定包</p>
@@ -104,33 +104,33 @@ import ServiceSettingReview from './ServiceSettingReview.vue'
 import { SimpleNotification, LoadingIndicator } from '../../../../common/frontend/src/components'
 import { ArrowDownTrayIcon, ShareIcon } from '@heroicons/vue/20/solid'
 
-const beaver = useBeaverStore()
+const mainStore = useBeaverStore()
 
-const { notificationMessage, notificationType, isNotificationVisible } = storeToRefs(beaver)
-const onClickClosed = (e: any): void => beaver.displayNotification(false)
+const { notificationMessage, notificationType, isNotificationVisible } = storeToRefs(mainStore)
+const onClickClosed = (e: any): void => mainStore.displayNotification(false)
 
 const route = useRoute()
 const getRoute = computed(() => route.name)
 
 watch(getRoute, (val) => {
   if (val) {
-    const editorTabIdx = beaver.tabList.findIndex((item: any) => item.id === val)
-    beaver.updateCurTabIndex(editorTabIdx)
+    const editorTabIdx = mainStore.tabList.findIndex((item: any) => item.id === val)
+    mainStore.updateCurTabIndex(editorTabIdx)
 
     if (val === "serviceSetting") {
-      beaver.updateCurEditFile(beaver.originalData)
-      beaver.getInitSettingViewResult(beaver.originalData)
+      mainStore.updateCurEditFile(mainStore.originalData)
+      mainStore.getInitSettingViewResult(mainStore.originalData)
     }
   }
 })
 
 const isSharableWindowOpen = ref<boolean>(false)
 const triggerGetSharableLink = async () => {
-  const isSuccess = await beaver.getSharedLink()
+  const isSuccess = await mainStore.getSharedLink()
   if (isSuccess)
     isSharableWindowOpen.value = true
   else
-    beaver.displayNotification(true, 'alert', '無法取得分享連結', true, 5000)
+    mainStore.displayNotification(true, 'alert', '無法取得分享連結', true, 5000)
 }
 
 </script>

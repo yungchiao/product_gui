@@ -10,10 +10,10 @@
 <Code :isOpen="isOpenCodeResult" @isOpen="closeDailog" @trigger-save="isOpenSaveDoc=true" />
 <SaveDocDialog 
   :isOpen="isOpenSaveDoc" 
-  :doc-id="mole.sourceCodeId"
+  :doc-id="mainStore.sourceCodeId"
   @isOpen="closeDailog" 
   @close="isOpenSaveDoc = false"
-  @navigate-to-list="mole.updateTabIndex(0)"/>
+  @navigate-to-list="mainStore.resetAndNavigateToHome()"/>
 
 <div>
   <p class="text-3xl font-bold text-product-300 mb-6">輸出 Mole DSL</p>
@@ -30,7 +30,7 @@
             class="
               text-base shadow-sm
               py-3 px-10 rounded"
-            :class="[mole.canGenerate ? 'bg-productForm-600 text-white' : 'bg-disabled text-enabled pointer-events-none']"
+            :class="[mainStore.canGenerate ? 'bg-productForm-600 text-white' : 'bg-disabled text-enabled pointer-events-none']"
             @click="genertate"
             data-cy="codeGenButton"
           >輸出 Mole DSL</button>
@@ -43,14 +43,14 @@
         <div class="flex">
           <div
             class="text-sm w-1/3 flex"
-            :class="[mole.startView.errors?.projectName?.isError ? 'text-alert' : 'text-emerald-600']"
+            :class="[mainStore.startView.errors?.projectName?.isError ? 'text-alert' : 'text-emerald-600']"
           >
-            <ExclamationTriangleIcon v-if="mole.startView.errors?.projectName?.isError" class="text-alert w-5 h-5 mr-1" />
+            <ExclamationTriangleIcon v-if="mainStore.startView.errors?.projectName?.isError" class="text-alert w-5 h-5 mr-1" />
             <CheckIcon v-else class="w-6 h-5" />
             <p>ProjectName</p>
           </div>
-          <p v-if="mole.startView.errors?.projectName?.isError">{{ mole.startView.errors?.projectName?.errorRes }}</p>
-          <p v-else>{{ mole.startView.projectName }}</p>
+          <p v-if="mainStore.startView.errors?.projectName?.isError">{{ mainStore.startView.errors?.projectName?.errorRes }}</p>
+          <p v-else>{{ mainStore.startView.projectName }}</p>
         </div>
         <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
@@ -58,33 +58,33 @@
         <div class="flex">
           <div
             class="text-sm w-1/3 flex"
-            :class="[mole.getExportViewSourceResult.errorKeys?.length !== 0 ? 'text-alert' : 'text-emerald-600']"
+            :class="[mainStore.getExportViewSourceResult.errorKeys?.length !== 0 ? 'text-alert' : 'text-emerald-600']"
           >
-            <CheckIcon v-if="mole.getExportViewSourceResult.errorKeys?.length === 0" class="w-6 h-5" />
+            <CheckIcon v-if="mainStore.getExportViewSourceResult.errorKeys?.length === 0" class="w-6 h-5" />
             <ExclamationTriangleIcon v-else class="text-alert w-5 h-5 mr-1" />
             <p>Source</p>
           </div>
           <div class="flex flex-col w-2/3">
             <p class="mb-9 text-lg font-semibold text-product-900">{{ getCurSourceTypeName }}</p>
             <div>
-              <template v-for="(value, name) in mole.getExportViewSourceResult">
+              <template v-for="(value, name) in mainStore.getExportViewSourceResult">
                 <div
                   v-if="name !== 'errors' && name !== 'errorKeys' && name !== 'type'"
                   class="flex text-sm font-normal mb-9 last-of-type:mb-0"
-                  :class="[isError(mole.getExportViewSourceResult?.errorKeys, name) ? 'text-alert' : 'text-product-900']"
+                  :class="[isError(mainStore.getExportViewSourceResult?.errorKeys, name) ? 'text-alert' : 'text-product-900']"
                 >
-                  <p v-if="isError(mole.getExportViewSourceResult?.errorKeys, name) && name !== 'authentication' && name !== 'partitionBy'">(必填)</p>
+                  <p v-if="isError(mainStore.getExportViewSourceResult?.errorKeys, name) && name !== 'authentication' && name !== 'partitionBy'">(必填)</p>
                   <!-- keyName of authentication view(Source HiveJDBC type) -->
                   <div class="flex flex-col" v-if="name === 'authentication'">
                     <div class="flex">
-                      <p v-if="isError(mole.getExportViewSourceResult?.errorKeys, name)">(必填)</p>
+                      <p v-if="isError(mainStore.getExportViewSourceResult?.errorKeys, name)">(必填)</p>
                       <p class="mr-1 mb-2">{{ handleExportString(name) }}: </p>
                     </div>
                     <div
                       class="flex ml-2" v-for="(v, n) in value"
-                      :class="[isError(mole.getExportViewSourceResult?.errorKeys, String(n)) ? 'text-alert' : 'text-product-900']"
+                      :class="[isError(mainStore.getExportViewSourceResult?.errorKeys, String(n)) ? 'text-alert' : 'text-product-900']"
                     >
-                      <p v-if="isError(mole.getExportViewSourceResult?.errorKeys, String(n))"> - (必填)</p>
+                      <p v-if="isError(mainStore.getExportViewSourceResult?.errorKeys, String(n))"> - (必填)</p>
                       <span v-else class="inline-block mr-1">-</span>
                       <p>{{ n }}: {{ v }}</p>
                     </div>
@@ -92,15 +92,15 @@
                   <!-- keyName of partitionBy view(Source HiveJDBC type) -->
                   <div class="flex flex-col" v-else-if="name === 'partitionBy'">
                     <div class="flex">
-                      <p v-if="isError(mole.getExportViewSourceResult?.errorKeys, name)">(必填)</p>
+                      <p v-if="isError(mainStore.getExportViewSourceResult?.errorKeys, name)">(必填)</p>
                       <p class="mr-1 mb-2">{{ handleExportString(name) }}: </p>
                     </div>
                     <div
                       v-for="(v, n) in value"
                       class="flex ml-2"
-                      :class="[isError(mole.getExportViewSourceResult?.errorKeys, String(n)) ? 'text-alert' : 'text-product-900']"
+                      :class="[isError(mainStore.getExportViewSourceResult?.errorKeys, String(n)) ? 'text-alert' : 'text-product-900']"
                     >
-                      <p v-if="isError(mole.getExportViewSourceResult?.errorKeys, String(n))"> - (必填)</p>
+                      <p v-if="isError(mainStore.getExportViewSourceResult?.errorKeys, String(n))"> - (必填)</p>
                       <span v-else class="inline-block mr-1">-</span>
                       <p>
                         <template v-if="n !== 'allowColNull'">{{ n }}: </template>
@@ -121,7 +121,7 @@
         <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
         <!-- Settings Result View(SinkChecker / Sink / TransformChecker / Transform) -->
-        <template v-for="(items, type) in (mole.getExportViewSettingsResult as any)">
+        <template v-for="(items, type) in (mainStore.getExportViewSettingsResult as any)">
           <div v-if="String(type) === 'Sink' && items.length === 0">
             <div class="flex">
               <div
@@ -294,7 +294,7 @@
         </template>
 
         <!-- postwork view -->
-        <div v-for="item in mole.getPostworkCurProgramList">
+        <div v-for="item in mainStore.getPostworkCurProgramList">
           <div class="flex text-sm">
             <div class="flex w-1/3 text-emerald-600">
               <CheckIcon class="w-6 h-5" />
@@ -327,7 +327,7 @@ import { CheckIcon } from '@heroicons/vue/24/solid'
 import { ExclamationTriangleIcon } from '@heroicons/vue/24/solid'
 import SaveDocDialog from '../SaveDocDialog.vue'
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 
 /** handleExportString: 將顯示種類中的資料欄位名稱(keyName)的開頭轉為大寫 **/
 const handleExportString = (val: string) => val.charAt(0).toUpperCase().concat(val.slice(1))
@@ -347,9 +347,9 @@ const hasMultipleError = (errorKeys: Array<string>, targets: Array<string>) => {
   return targets.some(item => errorKeys.some(target => item === target))
 }
 
-const getCurSourceTypeName = computed(() => mole.sourceView.sourceList[mole.sourceView.sourceListActiveIndex].name)
+const getCurSourceTypeName = computed(() => mainStore.sourceView.sourceList[mainStore.sourceView.sourceListActiveIndex].name)
 
-const getGenerateCodeFailRes = computed(() => mole.generateCodeFailRes)
+const getGenerateCodeFailRes = computed(() => mainStore.generateCodeFailRes)
 const { title, content } = toRefs(getGenerateCodeFailRes.value)
 
 const alertPopup = reactive({
@@ -374,9 +374,9 @@ watch(getGenerateCodeFailRes, (val) => {
 }, { deep: true, immediate: true })
 
 const genertate = async () => {
-  await mole.generateCode()
-  isOpenCodeResult.value = mole.isGenerateCodeSuccess
-  isOpenAlertPopup.value = !mole.isGenerateCodeSuccess
+  await mainStore.generateCode()
+  isOpenCodeResult.value = mainStore.isGenerateCodeSuccess
+  isOpenAlertPopup.value = !mainStore.isGenerateCodeSuccess
 }
 
 const onTriggerSave = () => isOpenSaveDoc.value = true ;

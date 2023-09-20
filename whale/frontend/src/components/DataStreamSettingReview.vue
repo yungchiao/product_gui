@@ -30,10 +30,10 @@
                 <div class="w-max h-[1px] bg-gray-300"></div>
                 <div
                   class="min-w-[20%] text-lg font-medium flex items-center"
-                  :class="[whale.dataStreamEventNameIsError ? 'text-alert' : 'text-gray-900']"
+                  :class="[mainStore.dataStreamEventNameIsError ? 'text-alert' : 'text-gray-900']"
                 >
                   <ExclamationTriangleIcon
-                    v-if="whale.dataStreamEventNameIsError"
+                    v-if="mainStore.dataStreamEventNameIsError"
                     class="w-5 h-5 mr-3"
                   />
                   <p>串流設定預覽 - {{ dataStreamEventName }}</p>
@@ -45,15 +45,15 @@
                 <div class="text-left w-[45%]">
                   <div
                     class="text-lg font-medium mb-4 flex items-center"
-                    :class="[(whale.hasErrorInSourceItems || whale.getSourceTemplateItems.length === 0) ? 'text-alert' : '']"
+                    :class="[(mainStore.hasErrorInSourceItems || mainStore.getSourceTemplateItems.length === 0) ? 'text-alert' : '']"
                   >
                     <ExclamationTriangleIcon
-                      v-if="whale.hasErrorInSourceItems || whale.getSourceTemplateItems.length === 0"
+                      v-if="mainStore.hasErrorInSourceItems || mainStore.getSourceTemplateItems.length === 0"
                       class="w-5 h-5 mr-3"
                     />
                     <p>Event Sources</p>
                   </div>
-                  <div v-for="(item, idx) in whale.getDataStreamSourceList">
+                  <div v-for="(item, idx) in mainStore.getDataStreamSourceList">
                     <div>
                       <div
                         class="text-lg font-semibold"
@@ -114,28 +114,28 @@
                       </div>
                     </div>
                     <div
-                      v-if="idx !== whale.getDataStreamSourceList.length - 1"
+                      v-if="idx !== mainStore.getDataStreamSourceList.length - 1"
                       class="w-full h-[1px] bg-gray-200 my-5"
                     ></div>
                   </div>
                   <p
                     class="text-lg font-medium mb-4 flex items-center"
-                    v-if="whale.getDataStreamSourceList.length === 0"
+                    v-if="mainStore.getDataStreamSourceList.length === 0"
                   >請新增串流資料來源(Source)</p>
                 </div>
 
                 <div class="text-left w-[45%]">
                   <div
                     class="text-lg font-medium mb-4 flex items-center"
-                    :class="[(whale.hasErrorInSinkItems || whale.getSinkTemplateItems.length === 0) ? 'text-alert' : '']"
+                    :class="[(mainStore.hasErrorInSinkItems || mainStore.getSinkTemplateItems.length === 0) ? 'text-alert' : '']"
                   >
                     <ExclamationTriangleIcon
-                      v-if="whale.hasErrorInSinkItems || whale.getSinkTemplateItems.length === 0"
+                      v-if="mainStore.hasErrorInSinkItems || mainStore.getSinkTemplateItems.length === 0"
                       class="w-5 h-5 mr-3"
                     />
                     <p>Event Sinks</p>
                   </div>
-                  <div v-for="(item, idx) in whale.getDataStreamSinkList">
+                  <div v-for="(item, idx) in mainStore.getDataStreamSinkList">
                     <div>
                       <div
                         class="text-lg font-semibold"
@@ -196,13 +196,13 @@
                       </div>
                     </div>
                     <div
-                      v-if="idx !== whale.getDataStreamSinkList.length - 1"
+                      v-if="idx !== mainStore.getDataStreamSinkList.length - 1"
                       class="w-full h-[1px] bg-gray-200 my-5"
                     ></div>
                   </div>
                   <p
                     class="text-lg font-medium mb-4 flex items-center"
-                    v-if="whale.getDataStreamSinkList.length === 0"
+                    v-if="mainStore.getDataStreamSinkList.length === 0"
                   >請新增串流資料目的(Sink)</p>
                 </div>
               </div>
@@ -267,7 +267,7 @@ onBeforeMount(() => {
   Prism.manual = true;
 })
 
-const whale = useWhaleStore()
+const mainStore = useWhaleStore()
 const authStore = useAuthStore()
 
 const props = defineProps({
@@ -291,7 +291,7 @@ const emits = defineEmits(["download", "cancel"])
 const download = () => emits("download")
 const cancel = () => emits("cancel")
 
-const sourceCode = computed(() => whale.exampleCode)
+const sourceCode = computed(() => mainStore.exampleCode)
 const code = computed(() => {
   if (!sourceCode.value) return
 

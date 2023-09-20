@@ -1,12 +1,12 @@
 <template>
 <div>
   <EventModalTabList
-    :list="whale.sourceKafkaCdcTabList"
-    :selectedIndex="whale.sourceKafkaCdcTabListActiveIdx"
-    @changed="whale.updateSourceKafkaCdcTabListActiveIdx"
+    :list="mainStore.sourceKafkaCdcTabList"
+    :selectedIndex="mainStore.sourceKafkaCdcTabListActiveIdx"
+    @changed="mainStore.updateSourceKafkaCdcTabListActiveIdx"
   />
   <template v-if="getCurTabName === 'main'">
-    <KafkaCDCMain :data="main" :errors="whale.curEditItemData.errors" />
+    <KafkaCDCMain :data="main" :errors="mainStore.curEditItemData.errors" />
   </template>
 </div>
   
@@ -18,9 +18,9 @@ import { EventModalTabList } from '../common'
 import KafkaCDCMain from './KafkaCDCMain.vue'
 import { useWhaleStore, type SourceKafkaCdc } from '../../store'
 
-const whale = useWhaleStore()
+const mainStore = useWhaleStore()
 
-const getCurTabName = computed(() => whale.sourceKafkaCdcTabList[whale.sourceKafkaCdcTabListActiveIdx].id)
+const getCurTabName = computed(() => mainStore.sourceKafkaCdcTabList[mainStore.sourceKafkaCdcTabListActiveIdx].id)
 
 const props = defineProps({
   data: {

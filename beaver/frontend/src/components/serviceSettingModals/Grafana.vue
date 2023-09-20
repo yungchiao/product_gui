@@ -9,10 +9,10 @@
     </div>
     <TextInput
       class="w-1/2 text-left"
-      :defVal="beaver.servicesGrafana.ob.datasources[0].type"
-      :isError="beaver.servicesGrafana.errors.type.isError"
-      :errorMessage="beaver.servicesGrafana.errors.type.errorRes"
-      @changed="beaver.updateServicesGrafanaDatasourcesType"
+      :defVal="mainStore.servicesGrafana.ob.datasources[0].type"
+      :isError="mainStore.servicesGrafana.errors.type.isError"
+      :errorMessage="mainStore.servicesGrafana.errors.type.errorRes"
+      @changed="mainStore.updateServicesGrafanaDatasourcesType"
     />
   </div>
 
@@ -28,10 +28,10 @@
     </div>
     <TextInput
       class="w-1/2 text-left"
-      :defVal="beaver.servicesGrafana.ob.datasources[0].access"
-      :isError="beaver.servicesGrafana.errors.access.isError"
-      :errorMessage="beaver.servicesGrafana.errors.access.errorRes"
-      @changed="beaver.updateServicesGrafanaDatasourcesAccess"
+      :defVal="mainStore.servicesGrafana.ob.datasources[0].access"
+      :isError="mainStore.servicesGrafana.errors.access.isError"
+      :errorMessage="mainStore.servicesGrafana.errors.access.errorRes"
+      @changed="mainStore.updateServicesGrafanaDatasourcesAccess"
     />
   </div>
 
@@ -51,9 +51,9 @@
     </div>
     <Switcher
       class="w-1/2 text-left"
-      :defVal="beaver.servicesGrafana.ob.datasources[0].editable"
+      :defVal="mainStore.servicesGrafana.ob.datasources[0].editable"
       :isEnabled="true"
-      @changed="beaver.updateServicesGrafanaDatasourcesEditable"
+      @changed="mainStore.updateServicesGrafanaDatasourcesEditable"
     />
   </div>
 
@@ -66,6 +66,6 @@
 import { TextInput, Switcher } from '../../../../../common/frontend/src/components'
 import { useBeaverStore } from '../../store'
 
-const beaver = useBeaverStore()
+const mainStore = useBeaverStore()
 
 </script>

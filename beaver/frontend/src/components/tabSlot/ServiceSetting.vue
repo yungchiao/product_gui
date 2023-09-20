@@ -1,13 +1,13 @@
 <template>
 <ServiceSettingModal
-  :isOpen="beaver.isOpenServiceSettingModal"
-  :name="beaver.serviceSettingModalName"
-  :des="beaver.serviceSettingModalDes"
-  :componentType="beaver.serviceSettingModalComponent"
-  :hasError="beaver.getCurModalHasError"
-  @cancel="beaver.isOpenServiceSettingModal = false"
-  @save="beaver.saveServiceSettingModalChange"
-  @advance="beaver.jumpToTargetPos"
+  :isOpen="mainStore.isOpenServiceSettingModal"
+  :name="mainStore.serviceSettingModalName"
+  :des="mainStore.serviceSettingModalDes"
+  :componentType="mainStore.serviceSettingModalComponent"
+  :hasError="mainStore.getCurModalHasError"
+  @cancel="mainStore.isOpenServiceSettingModal = false"
+  @save="mainStore.saveServiceSettingModalChange"
+  @advance="mainStore.jumpToTargetPos"
 />
 
 <div class="py-4 px-7">
@@ -27,10 +27,10 @@
               <p class="text-sm font-medium text-gray-700 mb-1">Data Node 數量</p>
               <TextInput
                 class="rounded-3xl w-full !max-w-full"
-                :defVal="beaver.clusterConfig.ob.HADOOP.hdfs.datanode.replicas"
-                :isError="beaver.clusterConfig.errors.datanode.isError"
-                :errorMessage="beaver.clusterConfig.errors.datanode.errorRes"
-                @changed="beaver.setClusterConfigHadoopHdfsDataNode"
+                :defVal="mainStore.clusterConfig.ob.HADOOP.hdfs.datanode.replicas"
+                :isError="mainStore.clusterConfig.errors.datanode.isError"
+                :errorMessage="mainStore.clusterConfig.errors.datanode.errorRes"
+                @changed="mainStore.setClusterConfigHadoopHdfsDataNode"
               />
             </div>
           </div>
@@ -39,20 +39,20 @@
               <p class="text-sm font-medium text-gray-700 mb-1">Spark Driver 記憶體</p>
               <TextInput
                 class="rounded-3xl w-full !max-w-full"
-                :defVal="beaver.servicesHadoopSparkSparkDefaults.ob['spark.driver.memory']"
-                :isError="beaver.servicesHadoopSparkSparkDefaults.errors.driverMemory.isError"
-                :errorMessage="beaver.servicesHadoopSparkSparkDefaults.errors.driverMemory.errorRes"
-                @changed="beaver.setServicesSparkSparkDefaultsDriverMemory"
+                :defVal="mainStore.servicesHadoopSparkSparkDefaults.ob['spark.driver.memory']"
+                :isError="mainStore.servicesHadoopSparkSparkDefaults.errors.driverMemory.isError"
+                :errorMessage="mainStore.servicesHadoopSparkSparkDefaults.errors.driverMemory.errorRes"
+                @changed="mainStore.setServicesSparkSparkDefaultsDriverMemory"
               />
             </div>
             <div>
               <p class="text-sm font-medium text-gray-700 mb-1">Spark Executor 記憶體</p>
               <TextInput
                 class="rounded-3xl w-full !max-w-full"
-                :defVal="beaver.servicesHadoopSparkSparkDefaults.ob['spark.executor.memory']"
-                :isError="beaver.servicesHadoopSparkSparkDefaults.errors.executorMemory.isError"
-                :errorMessage="beaver.servicesHadoopSparkSparkDefaults.errors.executorMemory.errorRes"
-                @changed="beaver.setServicesSparkSparkDefaultExecutorMemory"
+                :defVal="mainStore.servicesHadoopSparkSparkDefaults.ob['spark.executor.memory']"
+                :isError="mainStore.servicesHadoopSparkSparkDefaults.errors.executorMemory.isError"
+                :errorMessage="mainStore.servicesHadoopSparkSparkDefaults.errors.executorMemory.errorRes"
+                @changed="mainStore.setServicesSparkSparkDefaultExecutorMemory"
               />
             </div>
           </div>
@@ -61,20 +61,20 @@
               <p class="text-sm font-medium text-gray-700 mb-1">Yarn Node Manager CPU 核心數</p>
               <TextInput
                 class="rounded-3xl w-full !max-w-full"
-                :defVal="beaver.servicesHadoopYarnSite.keys['yarn.nodemanager.resource.cpu-vcores']"
-                :isError="beaver.servicesHadoopYarnSite.errors.cpuVcores.isError"
-                :errorMessage="beaver.servicesHadoopYarnSite.errors.cpuVcores.errorRes"
-                @changed="beaver.setServicesHadoopYarnSiteNodemanagerResourceCpuVcores"
+                :defVal="mainStore.servicesHadoopYarnSite.keys['yarn.nodemanager.resource.cpu-vcores']"
+                :isError="mainStore.servicesHadoopYarnSite.errors.cpuVcores.isError"
+                :errorMessage="mainStore.servicesHadoopYarnSite.errors.cpuVcores.errorRes"
+                @changed="mainStore.setServicesHadoopYarnSiteNodemanagerResourceCpuVcores"
               />
             </div>
             <div>
               <p class="text-sm font-medium text-gray-700 mb-1">Yarn Node Manager 記憶體 (MB)</p>
               <TextInput
                 class="rounded-3xl w-full !max-w-full"
-                :defVal="beaver.servicesHadoopYarnSite.keys['yarn.nodemanager.resource.memory-mb']"
-                :isError="beaver.servicesHadoopYarnSite.errors.memoryMb.isError"
-                :errorMessage="beaver.servicesHadoopYarnSite.errors.memoryMb.errorRes"
-                @changed="beaver.setServicesHadoopYarnSiteNodemanagerResourceMemoryMb"
+                :defVal="mainStore.servicesHadoopYarnSite.keys['yarn.nodemanager.resource.memory-mb']"
+                :isError="mainStore.servicesHadoopYarnSite.errors.memoryMb.isError"
+                :errorMessage="mainStore.servicesHadoopYarnSite.errors.memoryMb.errorRes"
+                @changed="mainStore.setServicesHadoopYarnSiteNodemanagerResourceMemoryMb"
               />
             </div>
           </div>
@@ -90,10 +90,10 @@
             <p class="text-2xl">Spark</p>
             <button
               class="text-xs font-medium bg-yellow-600 shadow-sm rounded px-14 py-2 text-white"
-              @click="beaver.openServiceSettingModal(
+              @click="mainStore.openServiceSettingModal(
                 'Hadoop/Spark',
                 '這裡列出 Spark 的常見設定',
-                beaver.getSettingModalComponent('HadoopSpark')
+                mainStore.getSettingModalComponent('HadoopSpark')
               )"
             >編輯</button>
           </div>
@@ -101,10 +101,10 @@
             <p class="text-2xl">Hive</p>
             <button
               class="text-xs font-medium bg-yellow-600 shadow-sm rounded px-14 py-2 text-white"
-              @click="beaver.openServiceSettingModal(
+              @click="mainStore.openServiceSettingModal(
                 'Hadoop/Hive',
                 'Hive-site.xml 的常見設定',
-                beaver.getSettingModalComponent('HadoopHive')
+                mainStore.getSettingModalComponent('HadoopHive')
               )"
             >編輯</button>
           </div>
@@ -112,10 +112,10 @@
             <p class="text-2xl">Yarn</p>
             <button
               class="text-xs font-medium bg-yellow-600 shadow-sm rounded px-14 py-2 text-white"
-              @click="beaver.openServiceSettingModal(
+              @click="mainStore.openServiceSettingModal(
                 'Hadoop/Yarn',
                 '這裡列出 yarn-site.xml 的常見設定',
-                beaver.getSettingModalComponent('HadoopYarn')
+                mainStore.getSettingModalComponent('HadoopYarn')
               )"
             >編輯</button>
           </div>
@@ -123,10 +123,10 @@
             <p class="text-2xl">HDFS</p>
             <button
               class="text-xs font-medium bg-yellow-600 shadow-sm rounded px-14 py-2 text-white"
-              @click="beaver.openServiceSettingModal(
+              @click="mainStore.openServiceSettingModal(
                 'Hadoop/HDFS',
                 '這裡列出 hdfs-site.xml & mapred-site 的常見設定',
-                beaver.getSettingModalComponent('HadoopHdfs')
+                mainStore.getSettingModalComponent('HadoopHdfs')
               )"
             >編輯</button>
           </div>
@@ -139,12 +139,12 @@
         <ServiceSettingModule
           class="mb-5"
           :moduleName="'Prometheus'"
-          :isEnabled="beaver.clusterConfig.ob.PROMETHEUS.enable"
-          @changed="beaver.setClusterPrometheusEnable"
-          @openAdvanceModal="beaver.openServiceSettingModal(
+          :isEnabled="mainStore.clusterConfig.ob.PROMETHEUS.enable"
+          @changed="mainStore.setClusterPrometheusEnable"
+          @openAdvanceModal="mainStore.openServiceSettingModal(
             'Prometheus',
             'Prometheus  運行時的常見設定',
-            beaver.getSettingModalComponent('Prometheus')
+            mainStore.getSettingModalComponent('Prometheus')
           )"
         >
           <template #moduleContent>
@@ -156,20 +156,20 @@
               </p>
               <TextInput
                 class="w-1/2"
-                :isEnabled="beaver.clusterConfig.ob.PROMETHEUS.enable"
-                :defVal="beaver.servicesPrometheus.ob.global.scrape_interval"
-                :isError="beaver.servicesPrometheus.errors.scrapeInterval.isError"
-                :errorMessage="beaver.servicesPrometheus.errors.scrapeInterval.errorRes"
-                @changed="beaver.setServicesPrometheusGlobalScrapeInterval"
+                :isEnabled="mainStore.clusterConfig.ob.PROMETHEUS.enable"
+                :defVal="mainStore.servicesPrometheus.ob.global.scrape_interval"
+                :isError="mainStore.servicesPrometheus.errors.scrapeInterval.isError"
+                :errorMessage="mainStore.servicesPrometheus.errors.scrapeInterval.errorRes"
+                @changed="mainStore.setServicesPrometheusGlobalScrapeInterval"
               />
             </div>
           </template>
         </ServiceSettingModule>
         <ServiceSettingModule
           :moduleName="'Grafana'"
-          :isEnabled="beaver.clusterConfig.ob.GRAFANA.enable"
-          @changed="beaver.setClusterGrafanaEnable"
-          @openAdvanceModal="beaver.jumpToTargetPos('Grafana')"
+          :isEnabled="mainStore.clusterConfig.ob.GRAFANA.enable"
+          @changed="mainStore.setClusterGrafanaEnable"
+          @openAdvanceModal="mainStore.jumpToTargetPos('Grafana')"
         >
           <template #moduleContent>
             <div class="flex justify-between w-[86%] my-10">
@@ -180,11 +180,11 @@
               </p>
               <TextInput
                 class="w-1/2"
-                :isEnabled="beaver.clusterConfig.ob.GRAFANA.enable"
-                :defVal="beaver.servicesGrafana.ob.datasources[0].type"
-                :isError="beaver.servicesGrafana.errors.type.isError"
-                :errorMessage="beaver.servicesGrafana.errors.type.errorRes"
-                @changed="beaver.setServicesGrafanaDatasourcesType"
+                :isEnabled="mainStore.clusterConfig.ob.GRAFANA.enable"
+                :defVal="mainStore.servicesGrafana.ob.datasources[0].type"
+                :isError="mainStore.servicesGrafana.errors.type.isError"
+                :errorMessage="mainStore.servicesGrafana.errors.type.errorRes"
+                @changed="mainStore.setServicesGrafanaDatasourcesType"
               />
             </div>
           </template>
@@ -202,10 +202,10 @@ import ServiceSettingModule from '../ServiceSettingModule.vue'
 import ServiceSettingModal from '../ServiceSettingModal.vue'
 import { useBeaverStore } from '../../store'
 
-const beaver = useBeaverStore()
+const mainStore = useBeaverStore()
 
-beaver.initXmlFileValue(
-  beaver.servicesHadoopYarnSite,
+mainStore.initXmlFileValue(
+  mainStore.servicesHadoopYarnSite,
   [
     "yarn.nodemanager.resource.cpu-vcores",
     "yarn.nodemanager.resource.memory-mb",
@@ -213,31 +213,31 @@ beaver.initXmlFileValue(
     "yarn.scheduler.minimum-allocation-mb"
   ]
 )
-beaver.initXmlFileValue(
-  beaver.servicesHadoopMapredSite,
+mainStore.initXmlFileValue(
+  mainStore.servicesHadoopMapredSite,
   [
     "yarn.app.mapreduce.am.resource.mb",
     "mapreduce.map.memory.mb"
   ]
 )
-beaver.initXmlFileValue(
-  beaver.servicesHiveHiveSite,
+mainStore.initXmlFileValue(
+  mainStore.servicesHiveHiveSite,
   [
     "javax.jdo.option.ConnectionUserName",
     "javax.jdo.option.ConnectionPassword",
     "hive.execution.engine"
   ]
 )
-beaver.initXmlFileValue(beaver.servicesHadoopHdfsSite, ["dfs.replication"])
+mainStore.initXmlFileValue(mainStore.servicesHadoopHdfsSite, ["dfs.replication"])
 
-beaver.updateGrafanaModalReview()
-beaver.updatePrometheusModalReview()
-beaver.updateHadoopSparkModalReview()
-beaver.updateHadoopHdfsModalReview()
-beaver.updateHadoopYarnModalReview()
-beaver.updateHadoopHiveModalReview()
+mainStore.updateGrafanaModalReview()
+mainStore.updatePrometheusModalReview()
+mainStore.updateHadoopSparkModalReview()
+mainStore.updateHadoopHdfsModalReview()
+mainStore.updateHadoopYarnModalReview()
+mainStore.updateHadoopHiveModalReview()
 
-beaver.setUploadExecutionEngineListActiveIndex()
-beaver.setUploadMasterListActiveIndex()
+mainStore.setUploadExecutionEngineListActiveIndex()
+mainStore.setUploadMasterListActiveIndex()
 
 </script>

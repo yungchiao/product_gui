@@ -19,7 +19,7 @@
         :isError="nameOb.isError"
         :errorMessage="nameOb.errorRes"
         :placeholder="namePlaceholder"
-        @changed="whale.setSourceHiveMainName"
+        @changed="mainStore.setSourceHiveMainName"
       />
     </div>
 
@@ -35,7 +35,7 @@
         :defVal="query"
         :isError="queryOb.isError"
         :errorMessage="queryOb.errorRes"
-        @changed="whale.setSourceHiveMainQuery"
+        @changed="mainStore.setSourceHiveMainQuery"
       />
     </div>
 
@@ -54,7 +54,7 @@
         :defVal="registerTempViewName"
         :isError="registerTempViewNameOb.isError"
         :errorMessage="registerTempViewNameOb.errorRes"
-        @changed="whale.setSourceHiveMainRegisterTempViewName"
+        @changed="mainStore.setSourceHiveMainRegisterTempViewName"
       />
     </div>
 
@@ -64,7 +64,7 @@
           <Switcher
             class="mr-3"
             :defVal="openUpdateHiveTable"
-            @changed="whale.setSourceHiveMainUpdateHiveTable"
+            @changed="mainStore.setSourceHiveMainUpdateHiveTable"
           />
           <p class="text-sm font-medium text-gray-900">啟用更新 In Memory Hive Table</p>
         </div>
@@ -91,7 +91,7 @@
             :isError="refreshSourceNameOb.isError"
             :errorMessage="refreshSourceNameOb.errorRes"
             :isEnabled="openUpdateHiveTable"
-            @changed="whale.setSourceHiveMainRefreshSourceName"
+            @changed="mainStore.setSourceHiveMainRefreshSourceName"
           />
         </div>
 
@@ -111,7 +111,7 @@
             :isError="refreshPatternOb.isError"
             :errorMessage="refreshPatternOb.errorRes"
             :isEnabled="openUpdateHiveTable"
-            @changed="whale.setSourceHiveMainRefreshPattern"
+            @changed="mainStore.setSourceHiveMainRefreshPattern"
           />
         </div>
       </div>
@@ -125,7 +125,7 @@ import { PropType, toRefs } from 'vue'
 import { TextInput, Textarea, Switcher } from '../../../../../common/frontend/src/components'
 import { useWhaleStore, type SourceHiveMain, SourceHiveMainErrors } from '../../store'
 
-const whale = useWhaleStore()
+const mainStore = useWhaleStore()
 
 const props = defineProps({
   data: {

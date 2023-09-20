@@ -12,9 +12,9 @@
         <span class="text-red-600 mr-1">(必填)</span>Format
       </p>
       <Dropdown
-        :list="mole.formatList"
-        :selectedIndex="mole.sourceView.hdfs.formatListActiveIndex"
-        @changed="mole.setHdfsFormat"
+        :list="mainStore.formatList"
+        :selectedIndex="mainStore.sourceView.hdfs.formatListActiveIndex"
+        @changed="mainStore.setHdfsFormat"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -26,24 +26,24 @@
       <TextInput
         :placeholder="pathPlaceholder"
         :isEnabled="isPathEnabled"
-        :defVal="mole.sourceView.hdfs.path"
-        :isError="mole.sourceView.hdfs.errors.path?.isError"
-        :errorMessage="mole.sourceView.hdfs.errors.path?.errorRes"
-        @changed="mole.setHdfsPath"
+        :defVal="mainStore.sourceView.hdfs.path"
+        :isError="mainStore.sourceView.hdfs.errors.path?.isError"
+        :errorMessage="mainStore.sourceView.hdfs.errors.path?.errorRes"
+        @changed="mainStore.setHdfsPath"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-    <div :class="[mole.sourceView.hdfs.format === 'CSV' ? 'block' : 'hidden']">
+    <div :class="[mainStore.sourceView.hdfs.format === 'CSV' ? 'block' : 'hidden']">
       <div class="flex items-center">
         <p class="text-sm font-medium text-product-700 w-1/3">Sep</p>
         <TextInput
           :placeholder="sepPlaceholder"
           :isEnabled="isSepEnabled"
-          :defVal="mole.sourceView.hdfs.sep"
-          :isError="mole.sourceView.hdfs.errors.sep?.isError"
-          :errorMessage="mole.sourceView.hdfs.errors.sep?.errorRes"
-          @changed="mole.setHdfsSep"
+          :defVal="mainStore.sourceView.hdfs.sep"
+          :isError="mainStore.sourceView.hdfs.errors.sep?.isError"
+          :errorMessage="mainStore.sourceView.hdfs.errors.sep?.errorRes"
+          @changed="mainStore.setHdfsSep"
         />
       </div>
       <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -55,10 +55,10 @@
         <Textarea
           :placeholder="schemaPlaceholder"
           :isEnabled="isSchemaEnabled"
-          :defVal="mole.sourceView.hdfs.schema"
-          :isError="mole.sourceView.hdfs.errors.schema?.isError"
-          :errorMessage="mole.sourceView.hdfs.errors.schema?.errorRes"
-          @changed="mole.setHdfsSchema"
+          :defVal="mainStore.sourceView.hdfs.schema"
+          :isError="mainStore.sourceView.hdfs.errors.schema?.isError"
+          :errorMessage="mainStore.sourceView.hdfs.errors.schema?.errorRes"
+          @changed="mainStore.setHdfsSchema"
         />
         <p class="text-xs font-bold text-product-500 w-full pt-2">請注意：僅能輸入 JSON 的格式</p>
       </div>
@@ -66,14 +66,14 @@
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
-    <div :class="[mole.sourceView.hdfs.format === 'CSV' ? 'block' : 'hidden']">
+    <div :class="[mainStore.sourceView.hdfs.format === 'CSV' ? 'block' : 'hidden']">
       <div class="flex items-center">
         <p class="text-sm font-medium text-product-700 w-1/3">Header</p>
         <Switcher
           :errorMessage="headerErrorMessage"
           :isEnabled="isHeaderEnabled"
-          :defVal="mole.sourceView.hdfs.header"
-          @changed="mole.setHdfsHeader"
+          :defVal="mainStore.sourceView.hdfs.header"
+          @changed="mainStore.setHdfsHeader"
         />
       </div>
       <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -84,21 +84,21 @@
       <Switcher
         :placeholder="inferSchemaErrorMessage"
         :isEnabled="isInferSchemaEnabled"
-        :defVal="mole.sourceView.hdfs.inferSchema"
-        @changed="mole.setHdfsInferSchema"
+        :defVal="mainStore.sourceView.hdfs.inferSchema"
+        @changed="mainStore.setHdfsInferSchema"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
 
     <div
       class="flex items-center"
-      :class="[['CSV', 'JSON'].includes(mole.sourceView.hdfs.format) ? 'block' : 'hidden']"
+      :class="[['CSV', 'JSON'].includes(mainStore.sourceView.hdfs.format) ? 'block' : 'hidden']"
     >
       <p class="text-sm font-medium text-product-700 w-1/3">Mode</p>
       <Dropdown
-        :list="mole.modeList"
-        :selectedIndex="mole.sourceView.hdfs.modeListActiveIndex"
-        @changed="mole.setHdfsMode"
+        :list="mainStore.modeList"
+        :selectedIndex="mainStore.sourceView.hdfs.modeListActiveIndex"
+        @changed="mainStore.setHdfsMode"
       />
     </div>
   </div>
@@ -116,7 +116,7 @@ import {
 } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 
 const pathPlaceholder = ref<string>("")
 const sepPlaceholder = ref<string>("")

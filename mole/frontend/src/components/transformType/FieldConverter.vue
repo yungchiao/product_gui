@@ -43,7 +43,7 @@ import { TextInput } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
 import type { TransformFieldConverter } from '../../store/mole'
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 
 const props = defineProps({
   data: {
@@ -55,13 +55,13 @@ const props = defineProps({
 const { from, to, errors } = toRefs(props.data)
 
 const setFieldConverterFrom = (val: string) => {
-  mole.setFieldConverterFrom(val)
-  mole.setFieldConverterTo(to.value)
+  mainStore.setFieldConverterFrom(val)
+  mainStore.setFieldConverterTo(to.value)
 }
 
 const setFieldConverterTo = (val: string) => {
-  mole.setFieldConverterTo(val)
-  mole.setFieldConverterFrom(from.value)
+  mainStore.setFieldConverterTo(val)
+  mainStore.setFieldConverterFrom(from.value)
 }
 
 const fromPlaceholder = ref<string>("old_colname1,old_colname2,….")

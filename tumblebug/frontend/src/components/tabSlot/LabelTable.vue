@@ -22,10 +22,10 @@
         class="w-1/2"
         :placeholder="featureTableNamePlaceholder"
         :isEnabled="isFeatureTableNameEnabled"
-        :defVal="tumblebug.viewData.labelTableName"
-        :errorMessage="tumblebug.errors.labelTableName.errorRes"
-        :isError="tumblebug.errors.labelTableName.isError"
-        @changed="tumblebug.setLabelTableName"
+        :defVal="mainStore.viewData.labelTableName"
+        :errorMessage="mainStore.errors.labelTableName.errorRes"
+        :isError="mainStore.errors.labelTableName.isError"
+        @changed="mainStore.setLabelTableName"
         data-cy="labelTableInput"
       />
     </div>
@@ -40,10 +40,10 @@
         class="w-1/2"
         :placeholder="featureLabelColNamePlaceholder"
         :isEnabled="isFeatureLabelColNameEnabled"
-        :defVal="tumblebug.viewData.labelFieldName"
-        :isError="tumblebug.errors.labelFieldName.isError"
-        :errorMessage="tumblebug.errors.labelFieldName.errorRes"
-        @changed="tumblebug.setLabelFieldName"
+        :defVal="mainStore.viewData.labelFieldName"
+        :isError="mainStore.errors.labelFieldName.isError"
+        :errorMessage="mainStore.errors.labelFieldName.errorRes"
+        @changed="mainStore.setLabelFieldName"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -58,10 +58,10 @@
         class="w-1/2"
         :placeholder="featureColNamePlaceholder"
         :isEnabled="isFeatureColNameEnabled"
-        :defVal="tumblebug.viewData.labelTargetColumnName"
-        :isError="tumblebug.errors.labelTargetColName.isError"
-        :errorMessage="tumblebug.errors.labelTargetColName.errorRes"
-        @changed="tumblebug.setLabelTargetColumnName"
+        :defVal="mainStore.viewData.labelTargetColumnName"
+        :isError="mainStore.errors.labelTargetColName.isError"
+        :errorMessage="mainStore.errors.labelTargetColName.errorRes"
+        @changed="mainStore.setLabelTargetColumnName"
         data-cy="labelTragetColumnNameInput"
       />
     </div>
@@ -76,10 +76,10 @@
         class="w-1/2"
         :placeholder="featureTimeColNamePlaceholder"
         :isEnabled="isFeatureTimeColNameEnabled"
-        :defVal="tumblebug.viewData.labelTimeColName"
-        :isError="tumblebug.errors.labelTimeColName.isError"
-        :errorMessage="tumblebug.errors.labelTimeColName.errorRes"
-        @changed="tumblebug.setLabelTimeColName"
+        :defVal="mainStore.viewData.labelTimeColName"
+        :isError="mainStore.errors.labelTimeColName.isError"
+        :errorMessage="mainStore.errors.labelTimeColName.errorRes"
+        @changed="mainStore.setLabelTimeColName"
         data-cy="labelTimeColNameInput"
       />
     </div>
@@ -97,10 +97,10 @@
         :max="featureRateMax"
         :step="featureRateStep"
         :isEnabled="isFeatureRateEnabled"
-        :defVal="tumblebug.viewData.labelRate"
-        :isError="tumblebug.errors.labelRate.isError"
-        :errorMessage="tumblebug.errors.labelRate.errorRes"
-        @changed="tumblebug.setLabelRate"
+        :defVal="mainStore.viewData.labelRate"
+        :isError="mainStore.errors.labelRate.isError"
+        :errorMessage="mainStore.errors.labelRate.errorRes"
+        @changed="mainStore.setLabelRate"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -116,10 +116,10 @@
         :max="featurePositiveRateMax"
         :step="featurePositiveRateStep"
         :isEnabled="isFeaturePositiveRateEnabled"
-        :defVal="tumblebug.viewData.labelPositiveRate"
-        :isError="tumblebug.errors.labelPositiveRate.isError"
-        :errorMessage="tumblebug.errors.labelPositiveRate.errorRes"
-        @changed="tumblebug.setLabelPositiveRate"
+        :defVal="mainStore.viewData.labelPositiveRate"
+        :isError="mainStore.errors.labelPositiveRate.isError"
+        :errorMessage="mainStore.errors.labelPositiveRate.errorRes"
+        @changed="mainStore.setLabelPositiveRate"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -143,10 +143,10 @@
         class="w-1/2"
         :placeholder="keyTableNamePlaceholder"
         :isEnabled="isKeyTableNameEnabled"
-        :defVal="tumblebug.viewData.keyTableName"
-        :isError="tumblebug.errors.keyTableName.isError"
-        :errorMessage="tumblebug.errors.keyTableName.errorRes"
-        @changed="tumblebug.setKeyTableName"
+        :defVal="mainStore.viewData.keyTableName"
+        :isError="mainStore.errors.keyTableName.isError"
+        :errorMessage="mainStore.errors.keyTableName.errorRes"
+        @changed="mainStore.setKeyTableName"
         data-cy="keyTableNameInput"
       />
     </div>
@@ -167,7 +167,7 @@ import {
 import { useTumblebugStore } from '../../store'
 import Required from '../Required.vue';
 
-const tumblebug = useTumblebugStore()
+const mainStore = useTumblebugStore()
 
 // keyTable
 const keyTableNamePlaceholder = ref<string>("例子: vp_bank.temp123")

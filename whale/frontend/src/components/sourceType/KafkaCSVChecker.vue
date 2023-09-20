@@ -7,7 +7,7 @@
         <Switcher
           class="mr-3"
           :defVal="openTimeDelay"
-          @changed="whale.setSourceKafkaCsvCheckerTimeDelay"
+          @changed="mainStore.setSourceKafkaCsvCheckerTimeDelay"
         />
         <p class="text-sm font-medium text-gray-900">啟用： Time Delay 檢查</p>
       </div>
@@ -22,7 +22,7 @@
           class="mr-3"
           :defVal="openAutoDelete"
           :isEnabled="openTimeDelay"
-          @changed="whale.setSourceKafkaCsvCheckerAutoDelete"
+          @changed="mainStore.setSourceKafkaCsvCheckerAutoDelete"
         />
         <p class="text-sm font-medium text-gray-900">是否開啟自動刪除遲到資料機制</p>
       </div>
@@ -36,7 +36,7 @@
           class="w-full"
           :defVal="colname"
           :placeholder="columnNamePlaceholder"
-          @changed="whale.setSourceKafkaCsvCheckerColname"
+          @changed="mainStore.setSourceKafkaCsvCheckerColname"
         />
       </div>
 
@@ -49,7 +49,7 @@
           class="w-full"
           :defVal="type"
           :placeholder="typePlaceholder"
-          @changed="whale.setSourceKafkaCsvCheckerType"
+          @changed="mainStore.setSourceKafkaCsvCheckerType"
         />
       </div>
 
@@ -62,7 +62,7 @@
           class="w-full"
           :defVal="format"
           :placeholder="formatPlaceholder"
-          @changed="whale.setSourceKafkaCsvCheckerFormat"
+          @changed="mainStore.setSourceKafkaCsvCheckerFormat"
         />
       </div>
 
@@ -75,7 +75,7 @@
           class="w-full"
           :defVal="threshold"
           :placeholder="thresholdPlaceholder"
-          @changed="whale.setSourceKafkaCsvCheckerThreshold"
+          @changed="mainStore.setSourceKafkaCsvCheckerThreshold"
         />
       </div>
     </div>
@@ -89,7 +89,7 @@
         <Switcher
           class="mr-3"
           :defVal="openCsvFieldCountMismatch"
-          @changed="whale.setSourceKafkaCsvCheckerCsvFieldCountMismatch"
+          @changed="mainStore.setSourceKafkaCsvCheckerCsvFieldCountMismatch"
         />
         <p class="text-sm font-medium text-gray-900">啟用： CSV Field Count Mismatch</p>
       </div>
@@ -112,7 +112,7 @@
           class="w-full"
           :defVal="kafkaBootstrapServers"
           :placeholder="bootstrapServersPlaceholder"
-          @changed="whale.setSourceKafkaCsvCheckerKafkaBootstrapServers"
+          @changed="mainStore.setSourceKafkaCsvCheckerKafkaBootstrapServers"
         />
       </div>
 
@@ -125,7 +125,7 @@
           class="w-full"
           :defVal="checkpointLocation"
           :placeholder="checkPointLocationPlaceholder"
-          @changed="whale.setSourceKafkaCsvCheckerCheckpointLocation"
+          @changed="mainStore.setSourceKafkaCsvCheckerCheckpointLocation"
         />
       </div>
 
@@ -138,7 +138,7 @@
           class="w-full"
           :defVal="topic"
           :placeholder="topicPlaceholder"
-          @changed="whale.setSourceKafkaCsvCheckerTopic"
+          @changed="mainStore.setSourceKafkaCsvCheckerTopic"
         />
       </div>
 
@@ -152,9 +152,9 @@
           </p>
         </div>
         <Dropdown
-          :list="whale.errorConditionsList"
-          :selectedIndex="whale.sourceCsvCheckerErrorConditionListActiveIdx"
-          @changed="whale.setSourceKafkaCsvCheckerErrorConditions"
+          :list="mainStore.errorConditionsList"
+          :selectedIndex="mainStore.sourceCsvCheckerErrorConditionListActiveIdx"
+          @changed="mainStore.setSourceKafkaCsvCheckerErrorConditions"
         />
       </div>
 
@@ -166,7 +166,7 @@
         <Switcher
           :defVal="stopProcess"
           :isEnabled="openCsvFieldCountMismatch"
-          @changed="whale.setSourceKafkaCsvCheckerStopProcess"
+          @changed="mainStore.setSourceKafkaCsvCheckerStopProcess"
         />
       </div>
     </div>
@@ -179,7 +179,7 @@ import { PropType, toRefs } from 'vue'
 import { Switcher, TextInput, Dropdown } from '../../../../../common/frontend/src/components'
 import { useWhaleStore, type SourceKafkaCsvMainChecker } from '../../store'
 
-const whale = useWhaleStore()
+const mainStore = useWhaleStore()
 
 const props = defineProps({
   data: {

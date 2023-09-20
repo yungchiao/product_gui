@@ -19,7 +19,7 @@
             :defVal="host"
             :isError="errors.host?.isError"
             :errorMessage="errors.host?.errorRes"
-            @changed="mole.setSinkSftpHost"
+            @changed="mainStore.setSinkSftpHost"
           />
         </div>
 
@@ -28,10 +28,10 @@
             <span class="text-red-600 mr-1">(必填)</span>Operation
           </p>
           <Dropdown
-            :list="mole.sinkOperatorList"
+            :list="mainStore.sinkOperatorList"
             :selectedIndex="operatorListActiveIndex"
             :isDisabled="true"
-            @changed="mole.setSinkSftpOperation"
+            @changed="mainStore.setSinkSftpOperation"
           />
         </div>
 
@@ -40,9 +40,9 @@
             <span class="text-red-600 mr-1">(必填)</span>Format
           </p>
           <Dropdown
-            :list="mole.sinkSftpFormatList"
+            :list="mainStore.sinkSftpFormatList"
             :selectedIndex="formatListActiveIndex"
-            @changed="mole.setSinkSftpFormat"
+            @changed="mainStore.setSinkSftpFormat"
           />
         </div>
       </div>
@@ -59,7 +59,7 @@
             :defVal="portNumber"
             :isError="errors.portNumber?.isError"
             :errorMessage="errors.portNumber?.errorRes"
-            @changed="mole.setSinkSftpPortNumber"
+            @changed="mainStore.setSinkSftpPortNumber"
           />
         </div>
 
@@ -74,7 +74,7 @@
             :defVal="path"
             :isError="errors.path?.isError"
             :errorMessage="errors.path?.errorRes"
-            @changed="mole.setSinkSftpPath"
+            @changed="mainStore.setSinkSftpPath"
           />
         </div>
 
@@ -90,7 +90,7 @@
               :defVal="username"
               :isError="errors.username?.isError"
               :errorMessage="errors.username?.errorRes"
-              @changed="mole.setSinkSftpUsername"
+              @changed="mainStore.setSinkSftpUsername"
             />
             <p class="text-xs text-product-500">可使用 “$變數名” 讓 Mole 執行時帶入值</p>
           </div>
@@ -108,7 +108,7 @@
               :defVal="password"
               :isError="errors.password?.isError"
               :errorMessage="errors.password?.errorRes"
-              @changed="mole.setSinkSftpPassword"
+              @changed="mainStore.setSinkSftpPassword"
             />
             <p class="text-xs text-product-500">可使用 “$變數名” 讓 Mole 執行時帶入值</p>
           </div>
@@ -127,7 +127,7 @@
             :defVal="sep"
             :isError="errors.sep?.isError"
             :errorMessage="errors.sep?.errorRes"
-            @changed="mole.setSinkSftpSep"
+            @changed="mainStore.setSinkSftpSep"
           />
         </div>
 
@@ -140,7 +140,7 @@
             :defVal="localTempPath"
             :isError="errors.localTempPath?.isError"
             :errorMessage="errors.localTempPath?.errorRes"
-            @changed="mole.setSinkSftpLocalTempPath"
+            @changed="mainStore.setSinkSftpLocalTempPath"
           />
         </div>
 
@@ -153,7 +153,7 @@
             :defVal="hdfsTempPath"
             :isError="errors.hdfsTempPath?.isError"
             :errorMessage="errors.hdfsTempPath?.errorRes"
-            @changed="mole.setSinkSftpHdfsTempPath"
+            @changed="mainStore.setSinkSftpHdfsTempPath"
           />
         </div>
       </div>
@@ -164,7 +164,7 @@
           <Switcher
             :defVal="header"
             :isEnabled="isHeaderEnabled"
-            @changed="mole.setSinkSftpHeader"
+            @changed="mainStore.setSinkSftpHeader"
           />
         </div>
       </div>
@@ -179,7 +179,7 @@ import { TextInput, Dropdown, Switcher } from '../../../../../common/frontend/sr
 import { useMoleStore } from '../../store'
 import type { SinkSftp } from '../../store/mole'
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 
 const props = defineProps({
   data: {

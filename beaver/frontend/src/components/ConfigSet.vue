@@ -38,30 +38,30 @@
                   <p class="text-xs mb-1">DOMAIN NAME</p>
                   <TextInput
                     class="w-full !max-w-full"
-                    :defVal="beaver.configurationRes.domain"
-                    :isError="beaver.configurationRes.errors.domain?.isError"
-                    :errorMessage="beaver.configurationRes.errors.domain?.errorRes"
-                    @changed="beaver.updateConfigurationResDomain"
+                    :defVal="mainStore.configurationRes.domain"
+                    :isError="mainStore.configurationRes.errors.domain?.isError"
+                    :errorMessage="mainStore.configurationRes.errors.domain?.errorRes"
+                    @changed="mainStore.updateConfigurationResDomain"
                   />
                 </div>
                 <div class="py-2 px-3 border border-gray-300 shadow-sm rounded-md text-left my-4">
                   <p class="text-xs mb-1">NAMESPACE</p>
                   <TextInput
                     class="w-full !max-w-full"
-                    :defVal="beaver.configurationRes.namespace"
-                    :isError="beaver.configurationRes.errors.namespace?.isError"
-                    :errorMessage="beaver.configurationRes.errors.namespace?.errorRes"
-                    @changed="beaver.updateConfigurationResNamespace"
+                    :defVal="mainStore.configurationRes.namespace"
+                    :isError="mainStore.configurationRes.errors.namespace?.isError"
+                    :errorMessage="mainStore.configurationRes.errors.namespace?.errorRes"
+                    @changed="mainStore.updateConfigurationResNamespace"
                   />
                 </div>
                 <div class="py-2 px-3 border border-gray-300 shadow-sm rounded-md text-left">
                   <p class="text-xs mb-1">REFERENCE IMAGE STREAM</p>
                   <TextInput
                     class="w-full !max-w-full"
-                    :defVal="beaver.configurationRes.referenceImageStream"
-                    :isError="beaver.configurationRes.errors.referenceImageStream?.isError"
-                    :errorMessage="beaver.configurationRes.errors.referenceImageStream?.errorRes"
-                    @changed="beaver.updateConfigurationResReferenceImageStream"
+                    :defVal="mainStore.configurationRes.referenceImageStream"
+                    :isError="mainStore.configurationRes.errors.referenceImageStream?.isError"
+                    :errorMessage="mainStore.configurationRes.errors.referenceImageStream?.errorRes"
+                    @changed="mainStore.updateConfigurationResReferenceImageStream"
                   />
                 </div>
               </div>
@@ -75,7 +75,7 @@
                 @click="confirm"
                 class="w-[19.5rem] text-sm rounded py-2 text-white ml-1.5 duration-300
                 hover:bg-product-900"
-                :class="[beaver.configurationIsPass ? 'bg-yellow-700' : 'bg-gray-500 pointer-events-none']"
+                :class="[mainStore.configurationIsPass ? 'bg-yellow-700' : 'bg-gray-500 pointer-events-none']"
               >
                 確認
               </button>
@@ -102,7 +102,7 @@ import {
 import { Checkbox, TextInput } from '../../../../common/frontend/src/components'
 import { useBeaverStore } from '../store'
 
-const beaver = useBeaverStore()
+const mainStore = useBeaverStore()
 
 const props = defineProps({
   isOpen: {

@@ -17,7 +17,7 @@
       :defVal="key"
       :isError="errors.key?.isError"
       :errorMessage="errors.key?.errorRes"
-      @changed="mole.setGroupKey"
+      @changed="mainStore.setGroupKey"
     />
   </div>
 
@@ -26,9 +26,9 @@
       <span class="text-red-600 mr-1">(必填)</span>Aggregate
     </p>
     <Dropdown
-      :list="mole.aggregateList"
+      :list="mainStore.aggregateList"
       :selectedIndex="aggregateListActiveIndex"
-      @changed="mole.setGroupAggregate"
+      @changed="mainStore.setGroupAggregate"
     />
   </div>
 
@@ -44,7 +44,7 @@
       :defVal="aggregateFields"
       :isError="errors.aggregateFields?.isError"
       :errorMessage="errors.aggregateFields?.errorRes"
-      @changed="mole.setGroupAggregateFields"
+      @changed="mainStore.setGroupAggregateFields"
     />
   </div>
 </div>
@@ -57,7 +57,7 @@ import { TextInput, Dropdown } from '../../../../../common/frontend/src/componen
 import { useMoleStore } from '../../store'
 import type { TransformGroup } from '../../store/mole'
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 
 const props = defineProps({
   data: {

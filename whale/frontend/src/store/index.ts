@@ -2696,6 +2696,12 @@ export const useWhaleStore = defineStore('whale', {
         console.log("generate code failed. reason:", e.response.data.reason)
         return false
       }
+    },
+    /**
+     * 重設 Ui Tab 狀態與正在使用的 view. 
+     */
+    resetAndNavigateToHome():void {
+      this.router.push('startView')
     }
   },
   getters: {

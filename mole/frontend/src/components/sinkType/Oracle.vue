@@ -18,7 +18,7 @@
           :defVal="uri"
           :isError="errors.uri?.isError"
           :errorMessage="errors.uri?.errorRes"
-          @changed="mole.setSinkOracleUri"
+          @changed="mainStore.setSinkOracleUri"
         />
       </div>
 
@@ -27,10 +27,10 @@
           <span class="text-red-600 mr-1">(必填)</span>Operation
         </p>
         <Dropdown
-          :list="mole.sinkOperatorList"
+          :list="mainStore.sinkOperatorList"
           :selectedIndex="operatorListActiveIndex"
           :isDisabled="true"
-          @changed="mole.setSinkOracleOperation"
+          @changed="mainStore.setSinkOracleOperation"
         />
       </div>
     </div>
@@ -47,7 +47,7 @@
           :defVal="database"
           :isError="errors.database?.isError"
           :errorMessage="errors.database?.errorRes"
-          @changed="mole.setSinkOracleDatabaseName"
+          @changed="mainStore.setSinkOracleDatabaseName"
         />
       </div>
 
@@ -62,7 +62,7 @@
           :defVal="table"
           :isError="errors.table?.isError"
           :errorMessage="errors.table?.errorRes"
-          @changed="mole.setSinkOracleTable"
+          @changed="mainStore.setSinkOracleTable"
         />
       </div>
 
@@ -78,7 +78,7 @@
             :defVal="user"
             :isError="errors.user?.isError"
             :errorMessage="errors.user?.errorRes"
-            @changed="mole.setSinkOracleUser"
+            @changed="mainStore.setSinkOracleUser"
           />
           <p class="text-xs text-product-500">可使用 “$變數名” 讓 Mole 執行時帶入值</p>
         </div>
@@ -96,7 +96,7 @@
             :defVal="password"
             :isError="errors.password?.isError"
             :errorMessage="errors.password?.errorRes"
-            @changed="mole.setSinkOraclePassword"
+            @changed="mainStore.setSinkOraclePassword"
           />
           <p class="text-xs text-product-500">可使用 “$變數名” 讓 Mole 執行時帶入值</p>
         </div>
@@ -112,7 +112,7 @@ import { TextInput, Dropdown } from '../../../../../common/frontend/src/componen
 import { useMoleStore } from '../../store'
 import type { SinkOracle } from '../../store/mole'
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 
 const props = defineProps({
   data: {

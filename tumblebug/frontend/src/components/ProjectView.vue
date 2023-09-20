@@ -11,13 +11,13 @@
           <Required /> 您的專案名稱
         </p>
 
-        <input type="text" v-model="tumblebug.projectName" @input="onNameChange"
+        <input type="text" v-model="mainStore.projectName" @input="onNameChange"
           class="max-w-lg pl-2 h-10 outline-none border border-1 border-gray-500 
           text-left w-full focus:ring-product-500 shadow 
           focus:border-product-500 sm:max-w-xs sm:text-l border-gray-300 rounded-md"
-          :class="{ 'border-red-500': tumblebug.errors.projectName.isError }" placeholder="專案名稱"
+          :class="{ 'border-red-500': mainStore.errors.projectName.isError }" placeholder="專案名稱"
           data-cy="projectNameInput" />
-        <div class="text-alert text-xs mt-0.5" v-if="tumblebug.errors.projectName.isError">
+        <div class="text-alert text-xs mt-0.5" v-if="mainStore.errors.projectName.isError">
           <p class="w-full">此欄位必填。請輸入英文、中文、數字、底線符號(_)、連結符號(-)，長度限制3~100</p>
         </div>
 
@@ -61,16 +61,16 @@
 
   <UserDataList
     v-if="authStore.hasUserDocFeature"
-    :headerCols="tumblebug.lister.headerCols"
-    :list="tumblebug.listerfilterItems"
-    :searchVal="tumblebug.lister.searchVal"
-    :sortedType="tumblebug.lister.sortedType"
+    :headerCols="mainStore.lister.headerCols"
+    :list="mainStore.listerfilterItems"
+    :searchVal="mainStore.lister.searchVal"
+    :sortedType="mainStore.lister.sortedType"
     :productColor="'text-product-500'"
-    @download="tumblebug.downloadListerItem"
-    @copy="tumblebug.duplicateItem"
+    @download="mainStore.downloadListerItem"
+    @copy="mainStore.duplicateItem"
     @remove="onTryDeleting"
-    @searchChanged="tumblebug.listerSearch"
-    @sort="tumblebug.listerSort"
+    @searchChanged="mainStore.listerSearch"
+    @sort="mainStore.listerSort"
   />
   <ConfirmDeletingAction 
     :is-open="isConfirmActionVisible" 
@@ -93,7 +93,7 @@ import { UserDataList } from '../../../../common/frontend/src/components/userDat
 import ConfirmDeletingAction from './ConfirmAction.vue'
 
 
-const tumblebug = useTumblebugStore()
+const mainStore = useTumblebugStore()
 const authStore = useAuthStore()
 
 const uploaderInstance = ref(null);
@@ -101,11 +101,11 @@ const uploaderInstance = ref(null);
 const isDragging = ref<boolean>(false);
 const isUploading = ref<boolean>(false);
 const isConfirmActionVisible = ref<boolean>(false)
-let confirmingItem: unknown = null;
+const confirmingItem: any = ref<any>(null);
 const isDeletingInProgress = ref<boolean>(false)
 
 const onNameChange = (e: any): void => {
-  tumblebug.setProjectName(e.target.value);
+  mainStore.setProjectName(e.target.value);
 }
 
 const onTriggerUpload = (files: any, instance: any): void => {
@@ -140,16 +140,16 @@ const onFileFilter = () => {
 
 const handleFileUpload = async (file: unknown) => {
   try {
-    tumblebug.displayNotification(false);
-    const isOK = await tumblebug.uploadUserFile(file);
+    mainStore.displayNotification(false);
+    const isOK = await mainStore.uploadUserFile(file);
     if (isOK) {
-      tumblebug.displayNotification(true, "normal", "檔案已經成功載入", true, 3000);
+      mainStore.displayNotification(true, "normal", "檔案已經成功載入", true, 3000);
     } else {
-      tumblebug.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true, 5000)
+      mainStore.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true, 5000)
     }
 
   } catch (e: any) {
-    tumblebug.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true)
+    mainStore.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true)
   }
 }
 
@@ -190,18 +190,19 @@ const onDrop = async (e: Event) => {
 
 
 
-const onTryDeleting = (value: any) => {
+const onTryDeleting = (val: any) => {
   isConfirmActionVisible.value = true;
-  confirmingItem = value;
+  console.log(`onTryDeleting item=${val}`)
+  confirmingItem.value = val;
 }
 
-const onConfirmDeleting = async (value: any) => {
-  if(value == null ){
+const onConfirmDeleting = async (val: any) => {
+  if(val == null || val < 0){
     throw new Error("item can not be null")
   }
   isDeletingInProgress.value = true;
-  await tumblebug.removeListerItem(value)
-  confirmingItem = null;
+  await mainStore.removeListerItem( val )
+  confirmingItem.value = null;
   isConfirmActionVisible.value = false;
   isDeletingInProgress.value = false;
 

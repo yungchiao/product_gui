@@ -33,6 +33,8 @@ spec:
         - containerPort: 8080      
           protocol: TCP  
         env:
+        - name: APP_SECRET_KEY
+          value: "2f60884cc174bceaa11537ac7a255d49ec4e7de974da9ca191a2ad80da957822"
         - name: APP_PREFIX
           value: /mole # 這個值不要亂改，會壞掉，前後端都會採用同一個 PREFIX
         - name: USERID_HEADER
@@ -44,7 +46,7 @@ spec:
         - name: DOC_API_HOST
           value: http://data-studio-api-server-kubeflow.apps-crc.testing
         - name: DOC_API_NAMESPACE
-          value: demo
+          value: demo # 產品預設, 可以改; KF預設為: "kubeflow-user"
         - name: DOC_API_PRODUCT_NAME # required
           value: mole
         - name: DS_DEPLOYMENT

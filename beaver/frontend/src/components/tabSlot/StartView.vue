@@ -1,15 +1,15 @@
 <template>
 <ConfigSet
-  :isOpen="beaver.isOpenConfigSet"
-  @confirm="beaver.getEditorViewData"
-  @close="beaver.isOpenConfigSet = false"
+  :isOpen="mainStore.isOpenConfigSet"
+  @confirm="mainStore.getEditorViewData"
+  @close="mainStore.isOpenConfigSet = false"
 />
 
 <div class="px-28 py-28 flex overflow-auto h-[86vh]">
   <div class="flex justify-between">
     <div>
       <button
-        @click="beaver.getConfigurationRes"
+        @click="mainStore.getConfigurationRes"
         class="
           box-border border border-gray-700
           rounded-md text-base font-medium text-white
@@ -98,7 +98,7 @@ import { useBeaverStore } from '../../store'
 import ConfigSet from '../ConfigSet.vue'
 import { SingleFileUpload } from '../../../../../common/frontend/src/components'
 
-const beaver = useBeaverStore()
+const mainStore = useBeaverStore()
 
 const isUploading = ref<boolean>(false)
 const onFileInput = async (newFile: any, oldFile: any) => {
@@ -125,16 +125,16 @@ const onTriggerUpload = (): void => {}
 
 const handleFileUpload = async (fd: unknown) => {
   try {
-    beaver.displayNotification(false)
-    const isOK = await beaver.uploadUserFile(fd)
+    mainStore.displayNotification(false)
+    const isOK = await mainStore.uploadUserFile(fd)
 
     if (isOK) {
-      beaver.displayNotification(true, "normal", "檔案已經成功載入", true, 3000)
+      mainStore.displayNotification(true, "normal", "檔案已經成功載入", true, 3000)
     } else {
-      beaver.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true, 5000)
+      mainStore.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true, 5000)
     }
   } catch (e: any) {
-    beaver.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true)
+    mainStore.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true)
   }
 }
 

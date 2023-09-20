@@ -1,6 +1,6 @@
 <template>
 <div>
-  <ElasticSearch :data="main" :errors="whale.curEditItemData.errors" />
+  <ElasticSearch :data="main" :errors="mainStore.curEditItemData.errors" />
 </div>
 </template>
 
@@ -9,7 +9,7 @@ import { toRefs, PropType } from 'vue'
 import ElasticSearch from './ElasticSearch.vue'
 import { useWhaleStore, type SinkEs } from '../../store'
 
-const whale = useWhaleStore()
+const mainStore = useWhaleStore()
 
 const props = defineProps({
   data: {

@@ -17,7 +17,7 @@
       :defVal="columns"
       :isError="errors.columns?.isError"
       :errorMessage="errors.columns?.errorRes"
-      @changed="mole.setDropColumns"
+      @changed="mainStore.setDropColumns"
     />
   </div>
 </div>
@@ -30,7 +30,7 @@ import { TextInput } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
 import type { TransformDrop } from '../../store/mole'
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 
 const props = defineProps({
   data: {

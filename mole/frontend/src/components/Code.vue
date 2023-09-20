@@ -105,19 +105,19 @@ const props = defineProps({
 const emits = defineEmits(["isOpen", "triggerSave"])
 
 const { isOpen } = toRefs(props)
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 const authStore = useAuthStore()
 const { toClipboard } = useClipboard()
 
-const sourceCode = computed(() => mole.sourceCode)
-const sourceCodeId = computed(() => mole.sourceCodeId)
+const sourceCode = computed(() => mainStore.sourceCode)
+const sourceCodeId = computed(() => mainStore.sourceCodeId)
 const closeDailog = () => emits("isOpen", false)
 
 const code = computed(() => {
   if (!sourceCode.value) return
 
   try {
-    const formattedCode = Prism.highlight(mole.sourceCode, Prism.languages.py, 'python')
+    const formattedCode = Prism.highlight(mainStore.sourceCode, Prism.languages.py, 'python')
     return formattedCode;
   } catch (e: any) {
     console.error("unable to resolve the incoming codes.")
@@ -126,7 +126,7 @@ const code = computed(() => {
 })
 
 const downloadCode = async () => {
-  await mole.getDownloadFile(sourceCodeId.value)
+  await mainStore.getDownloadFile(sourceCodeId.value)
 }
 
 const isCopySuccess = ref<boolean>(false)

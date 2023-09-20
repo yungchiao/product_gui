@@ -36,9 +36,9 @@
         <div class="grid grid-cols-1 gap-8 items-center">
           <div class="col-span-1">
             <ProgressTab
-              :progressTabList="autoML.tabList"
-              :selectedIndex="autoML.curTabIdx"
-              :progressStep="autoML.curUserStep"
+              :progressTabList="mainStore.tabList"
+              :selectedIndex="mainStore.curTabIdx"
+              :progressStep="mainStore.curUserStep"
             />
           </div>
           <div></div>
@@ -75,9 +75,9 @@
                 <div class="mt-3 px-2 space-y-1">
                   <div
                     class="block rounded-md px-3 py-2 text-base text-gray-900 font-medium hover:bg-product-300 hover:text-gray-800"
-                    v-for="(item, _) in autoML.tabList"
+                    v-for="(item, _) in mainStore.tabList"
                     :key="item.displayName"
-                    @click="autoML.changeMainViewBy(item.displayName)"
+                    @click="mainStore.changeMainViewBy(item.displayName)"
                   >
                     {{ item.displayName }}
                   </div>
@@ -101,8 +101,8 @@
                 <ForwardBackwardButtonGroup
                   class="absolute top-2 right-2"
                   :btn-bg-color="'bg-product-600'"
-                  :is-backward-enabled="autoML.canBackward"
-                  :is-forward-enabled="autoML.canForward"
+                  :is-backward-enabled="mainStore.canBackward"
+                  :is-forward-enabled="mainStore.canForward"
                   @backward-triggered="onTriggerViewBackward"
                   @foward-triggered="onTriggerViewForward"
                 />
@@ -146,47 +146,47 @@ import { getVersionString } from '../main'
 import { ref } from 'vue'
 
 const userAuthStore = useAuthStore()
-const autoML = useAutoMLabStore()
-autoML.initListerSorters()
+const mainStore = useAutoMLabStore()
+mainStore.initListerSorters()
 
-const { notificationMessage, notificationType, isNotificationVisible } = storeToRefs(autoML)
+const { notificationMessage, notificationType, isNotificationVisible } = storeToRefs(mainStore)
 const version = ref(getVersionString())
 
-autoML.validateAllViewData()
+mainStore.validateAllViewData()
 
 const onTriggerViewForward = () => {
   // 直接檢查所有 所有存在 store 的 view error 紀錄. 
   // 如果當前的 view 有 error, 就不要往前, 畫面上應該要對應的錯誤提示給 user 知道原因
   // 不能讓 user 沒有線索
-  let errors = autoML.getViewErrorsByName(autoML.currentViewName);
+  let errors = mainStore.getViewErrorsByName(mainStore.currentViewName);
   let pass = errors.every((ed, index, array) => !ed.isError);
-  console.debug(`view=${autoML.currentViewName} is validating.`);
+  console.debug(`view=${mainStore.currentViewName} is validating.`);
 
   if (!pass) {
-    console.debug(`view=${autoML.currentViewName} has errors. skipped.`);
+    console.debug(`view=${mainStore.currentViewName} has errors. skipped.`);
     errors.forEach((d, i, list) => {
       if (d.isError) {
         console.debug(`found error at index of ${i}`);
       }
     })
 
-    autoML.displayNotification(true, "alert", "有些欄位資料輸入錯誤, 請檢查", true, 3000);
-    autoML.changeIsNextStep(false);
+    mainStore.displayNotification(true, "alert", "有些欄位資料輸入錯誤, 請檢查", true, 3000);
+    mainStore.changeIsNextStep(false);
     return
   }
 
-  autoML.changeIsNextStep(true)
-  autoML.changeCurUserStep(autoML.curUserStep + 1)
-  autoML.changeViewForward();
+  mainStore.changeIsNextStep(true)
+  mainStore.changeCurUserStep(mainStore.curUserStep + 1)
+  mainStore.changeViewForward();
 }
 
 const onTriggerViewBackward = () => {
-  autoML.changeViewBackword()
-  autoML.changeCurUserStep(autoML.curUserStep - 1)
+  mainStore.changeViewBackword()
+  mainStore.changeCurUserStep(mainStore.curUserStep - 1)
 }
 
 const onClickClosed = (): void => {
-  autoML.displayNotification(false)
+  mainStore.displayNotification(false)
 }
 
 </script>

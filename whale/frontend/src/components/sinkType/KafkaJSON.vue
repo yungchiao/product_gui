@@ -14,7 +14,7 @@
       :isError="nameOb.isError"
       :errorMessage="nameOb.errorRes"
       :placeholder="namePlaceholder"
-      @changed="whale.setSinkKafkaJsonMainName"
+      @changed="mainStore.setSinkKafkaJsonMainName"
     />
   </div>
 
@@ -31,7 +31,7 @@
       :isError="kafkaBootstrapServersOb.isError"
       :errorMessage="kafkaBootstrapServersOb.errorRes"
       :placeholder="bootstrapServersPlaceholder"
-      @changed="whale.setSinkKafkaJsonMainKafkaBootstrapServers"
+      @changed="mainStore.setSinkKafkaJsonMainKafkaBootstrapServers"
     />
   </div>
 
@@ -48,7 +48,7 @@
       :isError="topicOb.isError"
       :errorMessage="topicOb.errorRes"
       :placeholder="topicPlaceholder"
-      @changed="whale.setSinkKafkaJsonMainTopic"
+      @changed="mainStore.setSinkKafkaJsonMainTopic"
     />
   </div>
 
@@ -65,7 +65,7 @@
       :isError="checkpointLocationOb.isError"
       :errorMessage="checkpointLocationOb.errorRes"
       :placeholder="checkpointLocationPlaceholder"
-      @changed="whale.setSinkKafkaJsonMainCheckpointLocation"
+      @changed="mainStore.setSinkKafkaJsonMainCheckpointLocation"
     />
   </div>
 
@@ -82,9 +82,9 @@
       </p>
     </div>
     <Dropdown
-      :list="whale.outputModeList"
-      :selectedIndex="whale.sinkJsonMainOutputModeListActiveIdx"
-      @changed="whale.setSinkKafkaJsonMainOutputMode"
+      :list="mainStore.outputModeList"
+      :selectedIndex="mainStore.sinkJsonMainOutputModeListActiveIdx"
+      @changed="mainStore.setSinkKafkaJsonMainOutputMode"
     />
   </div>
 
@@ -101,7 +101,7 @@
       class="w-full"
       :defVal="batchPeriod"
       :placeholder="batchPeriodPlaceholder"
-      @changed="whale.setSinkKafkaJsonMainBatchPeriod"
+      @changed="mainStore.setSinkKafkaJsonMainBatchPeriod"
     />
   </div>
 </div>
@@ -112,7 +112,7 @@ import { toRefs, PropType } from 'vue'
 import { TextInput, Dropdown } from '../../../../../common/frontend/src/components'
 import { useWhaleStore, type SinkKafkaJsonMain, SinkKafkaJsonMainErrors } from '../../store'
 
-const whale = useWhaleStore()
+const mainStore = useWhaleStore()
 
 const props = defineProps({
   data: {
