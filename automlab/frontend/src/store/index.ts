@@ -9,6 +9,7 @@ import { type HeaderCol, type ListerItem } from '../../../../common/frontend/src
 import { useAuthStore } from './auth';
 
 let _notificationCloseTimeoutId: number = NaN
+export const MAX_TIMEOUT = '99days';
 
 type TableItem = ListerItem<ListerHeaderColKeys>
 type ListerHeaderColKeys = "name" | "description" | "date" | "id"
@@ -537,13 +538,10 @@ export const useAutoMLabStore = defineStore('automlab', {
         this.viewData.algorithms = this.viewData.algorithms.filter(item => item !== val.name)
     },
     setModelSettingNumGenerations(val: string) {
-      this.viewData.numGenerations = Number(val)
+      this.viewData.numGenerations = Number(val) ? Number(val) : 1;
     },
     setModelSettingTimeout(val: string) {
-      this.viewData.timeout = val
-      const errors = getValidator("RequiredField").validate(val);
-      this.errors.timeout.isError = errors.length > 0;
-      this.errors.timeout.errorRes = errors.map(v => v.errorRes).join("");
+      this.viewData.timeout = String(val);
     },
     setModelSettingModelPeformanceRequirementsAUC(val: string) {
       this.viewData.modelPeformanceRequirements.auc = Number(val)
@@ -665,7 +663,7 @@ export const useAutoMLabStore = defineStore('automlab', {
           mmlspark_version_string: sparkJarPackage,
           mmlspark_repos: sparkJarRepositories.trim() == "" ? [] : sparkJarRepositories.replaceAll(/\s/g, '').split(","),
           num_generations: numGenerations,
-          timeout: timeout,
+          timeout: timeout ? timeout : MAX_TIMEOUT,
           performance_threshold: modelPeformanceRequirements,
           num_max_categories: maxNumCategories,
           enable_smote: useSmote,

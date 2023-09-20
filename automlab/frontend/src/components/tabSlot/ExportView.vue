@@ -78,7 +78,7 @@
     </div>
     <div class="py-5 px-6 flex items-center bg-grey-200">
       <p class="w-3/6 text-gray-500 text-sm font-medium">訓練時間上限</p>
-      <p class="w-3/6 text-gray-900 text-sm font-normal">{{ viewData.timeout }}</p>
+      <p class="w-3/6 text-gray-900 text-sm font-normal">{{ viewData.timeout ? viewData.timeout : MAX_TIMEOUT }}</p>
     </div>
     <div class="py-5 px-6 flex items-center">
       <p class="w-3/6 text-gray-500 text-sm font-medium">模型效度標準</p>
@@ -113,7 +113,7 @@
 
 <script lang="ts" setup>
 import { ref, computed, watch, toRefs } from 'vue'
-import { useAutoMLabStore } from '../../store'
+import { useAutoMLabStore, MAX_TIMEOUT } from '../../store/index'
 import { AlertPopup } from '../../../../../common/frontend/src/components'
 import GenerateResult from '../GenerateResult.vue'
 import SaveDocDialog from '../SaveDocDialog.vue'
