@@ -1,6 +1,6 @@
 <template>
 <div>
-  <KafkaJSON :data="main" :errors="whale.curEditItemData.errors" />
+  <KafkaJSON :data="main" :errors="mainStore.curEditItemData.errors" />
 </div>
 </template>
 
@@ -9,7 +9,7 @@ import { toRefs, PropType } from 'vue'
 import KafkaJSON from './KafkaJSON.vue'
 import { useWhaleStore, type SinkKafkaJson } from '../../store'
 
-const whale = useWhaleStore()
+const mainStore = useWhaleStore()
 
 const props = defineProps({
   data: {

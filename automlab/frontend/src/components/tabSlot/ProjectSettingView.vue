@@ -17,14 +17,14 @@
             text-left w-full focus:ring-product-500 shadow 
             focus:border-product-500 sm:text-l
             rounded-md"
-          :class="[autoML.errors.projectName.isError ? 'border-alert' : 'border-gray-300']"
+          :class="[mainStore.errors.projectName.isError ? 'border-alert' : 'border-gray-300']"
           placeholder="專案名稱"
           data-cy="projectNameInput"
           type="text"
-          v-model="autoML.projectName"
+          v-model="mainStore.projectName"
           @input="onNameChange"
         >
-        <div class="text-alert text-xs mt-0.5" v-if="autoML.errors.projectName.isError">
+        <div class="text-alert text-xs mt-0.5" v-if="mainStore.errors.projectName.isError">
           <p class="w-full">此欄位必填。請輸入英文、中文、數字、底線符號(_)、連結符號(-)，長度限制3~100</p>
         </div>
       </div>
@@ -74,16 +74,16 @@
 
   <UserDataList
     v-if="authStore.hasUserDocFeature"
-    :headerCols="autoML.lister.headerCols"
-    :list="autoML.listerfilterItems"
-    :searchVal="autoML.lister.searchVal"
-    :sortedType="autoML.lister.sortedType"
+    :headerCols="mainStore.lister.headerCols"
+    :list="mainStore.listerfilterItems"
+    :searchVal="mainStore.lister.searchVal"
+    :sortedType="mainStore.lister.sortedType"
     :productColor="'text-product-500'"
-    @download="autoML.downloadListerItem"
-    @copy="autoML.duplicateItem"
+    @download="mainStore.downloadListerItem"
+    @copy="mainStore.duplicateItem"
     @remove="onTryDeleting"
-    @searchChanged="autoML.listerSearch"
-    @sort="autoML.listerSort"
+    @searchChanged="mainStore.listerSearch"
+    @sort="mainStore.listerSort"
   />
 
   <ConfirmDeletingAction 
@@ -105,10 +105,10 @@ import { UserDataList } from '../../../../../common/frontend/src/components/user
 import { useAuthStore } from '../../store/auth'
 import ConfirmDeletingAction from '../ConfirmAction.vue'
 
-const autoML = useAutoMLabStore()
+const mainStore = useAutoMLabStore()
 const authStore = useAuthStore()
 const onNameChange = (e: any): void => {
-  autoML.setProjectName(e.target.value)
+  mainStore.setProjectName(e.target.value)
 }
 const isDragging = ref<boolean>(false)
 const isUploading = ref<boolean>(false)
@@ -139,15 +139,15 @@ const onFileInput = async (newFile: any, oldFile: any) => {
 
 const handleFileUpload = async (fd: unknown) => {
   try {
-    autoML.displayNotification(false);
-    const isOK = await autoML.uploadUserFile(fd);
+    mainStore.displayNotification(false);
+    const isOK = await mainStore.uploadUserFile(fd);
     if (isOK) {
-      autoML.displayNotification(true, "normal", "檔案已經成功載入", true, 3000);
+      mainStore.displayNotification(true, "normal", "檔案已經成功載入", true, 3000);
     } else {
-      autoML.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true, 5000)
+      mainStore.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true, 5000)
     }
   } catch (e: any) {
-    autoML.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true)
+    mainStore.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true)
   }
 }
 
@@ -194,7 +194,7 @@ const onConfirmDeleting = async (value: any) => {
     throw new Error("item can not be null")
   }
   isDeletingInProgress.value = true;
-  await autoML.removeListerItem(value);
+  await mainStore.removeListerItem(value);
   confirmingItem = null;
   isConfirmActionVisible.value = false;
   isDeletingInProgress.value = false;

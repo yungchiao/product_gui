@@ -3,9 +3,9 @@
   <AlertPopup
     :title="alertPopupTitle"
     :description="alertPopupDescription"
-    :isOpen="mole.isAlertPopupOpen"
-    @confirm="mole.deleteSinkCheckerProgramItemAt(curActiveProgramItemIdx)"
-    @cancel="mole.setIsOpenAlertPopup(false)"
+    :isOpen="mainStore.isAlertPopupOpen"
+    @confirm="mainStore.deleteSinkCheckerProgramItemAt(curActiveProgramItemIdx)"
+    @cancel="mainStore.setIsOpenAlertPopup(false)"
   />
 
   <p class="text-3xl font-bold text-product-300 mb-6">設定 Checker</p>
@@ -14,19 +14,19 @@
       <div class="grid grid-cols-1 lg:col-span-1">
         <p class="text-lg font-medium text-product-700 mb-5">Checker 清單</p>
         <ItemEditor
-          :list="mole.getSinkCheckerCurProgramList"
+          :list="mainStore.getSinkCheckerCurProgramList"
           :activeItemIdx="curActiveProgramItemIdx"
-          @add="mole.setIsOpenItemCreator(true)"
+          @add="mainStore.setIsOpenItemCreator(true)"
           @delete="deleteItem"
-          @changed="mole.setSinkCheckerCurActiveProgramItemIdx"
+          @changed="mainStore.setSinkCheckerCurActiveProgramItemIdx"
         >
           <template #linkCreater>
             <ItemCreator
-              :isOpen="mole.isItemCreatorOpen"
+              :isOpen="mainStore.isItemCreatorOpen"
               :name="creatorName"
-              :isEnabled="!mole.sinkCheckerView.errors.checkerName.isError"
+              :isEnabled="!mainStore.sinkCheckerView.errors.checkerName.isError"
               @confirm="confirm"
-              @cancel="mole.setIsOpenItemCreator(false)"
+              @cancel="mainStore.setIsOpenItemCreator(false)"
             >
               <template #name>
                 <p class="text-sm font-medium text-gray-700 mb-2">
@@ -35,10 +35,10 @@
                 <TextInput class="w-full text-left"
                   :placeholder="myCheckerNamePlaceholder"
                   :isEnabled="myCheckerNameIsEnabled"
-                  :defVal="mole.sinkCheckerView.checkerName"
-                  :isError="mole.sinkCheckerView.errors.checkerName.isError"
-                  :errorMessage="mole.sinkCheckerView.errors.checkerName.errorRes"
-                  @changed="mole.setSinkCheckerName"
+                  :defVal="mainStore.sinkCheckerView.checkerName"
+                  :isError="mainStore.sinkCheckerView.errors.checkerName.isError"
+                  :errorMessage="mainStore.sinkCheckerView.errors.checkerName.errorRes"
+                  @changed="mainStore.setSinkCheckerName"
                 />
               </template>
 
@@ -48,7 +48,7 @@
                   <Dropdown
                     class="text-left w-full"
                     :list="getCheckerProgramTypes"
-                    @changed="mole.setSinkCheckerKind"
+                    @changed="mainStore.setSinkCheckerKind"
                   />
                 </div>
               </template>
@@ -59,12 +59,12 @@
 
       <div class="grid grid-cols-1 lg:col-span-2 h-full relative">
         <slot name="forwardBackwardButtonGroup"></slot>
-        <div v-if="mole.hasSelectedSinkCheckerProgramItem">
-          <template v-for="(item, index) in mole.getSinkCheckerCurProgramList">
+        <div v-if="mainStore.hasSelectedSinkCheckerProgramItem">
+          <template v-for="(item, index) in mainStore.getSinkCheckerCurProgramList">
             <KeepAlive>
               <component
                 v-if="index === curActiveProgramItemIdx"
-                :is="mole.getSinkCheckerTypeCom"
+                :is="mainStore.getSinkCheckerTypeCom"
                 :data="item"
                 :actions="getTargetItemAction"
               />
@@ -91,56 +91,56 @@ import { ItemEditor, ItemCreator } from '../common'
 import { TextInput, Dropdown, AlertPopup } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 
-mole.setSinkCheckerName("")
+mainStore.setSinkCheckerName("")
 
 const getCheckerProgramTypes = computed(() => {
-  return mole.checkerViewCommon.checkerProgramTypes.filter(item => item.name !== "String Verifier")
+  return mainStore.checkerViewCommon.checkerProgramTypes.filter(item => item.name !== "String Verifier")
 })
 
 const checkerActionsMap = {
   "AllowRange": {
-    setColumn: mole.setSinkCheckerAllowRangeColumn,
-    setRange: mole.setSinkCheckerAllowRangeRange
+    setColumn: mainStore.setSinkCheckerAllowRangeColumn,
+    setRange: mainStore.setSinkCheckerAllowRangeRange
   },
   "AllowValues": {
-    setColumns: mole.setSinkCheckerAllowValuesColumns,
-    setValues: mole.setSinkCheckerAllowValuesValues
+    setColumns: mainStore.setSinkCheckerAllowValuesColumns,
+    setValues: mainStore.setSinkCheckerAllowValuesValues
   },
   "DisallowValues": {
-    setColumns: mole.setSinkCheckerDisallowValuesColumns,
-    setValues: mole.setSinkCheckerDisallowValuesValues
+    setColumns: mainStore.setSinkCheckerDisallowValuesColumns,
+    setValues: mainStore.setSinkCheckerDisallowValuesValues
   },
   "IOCount": {
-    setNumber: mole.setSinkCheckerIoCountNumber,
-    setCompare: mole.setSinkCheckerIoCountCompare
+    setNumber: mainStore.setSinkCheckerIoCountNumber,
+    setCompare: mainStore.setSinkCheckerIoCountCompare
   },
   "StringVerifier": {
-    setColumn: mole.setSinkCheckerStringVerifierColumn,
-    setCompare: mole.setSinkCheckerStringVerifierCompare,
-    setString: mole.setSinkCheckerStringVerifierString,
-    setEnableRegularExpression: mole.setSinkCheckerStringVerifierEnableRegularExpression
+    setColumn: mainStore.setSinkCheckerStringVerifierColumn,
+    setCompare: mainStore.setSinkCheckerStringVerifierCompare,
+    setString: mainStore.setSinkCheckerStringVerifierString,
+    setEnableRegularExpression: mainStore.setSinkCheckerStringVerifierEnableRegularExpression
   },
   "TimeVerifier": {
-    setColumn: mole.setSinkCheckerTimeVerifierColumn,
-    setCompare: mole.setSinkCheckerTimeVerifierCompare,
-    setTime: mole.setSinkCheckerTimeVerifierTime,
-    setFormat: mole.setSinkCheckerTimeVerifierFormat
+    setColumn: mainStore.setSinkCheckerTimeVerifierColumn,
+    setCompare: mainStore.setSinkCheckerTimeVerifierCompare,
+    setTime: mainStore.setSinkCheckerTimeVerifierTime,
+    setFormat: mainStore.setSinkCheckerTimeVerifierFormat
   },
   "Unique": {
-    setFields: mole.setSinkCheckerUniqueFields
+    setFields: mainStore.setSinkCheckerUniqueFields
   },
   "ValueVerifier": {
-    setColumn: mole.setSinkCheckerValueVerifierColumn,
-    setCompare: mole.setSinkCheckerValueVerifierCompare,
-    setNumber: mole.setSinkCheckerValueVerifierNumber
+    setColumn: mainStore.setSinkCheckerValueVerifierColumn,
+    setCompare: mainStore.setSinkCheckerValueVerifierCompare,
+    setNumber: mainStore.setSinkCheckerValueVerifierNumber
   }
 }
 
 const getTargetItemAction = computed(() => {
   for (const [key, value] of Object.entries(checkerActionsMap)) {
-    if (key === mole.getSinkCheckerCurTypeComName)
+    if (key === mainStore.getSinkCheckerCurTypeComName)
       return value
   }
 })
@@ -154,17 +154,17 @@ let alertPopupDescription = ref<string>("")
 const creatorName = ref<string>("新增 Checker")
 
 const confirm = () => {
-  mole.addSinkCheckerProgramItem()
-  mole.setIsOpenItemCreator(false)
+  mainStore.addSinkCheckerProgramItem()
+  mainStore.setIsOpenItemCreator(false)
 }
 
 const deleteItem = () => {
-  if (!mole.hasSelectedSinkCheckerProgramItem) return
-  mole.setIsOpenAlertPopup(true)
+  if (!mainStore.hasSelectedSinkCheckerProgramItem) return
+  mainStore.setIsOpenAlertPopup(true)
 }
 
-const getCurDeleteTarget = computed(() => mole.getSinkCheckerCurProgramList[curActiveProgramItemIdx.value]?.id)
-const curActiveProgramItemIdx = computed(() => mole.sinkCheckerView.curActiveProgramItemIdx)
+const getCurDeleteTarget = computed(() => mainStore.getSinkCheckerCurProgramList[curActiveProgramItemIdx.value]?.id)
+const curActiveProgramItemIdx = computed(() => mainStore.sinkCheckerView.curActiveProgramItemIdx)
 
 watch(curActiveProgramItemIdx, (newNum, oldNum) => {
   if (newNum !== oldNum && newNum !== -1) {

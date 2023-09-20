@@ -21,7 +21,7 @@
         :isError="nameOb.isError"
         :errorMessage="nameOb.errorRes"
         :placeholder="namePlaceholder"
-        @changed="whale.setSourceKafkaCsvMainName"
+        @changed="mainStore.setSourceKafkaCsvMainName"
       />
     </div>
 
@@ -38,7 +38,7 @@
         :isError="kafkaBootstrapServersOb.isError"
         :errorMessage="kafkaBootstrapServersOb.errorRes"
         :placeholder="bootstrapPlaceholder"
-        @changed="whale.setSourceKafkaCsvMainKafkaBootstrapServers"
+        @changed="mainStore.setSourceKafkaCsvMainKafkaBootstrapServers"
       />
     </div>
 
@@ -55,7 +55,7 @@
         :isError="topicOb.isError"
         :errorMessage="topicOb.errorRes"
         :placeholder="topicPlaceholder"
-        @changed="whale.setSourceKafkaCsvMainTopic"
+        @changed="mainStore.setSourceKafkaCsvMainTopic"
       />
     </div>
 
@@ -72,7 +72,7 @@
         :isError="startingOffsetsOb.isError"
         :errorMessage="startingOffsetsOb.errorRes"
         :placeholder="startingOffsetsPlaceholder"
-        @changed="whale.setSourceKafkaCsvMainStartingOffsets"
+        @changed="mainStore.setSourceKafkaCsvMainStartingOffsets"
       />
     </div>
 
@@ -89,7 +89,7 @@
         :isError="delimiterOb.isError"
         :errorMessage="delimiterOb.errorRes"
         :placeholder="delimiterPlaceholder"
-        @changed="whale.setSourceKafkaCsvMainDelimiter"
+        @changed="mainStore.setSourceKafkaCsvMainDelimiter"
       />
     </div>
 
@@ -104,7 +104,7 @@
         class="w-full"
         :defVal="assignColname"
         :placeholder="assignColumnNamesPlaceholder"
-        @changed="whale.setSourceKafkaCsvMainAssignColname"
+        @changed="mainStore.setSourceKafkaCsvMainAssignColname"
       />
     </div>
 
@@ -122,7 +122,7 @@
         <Switcher
           class="mr-3"
           :defVal="openReplacementRules"
-          @changed="whale.setSourceKafkaCsvMainIsOpenReplacementRules"
+          @changed="mainStore.setSourceKafkaCsvMainIsOpenReplacementRules"
         />
         <p class="text-sm font-medium text-gray-900">啟用</p>
       </div>
@@ -130,7 +130,7 @@
         class="w-full"
         :defVal="replacementRules"
         :isEnabled="openReplacementRules"
-        @changed="whale.setSourceKafkaCsvMainReplacementRules"
+        @changed="mainStore.setSourceKafkaCsvMainReplacementRules"
       />
     </div>
   </div>
@@ -143,7 +143,7 @@ import { PropType, toRefs } from 'vue'
 import { TextInput, Switcher } from '../../../../../common/frontend/src/components'
 import { useWhaleStore, type SourceKafkaCsvMain, SourceKafkaCsvMainErrors } from '../../store'
 
-const whale = useWhaleStore()
+const mainStore = useWhaleStore()
 
 const props = defineProps({
   data: {

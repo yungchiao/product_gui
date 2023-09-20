@@ -16,7 +16,7 @@
       :defVal="path"
       :isError="errors.path?.isError"
       :errorMessage="errors.path?.errorRes"
-      @changed="mole.setSinkMongoDbPath"
+      @changed="mainStore.setSinkMongoDbPath"
     />
   </div>
 
@@ -25,9 +25,9 @@
       <span class="text-red-600 mr-1">(必填)</span>Operation
     </p>
     <Dropdown
-      :list="mole.sinkMongoDbOperatorList"
+      :list="mainStore.sinkMongoDbOperatorList"
       :selectedIndex="operatorListActiveIndex"
-      @changed="mole.setSinkMongoDbOperation"
+      @changed="mainStore.setSinkMongoDbOperation"
     />
   </div>
 
@@ -40,7 +40,7 @@
       :defVal="primaryKey"
       :isError="errors.primaryKey?.isError"
       :errorMessage="errors.primaryKey?.errorRes"
-      @changed="mole.setSinkMongoDbPrimaryKey"
+      @changed="mainStore.setSinkMongoDbPrimaryKey"
     />
   </div>
 </div>
@@ -52,7 +52,7 @@ import { TextInput, Dropdown } from '../../../../../common/frontend/src/componen
 import { useMoleStore } from '../../store'
 import type { SinkMongoDb } from '../../store/mole'
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 
 const props = defineProps({
   data: {

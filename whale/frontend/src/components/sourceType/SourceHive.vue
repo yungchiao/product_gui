@@ -1,12 +1,12 @@
 <template>
 <div>
   <EventModalTabList
-    :list="whale.sourceHiveTabList"
-    :selectedIndex="whale.sourceHiveTabListActiveIdx"
-    @changed="whale.updateSourceHiveTabListActiveIdx"
+    :list="mainStore.sourceHiveTabList"
+    :selectedIndex="mainStore.sourceHiveTabListActiveIdx"
+    @changed="mainStore.updateSourceHiveTabListActiveIdx"
   />
   <template v-if="getCurTabName === 'main'">
-    <Hive :data="main" :errors="whale.curEditItemData.errors" />
+    <Hive :data="main" :errors="mainStore.curEditItemData.errors" />
   </template>
 </div>
   
@@ -18,9 +18,9 @@ import { EventModalTabList } from '../common'
 import Hive from './Hive.vue'
 import { useWhaleStore, type SourceHive } from '../../store'
 
-const whale = useWhaleStore()
+const mainStore = useWhaleStore()
 
-const getCurTabName = computed(() => whale.sourceHiveTabList[whale.sourceHiveTabListActiveIdx].id)
+const getCurTabName = computed(() => mainStore.sourceHiveTabList[mainStore.sourceHiveTabListActiveIdx].id)
 
 const props = defineProps({
   data: {

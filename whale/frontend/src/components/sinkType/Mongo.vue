@@ -14,7 +14,7 @@
       :isError="nameOb.isError"
       :errorMessage="nameOb.errorRes"
       :placeholder="namePlaceholder"
-      @changed="whale.setSinkMongoName"
+      @changed="mainStore.setSinkMongoName"
     />
   </div>
 
@@ -30,7 +30,7 @@
       :defVal="mongoDbUri"
       :isError="mongoDbUriOb.isError"
       :errorMessage="mongoDbUriOb.errorRes"
-      @changed="whale.setSinkMongoMongoDbUri"
+      @changed="mainStore.setSinkMongoMongoDbUri"
     />
   </div>
 
@@ -47,7 +47,7 @@
       :isError="databaseNameOb.isError"
       :errorMessage="databaseNameOb.errorRes"
       :placeholder="databaseNamePlaceholder"
-      @changed="whale.setSinkMongoDatabaseName"
+      @changed="mainStore.setSinkMongoDatabaseName"
     />
   </div>
 
@@ -64,7 +64,7 @@
       :isError="checkpointLocationOb.isError"
       :errorMessage="checkpointLocationOb.errorRes"
       :placeholder="checkpointLocationPlaceholder"
-      @changed="whale.setSinkMongoCheckpointLocation"
+      @changed="mainStore.setSinkMongoCheckpointLocation"
     />
   </div>
 
@@ -80,7 +80,7 @@
       :defVal="collection"
       :isError="collectionOb.isError"
       :errorMessage="collectionOb.errorRes"
-      @changed="whale.setSinkMongoCollection"
+      @changed="mainStore.setSinkMongoCollection"
     />
   </div>
 
@@ -97,9 +97,9 @@
       </p>
     </div>
     <Dropdown
-      :list="whale.outputModeList"
-      :selectedIndex="whale.sinkMongoMainOutputModeListActiveIdx"
-      @changed="whale.setSinkMongoMainOutputMode"
+      :list="mainStore.outputModeList"
+      :selectedIndex="mainStore.sinkMongoMainOutputModeListActiveIdx"
+      @changed="mainStore.setSinkMongoMainOutputMode"
     />
   </div>
 
@@ -116,7 +116,7 @@
       class="w-full"
       :defVal="batchPeriod"
       :placeholder="batchPeriodPlaceholder"
-      @changed="whale.setSinkMongoMainBatchPeriod"
+      @changed="mainStore.setSinkMongoMainBatchPeriod"
     />
   </div>
   
@@ -128,7 +128,7 @@ import { toRefs, PropType } from 'vue'
 import { TextInput, Dropdown } from '../../../../../common/frontend/src/components'
 import { useWhaleStore, type SinkMongoMain, SinkMongoMainErrors  } from '../../store'
 
-const whale = useWhaleStore()
+const mainStore = useWhaleStore()
 
 const props = defineProps({
   data: {

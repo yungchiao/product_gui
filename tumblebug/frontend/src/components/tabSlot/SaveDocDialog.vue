@@ -100,7 +100,7 @@ type Props = {
 const props = defineProps<Props>()
 const emits = defineEmits(['close', 'open', 'navigateToList'])
 const userStore = useAuthStore()
-const appStore = useTumblebugStore()
+const mainStore = useTumblebugStore()
 const MAX_NUM_CHAR: number = 20
 const isSaving = ref<boolean>(false)
 const docDescription = ref<string>("")
@@ -122,12 +122,12 @@ async function triggerSave() {
     isSaving.value = true;
     const result = await userStore.saveUserDoc(props.docId, docDescription.value)
     if(!result){
-        appStore.displayNotification(true, "alert", "儲存失敗了", true, 3000);
+        mainStore.displayNotification(true, "alert", "儲存失敗了", true, 3000);
         isSaving.value = false;
         return;
     }
-    appStore.displayNotification(true, "normal", "儲存成功", true, 5000);
-    appStore.refreshUserDocs()
+    mainStore.displayNotification(true, "normal", "儲存成功", true, 5000);
+    mainStore.refreshUserDocs()
     isSaving.value = false;
     isSaveCompleted.value = true
     docDescription.value = ""

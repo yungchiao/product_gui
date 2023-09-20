@@ -14,7 +14,7 @@
       :isError="nameOb.isError"
       :errorMessage="nameOb.errorRes"
       :placeholder="namePlaceholder"
-      @changed="whale.setSinkKafkaCsvMainName"
+      @changed="mainStore.setSinkKafkaCsvMainName"
     />
   </div>
 
@@ -31,7 +31,7 @@
       :isError="kafkaBootstrapServersOb.isError"
       :errorMessage="kafkaBootstrapServersOb.errorRes"
       :placeholder="bootstrapServersPlaceholder"
-      @changed="whale.setSinkKafkaCsvMainKafkaBootstrapServers"
+      @changed="mainStore.setSinkKafkaCsvMainKafkaBootstrapServers"
     />
   </div>
 
@@ -48,7 +48,7 @@
       :isError="topicOb.isError"
       :errorMessage="topicOb.errorRes"
       :placeholder="topicPlaceholder"
-      @changed="whale.setSinkKafkaCsvMainTopic"
+      @changed="mainStore.setSinkKafkaCsvMainTopic"
     />
   </div>
 
@@ -65,7 +65,7 @@
       :isError="checkpointLocationOb.isError"
       :errorMessage="checkpointLocationOb.errorRes"
       :placeholder="checkpointLocationPlaceholder"
-      @changed="whale.setSinkKafkaCsvMainCheckpointLocation"
+      @changed="mainStore.setSinkKafkaCsvMainCheckpointLocation"
     />
   </div>
 
@@ -82,7 +82,7 @@
       :isError="delimiterOb.isError"
       :errorMessage="delimiterOb.errorRes"
       :placeholder="delimiterPlaceholder"
-      @changed="whale.setSinkKafkaCsvMainDelimiter"
+      @changed="mainStore.setSinkKafkaCsvMainDelimiter"
     />
   </div>
 
@@ -99,9 +99,9 @@
       </p>
     </div>
     <Dropdown
-      :list="whale.outputModeList"
-      :selectedIndex="whale.sinkCsvMainOutputModeListActiveIdx"
-      @changed="whale.setSinkKafkaCsvMainOutputMode"
+      :list="mainStore.outputModeList"
+      :selectedIndex="mainStore.sinkCsvMainOutputModeListActiveIdx"
+      @changed="mainStore.setSinkKafkaCsvMainOutputMode"
     />
   </div>
 
@@ -118,7 +118,7 @@
       class="w-full"
       :defVal="batchPeriod"
       :placeholder="batchPeriodPlaceholder"
-      @changed="whale.setSinkKafkaCsvMainBatchPeriod"
+      @changed="mainStore.setSinkKafkaCsvMainBatchPeriod"
     />
   </div>
 </div>
@@ -129,7 +129,7 @@ import { PropType, toRefs } from 'vue'
 import { TextInput, Dropdown } from '../../../../../common/frontend/src/components'
 import { useWhaleStore, type SinkKafkaCsvMain, SinkKafkaCsvMainErrors } from '../../store'
 
-const whale = useWhaleStore()
+const mainStore = useWhaleStore()
 
 const props = defineProps({
   data: {

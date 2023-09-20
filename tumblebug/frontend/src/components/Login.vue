@@ -29,7 +29,7 @@ import { useTumblebugStore } from '../store';
 import { ExclamationIcon } from '@heroicons/vue/solid';
 import { useAuthStore } from '../store/auth'
 
-const tumblebug = useTumblebugStore();
+const mainStore = useTumblebugStore();
 const errorMessage: Ref<string> = ref("")
 let timeoutId: any = NaN
 onMounted(async () => {
@@ -37,14 +37,14 @@ onMounted(async () => {
     try {
 
         await authStore.login();
-        tumblebug.refreshUserDocs()
+        mainStore.refreshUserDocs()
 
     } catch (err) {
         errorMessage.value = String(err)
         return
     }
     timeoutId = setTimeout(() => {
-        tumblebug.changeMainViewBy(viewStacks[0].displayName);
+        mainStore.changeMainViewBy(viewStacks[0].displayName);
 
     }, 1000)
 })

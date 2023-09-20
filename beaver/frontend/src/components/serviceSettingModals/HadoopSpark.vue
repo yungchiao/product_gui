@@ -13,10 +13,10 @@
     </div>
     <TextInput
       class="w-1/2 text-left"
-      :defVal="beaver.servicesHadoopSparkSparkDefaults.ob['spark.driver.memory']"
-      :isError="beaver.servicesHadoopSparkSparkDefaults.errors.driverMemory.isError"
-      :errorMessage="beaver.servicesHadoopSparkSparkDefaults.errors.driverMemory.errorRes"
-      @changed="beaver.updateServicesSparkSparkDefaultDriverMemory"
+      :defVal="mainStore.servicesHadoopSparkSparkDefaults.ob['spark.driver.memory']"
+      :isError="mainStore.servicesHadoopSparkSparkDefaults.errors.driverMemory.isError"
+      :errorMessage="mainStore.servicesHadoopSparkSparkDefaults.errors.driverMemory.errorRes"
+      @changed="mainStore.updateServicesSparkSparkDefaultDriverMemory"
     />
   </div>
 
@@ -29,10 +29,10 @@
     </div>
     <TextInput
       class="w-1/2 text-left"
-      :defVal="beaver.servicesHadoopSparkSparkDefaults.ob['spark.executor.cores']"
-      :isError="beaver.servicesHadoopSparkSparkDefaults.errors.executorCores.isError"
-      :errorMessage="beaver.servicesHadoopSparkSparkDefaults.errors.executorCores.errorRes"
-      @changed="beaver.updateServicesSparkSparkDefaultsExecutorCores"
+      :defVal="mainStore.servicesHadoopSparkSparkDefaults.ob['spark.executor.cores']"
+      :isError="mainStore.servicesHadoopSparkSparkDefaults.errors.executorCores.isError"
+      :errorMessage="mainStore.servicesHadoopSparkSparkDefaults.errors.executorCores.errorRes"
+      @changed="mainStore.updateServicesSparkSparkDefaultsExecutorCores"
     />
   </div>
 
@@ -51,10 +51,10 @@
     </div>
     <TextInput
       class="w-1/2 text-left"
-      :defVal="beaver.servicesHadoopSparkSparkDefaults.ob['spark.executor.memory']"
-      :isError="beaver.servicesHadoopSparkSparkDefaults.errors.executorMemory.isError"
-      :errorMessage="beaver.servicesHadoopSparkSparkDefaults.errors.executorMemory.errorRes"
-      @changed="beaver.updateServicesSparkSparkDefaultsExecutorMemory"
+      :defVal="mainStore.servicesHadoopSparkSparkDefaults.ob['spark.executor.memory']"
+      :isError="mainStore.servicesHadoopSparkSparkDefaults.errors.executorMemory.isError"
+      :errorMessage="mainStore.servicesHadoopSparkSparkDefaults.errors.executorMemory.errorRes"
+      @changed="mainStore.updateServicesSparkSparkDefaultsExecutorMemory"
     />
   </div>
 
@@ -71,10 +71,10 @@
     </div>
     <Dropdown
       class="text-left"
-      :list="beaver.sparkMasterList"
-      :selectedIndex="beaver.sparkMasterListActiveIndex"
+      :list="mainStore.sparkMasterList"
+      :selectedIndex="mainStore.sparkMasterListActiveIndex"
       :isDisabled="true"
-      @changed="beaver.updateServicesSparkSparkDefaultsSparkMaster"
+      @changed="mainStore.updateServicesSparkSparkDefaultsSparkMaster"
     />
   </div>
 
@@ -90,8 +90,8 @@
       </p>
     </div>
     <Switcher
-      :defVal="beaver.servicesHadoopSparkSparkDefaults.ob['spark.eventLog.enabled'] === 'false' ? false : true"
-      @changed="beaver.updateServicesSparkSparkDefaultsEventLog"
+      :defVal="mainStore.servicesHadoopSparkSparkDefaults.ob['spark.eventLog.enabled'] === 'false' ? false : true"
+      @changed="mainStore.updateServicesSparkSparkDefaultsEventLog"
     />
   </div>
 
@@ -104,6 +104,6 @@
 import { TextInput, Switcher, Dropdown } from '../../../../../common/frontend/src/components'
 import { useBeaverStore } from '../../store'
 
-const beaver = useBeaverStore()
+const mainStore = useBeaverStore()
 
 </script>

@@ -21,7 +21,7 @@
 
             <DialogDescription>
               <div class="w-11/12 mx-auto flex flex-col my-8">
-                <div class="h-96 w-full border-2 border-black px-4 py-4" v-if="autoML.sourceCode !== ''">
+                <div class="h-96 w-full border-2 border-black px-4 py-4" v-if="mainStore.sourceCode !== ''">
                   <div class="h-full overflow-scroll">
                     <pre class="language-python line-numbers">
                     <code>
@@ -33,7 +33,7 @@
               </div>
             </DialogDescription>
 
-            <div class="flex w-full" v-if="autoML.sourceCode !== ''">
+            <div class="flex w-full" v-if="mainStore.sourceCode !== ''">
               <button
                 v-if="authStore.hasUserDocFeature"
                 class="border border-gray-300 text-sm mx-3 py-4 w-1/3 shadow-sm rounded-md text-gray-700 bg-sky-400"
@@ -75,7 +75,7 @@ import {
   TransitionChild
 } from '@headlessui/vue'
 
-const autoML = useAutoMLabStore()
+const mainStore = useAutoMLabStore()
 const authStore = useAuthStore()
 
 onBeforeMount(() => {
@@ -97,23 +97,23 @@ const closeDailog = () => emits("isOpen", false)
 const isCopySuccess = ref<boolean>(false)
 
 const code = computed(() => {
-  if (!autoML.sourceCode)
+  if (!mainStore.sourceCode)
     return ""
 
   try {
-    const formattedCode = Prism.highlight(autoML.sourceCode, Prism.languages.py, 'python')
+    const formattedCode = Prism.highlight(mainStore.sourceCode, Prism.languages.py, 'python')
     return formattedCode
   } catch (e: any) {
     console.error("unable to resolve the incoming codes.")
-    return autoML.sourceCode
+    return mainStore.sourceCode
   }
 })
 const downloadCode = async () => {
-  autoML.getDownloadFile(autoML.sourceCodeId)
+  mainStore.getDownloadFile(mainStore.sourceCodeId)
 }
 const copyCode = async () => {
   try {
-    await toClipboard(autoML.sourceCode)
+    await toClipboard(mainStore.sourceCode)
     isCopySuccess.value = true
   } catch (e) {
     console.log("copy error", e)

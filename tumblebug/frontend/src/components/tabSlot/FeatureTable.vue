@@ -19,10 +19,10 @@
         <p class="font-normal text-gray-500	text-sm">是否使用已存在的 Profiling table 作為參照，若啟用，則系統會讀取 他人/自己 過去所計算的 profiling table，因而加快 Tumblebug 運 算速度</p>
       </div>
       <Switcher 
-        :defVal="tumblebug.viewData.profilingIsEnabled"
-        @changed="tumblebug.setProfilingIsEnabled"
-        :isError="tumblebug.errors.profilingIsEnabled.isError"
-        :errorMessage="tumblebug.errors.profilingIsEnabled.errorRes"
+        :defVal="mainStore.viewData.profilingIsEnabled"
+        @changed="mainStore.setProfilingIsEnabled"
+        :isError="mainStore.errors.profilingIsEnabled.isError"
+        :errorMessage="mainStore.errors.profilingIsEnabled.errorRes"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -35,10 +35,10 @@
       <Textarea
         class="w-1/2"
         :placeholder="outputDbPlaceholder"
-        :defVal="tumblebug.viewData.profilingOutputDbName"
-        :isError="tumblebug.errors.profilingOutputDbName.isError"
-        :errorMessage="tumblebug.errors.profilingOutputDbName.errorRes"
-        @changed="tumblebug.setProfilingOutputDbName"
+        :defVal="mainStore.viewData.profilingOutputDbName"
+        :isError="mainStore.errors.profilingOutputDbName.isError"
+        :errorMessage="mainStore.errors.profilingOutputDbName.errorRes"
+        @changed="mainStore.setProfilingOutputDbName"
         data-cy="profilingOutputDbNameInput"
       />
     </div>
@@ -52,10 +52,10 @@
       <Textarea
         class="w-1/2"
         :placeholder="tablePrefixPlaceholder"
-        :defVal="tumblebug.viewData.profilingTablePrefix" 
-        :isError="tumblebug.errors.profilingTablePrefix.isError"
-        :errorMessage="tumblebug.errors.profilingTablePrefix.errorRes"
-        @changed="tumblebug.setProfilingTablePrefix"
+        :defVal="mainStore.viewData.profilingTablePrefix" 
+        :isError="mainStore.errors.profilingTablePrefix.isError"
+        :errorMessage="mainStore.errors.profilingTablePrefix.errorRes"
+        @changed="mainStore.setProfilingTablePrefix"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -68,10 +68,10 @@
       <Textarea
         class="w-1/2"
         :placeholder="tableSuffixPlaceholder"
-        :defVal="tumblebug.viewData.profilingOutputTableSuffix"
-        :isError="tumblebug.errors.profilingOutputTableSuffix.isError"
-        :errorMessage="tumblebug.errors.profilingOutputTableSuffix.errorRes"
-        @changed="tumblebug.setProfilingOutputTableSuffix"
+        :defVal="mainStore.viewData.profilingOutputTableSuffix"
+        :isError="mainStore.errors.profilingOutputTableSuffix.isError"
+        :errorMessage="mainStore.errors.profilingOutputTableSuffix.errorRes"
+        @changed="mainStore.setProfilingOutputTableSuffix"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -82,10 +82,10 @@
         <p class="font-normal text-gray-500	text-sm">除了現有的統計指標資訊，是否還計算新的資訊，如果要，會花費多一點時間，但會獲得更多資訊</p>
       </div>
       <Switcher 
-        :defVal="tumblebug.viewData.profilingIsCollectinNewProfiles"
-        @changed="tumblebug.setProfilingIsCollectinNewProfiles"
-        :isError="tumblebug.errors.profilingIsCollectinNewProfiles.isError"
-        :errorMessage="tumblebug.errors.profilingIsCollectinNewProfiles.errorRes"
+        :defVal="mainStore.viewData.profilingIsCollectinNewProfiles"
+        @changed="mainStore.setProfilingIsCollectinNewProfiles"
+        :isError="mainStore.errors.profilingIsCollectinNewProfiles.isError"
+        :errorMessage="mainStore.errors.profilingIsCollectinNewProfiles.errorRes"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -98,10 +98,10 @@
       <Textarea
         class="w-1/2"
         :placeholder="referenceTablesPlaceholder"
-        :defVal="tumblebug.viewData.profilingRefTables"
-        :isError="tumblebug.errors.profilingRefTables.isError"
-        :errorMessage="tumblebug.errors.profilingRefTables.errorRes"
-        @changed="tumblebug.setProfilingRefTables"
+        :defVal="mainStore.viewData.profilingRefTables"
+        :isError="mainStore.errors.profilingRefTables.isError"
+        :errorMessage="mainStore.errors.profilingRefTables.errorRes"
+        @changed="mainStore.setProfilingRefTables"
       />
     </div>
   </div>
@@ -123,10 +123,10 @@
         class="mb-4 w-1/2"
         :placeholder="databasePlaceholder"
         :isEnabled="databaseIsEnabled"
-        :defVal="tumblebug.viewData.featureDatabase"
-        :isError="tumblebug.errors.featureDatabase.isError"
-        :errorMessage="tumblebug.errors.featureDatabase.errorRes"
-        @valueCommit="tumblebug.setFeatureDatabase"
+        :defVal="mainStore.viewData.featureDatabase"
+        :isError="mainStore.errors.featureDatabase.isError"
+        :errorMessage="mainStore.errors.featureDatabase.errorRes"
+        @valueCommit="mainStore.setFeatureDatabase"
         data-cy="featureDatabaseInput"
       />
     </div>
@@ -141,10 +141,10 @@
         class="mb-4 w-1/2"
         :placeholder="includedPlaceholder"
         :isEnabled="includedIsEnabled"
-        :defVal="tumblebug.viewData.featureIncluded"
-        :isError="tumblebug.errors.featureIncluded.isError"
-        :errorMessage="tumblebug.errors.featureIncluded.errorRes"
-        @valueCommit="tumblebug.setFeatureIncluded"
+        :defVal="mainStore.viewData.featureIncluded"
+        :isError="mainStore.errors.featureIncluded.isError"
+        :errorMessage="mainStore.errors.featureIncluded.errorRes"
+        @valueCommit="mainStore.setFeatureIncluded"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -158,10 +158,10 @@
         class="w-1/2"
         :placeholder="excludedPlaceholder"
         :isEnabled="excludedIsEnabled"
-        :defVal="tumblebug.viewData.featureExcluded"
-        :isError="tumblebug.errors.featureExcluded.isError"
-        :errorMessage="tumblebug.errors.featureExcluded.errorRes"
-        @valueCommit="tumblebug.setFeatureExcluded"
+        :defVal="mainStore.viewData.featureExcluded"
+        :isError="mainStore.errors.featureExcluded.isError"
+        :errorMessage="mainStore.errors.featureExcluded.errorRes"
+        @valueCommit="mainStore.setFeatureExcluded"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -176,10 +176,10 @@
         :max="maxNumMax"
         :step="maxNumStep"
         :isEnabled="isMaxNumEnabled"
-        :defVal="tumblebug.viewData.featureMaxNum"
-        :isError="tumblebug.errors.featureMaxNum.isError"
-        :errorMessage="tumblebug.errors.featureMaxNum.errorRes"
-        @changed="tumblebug.setFeatureMaxNum"
+        :defVal="mainStore.viewData.featureMaxNum"
+        :isError="mainStore.errors.featureMaxNum.isError"
+        :errorMessage="mainStore.errors.featureMaxNum.errorRes"
+        @changed="mainStore.setFeatureMaxNum"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -201,10 +201,10 @@
         class="mb-0 flex-1 pl-4 pr-2"
         :placeholder="outputPathPlaceholder"
         :isEnabled="true"
-        :defVal="tumblebug.viewData.modelOutputPath"
-        :isError="tumblebug.errors.modelOutputPath.isError"
-        :errorMessage="tumblebug.errors.modelOutputPath.errorRes"
-        @changed="tumblebug.setModelOutputPath"
+        :defVal="mainStore.viewData.modelOutputPath"
+        :isError="mainStore.errors.modelOutputPath.isError"
+        :errorMessage="mainStore.errors.modelOutputPath.errorRes"
+        @changed="mainStore.setModelOutputPath"
       />
     </div>
   </div>
@@ -228,10 +228,10 @@
         :max="algoMax"
         :step="algoStep"
         :isEnabled="true"
-        :defVal="tumblebug.viewData.algorithmMinSu"
-        :isError="tumblebug.errors.algorithmMinSu.isError"
-        :errorMessage="tumblebug.errors.algorithmMinSu.errorRes"
-        @changed="tumblebug.setAlgorithmMinSu"
+        :defVal="mainStore.viewData.algorithmMinSu"
+        :isError="mainStore.errors.algorithmMinSu.isError"
+        :errorMessage="mainStore.errors.algorithmMinSu.errorRes"
+        @changed="mainStore.setAlgorithmMinSu"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -246,10 +246,10 @@
         :max="dateTypeMax"
         :step="dateTypeStep"
         :isEnabled="isDateTypeEnabled"
-        :defVal="tumblebug.viewData.featureDateType"
-        :isError="tumblebug.errors.featureDateType.isError"
-        :errorMessage="tumblebug.errors.featureDateType.errorRes"
-        @changed="tumblebug.setFeatureDateType"
+        :defVal="mainStore.viewData.featureDateType"
+        :isError="mainStore.errors.featureDateType.isError"
+        :errorMessage="mainStore.errors.featureDateType.errorRes"
+        @changed="mainStore.setFeatureDateType"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -264,10 +264,10 @@
         :max="timeTypeMax"
         :step="timeTypeStep"
         :isEnabled="isTimeTypeEnabled"
-        :defVal="tumblebug.viewData.featureTimeType"
-        :isError="tumblebug.errors.featureTimeType.isError"
-        :errorMessage="tumblebug.errors.featureTimeType.errorRes"
-        @changed="tumblebug.setFeatureTimeType"
+        :defVal="mainStore.viewData.featureTimeType"
+        :isError="mainStore.errors.featureTimeType.isError"
+        :errorMessage="mainStore.errors.featureTimeType.errorRes"
+        @changed="mainStore.setFeatureTimeType"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -282,10 +282,10 @@
         :max="numericalTypeMax"
         :step="numericalTypeStep"
         :isEnabled="isNumericalTypeEnabled"
-        :defVal="tumblebug.viewData.featureNumericalType"
-        :isError="tumblebug.errors.featureNumericalType.isError"
-        :errorMessage="tumblebug.errors.featureNumericalType.errorRes"
-        @changed="tumblebug.setFeatureNumericalType"
+        :defVal="mainStore.viewData.featureNumericalType"
+        :isError="mainStore.errors.featureNumericalType.isError"
+        :errorMessage="mainStore.errors.featureNumericalType.errorRes"
+        @changed="mainStore.setFeatureNumericalType"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -300,10 +300,10 @@
         :max="booleanTypeMax"
         :step="booleanTypeStep"
         :isEnabled="isBooleanTypeEnabled"
-        :defVal="tumblebug.viewData.featureBooleanType"
-        :isError="tumblebug.errors.featureBooleanType.isError"
-        :errorMessage="tumblebug.errors.featureBooleanType.errorRes"
-        @changed="tumblebug.setFeatureBooleanType"
+        :defVal="mainStore.viewData.featureBooleanType"
+        :isError="mainStore.errors.featureBooleanType.isError"
+        :errorMessage="mainStore.errors.featureBooleanType.errorRes"
+        @changed="mainStore.setFeatureBooleanType"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -319,10 +319,10 @@
         :max="categoricalTypeMax"
         :step="categoricalTypeStep"
         :isEnabled="isCategoricalTypeEnabled"
-        :defVal="tumblebug.viewData.featureCateogrical"
-        :isError="tumblebug.errors.featureCategoricalType.isError"
-        :errorMessage="tumblebug.errors.featureCategoricalType.errorRes"
-        @changed="tumblebug.setFeatureCateogricalType"
+        :defVal="mainStore.viewData.featureCateogrical"
+        :isError="mainStore.errors.featureCategoricalType.isError"
+        :errorMessage="mainStore.errors.featureCategoricalType.errorRes"
+        @changed="mainStore.setFeatureCateogricalType"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -338,10 +338,10 @@
         :max="numDistinctTypeMax"
         :step="numDistinctTypeStep"
         :isEnabled="isNumDistinctTypeEnabled"
-        :defVal="tumblebug.viewData.featureNumDistinctCount"
-        :isError="tumblebug.errors.featureCategoricalDistinctCount.isError"
-        :errorMessage="tumblebug.errors.featureCategoricalDistinctCount.errorRes"
-        @changed="tumblebug.setFeatureNumDistinctCount"
+        :defVal="mainStore.viewData.featureNumDistinctCount"
+        :isError="mainStore.errors.featureCategoricalDistinctCount.isError"
+        :errorMessage="mainStore.errors.featureCategoricalDistinctCount.errorRes"
+        @changed="mainStore.setFeatureNumDistinctCount"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -356,10 +356,10 @@
         :max="disinctTypeMax"
         :step="disinctTypeStep"
         :isEnabled="isDistinctTypeEnabled"
-        :defVal="tumblebug.viewData.featureDistinctRate"
-        :isError="tumblebug.errors.featureCategoricalDistinctRate.isError"
-        :errorMessage="tumblebug.errors.featureCategoricalDistinctRate.errorRes"
-        @changed="tumblebug.setFeatureDistinctRate"
+        :defVal="mainStore.viewData.featureDistinctRate"
+        :isError="mainStore.errors.featureCategoricalDistinctRate.isError"
+        :errorMessage="mainStore.errors.featureCategoricalDistinctRate.errorRes"
+        @changed="mainStore.setFeatureDistinctRate"
       />
     </div>
     <div class="h-0.5 w-full mt-5 bg-grey-200"></div>
@@ -375,7 +375,7 @@ import { useTumblebugStore } from '../../store'
 import Required from '../Required.vue'
 import TextInput from '../../../../../common/frontend/src/components/TextInput.vue';
 
-const tumblebug = useTumblebugStore()
+const mainStore = useTumblebugStore()
 
 const databasePlaceholder = ref<string>("例子: vp_bank, scjic, database5")
 const includedPlaceholder = ref<string>("例子: my_table, her_table, his_table")

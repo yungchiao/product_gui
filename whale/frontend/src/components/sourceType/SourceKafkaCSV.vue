@@ -1,12 +1,12 @@
 <template>
 <div>
   <EventModalTabList
-    :list="whale.sourceKafkaCsvTabList"
-    :selectedIndex="whale.sourceKafkaCsvTabListActiveIdx"
-    @changed="whale.updateSourceKafkaCsvTabListActiveIdx"
+    :list="mainStore.sourceKafkaCsvTabList"
+    :selectedIndex="mainStore.sourceKafkaCsvTabListActiveIdx"
+    @changed="mainStore.updateSourceKafkaCsvTabListActiveIdx"
   />
   <template v-if="getCurTabName === 'main'">
-    <KafkaCSVMain :data="main" :errors="whale.curEditItemData.errors" />
+    <KafkaCSVMain :data="main" :errors="mainStore.curEditItemData.errors" />
   </template>
   <template v-if="getCurTabName === 'checker'">
     <KafkaCSVChecker :data="checker" />
@@ -21,9 +21,9 @@ import KafkaCSVMain from './KafkaCSVMain.vue'
 import KafkaCSVChecker from './KafkaCSVChecker.vue'
 import { useWhaleStore, type SourceKafkaCsv } from '../../store'
 
-const whale = useWhaleStore()
+const mainStore = useWhaleStore()
 
-const getCurTabName = computed(() => whale.sourceKafkaCsvTabList[whale.sourceKafkaCsvTabListActiveIdx].id)
+const getCurTabName = computed(() => mainStore.sourceKafkaCsvTabList[mainStore.sourceKafkaCsvTabListActiveIdx].id)
 
 const props = defineProps({
   data: {
@@ -34,6 +34,6 @@ const props = defineProps({
 
 const { main, checker } = toRefs(props.data)
 
-whale.updateSourceKafkaCsvTabListActiveIdx(0)
+mainStore.updateSourceKafkaCsvTabListActiveIdx(0)
 
 </script>

@@ -12,10 +12,10 @@
     </div>
     <TextInput
       class="w-1/2 text-left"
-      :defVal="beaver.servicesHiveHiveSite.keys['javax.jdo.option.ConnectionUserName']"
-      :isError="beaver.servicesHiveHiveSite.errors.userName.isError"
-      :errorMessage="beaver.servicesHiveHiveSite.errors.userName.errorRes"
-      @changed="beaver.updateServicesHiveHiveSiteJavaxJdoOptoinConnectionUserName"
+      :defVal="mainStore.servicesHiveHiveSite.keys['javax.jdo.option.ConnectionUserName']"
+      :isError="mainStore.servicesHiveHiveSite.errors.userName.isError"
+      :errorMessage="mainStore.servicesHiveHiveSite.errors.userName.errorRes"
+      @changed="mainStore.updateServicesHiveHiveSiteJavaxJdoOptoinConnectionUserName"
     />
   </div>
 
@@ -28,10 +28,10 @@
     </div>
     <TextInput
       class="w-1/2 text-left"
-      :defVal="beaver.servicesHiveHiveSite.keys['javax.jdo.option.ConnectionPassword']"
-      :isError="beaver.servicesHiveHiveSite.errors.password.isError"
-      :errorMessage="beaver.servicesHiveHiveSite.errors.password.errorRes"
-      @changed="beaver.updateServicesHiveHiveSiteJavaxJdoOptoinConnectionPassword"
+      :defVal="mainStore.servicesHiveHiveSite.keys['javax.jdo.option.ConnectionPassword']"
+      :isError="mainStore.servicesHiveHiveSite.errors.password.isError"
+      :errorMessage="mainStore.servicesHiveHiveSite.errors.password.errorRes"
+      @changed="mainStore.updateServicesHiveHiveSiteJavaxJdoOptoinConnectionPassword"
     />
   </div>
 
@@ -51,9 +51,9 @@
     </div>
     <Dropdown
       class="w-1/2 text-left"
-      :list="beaver.executionEngineList"
-      :selectedIndex="beaver.executionEngineListActiveIndex"
-      @changed="beaver.updateServicesHiveHiveSiteExecutionEngine"
+      :list="mainStore.executionEngineList"
+      :selectedIndex="mainStore.executionEngineListActiveIndex"
+      @changed="mainStore.updateServicesHiveHiveSiteExecutionEngine"
     />
   </div>
 
@@ -66,6 +66,6 @@
 import { TextInput, Dropdown } from '../../../../../common/frontend/src/components'
 import { useBeaverStore } from '../../store'
 
-const beaver = useBeaverStore()
+const mainStore = useBeaverStore()
 
 </script>

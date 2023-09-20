@@ -34,11 +34,11 @@ const router = useRouter()
 let timeoutId: any = NaN
 onMounted(async () => {
     const authStore = useAuthStore()
-    const appStore = useWhaleStore()
+    const mainStore = useWhaleStore()
     try {
 
         await authStore.login();
-        appStore.refreshUserDocs()
+        mainStore.refreshUserDocs()
 
     } catch (err) {
         errorMessage.value = String(err)

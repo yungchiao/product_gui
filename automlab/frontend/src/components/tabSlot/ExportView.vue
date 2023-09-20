@@ -10,10 +10,10 @@
 <GenerateResult :isOpen="isOpenCodeResult" @isOpen="closeDailog" @trigger-save="onTriggerSave"/>
 <SaveDocDialog 
   :isOpen="isOpenSaveDoc" 
-  :doc-id="autoML.sourceCodeId"
+  :doc-id="mainStore.sourceCodeId"
   @isOpen="closeDailog" 
   @close="isOpenSaveDoc = false"
-  @navigate-to-list="$router.push('/main/projectSetting')"/>
+  @navigate-to-list="mainStore.resetAndNavigateToHome()"/>
 
 <div class="flex flex-col">
   <div>
@@ -118,15 +118,15 @@ import { AlertPopup } from '../../../../../common/frontend/src/components'
 import GenerateResult from '../GenerateResult.vue'
 import SaveDocDialog from '../SaveDocDialog.vue'
 
-const autoML = useAutoMLabStore()
-const viewData = computed(() => autoML.viewData)
+const mainStore = useAutoMLabStore()
+const viewData = computed(() => mainStore.viewData)
 
 // codePopup
 const isOpenCodeResult = ref<boolean>(false)
 const closeDailog = (val: boolean) => isOpenCodeResult.value = val
 
 // alertPopup
-const getGenerateFailRes = computed(() => autoML.generateCodeFailRes)
+const getGenerateFailRes = computed(() => mainStore.generateCodeFailRes)
 const { title, content } = toRefs(getGenerateFailRes.value)
 
 const isOpenAlertPopup = ref<boolean>(false)
@@ -145,8 +145,8 @@ watch(getGenerateFailRes, (val) => {
 }, { deep: true })
 
 const genertate = async () => {
-  await autoML.generateCode()
-  autoML.isGenerateCodeSuccess
+  await mainStore.generateCode()
+  mainStore.isGenerateCodeSuccess
     ? isOpenCodeResult.value = true
     : isOpenAlertPopup.value = true
 }

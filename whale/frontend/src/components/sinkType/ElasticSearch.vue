@@ -14,7 +14,7 @@
       :isError="nameOb.isError"
       :errorMessage="nameOb.errorRes"
       :placeholder="namePlaceholder"
-      @changed="whale.setSinkElasticSearchMainName"
+      @changed="mainStore.setSinkElasticSearchMainName"
     />
   </div>
 
@@ -31,7 +31,7 @@
       :isError="esNodesOb.isError"
       :errorMessage="esNodesOb.errorRes"
       :placeholder="checkpointLocationPlaceholder"
-      @changed="whale.setSinkElasticSearchMainEsNodes"
+      @changed="mainStore.setSinkElasticSearchMainEsNodes"
     />
   </div>
 
@@ -48,7 +48,7 @@
       :isError="checkpointLocationOb.isError"
       :errorMessage="checkpointLocationOb.errorRes"
       :placeholder="checkpointLocationPlaceholder"
-      @changed="whale.setSinkElasticSearchMainCheckpointLocation"
+      @changed="mainStore.setSinkElasticSearchMainCheckpointLocation"
     />
   </div>
 
@@ -59,7 +59,7 @@
     </div>
     <Switcher
       :defVal="openUseDynamic"
-      @changed="whale.setSinkElasticSearchMainUseDynamic"
+      @changed="mainStore.setSinkElasticSearchMainUseDynamic"
     />
   </div>
 
@@ -73,7 +73,7 @@
     <TextInput
       class="w-full"
       :defVal="dynamicWriteByColumn"
-      @changed="whale.setSinkElasticSearchMainDynamicWriteByColumn"
+      @changed="mainStore.setSinkElasticSearchMainDynamicWriteByColumn"
     />
   </div>
 
@@ -85,7 +85,7 @@
     <TextInput
       class="w-full"
       :defVal="staticWriteToIndex"
-      @changed="whale.setSinkElasticSearchMainStaticWriteToIndex"
+      @changed="mainStore.setSinkElasticSearchMainStaticWriteToIndex"
     />
   </div>
 
@@ -102,9 +102,9 @@
       </p>
     </div>
     <Dropdown
-      :list="whale.outputModeList"
-      :selectedIndex="whale.sinkElasticSearchMainOutputModeListActiveIdx"
-      @changed="whale.setSinkElasticSearchMainOutputMode"
+      :list="mainStore.outputModeList"
+      :selectedIndex="mainStore.sinkElasticSearchMainOutputModeListActiveIdx"
+      @changed="mainStore.setSinkElasticSearchMainOutputMode"
     />
   </div>
 
@@ -115,7 +115,7 @@
     </div>
     <Switcher
       :defVal="esNodesWanOnly"
-      @changed="whale.setSinkElasticSearchMainEsNodesWanOnly"
+      @changed="mainStore.setSinkElasticSearchMainEsNodesWanOnly"
     />
   </div>
 
@@ -132,7 +132,7 @@
       class="w-full"
       :defVal="batchPeriod"
       :placeholder="batchPeriodPlaceholder"
-      @changed="whale.setSinkElasticSearchMainBatchPeriod"
+      @changed="mainStore.setSinkElasticSearchMainBatchPeriod"
     />
   </div>
 
@@ -144,7 +144,7 @@ import { PropType, toRefs } from 'vue'
 import { TextInput, Dropdown, Switcher } from '../../../../../common/frontend/src/components'
 import { useWhaleStore, type SinkElasticSearchMain, SinkElasticSearchMainErrors  } from '../../store'
 
-const whale = useWhaleStore()
+const mainStore = useWhaleStore()
 
 const props = defineProps({
   data: {

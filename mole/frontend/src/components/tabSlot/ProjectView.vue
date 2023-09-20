@@ -10,13 +10,13 @@
           <TextInput
             class="w-full !max-w-full"
             :config="projectNameConfig"
-            :defVal="mole.startView.projectName"
-            :isError="mole.startView.errors.projectName?.isError"
-            @changed="mole.setProjectName"
+            :defVal="mainStore.startView.projectName"
+            :isError="mainStore.startView.errors.projectName?.isError"
+            @changed="mainStore.setProjectName"
             data-cy="projectNameInput"
           />
           <p
-            v-if="mole.startView.errors.projectName?.isError"
+            v-if="mainStore.startView.errors.projectName?.isError"
             class="text-alert text-xs mt-0.5"
           >此欄位必填。請輸入英文、中文、數字、底線符號(_)、連結符號(-)，長度限制3~100</p>
         </div>
@@ -77,16 +77,16 @@
 
     <UserDataList
       v-if="authStore.hasUserDocFeature"
-      :headerCols="mole.lister.headerCols"
-      :list="mole.listerfilterItems"
-      :searchVal="mole.lister.searchVal"
-      :sortedType="mole.lister.sortedType"
+      :headerCols="mainStore.lister.headerCols"
+      :list="mainStore.listerfilterItems"
+      :searchVal="mainStore.lister.searchVal"
+      :sortedType="mainStore.lister.sortedType"
       :productColor="'text-indigo-500'"
-      @download="mole.downloadListerItem"
-      @copy="mole.duplicateItem"
+      @download="mainStore.downloadListerItem"
+      @copy="mainStore.duplicateItem"
       @remove="onTryDeleting"
-      @searchChanged="mole.listerSearch"
-      @sort="mole.listerSort"
+      @searchChanged="mainStore.listerSearch"
+      @sort="mainStore.listerSort"
     />
     <ConfirmDeletingAction 
       :is-open="isConfirmActionVisible" 
@@ -109,7 +109,7 @@ import { UserDataList } from '../../../../../common/frontend/src/components/user
 import ConfirmDeletingAction from '../ConfirmAction.vue'
 
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 const authStore = useAuthStore()
 const isConfirmActionVisible = ref<boolean>(false)
 let confirmingItem: unknown = null;
@@ -181,16 +181,16 @@ const onTriggerUpload = (): void => {}
 const handleFileUpload = async (fd: unknown) => {
   try {
 
-    mole.displayNotification(false);
-    const isOK = await mole.uploadUserFile(fd);
+    mainStore.displayNotification(false);
+    const isOK = await mainStore.uploadUserFile(fd);
     if (isOK) {
-      mole.displayNotification(true, "normal", "檔案已經成功載入", true, 3000);
+      mainStore.displayNotification(true, "normal", "檔案已經成功載入", true, 3000);
     } else {
-      mole.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true, 5000)
+      mainStore.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true, 5000)
     }
 
   } catch (e: any) {
-    mole.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true)
+    mainStore.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true)
   }
 }
 
@@ -205,7 +205,7 @@ const onConfirmDeleting = async (value: any) => {
     throw new Error("item can not be null")
   }
   isDeletingInProgress.value = true;
-  await mole.removeListerItem(value);
+  await mainStore.removeListerItem(value);
   confirmingItem = null;
   isConfirmActionVisible.value = false;
   isDeletingInProgress.value = false;

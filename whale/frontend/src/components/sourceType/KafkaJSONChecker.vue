@@ -7,7 +7,7 @@
         <Switcher
           class="mr-3"
           :defVal="openTimeDelay"
-          @changed="whale.setSourceKafkaJsonCheckerTimeDelay"
+          @changed="mainStore.setSourceKafkaJsonCheckerTimeDelay"
         />
         <p class="text-sm font-medium text-gray-900">啟用： Time Delay 檢查</p>
       </div>
@@ -22,7 +22,7 @@
           class="mr-3"
           :defVal="openAutoDelete"
           :isEnabled="openTimeDelay"
-          @changed="whale.setSourceKafkaJsonCheckerAutoDelete"
+          @changed="mainStore.setSourceKafkaJsonCheckerAutoDelete"
         />
         <p class="text-sm font-medium text-gray-900">是否開啟自動刪除遲到資料機制</p>
       </div>
@@ -36,7 +36,7 @@
           class="w-full"
           :defVal="colname"
           :placeholder="columnNamePlaceholder"
-          @changed="whale.setSourceKafkaJsonCheckerColname"
+          @changed="mainStore.setSourceKafkaJsonCheckerColname"
         />
       </div>
 
@@ -49,7 +49,7 @@
           class="w-full"
           :defVal="type"
           :placeholder="typePlaceholder"
-          @changed="whale.setSourceKafkaJsonCheckerType"
+          @changed="mainStore.setSourceKafkaJsonCheckerType"
         />
       </div>
 
@@ -62,7 +62,7 @@
           class="w-full"
           :defVal="format"
           :placeholder="formatPlaceholder"
-          @changed="whale.setSourceKafkaJsonCheckerFormat"
+          @changed="mainStore.setSourceKafkaJsonCheckerFormat"
         />
       </div>
 
@@ -75,7 +75,7 @@
           class="w-full"
           :defVal="threshold"
           :placeholder="thresholdPlaceholder"
-          @changed="whale.setSourceKafkaJsonCheckerThreshold"
+          @changed="mainStore.setSourceKafkaJsonCheckerThreshold"
         />
       </div>
     </div>
@@ -89,7 +89,7 @@
         <Switcher
           class="mr-3"
           :defVal="openJsonParse"
-          @changed="whale.setSourceKafkaJsonCheckerJsonParse"
+          @changed="mainStore.setSourceKafkaJsonCheckerJsonParse"
         />
         <p class="text-sm font-medium text-gray-900">啟用： JSON parse all Null</p>
       </div>
@@ -111,7 +111,7 @@
           class="w-full"
           :defVal="kafkaBootstrapServers"
           :placeholder="bootstrapServersplaceholder"
-          @changed="whale.setSourceKafkaJsonCheckerKafkaBootstrapServers"
+          @changed="mainStore.setSourceKafkaJsonCheckerKafkaBootstrapServers"
         />
       </div>
 
@@ -124,7 +124,7 @@
           class="w-full"
           :defVal="checkpointLocation"
           :placeholder="checkPointLocationPlaceholder"
-          @changed="whale.setSourceKafkaJsonCheckerCheckpointLocation"
+          @changed="mainStore.setSourceKafkaJsonCheckerCheckpointLocation"
         />
       </div>
 
@@ -137,7 +137,7 @@
           class="w-full"
           :defVal="topic"
           :placeholder="topicPlaceholder"
-          @changed="whale.setSourceKafkaJsonCheckerTopic"
+          @changed="mainStore.setSourceKafkaJsonCheckerTopic"
         />
       </div>
 
@@ -149,7 +149,7 @@
         <Switcher
           :defVal="stopProcess"
           :isEnabled="openJsonParse"
-          @changed="whale.setSourceKafkaJsonCheckerStopProcess"
+          @changed="mainStore.setSourceKafkaJsonCheckerStopProcess"
         />
       </div>
     </div>
@@ -162,7 +162,7 @@ import { PropType, toRefs } from 'vue'
 import { Switcher, TextInput } from '../../../../../common/frontend/src/components'
 import { useWhaleStore, type SourceKafkaJsonChecker } from '../../store'
 
-const whale = useWhaleStore()
+const mainStore = useWhaleStore()
 
 const props = defineProps({
   data: {

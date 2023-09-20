@@ -18,7 +18,7 @@
             :defVal="hiveJdbc.uri"
             :isError="errors['hive.jdbc'].uri.isError"
             :errorMessage="errors['hive.jdbc'].uri.errorRes"
-            @changed="mole.setSinkRemoteHiveUri"
+            @changed="mainStore.setSinkRemoteHiveUri"
           />
         </div>
 
@@ -32,7 +32,7 @@
             :defVal="hiveJdbc.database"
             :isError="errors['hive.jdbc'].database.isError"
             :errorMessage="errors['hive.jdbc'].database.errorRes"
-            @changed="mole.setSinkRemoteHiveDatabase"
+            @changed="mainStore.setSinkRemoteHiveDatabase"
           />
         </div>
 
@@ -46,7 +46,7 @@
             :defVal="hiveJdbc.table"
             :isError="errors['hive.jdbc'].table.isError"
             :errorMessage="errors['hive.jdbc'].table.errorRes"
-            @changed="mole.setSinkRemoteHiveTable"
+            @changed="mainStore.setSinkRemoteHiveTable"
           />
         </div>
       </div>
@@ -61,7 +61,7 @@
             :defVal="fsPath"
             :isError="errors['fs.path'].isError"
             :errorMessage="errors['fs.path'].errorRes"
-            @changed="mole.setSinkRemoteHivePath"
+            @changed="mainStore.setSinkRemoteHivePath"
           />
         </div>
 
@@ -70,18 +70,18 @@
             <span class="text-red-600 mr-1">(必填)</span>Operation
           </p>
           <Dropdown
-            :list="mole.sinkOperatorList"
+            :list="mainStore.sinkOperatorList"
             :selectedIndex="operatorListActiveIndex"
-            @changed="mole.setSinkRemoteHiveOperation"
+            @changed="mainStore.setSinkRemoteHiveOperation"
           />
         </div>
 
         <div class="flex flex-col items-start mb-10">
           <p class="text-sm font-medium text-product-700 w-1/3 mb-1">Format</p>
           <Dropdown
-            :list="mole.sinkSftpFormatList"
+            :list="mainStore.sinkSftpFormatList"
             :selectedIndex="formatListActiveIndex"
-            @changed="mole.setSinkRemoteHiveFormat"
+            @changed="mainStore.setSinkRemoteHiveFormat"
           />
         </div>
       </div>
@@ -129,7 +129,7 @@
                       :defVal="hiveJdbc.authentication.simple.username"
                       :isError="errors['hive.jdbc'].authentication.simple.username.isError"
                       :errorMessage="errors['hive.jdbc'].authentication.simple.username.errorRes"
-                      @changed="mole.setSinkRemoteHiveAuthenticationUsername"
+                      @changed="mainStore.setSinkRemoteHiveAuthenticationUsername"
                       data-cy="hiveJdbc-usernameInput"
                     />
                     <p class="text-xs text-product-500">可使用 “$變數名” 讓 Mole 執行時帶入值</p>
@@ -144,7 +144,7 @@
                       :defVal="hiveJdbc.authentication.simple.password"
                       :isError="errors['hive.jdbc'].authentication.simple.password.isError"
                       :errorMessage="errors['hive.jdbc'].authentication.simple.password.errorRes"
-                      @changed="mole.setSinkRemoteHiveAuthenticationPassword"
+                      @changed="mainStore.setSinkRemoteHiveAuthenticationPassword"
                       data-cy="hiveJdbc-passwordInput"
                     />
                     <p class="text-xs text-product-500">可使用 “$變數名” 讓 Mole 執行時帶入值</p>
@@ -185,7 +185,7 @@
                   :defVal="hiveJdbc.authentication.kerberos.principal"
                   :isError="errors['hive.jdbc'].authentication.kerberos.principal.isError"
                   :errorMessage="errors['hive.jdbc'].authentication.kerberos.principal.errorRes"
-                  @changed="mole.setSinkRemoteHiveAuthenticationPrincipal"
+                  @changed="mainStore.setSinkRemoteHiveAuthenticationPrincipal"
                 />
               </div>
             </div>
@@ -201,7 +201,7 @@
           <TextInput
             class="w-full"
             :defVal="sep"
-            @changed="mole.setSinkRemoteHiveSep"
+            @changed="mainStore.setSinkRemoteHiveSep"
           />
         </div>
 
@@ -213,7 +213,7 @@
             :defVal="partitionBy"
             :isError="errors.partitionBy.isError"
             :errorMessage="errors.partitionBy.errorRes"
-            @changed="mole.setSinkRemoteHivePartitionBy"
+            @changed="mainStore.setSinkRemoteHivePartitionBy"
           />
         </div>
 
@@ -225,7 +225,7 @@
             :defVal="partitionSize"
             :isError="errors.partitionSize.isError"
             :errorMessage="errors.partitionSize.errorRes"
-            @changed="mole.setSinkRemoteHivePartitionSize"
+            @changed="mainStore.setSinkRemoteHivePartitionSize"
           />
         </div>
 
@@ -233,7 +233,7 @@
           <p class="text-sm font-medium text-product-700 w-1/3 mb-1">Date Cast</p>
           <Switcher
             :defVal="dateCast"
-            @changed="mole.setSinkRemoteHiveDateCast"
+            @changed="mainStore.setSinkRemoteHiveDateCast"
           />
         </div>
 
@@ -241,7 +241,7 @@
           <p class="text-sm font-medium text-product-700 w-1/3 mb-1">Time Cast</p>
           <Switcher
             :defVal="timeCast"
-            @changed="mole.setSinkRemoteHiveTimeCast"
+            @changed="mainStore.setSinkRemoteHiveTimeCast"
           />
         </div>
 
@@ -249,7 +249,7 @@
           <p class="text-sm font-medium text-product-700 w-1/3 mb-1">Decimal Cast</p>
           <Switcher
             :defVal="decimalCast"
-            @changed="mole.setSinkRemoteHiveDecimalCast"
+            @changed="mainStore.setSinkRemoteHiveDecimalCast"
           />
         </div>
       </div>
@@ -264,7 +264,7 @@ import { TextInput, Textarea, Switcher, Dropdown } from '../../../../../common/f
 import { useMoleStore } from '../../store'
 import type { SinkRemoteHive } from '../../store/mole'
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 
 const props = defineProps({
   data: {

@@ -30,67 +30,67 @@
               <div class="py-5 px-3 flex bg-gray-50 items-center">
                 <p
                   class="text-lg font-normal w-1/4 text-left"
-                  :class="[beaver.clusterConfigHasError ? 'text-alert' : 'text-gray-500']"
+                  :class="[mainStore.clusterConfigHasError ? 'text-alert' : 'text-gray-500']"
                 >Hadoop</p>
                 <div class="text-left text-sm font-medium text-gray-700">
                   <p
-                    :class="[beaver.clusterConfig.errors.datanode.isError ? 'text-alert' : '']"
-                  >Data Node 數量: {{ beaver.clusterConfig.ob.HADOOP.hdfs.datanode.replicas }}</p>
+                    :class="[mainStore.clusterConfig.errors.datanode.isError ? 'text-alert' : '']"
+                  >Data Node 數量: {{ mainStore.clusterConfig.ob.HADOOP.hdfs.datanode.replicas }}</p>
                 </div>
               </div>
 
               <div class="py-5 px-3 flex">
                 <p
                   class="text-lg font-normal w-1/4 text-left ml-2"
-                  :class="[beaver.servicesHadoopSparkDefaultsHasError ? 'text-alert' : 'text-gray-500']"
+                  :class="[mainStore.servicesHadoopSparkDefaultsHasError ? 'text-alert' : 'text-gray-500']"
                 >Spark</p>
                 <div class="text-left text-sm font-medium text-gray-700">
                   <p
-                    :class="[beaver.servicesHadoopSparkSparkDefaults.errors.driverMemory.isError ? 'text-alert' : '']"
-                  >Driver Memory: {{ beaver.settingsReviewList['spark.driver.memory'] }}</p>
+                    :class="[mainStore.servicesHadoopSparkSparkDefaults.errors.driverMemory.isError ? 'text-alert' : '']"
+                  >Driver Memory: {{ mainStore.settingsReviewList['spark.driver.memory'] }}</p>
                   <p
-                    :class="[beaver.servicesHadoopSparkSparkDefaults.errors.executorCores.isError ? 'text-alert' : '']"
-                  >Executor Cores: {{ beaver.settingsReviewList['spark.executor.cores'] }}</p>
+                    :class="[mainStore.servicesHadoopSparkSparkDefaults.errors.executorCores.isError ? 'text-alert' : '']"
+                  >Executor Cores: {{ mainStore.settingsReviewList['spark.executor.cores'] }}</p>
                   <p
-                    :class="[beaver.servicesHadoopSparkSparkDefaults.errors.executorMemory.isError ? 'text-alert' : '']"
-                  >Executor Memory: {{ beaver.settingsReviewList['spark.executor.memory'] }}</p>
-                  <p>Spark Master: {{ beaver.settingsReviewList['spark.master'] }}</p>
-                  <p>Event Log: {{ beaver.settingsReviewList['spark.eventLog.enabled'] }}</p>
+                    :class="[mainStore.servicesHadoopSparkSparkDefaults.errors.executorMemory.isError ? 'text-alert' : '']"
+                  >Executor Memory: {{ mainStore.settingsReviewList['spark.executor.memory'] }}</p>
+                  <p>Spark Master: {{ mainStore.settingsReviewList['spark.master'] }}</p>
+                  <p>Event Log: {{ mainStore.settingsReviewList['spark.eventLog.enabled'] }}</p>
                 </div>
               </div>
 
               <div class="py-5 px-3 flex bg-gray-50">
                 <p
                   class="text-lg font-normal w-1/4 text-left ml-2"
-                  :class="[beaver.servicesHadoopHiveHiveSiteHasError ? 'text-alert' : 'text-gray-500']"
+                  :class="[mainStore.servicesHadoopHiveHiveSiteHasError ? 'text-alert' : 'text-gray-500']"
                 >Hive</p>
                 <div class="text-left text-sm font-medium text-gray-700">
                   <p
-                    :class="[beaver.servicesHiveHiveSite.errors.userName.isError ? 'text-alert' : '']"
-                  >ConnectionUserName: {{ beaver.settingsReviewList['javax.jdo.option.ConnectionUserName'] }}</p>
+                    :class="[mainStore.servicesHiveHiveSite.errors.userName.isError ? 'text-alert' : '']"
+                  >ConnectionUserName: {{ mainStore.settingsReviewList['javax.jdo.option.ConnectionUserName'] }}</p>
                   <p
-                    :class="[beaver.servicesHiveHiveSite.errors.password.isError ? 'text-alert' : '']"
-                  >ConnectionPassword: {{ beaver.settingsReviewList['javax.jdo.option.ConnectionPassword'] }}</p>
+                    :class="[mainStore.servicesHiveHiveSite.errors.password.isError ? 'text-alert' : '']"
+                  >ConnectionPassword: {{ mainStore.settingsReviewList['javax.jdo.option.ConnectionPassword'] }}</p>
                   <p
-                    :class="[beaver.servicesHiveHiveSite.errors.executionEngine.isError ? 'text-alert' : '']"
-                  >Execution Engine: {{ beaver.settingsReviewList['hive.execution.engine'] }}</p>
+                    :class="[mainStore.servicesHiveHiveSite.errors.executionEngine.isError ? 'text-alert' : '']"
+                  >Execution Engine: {{ mainStore.settingsReviewList['hive.execution.engine'] }}</p>
                 </div>
               </div>
 
               <div class="py-5 px-3 flex">
                 <p
                   class="text-lg font-normal w-1/4 text-left ml-2"
-                  :class="[beaver.servicesHadoopYarnSiteHasError ? 'text-alert' : 'text-gray-500']"
+                  :class="[mainStore.servicesHadoopYarnSiteHasError ? 'text-alert' : 'text-gray-500']"
                 >Yarn</p>
                 <div class="text-left text-sm font-medium text-gray-700">
                   <p
-                    :class="[beaver.servicesHadoopYarnSite.errors.cpuVcores.isError ? 'text-alert' : '']"
-                  >Node Manager Cpu Cores: {{ beaver.settingsReviewList['yarn.nodemanager.resource.cpu-vcores'] }}</p>
+                    :class="[mainStore.servicesHadoopYarnSite.errors.cpuVcores.isError ? 'text-alert' : '']"
+                  >Node Manager Cpu Cores: {{ mainStore.settingsReviewList['yarn.nodemanager.resource.cpu-vcores'] }}</p>
                   <p
-                    :class="[beaver.servicesHadoopYarnSite.errors.memoryMb.isError ? 'text-alert' : '']"
-                  >Node Manager Memories(MB): {{ beaver.settingsReviewList['yarn.nodemanager.resource.memory-mb'] }}</p>
-                  <p>Max Allocation Memory(MB): {{ beaver.settingsReviewList['yarn.scheduler.maximum-allocation-mb'] }}</p>
-                  <p>Min Allocation Memory(MB): {{ beaver.settingsReviewList['yarn.scheduler.minimum-allocation-mb'] }}</p>
+                    :class="[mainStore.servicesHadoopYarnSite.errors.memoryMb.isError ? 'text-alert' : '']"
+                  >Node Manager Memories(MB): {{ mainStore.settingsReviewList['yarn.nodemanager.resource.memory-mb'] }}</p>
+                  <p>Max Allocation Memory(MB): {{ mainStore.settingsReviewList['yarn.scheduler.maximum-allocation-mb'] }}</p>
+                  <p>Min Allocation Memory(MB): {{ mainStore.settingsReviewList['yarn.scheduler.minimum-allocation-mb'] }}</p>
                 </div>
               </div>
 
@@ -98,52 +98,52 @@
                 <p
                   class="text-lg font-normal w-1/4 text-left ml-2"
                   :class="[
-                    (beaver.servicesHadoopHdfsSiteHasError || beaver.servicesHadoopMapredSiteHasError)
+                    (mainStore.servicesHadoopHdfsSiteHasError || mainStore.servicesHadoopMapredSiteHasError)
                       ? 'text-alert' : 'text-gray-500']"
                 >HDFS</p>
                 <div class="text-left text-sm font-medium text-gray-700">
                   <p
-                    :class="[beaver.servicesHadoopHdfsSite.errors.dfsReplication.isError ? 'text-alert' : '']"
-                  >dfs.replication: {{ beaver.settingsReviewList['dfs.replication'] }}</p>
+                    :class="[mainStore.servicesHadoopHdfsSite.errors.dfsReplication.isError ? 'text-alert' : '']"
+                  >dfs.replication: {{ mainStore.settingsReviewList['dfs.replication'] }}</p>
                   <p
-                    :class="[beaver.servicesHadoopMapredSite.errors.mapreduceAmResourceMb.isError ? 'text-alert' : '']"
-                  >yarn.app.mapreduce.am.resource.mb: {{ beaver.settingsReviewList['yarn.app.mapreduce.am.resource.mb'] }}</p>
+                    :class="[mainStore.servicesHadoopMapredSite.errors.mapreduceAmResourceMb.isError ? 'text-alert' : '']"
+                  >yarn.app.mapreduce.am.resource.mb: {{ mainStore.settingsReviewList['yarn.app.mapreduce.am.resource.mb'] }}</p>
                   <p
-                    :class="[beaver.servicesHadoopMapredSite.errors.mapreduceMapMemoryMb.isError ? 'text-alert' : '']"
-                  >mapreduce.map.memory.mb: {{ beaver.settingsReviewList['mapreduce.map.memory.mb'] }}</p>
+                    :class="[mainStore.servicesHadoopMapredSite.errors.mapreduceMapMemoryMb.isError ? 'text-alert' : '']"
+                  >mapreduce.map.memory.mb: {{ mainStore.settingsReviewList['mapreduce.map.memory.mb'] }}</p>
                 </div>
               </div>
 
               <div class="py-5 px-3 flex">
                 <p
                   class="text-lg font-normal w-1/4 text-left"
-                  :class="[beaver.servicesGrafanaHasError ? 'text-alert' : 'text-gray-500']"
+                  :class="[mainStore.servicesGrafanaHasError ? 'text-alert' : 'text-gray-500']"
                 >Grafana</p>
                 <div class="text-left text-sm font-medium text-gray-700">
-                  <p>enabled: {{ beaver.clusterConfig.ob.GRAFANA.enable }}</p>
+                  <p>enabled: {{ mainStore.clusterConfig.ob.GRAFANA.enable }}</p>
                   <p
-                    :class="[beaver.servicesGrafana.errors.type.isError ? 'text-alert' : '']"
-                  >type: {{ beaver.settingsReviewList['datasourcesType'] }}</p>
+                    :class="[mainStore.servicesGrafana.errors.type.isError ? 'text-alert' : '']"
+                  >type: {{ mainStore.settingsReviewList['datasourcesType'] }}</p>
                   <p
-                    :class="[beaver.servicesGrafana.errors.access.isError ? 'text-alert' : '']"
-                  >access: {{ beaver.settingsReviewList['datasourcesAccess'] }}</p>
-                  <p>editable: {{ beaver.settingsReviewList['datasourcesEditable'] }}</p>
+                    :class="[mainStore.servicesGrafana.errors.access.isError ? 'text-alert' : '']"
+                  >access: {{ mainStore.settingsReviewList['datasourcesAccess'] }}</p>
+                  <p>editable: {{ mainStore.settingsReviewList['datasourcesEditable'] }}</p>
                 </div>
               </div>
 
               <div class="py-5 px-3 flex bg-gray-50">
                 <p
                   class="text-lg font-normal w-1/4 text-left"
-                  :class="[beaver.servicesPrometheusHasError ? 'text-alert' : 'text-gray-500']"
+                  :class="[mainStore.servicesPrometheusHasError ? 'text-alert' : 'text-gray-500']"
                 >Promethues</p>
                 <div class="text-left text-sm font-medium text-gray-700">
-                  <p>enabled: {{ beaver.clusterConfig.ob.PROMETHEUS.enable }}</p>
+                  <p>enabled: {{ mainStore.clusterConfig.ob.PROMETHEUS.enable }}</p>
                   <p
-                    :class="[beaver.servicesPrometheus.errors.scrapeInterval.isError ? 'text-alert' : '']"
-                  >scrape_interval: {{ beaver.settingsReviewList['scrape_interval'] }}</p>
+                    :class="[mainStore.servicesPrometheus.errors.scrapeInterval.isError ? 'text-alert' : '']"
+                  >scrape_interval: {{ mainStore.settingsReviewList['scrape_interval'] }}</p>
                   <p
-                    :class="[beaver.servicesPrometheus.errors.evaluationInterval.isError ? 'text-alert' : '']"
-                  >evaluation_interval: {{ beaver.settingsReviewList['evaluation_interval'] }}</p>
+                    :class="[mainStore.servicesPrometheus.errors.evaluationInterval.isError ? 'text-alert' : '']"
+                  >evaluation_interval: {{ mainStore.settingsReviewList['evaluation_interval'] }}</p>
                 </div>
               </div>
             </DialogDescription>
@@ -154,7 +154,7 @@
               >取消</button>
               <button
                 class="py-2 px-24 text-sm font-medium text-white rounded-md"
-                :class="[beaver.servicesSettingHasError ? 'bg-gray-500 pointer-events-none' : 'bg-yellow-600']"
+                :class="[mainStore.servicesSettingHasError ? 'bg-gray-500 pointer-events-none' : 'bg-yellow-600']"
                 @click="download"
               >下載</button>
             </div>
@@ -178,7 +178,7 @@ import {
 } from '@headlessui/vue'
 import { useBeaverStore } from '../store'
 
-const beaver = useBeaverStore()
+const mainStore = useBeaverStore()
 
 const props = defineProps({
   isOpen: {

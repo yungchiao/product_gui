@@ -12,10 +12,10 @@
         <span class="text-red-600 mr-1">(必填)</span>Type
       </p>
       <Dropdown
-        :list="mole.databaseList"
+        :list="mainStore.databaseList"
         :isEnabled="isTypeEnabled"
-        :selectedIndex="mole.sourceView.jdbc.databaseListActiveIndex"
-        @changed="mole.setJdbcDatabaseType"
+        :selectedIndex="mainStore.sourceView.jdbc.databaseListActiveIndex"
+        @changed="mainStore.setJdbcDatabaseType"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -27,10 +27,10 @@
       <TextInput
         :placeholder="databasePlaceholder"
         :isEnabled="isDatabaseEnabled"
-        :defVal="mole.sourceView.jdbc.database"
-        :isError="mole.sourceView.jdbc.errors.database?.isError"
-        :errorMessage="mole.sourceView.jdbc.errors.database?.errorRes"
-        @changed="mole.setJdbcDatabase"
+        :defVal="mainStore.sourceView.jdbc.database"
+        :isError="mainStore.sourceView.jdbc.errors.database?.isError"
+        :errorMessage="mainStore.sourceView.jdbc.errors.database?.errorRes"
+        @changed="mainStore.setJdbcDatabase"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -42,10 +42,10 @@
       <TextInput
         :placeholder="uriPlaceholder"
         :isEnabled="isUriEnabled"
-        :defVal="mole.sourceView.jdbc.uri"
-        :isError="mole.sourceView.jdbc.errors.uri?.isError"
-        :errorMessage="mole.sourceView.jdbc.errors.uri?.errorRes"
-        @changed="mole.setJdbcUri"
+        :defVal="mainStore.sourceView.jdbc.uri"
+        :isError="mainStore.sourceView.jdbc.errors.uri?.isError"
+        :errorMessage="mainStore.sourceView.jdbc.errors.uri?.errorRes"
+        @changed="mainStore.setJdbcUri"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -59,10 +59,10 @@
           class="w-1/2 mb-2"
           :placeholder="userPlaceholder"
           :isEnabled="isUserEnabled"
-          :defVal="mole.sourceView.jdbc.user"
-          :isError="mole.sourceView.jdbc.errors.user?.isError"
-          :errorMessage="mole.sourceView.jdbc.errors.user?.errorRes"
-          @changed="mole.setJdbcUser"
+          :defVal="mainStore.sourceView.jdbc.user"
+          :isError="mainStore.sourceView.jdbc.errors.user?.isError"
+          :errorMessage="mainStore.sourceView.jdbc.errors.user?.errorRes"
+          @changed="mainStore.setJdbcUser"
         />
         <p class="text-xs text-product-500">可使用 “$變數名” 讓 Mole 執行時帶入值</p>
       </div>
@@ -78,10 +78,10 @@
           class="w-1/2 mb-2"
           :placeholder="passwordPlaceholder"
           :isEnabled="isPasswordEnabled"
-          :defVal="mole.sourceView.jdbc.password"
-          :isError="mole.sourceView.jdbc.errors.password?.isError"
-          :errorMessage="mole.sourceView.jdbc.errors.password?.errorRes"
-          @changed="mole.setJdbcPassword"
+          :defVal="mainStore.sourceView.jdbc.password"
+          :isError="mainStore.sourceView.jdbc.errors.password?.isError"
+          :errorMessage="mainStore.sourceView.jdbc.errors.password?.errorRes"
+          @changed="mainStore.setJdbcPassword"
         />
         <p class="text-xs text-product-500">可使用 “$變數名” 讓 Mole 執行時帶入值</p>
       </div>
@@ -95,10 +95,10 @@
       <Textarea
         :placeholder="queryPlaceholder"
         :isEnabled="isQueryEnabled"
-        :defVal="mole.sourceView.jdbc.query"
-        :isError="mole.sourceView.jdbc.errors.query?.isError"
-        :errorMessage="mole.sourceView.jdbc.errors.query?.errorRes"
-        @changed="mole.setJdbcQuery"
+        :defVal="mainStore.sourceView.jdbc.query"
+        :isError="mainStore.sourceView.jdbc.errors.query?.isError"
+        :errorMessage="mainStore.sourceView.jdbc.errors.query?.errorRes"
+        @changed="mainStore.setJdbcQuery"
       />
     </div>
     <div class="h-0.5 w-full my-6 bg-grey-200"></div>
@@ -108,9 +108,9 @@
         Enable Partition (Partition By)
       </p>
       <Switcher
-        :defVal="mole.sourceView.jdbc.isPartitionEnabled"
+        :defVal="mainStore.sourceView.jdbc.isPartitionEnabled"
         :isEnabled="isPartitionEnabled"
-        @changed="mole.setJdbcPartitionBy"
+        @changed="mainStore.setJdbcPartitionBy"
       />
     </div>
 
@@ -120,11 +120,11 @@
         <span class="text-red-600 mr-1">(必填)</span>Column Name</p>
       <TextInput
         :placeholder="columnNamePlaceholder"
-        :isEnabled="mole.sourceView.jdbc.isPartitionEnabled"
-        :defVal="mole.sourceView.jdbc.partitionBy.columnName"
-        :isError="mole.sourceView.jdbc.errors.partitionBy.columnName?.isError"
-        :errorMessage="mole.sourceView.jdbc.errors.partitionBy.columnName?.errorRes"
-        @changed="mole.setJdbcColumnName"
+        :isEnabled="mainStore.sourceView.jdbc.isPartitionEnabled"
+        :defVal="mainStore.sourceView.jdbc.partitionBy.columnName"
+        :isError="mainStore.sourceView.jdbc.errors.partitionBy.columnName?.isError"
+        :errorMessage="mainStore.sourceView.jdbc.errors.partitionBy.columnName?.errorRes"
+        @changed="mainStore.setJdbcColumnName"
       />
       </div>
     </div>
@@ -133,11 +133,11 @@
       <p class="text-sm font-medium text-product-700 w-1/3">Partition Number</p>
       <TextInput
         :placeholder="partitionPlaceholder"
-        :isEnabled="mole.sourceView.jdbc.isPartitionEnabled"
-        :defVal="mole.sourceView.jdbc.partitionBy.partitionNum"
-        :isError="mole.sourceView.jdbc.errors.partitionBy.partitionNum?.isError"
-        :errorMessage="mole.sourceView.jdbc.errors.partitionBy.partitionNum?.errorRes"
-        @changed="mole.setJdbcPartitionNumber"
+        :isEnabled="mainStore.sourceView.jdbc.isPartitionEnabled"
+        :defVal="mainStore.sourceView.jdbc.partitionBy.partitionNum"
+        :isError="mainStore.sourceView.jdbc.errors.partitionBy.partitionNum?.isError"
+        :errorMessage="mainStore.sourceView.jdbc.errors.partitionBy.partitionNum?.errorRes"
+        @changed="mainStore.setJdbcPartitionNumber"
       />
     </div>
 
@@ -145,20 +145,20 @@
       <p class="text-sm font-medium text-product-700 w-1/3">Where Clause</p>
       <TextInput
         :placeholder="whereClausPlaceholder"
-        :isEnabled="mole.sourceView.jdbc.isPartitionEnabled"
-        :defVal="mole.sourceView.jdbc.partitionBy.whereClause"
-        :isError="mole.sourceView.jdbc.errors.partitionBy.whereClause?.isError"
-        :errorMessage="mole.sourceView.jdbc.errors.partitionBy.whereClause?.errorRes"
-        @changed="mole.setJdbcWhereClause"
+        :isEnabled="mainStore.sourceView.jdbc.isPartitionEnabled"
+        :defVal="mainStore.sourceView.jdbc.partitionBy.whereClause"
+        :isError="mainStore.sourceView.jdbc.errors.partitionBy.whereClause?.isError"
+        :errorMessage="mainStore.sourceView.jdbc.errors.partitionBy.whereClause?.errorRes"
+        @changed="mainStore.setJdbcWhereClause"
       />
     </div>
 
     <div class="flex items-center">
       <p class="text-sm font-medium text-product-700 w-1/3">Allow Column Null</p>
       <Switcher
-        :defVal="mole.sourceView.jdbc.partitionBy.allowColNull"
-        :isEnabled="mole.sourceView.jdbc.isPartitionEnabled"
-        @changed="mole.setJdbcAllowColumnNull"
+        :defVal="mainStore.sourceView.jdbc.partitionBy.allowColNull"
+        :isEnabled="mainStore.sourceView.jdbc.isPartitionEnabled"
+        @changed="mainStore.setJdbcAllowColumnNull"
       />
     </div>
   </div>
@@ -170,7 +170,7 @@ import { ref } from 'vue'
 import { Dropdown, TextInput, Textarea, Switcher } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 
 const databasePlaceholder = ref<string>("")
 const uriPlaceholder = ref<string>("")

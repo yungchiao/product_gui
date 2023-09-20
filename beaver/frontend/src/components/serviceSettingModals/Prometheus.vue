@@ -10,10 +10,10 @@
     </div>
     <TextInput
       class="w-1/2 text-left"
-      :defVal="beaver.servicesPrometheus.ob.global.scrape_interval"
-      :isError="beaver.servicesPrometheus.errors.scrapeInterval.isError"
-      :errorMessage="beaver.servicesPrometheus.errors.scrapeInterval.errorRes"
-      @changed="beaver.updateServicesPrometheusGlobalScrapeInterval"
+      :defVal="mainStore.servicesPrometheus.ob.global.scrape_interval"
+      :isError="mainStore.servicesPrometheus.errors.scrapeInterval.isError"
+      :errorMessage="mainStore.servicesPrometheus.errors.scrapeInterval.errorRes"
+      @changed="mainStore.updateServicesPrometheusGlobalScrapeInterval"
     />
   </div>
 
@@ -28,10 +28,10 @@
     </div>
     <TextInput
       class="w-1/2 text-left"
-      :defVal="beaver.servicesPrometheus.ob.global.evaluation_interval"
-      :isError="beaver.servicesPrometheus.errors.evaluationInterval.isError"
-      :errorMessage="beaver.servicesPrometheus.errors.evaluationInterval.errorRes"
-      @changed="beaver.updateServicesPrometheusGlobalEvaluationInterval"
+      :defVal="mainStore.servicesPrometheus.ob.global.evaluation_interval"
+      :isError="mainStore.servicesPrometheus.errors.evaluationInterval.isError"
+      :errorMessage="mainStore.servicesPrometheus.errors.evaluationInterval.errorRes"
+      @changed="mainStore.updateServicesPrometheusGlobalEvaluationInterval"
     />
   </div>
 
@@ -44,6 +44,6 @@
 import { TextInput } from '../../../../../common/frontend/src/components'
 import { useBeaverStore } from '../../store'
 
-const beaver = useBeaverStore()
+const mainStore = useBeaverStore()
 
 </script>

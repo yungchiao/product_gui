@@ -13,13 +13,13 @@
       <router-link
         to="/main/dataStreamView"
         class="bg-blue-700 flex items-center justify-center rounded-md shadow-xl text-white py-3 px-12 text-base font-medium mr-8"
-        @click="whale.createNewSettings"
+        @click="mainStore.createNewSettings"
       >
         <DocumentPlusIcon class="w-5 mr-2" />
         <p>建立新 Whale 設定包</p>
       </router-link>
       <button
-        @click="whale.uploadUserFile"
+        @click="mainStore.uploadUserFile"
         class="relative bg-gray-50 flex items-center justify-center rounded-md shadow-xl text-gray-700 py-3 px-5 text-base font-medium">
         <ArrowUpTrayIcon class="w-5 mr-2" />
         <p>編輯既有 Whale 設定包</p>
@@ -44,16 +44,16 @@
       <UserDataList
         v-if="authStore.hasUserDocFeature"
         class="bg-white"
-        :headerCols="whale.lister.headerCols"
-        :list="whale.listerfilterItems"
-        :searchVal="whale.lister.searchVal"
-        :sortedType="whale.lister.sortedType"
+        :headerCols="mainStore.lister.headerCols"
+        :list="mainStore.listerfilterItems"
+        :searchVal="mainStore.lister.searchVal"
+        :sortedType="mainStore.lister.sortedType"
         :productColor="'text-blue-500'"
-        @download="whale.downloadListerItem"
+        @download="mainStore.downloadListerItem"
         @copy="void"
         @remove="onTryDeleting"
-        @searchChanged="whale.listerSearch"
-        @sort="whale.listerSort"
+        @searchChanged="mainStore.listerSearch"
+        @sort="mainStore.listerSort"
       />
       <ConfirmDeletingAction 
         :is-open="isConfirmActionVisible" 
@@ -78,7 +78,7 @@ import { useWhaleStore } from '../../store'
 import { useAuthStore } from '../../store/auth'
 
 const authStore = useAuthStore()
-const whale = useWhaleStore()
+const mainStore = useWhaleStore()
 const isUploading = ref<boolean>(false)
 const isConfirmActionVisible = ref<boolean>(false)
 let confirmingItem: unknown = null;
@@ -112,16 +112,16 @@ const onTriggerUpload = (): void => {}
 
 const handleFileUpload = async (fd: unknown) => {
   try {
-    whale.displayNotification(false)
-    const isOK = await whale.uploadUserFile(fd)
+    mainStore.displayNotification(false)
+    const isOK = await mainStore.uploadUserFile(fd)
 
     if (isOK) {
-      whale.displayNotification(true, "normal", "檔案已經成功載入", true, 3000)
+      mainStore.displayNotification(true, "normal", "檔案已經成功載入", true, 3000)
     } else {
-      whale.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true, 5000)
+      mainStore.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true, 5000)
     }
   } catch (e: any) {
-    whale.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true)
+    mainStore.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true)
   }
 }
 
@@ -135,7 +135,7 @@ const onConfirmDeleting = async (value: any) => {
     throw new Error("item can not be null")
   }
   isDeletingInProgress.value = true;
-  await whale.removeListerItem(value);
+  await mainStore.removeListerItem(value);
   confirmingItem = null;
   isConfirmActionVisible.value = false;
   isDeletingInProgress.value = false;

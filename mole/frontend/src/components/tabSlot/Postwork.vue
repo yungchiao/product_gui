@@ -3,9 +3,9 @@
   <AlertPopup
     :title="alertPopupTitle"
     :description="alertPopupDescription"
-    :isOpen="mole.isAlertPopupOpen"
-    @confirm="mole.deletePostworkProgramItemAt(curActiveProgramItemIdx)"
-    @cancel="mole.setIsOpenAlertPopup(false)"
+    :isOpen="mainStore.isAlertPopupOpen"
+    @confirm="mainStore.deletePostworkProgramItemAt(curActiveProgramItemIdx)"
+    @cancel="mainStore.setIsOpenAlertPopup(false)"
   />
 
   <p class="text-3xl font-bold text-product-300 mb-6">設定 Postwork</p>
@@ -14,29 +14,29 @@
       <div class="grid grid-cols-1 lg:col-span-1">
         <p class="text-lg font-medium text-product-700 mb-5">Postwork 程序</p>
         <ItemEditor
-          :list="mole.getPostworkCurProgramList"
+          :list="mainStore.getPostworkCurProgramList"
           :activeItemIdx="curActiveProgramItemIdx"
-          @add="mole.setIsOpenItemCreator(true)"
+          @add="mainStore.setIsOpenItemCreator(true)"
           @delete="deleteItem"
-          @changed="mole.setPostworkCurActiveProgramItemIdx"
+          @changed="mainStore.setPostworkCurActiveProgramItemIdx"
         >
           <template #linkCreater>
             <ItemCreator
-              :isOpen="mole.isItemCreatorOpen"
+              :isOpen="mainStore.isItemCreatorOpen"
               :name="creatorName"
-              :isEnabled="!mole.postworkView.errors.postworkName.isError"
+              :isEnabled="!mainStore.postworkView.errors.postworkName.isError"
               @confirm="confirm"
-              @cancel="mole.setIsOpenItemCreator(false)"
+              @cancel="mainStore.setIsOpenItemCreator(false)"
             >
               <template #name>
                 <p class="text-sm font-medium text-gray-700 mb-2">名稱</p>
                 <TextInput class="w-full text-left"
                   :placeholder="myPostworkNamePlaceholder"
                   :isEnabled="myPostworkNameIsEnabled"
-                  :defVal="mole.postworkView.postworkName"
-                  :isError="mole.postworkView.errors.postworkName.isError"
-                  :errorMessage="mole.postworkView.errors.postworkName.errorRes"
-                  @changed="mole.setPostworkName"
+                  :defVal="mainStore.postworkView.postworkName"
+                  :isError="mainStore.postworkView.errors.postworkName.isError"
+                  :errorMessage="mainStore.postworkView.errors.postworkName.errorRes"
+                  @changed="mainStore.setPostworkName"
                 />
               </template>
 
@@ -45,8 +45,8 @@
                   <p class="text-sm font-medium text-gray-700 mb-2">類別</p>
                   <Dropdown
                     class="text-left w-full"
-                    :list="mole.postworkView.postworkProgramTypes"
-                    @changed="mole.setPostworkKind"
+                    :list="mainStore.postworkView.postworkProgramTypes"
+                    @changed="mainStore.setPostworkKind"
                   />
                 </div>
               </template>
@@ -57,12 +57,12 @@
 
       <div class="grid grid-cols-1 lg:col-span-2 h-full relative">
         <slot name="forwardBackwardButtonGroup"></slot>
-        <div v-if="mole.hasSelectedPostworkProgramItem">
-          <template v-for="(item, index) in mole.getPostworkCurProgramList">
+        <div v-if="mainStore.hasSelectedPostworkProgramItem">
+          <template v-for="(item, index) in mainStore.getPostworkCurProgramList">
             <KeepAlive>
               <component
                 v-if="index === curActiveProgramItemIdx"
-                :is="mole.getPostworkTypeCom"
+                :is="mainStore.getPostworkTypeCom"
                 :data="item"
               />
             </KeepAlive>
@@ -88,9 +88,9 @@ import { ItemEditor, ItemCreator } from '../common'
 import { TextInput, Dropdown, AlertPopup } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 
-mole.setPostworkName("")
+mainStore.setPostworkName("")
 
 const myPostworkNamePlaceholder = ref<string>("")
 const myPostworkNameIsEnabled = ref<boolean>(true)
@@ -101,17 +101,17 @@ let alertPopupDescription = ref<string>("")
 const creatorName = ref<string>("新增 Postwork")
 
 const confirm = () => {
-  mole.addPostworkProgramItem()
-  mole.setIsOpenItemCreator(false)
+  mainStore.addPostworkProgramItem()
+  mainStore.setIsOpenItemCreator(false)
 }
 
 const deleteItem = () => {
-  if (!mole.hasSelectedPostworkProgramItem) return
-  mole.setIsOpenAlertPopup(true)
+  if (!mainStore.hasSelectedPostworkProgramItem) return
+  mainStore.setIsOpenAlertPopup(true)
 }
 
-const getCurDeleteTarget = computed(() => mole.getPostworkCurProgramList[curActiveProgramItemIdx.value]?.id)
-const curActiveProgramItemIdx = computed(() => mole.postworkView.curActiveProgramItemIdx)
+const getCurDeleteTarget = computed(() => mainStore.getPostworkCurProgramList[curActiveProgramItemIdx.value]?.id)
+const curActiveProgramItemIdx = computed(() => mainStore.postworkView.curActiveProgramItemIdx)
 
 watch(curActiveProgramItemIdx, (newNum, oldNum) => {
   if (newNum !== oldNum && newNum !== -1) {

@@ -23,7 +23,7 @@
         :isError="nameOb.isError"
         :errorMessage="nameOb.errorRes"
         :placeholder="namePlaceholder"
-        @changed="whale.setSourceKafkaCdcMainName"
+        @changed="mainStore.setSourceKafkaCdcMainName"
       />
     </div>
 
@@ -40,7 +40,7 @@
         :isError="kafkaBootstrapServersOb.isError"
         :errorMessage="kafkaBootstrapServersOb.errorRes"
         :placeholder="bootstrapServersPlaceholder"
-        @changed="whale.setSourceKafkaCdcMainBootstrapServers"
+        @changed="mainStore.setSourceKafkaCdcMainBootstrapServers"
       />
     </div>
 
@@ -57,7 +57,7 @@
         :isError="topicOb.isError"
         :errorMessage="topicOb.errorRes"
         :placeholder="topicPlaceholder"
-        @changed="whale.setSourceKafkaCdcMainTopic"
+        @changed="mainStore.setSourceKafkaCdcMainTopic"
       />
     </div>
 
@@ -74,7 +74,7 @@
         :isError="startingOffsetsOb.isError"
         :errorMessage="startingOffsetsOb.errorRes"
         :placeholder="startingOffsetsPlaceholder"
-        @changed="whale.setSourceKafkaCdcMainStartingOffsets"
+        @changed="mainStore.setSourceKafkaCdcMainStartingOffsets"
       />
     </div>
 
@@ -89,7 +89,7 @@
         class="w-full"
         :defVal="dataFormat"
         :placeholder="dataFormatPlaceholder"
-        @changed="whale.setSourceKafkaCdcMainDataFormat"
+        @changed="mainStore.setSourceKafkaCdcMainDataFormat"
       />
     </div>
 
@@ -106,7 +106,7 @@
         <Switcher
           class="mr-3"
           :defVal="openReplacementRules"
-          @changed="whale.setSourceKafkaCdcMainIsOpenReplacementRules"
+          @changed="mainStore.setSourceKafkaCdcMainIsOpenReplacementRules"
         />
         <p class="text-sm font-medium text-gray-900">啟用</p>
       </div>
@@ -114,7 +114,7 @@
         class="w-full"
         :defVal="replacementRules"
         :isEnabled="openReplacementRules"
-        @changed="whale.setSourceKafkaCdcMainReplacementRules"
+        @changed="mainStore.setSourceKafkaCdcMainReplacementRules"
       />
     </div>
   </div>
@@ -126,7 +126,7 @@ import { toRefs, PropType } from 'vue'
 import { TextInput, Switcher } from '../../../../../common/frontend/src/components'
 import { useWhaleStore, type SourceKafkaCdcMain, SourceKafkaCdcMainErrors }  from '../../store'
 
-const whale = useWhaleStore()
+const mainStore = useWhaleStore()
 
 const props = defineProps({
   data: {

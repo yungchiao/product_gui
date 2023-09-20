@@ -30,6 +30,8 @@ spec:
         - containerPort: 8080      
           protocol: TCP  
         env:
+        - name: APP_SECRET_KEY
+          value: "1816823b81e1557a52a1954c0aac02433685d02e9a96d6e051cfec3412df6f49"
         - name: APP_PREFIX
           value: /tb # 這個值不要亂改，會壞掉，前後端都會採用同一個 PREFIX
         - name: USERID_HEADER
@@ -41,7 +43,7 @@ spec:
         - name: DOC_API_HOST
           value: http://data-studio-api-server-kubeflow.apps-crc.testing
         - name: DOC_API_NAMESPACE
-          value: demo
+          value: demo # 產品預設, 可以改; KF預設為: "kubeflow-user"
         - name: DOC_API_PRODUCT_NAME # required
           value: tb
         - name: DS_DEPLOYMENT

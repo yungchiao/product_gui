@@ -21,7 +21,7 @@
         :isError="nameOb.isError"
         :errorMessage="nameOb.errorRes"
         :placeholder="namePlaceholder"
-        @changed="whale.setSourceKafkaJsonMainName"
+        @changed="mainStore.setSourceKafkaJsonMainName"
       />
     </div>
 
@@ -38,7 +38,7 @@
         :isError="kafkaBootstrapServersOb.isError"
         :errorMessage="kafkaBootstrapServersOb.errorRes"
         :placeholder="bootstrapServersPlaceholder"
-        @changed="whale.setSourceKafkaJsonMainBootstrapServers"
+        @changed="mainStore.setSourceKafkaJsonMainBootstrapServers"
       />
     </div>
 
@@ -55,7 +55,7 @@
         :isError="topicOb.isError"
         :errorMessage="topicOb.errorRes"
         :placeholder="topicPlaceholder"
-        @changed="whale.setSourceKafkaJsonMainTopic"
+        @changed="mainStore.setSourceKafkaJsonMainTopic"
       />
     </div>
 
@@ -72,7 +72,7 @@
         :isError="startingOffsetsOb.isError"
         :errorMessage="startingOffsetsOb.errorRes"
         :placeholder="startingOffsetsPlaceholder"
-        @changed="whale.setSourceKafkaJsonMainStartingOffsets"
+        @changed="mainStore.setSourceKafkaJsonMainStartingOffsets"
       />
     </div>
 
@@ -87,7 +87,7 @@
         class="w-full"
         :defVal="dataFormat"
         :placeholder="dataFormatPlaceholder"
-        @changed="whale.setSourceKafkaJsonMainDataFormat"
+        @changed="mainStore.setSourceKafkaJsonMainDataFormat"
       />
     </div>
 
@@ -104,7 +104,7 @@
         <Switcher
           class="mr-3"
           :defVal="openReplacementRules"
-          @changed="whale.setSourceKafkaJsonMainIsOpenReplacementRules"
+          @changed="mainStore.setSourceKafkaJsonMainIsOpenReplacementRules"
         />
         <p class="text-sm font-medium text-gray-900">啟用</p>
       </div>
@@ -112,7 +112,7 @@
         class="w-full"
         :defVal="replacementRules"
         :isEnabled="openReplacementRules"
-        @changed="whale.setSourceKafkaJsonMainReplacementRules"
+        @changed="mainStore.setSourceKafkaJsonMainReplacementRules"
       />
     </div>
   </div>
@@ -124,7 +124,7 @@ import { PropType, toRefs } from 'vue'
 import { TextInput, Switcher } from '../../../../../common/frontend/src/components'
 import { useWhaleStore, type SourceKafkaJsonMain, SourceKafkaJsonMainErrors } from '../../store'
 
-const whale = useWhaleStore()
+const mainStore = useWhaleStore()
 
 const props = defineProps({
   data: {

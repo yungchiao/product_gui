@@ -696,6 +696,16 @@ export const useAutoMLabStore = defineStore('automlab', {
         this.isGenerateCodeSuccess = false
         console.log("error", e)
       }
+    },
+    /**
+     * 重設 Ui Tab 狀態與正在使用的 view. 
+     */
+    resetAndNavigateToHome():void {
+      while(this.canBackward){
+        this.changeViewBackword()
+      }
+      this.changeCurUserStep(1)
+
     }
   },
   getters: {

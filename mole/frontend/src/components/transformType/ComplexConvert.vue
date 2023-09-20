@@ -19,7 +19,7 @@
             :defVal="field_name"
             :isError="errors.field_name?.isError"
             :errorMessage="errors.field_name?.errorRes"
-            @changed="mole.setComplexConvertFieldName"
+            @changed="mainStore.setComplexConvertFieldName"
           />
         </div>
 
@@ -28,7 +28,7 @@
           <Switcher
             :defVal="drop_source"
             :isEnabled="isDropSourceEnabled"
-            @changed="mole.setComplexConvertDropSource"
+            @changed="mainStore.setComplexConvertDropSource"
           />
         </div>
       </div>
@@ -38,9 +38,9 @@
           <span class="text-red-600 mr-1">(必填)</span>Field Type
         </p>
         <Dropdown
-          :list="mole.fieldList"
+          :list="mainStore.fieldList"
           :selectedIndex="fieldListActiveIndex"
-          @changed="mole.setComplexConvertFieldType"
+          @changed="mainStore.setComplexConvertFieldType"
         />
       </div>
     </div>
@@ -57,7 +57,7 @@
           :defVal="source_cols[0].source_col"
           :isError="errors.source_cols.source_col?.isError"
           :errorMessage="errors.source_cols.source_col?.errorRes"
-          @changed="mole.setComplexConvertSourceColumnName"
+          @changed="mainStore.setComplexConvertSourceColumnName"
         />
       </div>
 
@@ -72,7 +72,7 @@
           :defVal="source_cols[0].new_col"
           :isError="errors.source_cols.new_col?.isError"
           :errorMessage="errors.source_cols.new_col?.errorRes"
-          @changed="mole.setComplexConvertSourceNewColumnName"
+          @changed="mainStore.setComplexConvertSourceNewColumnName"
         />
       </div>
     </div>
@@ -87,7 +87,7 @@ import { TextInput, Switcher, Dropdown } from '../../../../../common/frontend/sr
 import { useMoleStore } from '../../store'
 import type { TransformComplexConvert } from '../../store/mole'
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 
 const props = defineProps({
   data: {

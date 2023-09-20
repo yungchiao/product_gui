@@ -1,6 +1,6 @@
 <template>
-    <ConfigSet :isOpen="beaver.isOpenConfigSet" @confirm="beaver.getEditorViewData"
-        @close="beaver.isOpenConfigSet = false" />
+    <ConfigSet :isOpen="mainStore.isOpenConfigSet" @confirm="mainStore.getEditorViewData"
+        @close="mainStore.isOpenConfigSet = false" />
 
     <div class="isolate bg-white">
         <div class="pointer-events-none absolute inset-x-0 top-[-10rem] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[-20rem]">
@@ -30,7 +30,7 @@
                             對於各種服務和應用程式的相互關係，用視覺呈現讓您快速理解，避免錯誤，透過簡單的操作介面，讓您可以快速產生叢集設定包，也能分享給其他人使用。
                         </p>
                         <div class="mt-10 flex items-center justify-center gap-x-6">
-                            <button @click="beaver.getConfigurationRes"
+                            <button @click="mainStore.getConfigurationRes"
                                 class="shadow-sm inline-flex items-center rounded-md border border-transparent 
                                         gap-4 
                                         bg-gradient-to-r 
@@ -94,7 +94,7 @@ import ConfigSet from '../ConfigSet.vue'
 import { SingleFileUpload } from '../../../../../common/frontend/src/components'
 import { DocumentPlusIcon, DocumentArrowUpIcon } from '@heroicons/vue/24/outline'
 
-const beaver = useBeaverStore()
+const mainStore = useBeaverStore()
 const isUploading = ref<boolean>(false)
 const onFileInput = async (newFile: any, oldFile: any) => {
     if (newFile && !oldFile) {
@@ -120,16 +120,16 @@ const onTriggerUpload = (): void => { }
 
 const handleFileUpload = async (fd: unknown) => {
     try {
-        beaver.displayNotification(false)
-        const isOK = await beaver.uploadUserFile(fd)
+        mainStore.displayNotification(false)
+        const isOK = await mainStore.uploadUserFile(fd)
 
         if (isOK) {
-            beaver.displayNotification(true, "normal", "檔案已經成功載入", true, 3000)
+            mainStore.displayNotification(true, "normal", "檔案已經成功載入", true, 3000)
         } else {
-            beaver.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true, 5000)
+            mainStore.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true, 5000)
         }
     } catch (e: any) {
-        beaver.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true)
+        mainStore.displayNotification(true, "alert", "很抱歉，無法載入這個檔案", true)
     }
 }
 

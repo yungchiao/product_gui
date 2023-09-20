@@ -14,10 +14,10 @@
       <Textarea
         :placeholder="pathPlaceholder"
         :isEnabled="isPathEnabled"
-        :defVal="mole.sourceView.mongoDb.path"
-        :isError="mole.sourceView.mongoDb.errors.path?.isError"
-        :errorMessage="mole.sourceView.mongoDb.errors.path?.errorRes"
-        @changed="mole.setMongoDbPath"
+        :defVal="mainStore.sourceView.mongoDb.path"
+        :isError="mainStore.sourceView.mongoDb.errors.path?.isError"
+        :errorMessage="mainStore.sourceView.mongoDb.errors.path?.errorRes"
+        @changed="mainStore.setMongoDbPath"
       />
     </div>
     <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -30,7 +30,7 @@ import { ref } from 'vue'
 import { useMoleStore } from '../../store'
 import { Textarea } from '../../../../../common/frontend/src/components'
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 
 const pathPlaceholder = ref<string>("")
 const isPathEnabled = ref<boolean>(true)

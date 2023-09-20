@@ -15,8 +15,8 @@
     </div>
     <TextInput
       class="w-2/3"
-      :defVal="autoML.viewData.maxNumCategories"
-      @changed="autoML.setOtherSettingMaxNumCategories"
+      :defVal="mainStore.viewData.maxNumCategories"
+      @changed="mainStore.setOtherSettingMaxNumCategories"
     />
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -33,8 +33,8 @@
     </div>
     <Switcher
       class="mr-3"
-      :defVal="autoML.viewData.useSmote"
-      @changed="autoML.setOtherSettingUseSmote"
+      :defVal="mainStore.viewData.useSmote"
+      @changed="mainStore.setOtherSettingUseSmote"
     />
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -50,8 +50,8 @@
     </div>
     <Switcher
       class="mr-3"
-      :defVal="autoML.viewData.isOutputVariableDistribution"
-      @changed="autoML.setOtherSettingIsOutputVariableDistribution"
+      :defVal="mainStore.viewData.isOutputVariableDistribution"
+      @changed="mainStore.setOtherSettingIsOutputVariableDistribution"
     />
   </div>
   <div class="h-0.5 w-full my-5 bg-grey-200"></div>
@@ -62,6 +62,6 @@
 import { TextInput, Switcher } from '../../../../../common/frontend/src/components'
 import { useAutoMLabStore } from '../../store'
 
-const autoML = useAutoMLabStore()
+const mainStore = useAutoMLabStore()
 
 </script>

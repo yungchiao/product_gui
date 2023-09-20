@@ -1,12 +1,12 @@
 <template>
 <div>
   <EventModalTabList
-    :list="whale.sourceKafkaJsonTabList"
-    :selectedIndex="whale.sourceKafkaJsonTabListActiveIdx"
-    @changed="whale.updateSourceKafkaJsonTabListActiveIdx"
+    :list="mainStore.sourceKafkaJsonTabList"
+    :selectedIndex="mainStore.sourceKafkaJsonTabListActiveIdx"
+    @changed="mainStore.updateSourceKafkaJsonTabListActiveIdx"
   />
   <template v-if="getCurTabName === 'main'">
-    <KafkaJSONMain :data="main" :errors="whale.curEditItemData.errors" />
+    <KafkaJSONMain :data="main" :errors="mainStore.curEditItemData.errors" />
   </template>
   <template v-if="getCurTabName === 'checker'">
     <KafkaJSONChecker :data="checker" />
@@ -26,9 +26,9 @@ import KafkaJSONChecker from './KafkaJSONChecker.vue'
 import KafkaJSONExtras from './KafkaJSONExtras.vue'
 import { useWhaleStore, type SourceKafkaJson } from '../../store'
 
-const whale = useWhaleStore()
+const mainStore = useWhaleStore()
 
-const getCurTabName = computed(() => whale.sourceKafkaJsonTabList[whale.sourceKafkaJsonTabListActiveIdx].id)
+const getCurTabName = computed(() => mainStore.sourceKafkaJsonTabList[mainStore.sourceKafkaJsonTabListActiveIdx].id)
 
 const props = defineProps({
   data: {
@@ -39,6 +39,6 @@ const props = defineProps({
 
 const { main, checker, extras } = toRefs(props.data)
 
-whale.updateSourceKafkaJsonTabListActiveIdx(0)
+mainStore.updateSourceKafkaJsonTabListActiveIdx(0)
 
 </script>

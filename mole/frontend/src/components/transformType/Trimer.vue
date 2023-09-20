@@ -17,7 +17,7 @@
       :defVal="field"
       :isError="errors.field?.isError"
       :errorMessage="errors.field?.errorRes"
-      @changed="mole.setTrimerField"
+      @changed="mainStore.setTrimerField"
     />
   </div>
 
@@ -26,9 +26,9 @@
       <span class="text-red-600 mr-1">(必填)</span>Operator
     </p>
     <Dropdown
-      :list="mole.stringCutTypeList"
+      :list="mainStore.stringCutTypeList"
       :selectedIndex="operatorListActiveIndex"
-      @changed="mole.setTrimerOperator"
+      @changed="mainStore.setTrimerOperator"
     />
   </div>
 
@@ -41,7 +41,7 @@ import { TextInput, Dropdown } from '../../../../../common/frontend/src/componen
 import { useMoleStore } from '../../store'
 import type { TransformTrimer } from '../../store/mole'
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 
 const props = defineProps({
   data: {

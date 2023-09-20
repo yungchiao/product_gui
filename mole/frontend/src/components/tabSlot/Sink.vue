@@ -3,9 +3,9 @@
   <AlertPopup
     :title="alertPopupTitle"
     :description="alertPopupDescription"
-    :isOpen="mole.isAlertPopupOpen"
-    @confirm="mole.deleteSinkProgramItemAt(curActiveProgramItemIdx)"
-    @cancel="mole.setIsOpenAlertPopup(false)"
+    :isOpen="mainStore.isAlertPopupOpen"
+    @confirm="mainStore.deleteSinkProgramItemAt(curActiveProgramItemIdx)"
+    @cancel="mainStore.setIsOpenAlertPopup(false)"
   />
 
   <p class="text-3xl font-bold text-product-300 mb-6">設定資料寫入方式</p>
@@ -14,29 +14,29 @@
       <div class="grid grid-cols-1 lg:col-span-1">
         <p class="text-lg font-medium text-product-700 mb-5">寫入程序</p>
         <ItemEditor
-          :list="mole.getSinkCurProgramList"
+          :list="mainStore.getSinkCurProgramList"
           :activeItemIdx="curActiveProgramItemIdx"
-          @add="mole.setIsOpenItemCreator(true)"
+          @add="mainStore.setIsOpenItemCreator(true)"
           @delete="deleteItem"
-          @changed="mole.setSinkCurActiveProgramItemIdx"
+          @changed="mainStore.setSinkCurActiveProgramItemIdx"
         >
           <template #linkCreater>
             <ItemCreator
-              :isOpen="mole.isItemCreatorOpen"
+              :isOpen="mainStore.isItemCreatorOpen"
               :name="creatorName"
-              :isEnabled="!mole.sinkView.errors.sinkName.isError"
+              :isEnabled="!mainStore.sinkView.errors.sinkName.isError"
               @confirm="confirm"
-              @cancel="mole.setIsOpenItemCreator(false)"
+              @cancel="mainStore.setIsOpenItemCreator(false)"
             >
               <template #name>
                 <p class="text-sm font-medium text-gray-700 mb-2">名稱</p>
                 <TextInput class="w-full text-left"
                   :placeholder="mySinkNamePlaceholder"
                   :isEnabled="mySinkNameIsEnabled"
-                  :defVal="mole.sinkView.sinkName"
-                  :isError="mole.sinkView.errors.sinkName.isError"
-                  :errorMessage="mole.sinkView.errors.sinkName.errorRes"
-                  @changed="mole.setSinkName"
+                  :defVal="mainStore.sinkView.sinkName"
+                  :isError="mainStore.sinkView.errors.sinkName.isError"
+                  :errorMessage="mainStore.sinkView.errors.sinkName.errorRes"
+                  @changed="mainStore.setSinkName"
                   data-cy="sinkNameInput"
                 />
               </template>
@@ -46,8 +46,8 @@
                   <p class="text-sm font-medium text-gray-700 mb-2">類別</p>
                   <Dropdown
                     class="text-left w-full"
-                    :list="mole.sinkView.sinkProgramTypes"
-                    @changed="mole.setSinkKind"
+                    :list="mainStore.sinkView.sinkProgramTypes"
+                    @changed="mainStore.setSinkKind"
                   />
                 </div>
               </template>
@@ -58,12 +58,12 @@
 
       <div class="grid grid-cols-1 lg:col-span-2 h-full relative">
         <slot name="forwardBackwardButtonGroup"></slot>
-        <div v-if="mole.hasSelectedSinkProgramItem">
-          <template v-for="(item, index) in mole.getSinkCurProgramList">
+        <div v-if="mainStore.hasSelectedSinkProgramItem">
+          <template v-for="(item, index) in mainStore.getSinkCurProgramList">
             <KeepAlive>
               <component
                 v-if="index === curActiveProgramItemIdx"
-                :is="mole.getSinkTypeCom"
+                :is="mainStore.getSinkTypeCom"
                 :data="item"
               />
             </KeepAlive>
@@ -89,9 +89,9 @@ import { ItemEditor, ItemCreator } from '../common'
 import { TextInput, Dropdown, AlertPopup } from '../../../../../common/frontend/src/components'
 import { useMoleStore } from '../../store'
 
-const mole = useMoleStore()
+const mainStore = useMoleStore()
 
-mole.setSinkName("")
+mainStore.setSinkName("")
 
 const mySinkNamePlaceholder = ref<string>("")
 const mySinkNameIsEnabled = ref<boolean>(true)
@@ -102,17 +102,17 @@ let alertPopupDescription = ref<string>("")
 const creatorName = ref<string>("選擇寫入程序")
 
 const confirm = () => {
-  mole.addSinkProgramItem()
-  mole.setIsOpenItemCreator(false)
+  mainStore.addSinkProgramItem()
+  mainStore.setIsOpenItemCreator(false)
 }
 
 const deleteItem = () => {
-  if (!mole.hasSelectedSinkProgramItem) return
-  mole.setIsOpenAlertPopup(true)
+  if (!mainStore.hasSelectedSinkProgramItem) return
+  mainStore.setIsOpenAlertPopup(true)
 }
 
-const getCurDeleteTarget = computed(() => mole.getSinkCurProgramList[curActiveProgramItemIdx.value]?.id)
-const curActiveProgramItemIdx = computed(() => mole.sinkView.curActiveProgramItemIdx)
+const getCurDeleteTarget = computed(() => mainStore.getSinkCurProgramList[curActiveProgramItemIdx.value]?.id)
+const curActiveProgramItemIdx = computed(() => mainStore.sinkView.curActiveProgramItemIdx)
 
 watch(curActiveProgramItemIdx, (newNum, oldNum) => {
   if (newNum !== oldNum && newNum !== -1) {

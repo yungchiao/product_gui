@@ -27,8 +27,8 @@
           <div class="grid grid-cols-1 gap-8 items-center">
             <div class="col-span-1">
 
-              <ProgressTab :progressTabList="tumblebug.tabList" :selectedIndex="tumblebug.curTabIdx"
-                :progressStep="tumblebug.curUserStep"/>
+              <ProgressTab :progressTabList="mainStore.tabList" :selectedIndex="mainStore.curTabIdx"
+                :progressStep="mainStore.curUserStep"/>
             </div>
             <div>
               <!-- spacing  -->
@@ -90,8 +90,8 @@
             <section>
               <div class="rounded-lg bg-white overflow-hidden shadow">
                 <div class="p-6 relative">
-                  <ForwardBackwardButtonGroup :btn-bg-color="'bg-product-600'" :is-backward-enabled="tumblebug.canBackward"
-                    :is-forward-enabled="tumblebug.canForward" @backward-triggered="onTriggerViewBackward"
+                  <ForwardBackwardButtonGroup :btn-bg-color="'bg-product-600'" :is-backward-enabled="mainStore.canBackward"
+                    :is-forward-enabled="mainStore.canForward" @backward-triggered="onTriggerViewBackward"
                     @foward-triggered="onTriggerViewForward" class="absolute top-2 right-2" />
                   <router-view name="mainView"></router-view>
                 </div>
@@ -143,16 +143,16 @@ import { MenuIcon, XIcon } from '@heroicons/vue/outline'
 import { ForwardBackwardButtonGroup, ProgressTab, SimpleNotification } from '../../../../common/frontend/src/components'
 import { getVersionString } from '../main'
 
-const tumblebug = useTumblebugStore()
-tumblebug.initListerSorters()
+const mainStore = useTumblebugStore()
+mainStore.initListerSorters()
 
 onMounted(() => {
   // window.onbeforeunload = () => ""
-  tumblebug.validateAllViewData();
+  mainStore.validateAllViewData();
 })
 
 const onClickClosed = (e:any):void =>{
-  tumblebug.displayNotification(false)
+  mainStore.displayNotification(false)
   
 }
 
@@ -166,17 +166,17 @@ const userNavigation = [
 
 const userAuthStore = useAuthStore()
 const errorKeys: Array<string> = reactive([])
-const getErrorKeys = computed(() => tumblebug.errors)
+const getErrorKeys = computed(() => mainStore.errors)
 const version = ref(getVersionString())
 
-const { notificationMessage, notificationType, isNotificationVisible } = storeToRefs(tumblebug)
+const { notificationMessage, notificationType, isNotificationVisible } = storeToRefs(mainStore)
 
 
 const onClickMenuItem = (item: any) => {
-  tumblebug.changeMainViewBy(item);
+  mainStore.changeMainViewBy(item);
 }
 
-const tabList = computed(() => tumblebug.tabList)
+const tabList = computed(() => mainStore.tabList)
 
 const logout = async () => {
 
@@ -187,28 +187,28 @@ const onTriggerViewForward = () => {
   // 直接檢查所有 所有存在 store 的 view error 紀錄. 
   // 如果當前的 view 有 error, 就不要往前, 畫面上應該要對應的錯誤提示給 user 知道原因
   // 不能讓 user 沒有線索
-  let errors = tumblebug.getViewErrorsByName(tumblebug.currentViewName);
+  let errors = mainStore.getViewErrorsByName(mainStore.currentViewName);
   let pass = errors.every( (ed, index, array) => !ed.isError );
-  console.debug(`view=${tumblebug.currentViewName} is validating.`);
+  console.debug(`view=${mainStore.currentViewName} is validating.`);
   if(!pass){
-    console.debug(`view=${tumblebug.currentViewName} has errors. skipped.`);
+    console.debug(`view=${mainStore.currentViewName} has errors. skipped.`);
     errors.forEach( (d, i , list) => {
       if(d.isError){
         console.debug(`found error at index of ${i}`);
       }
     })
-    tumblebug.displayNotification(true, "alert", "有些欄位資料輸入錯誤, 請檢查", true, 3000);
-    tumblebug.changeIsNextStep(false);
+    mainStore.displayNotification(true, "alert", "有些欄位資料輸入錯誤, 請檢查", true, 3000);
+    mainStore.changeIsNextStep(false);
     return;
   }
-  tumblebug.changeIsNextStep(true)
-  tumblebug.changeCurUserStep(tumblebug.curUserStep + 1)
-  tumblebug.changeViewForward();
+  mainStore.changeIsNextStep(true)
+  mainStore.changeCurUserStep(mainStore.curUserStep + 1)
+  mainStore.changeViewForward();
 }
 
 const onTriggerViewBackward = () => {
-  tumblebug.changeViewBackword();
-  tumblebug.changeCurUserStep(tumblebug.curUserStep - 1)
+  mainStore.changeViewBackword();
+  mainStore.changeCurUserStep(mainStore.curUserStep - 1)
 
 }
 
@@ -225,9 +225,9 @@ const handleErrorKey = () => {
 
 const handleIsNextStep = (isNext: boolean, step: number) => {
   if (isNext) {
-    tumblebug.changeIsNextStep(true)
-    tumblebug.changeCurUserStep(step + 1)
-  } else tumblebug.changeIsNextStep(false)
+    mainStore.changeIsNextStep(true)
+    mainStore.changeCurUserStep(step + 1)
+  } else mainStore.changeIsNextStep(false)
 }
 
 

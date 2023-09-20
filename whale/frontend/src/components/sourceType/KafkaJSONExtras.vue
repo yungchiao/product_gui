@@ -5,7 +5,7 @@
       <Switcher
         class="mr-3"
         :defVal="openStartTime"
-        @changed="whale.setSourceKafkaJsonExtrasStartTime"
+        @changed="mainStore.setSourceKafkaJsonExtrasStartTime"
       />
       <p class="text-sm font-medium text-gray-900">啟用 Add Start Time</p>
     </div>
@@ -27,7 +27,7 @@
           class="w-full"
           :defVal="format"
           :placeholder="formatPlaceholder"
-          @changed="whale.setSourceKafkaJsonExtrasFormat"
+          @changed="mainStore.setSourceKafkaJsonExtrasFormat"
         />
       </div>
 
@@ -40,7 +40,7 @@
           class="w-full"
           :defVal="startTimeColname"
           :placeholder="startTimeColumnNamePlaceholder"
-          @changed="whale.setSourceKafkaJsonExtrasStartTimeColname"
+          @changed="mainStore.setSourceKafkaJsonExtrasStartTimeColname"
         />
       </div>
     </div>
@@ -53,7 +53,7 @@
       <Switcher
         class="mr-3"
         :defVal="openHashTag"
-        @changed="whale.setSourceKafkaJsonExtrasHashTag"
+        @changed="mainStore.setSourceKafkaJsonExtrasHashTag"
       />
       <p class="text-sm font-medium text-gray-900">啟用 Hash Tag</p>
     </div>
@@ -74,7 +74,7 @@
           class="w-full"
           :defVal="useColumns"
           :placeholder="useColumnsPlaceholder"
-          @changed="whale.setSourceKafkaJsonExtrasUseColumns"
+          @changed="mainStore.setSourceKafkaJsonExtrasUseColumns"
         />
       </div>
 
@@ -87,7 +87,7 @@
           class="w-full"
           :defVal="hashTagColname"
           :placeholder="hashTagColumnNamePlaceholder"
-          @changed="whale.setSourceKafkaJsonExtrasHashTagColname"
+          @changed="mainStore.setSourceKafkaJsonExtrasHashTagColname"
         />
       </div>
     </div>
@@ -100,7 +100,7 @@ import { PropType, toRefs } from 'vue'
 import { Switcher, TextInput } from '../../../../../common/frontend/src/components'
 import { useWhaleStore, type SourceKafkaJsonExtras } from '../../store'
 
-const whale = useWhaleStore()
+const mainStore = useWhaleStore()
 
 const props = defineProps({
   data: {

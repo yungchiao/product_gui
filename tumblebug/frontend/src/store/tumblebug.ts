@@ -1335,6 +1335,15 @@ export const useTumblebugStore = defineStore('tumblebug', {
           this.isNotificationVisible = false;
         }, timeoutInMilliseconds);
       }
+    },
+    /**
+     * 重設 Ui Tab 狀態與正在使用的 view. 
+     */
+    resetAndNavigateToHome():void {
+      while(this.canBackward){
+        this.changeViewBackword();
+      }
+      this.curUserStep = 1
     }
 
   },
