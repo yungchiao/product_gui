@@ -4,7 +4,7 @@ import os
 import jsons
 from flask_login import AnonymousUserMixin, UserMixin
 from typing import Dict, List, Set
-from flask import Blueprint, current_app, request
+from flask import Blueprint, current_app, request, session
 
 from api.datastudio import DEFAULT_LABEL_FOR_PRODUCT_NAME, DataStudioUserDoc, create_description, get_default_product_labels, get_selected_namespace_or_default
 from api.clients import DocApiClient
@@ -126,7 +126,7 @@ def set_user_namespace(ns:str):
         return {'result': 'error', 'reason': 'empty namespace'}, 500
     
     logger.info(f"user set namespace to {ns}")
-    current_app.config['SELECTED_NAMESPACE'] = ns
+    session['selected_namespace'] = ns
     return { 'result': 'ok', 'namespace': ns }, 200
 
 

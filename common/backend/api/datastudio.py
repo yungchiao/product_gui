@@ -2,7 +2,7 @@ import os
 from typing import Union, Callable
 import jsons
 import requests
-from flask import Blueprint, Flask, current_app, request
+from flask import Blueprint, Flask, current_app, request, session
 
 from api.clients import Doc, DocApiClient, DocFileNameBuilder, get_random_uid
 import logging
@@ -644,7 +644,10 @@ def get_selected_namespace_or_default() -> str:
     """returns the selected namespace or default(from env)"""
     DEAFULT = os.getenv("DOC_API_NAMESPACE")
     try:
-        return current_app.config.get('SELECTED_NAMESPACE', DEAFULT)
+        if 'selected_namespace' in session: 
+            return session.get('selected_namespace')
+        else:
+            return DEAFULT
     except Exception as e:
         logger.warning(f"error getting the selected namespace: {e}")
         return DEAFULT
