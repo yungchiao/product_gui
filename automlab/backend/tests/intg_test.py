@@ -282,3 +282,20 @@ def test_get_automlab_snippet_content_should_return_text(ds_client, monkeypatch,
     assert isinstance(doc_content['content']['config_map']['file'], str)
 
     assert'from automlab import AutoMLab' in doc_content['content']['config_map']['file']
+
+
+def test_readiness_should_return_200(ds_client):
+    # Arrange
+    URL = '/ready'
+    # Act
+    resp = ds_client.get(URL)
+    # Assert
+    assert resp.status_code == 200
+
+def test_liveness_should_return_200(ds_client):
+    # Arrange
+    URL = '/healthz'
+    # Act
+    resp = ds_client.get(URL)
+    # Assert
+    assert resp.status_code == 200

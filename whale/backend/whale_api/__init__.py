@@ -19,13 +19,23 @@ DEFAULT_JINJA_TEMPLATE = "whale_1.0.jinja"
 CUSTOM_CODE_BLOCK_START = "# === your dataframe logic === 編寫串流商業邏輯"
 CUSTOM_CODE_BLOCK_END = "# === your dataframe logic end ==="
 
-healthz_bp = Blueprint("healthz", __name__)
+probe_bp = Blueprint("app_probe", __name__)
 
-
-@healthz_bp.route("/healthz")
-def get_healthz():
-    """health check endpoint."""
+@probe_bp.route("/healthz")
+def healthz():
+    """To AutoMLab, there is nothing specific to check. So we just return 200."""
     return "OK", 200
+
+@probe_bp.route("/ready")
+def ready():
+    """We check the code-gen engine is ready or not."""
+    import tempfile
+    dir = tempfile.TemporaryDirectory() 
+    if dir is None:
+        return "can not create temp dir", 500
+    
+    return "OK", 200
+
 
 
 def create_whale_app(config: Config):
@@ -41,6 +51,6 @@ def create_whale_app(config: Config):
                             config=config,
                             k8s_app=is_ds_deployment())
     app.register_blueprint(bp)
-    app.register_blueprint(healthz_bp)
+    app.register_blueprint(probe_bp)
 
     return app

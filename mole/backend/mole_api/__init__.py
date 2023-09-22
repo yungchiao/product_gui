@@ -8,12 +8,12 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+probe_bp = Blueprint("app_probe", __name__)
 
-healthz_bp = Blueprint("healthz", __name__)
-
-@healthz_bp.route("/healthz")
-def get_healthz():
-    """health check endpoint."""
+@probe_bp.route("/healthz")
+@probe_bp.route("/ready")
+def healthz():
+    """To Mole, there is nothing specific to check. So we just return 200."""
     return "OK", 200
 
 def create_mole_app(config: Config):
@@ -28,7 +28,7 @@ def create_mole_app(config: Config):
     mole_bp.register_blueprint(bp_code_gen)
     app: Flask = create_app(name=__name__, config=config, k8s_app=is_ds_deployment())
     app.register_blueprint(mole_bp)
-    app.register_blueprint(healthz_bp)
+    app.register_blueprint(probe_bp)
 
     app.internal_code_cache = []
 

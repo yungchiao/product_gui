@@ -388,3 +388,20 @@ def test_save_mole_snippet_via_doc_api_and_delete_should_return_successfully(ds_
 
     resp3:Response = ds_client.delete(url)
     assert resp3.status_code == 200
+
+
+def test_readiness_should_return_200(ds_client):
+    # Arrange
+    # Act
+    resp = ds_client.get('/ready')
+
+    # Assert
+    assert resp.status_code == 200
+
+def test_liveness_should_return_200(ds_client):
+    # Arrange
+    # Act
+    resp = ds_client.get('/healthz')
+
+    # Assert
+    assert resp.status_code == 200

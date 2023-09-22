@@ -431,3 +431,17 @@ def test_generate_code_with_invalid_args_should_return_400(client, invalid_whale
     # Assert
     assert resp.status_code == 400
 
+
+def test_healthz_probe_should_return_200(ds_client):
+    # Arrange
+    # Act
+    response = ds_client.get("/healthz")
+    # Assert
+    assert response.status_code == 200
+
+def test_ready_probe_should_return_200(ds_client):
+    # Arrange
+    # Act
+    response = ds_client.get("/ready")
+    # Assert
+    assert response.status_code == 200
