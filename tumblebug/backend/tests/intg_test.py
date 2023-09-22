@@ -215,3 +215,19 @@ def test_create_tb_doc_and_delete_should_succeed(ds_client,
     # act
     resp3:Response = ds_client.delete(url)
     assert resp3.status_code == 200
+
+
+def test_ready_probe_should_return_200(ds_client):
+    # Arrange
+    # Act
+    response: Response = ds_client.get("/ready")
+    # Assert
+    assert response.status_code == 200
+
+def test_healthz_probe_should_return_200(ds_client):
+    # Arrange
+    # Act
+    response: Response = ds_client.get("/healthz")
+    # Assert
+    assert response.status_code == 200
+    

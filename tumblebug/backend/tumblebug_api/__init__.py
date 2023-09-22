@@ -4,16 +4,25 @@ from api.config import Config
 from flask import Blueprint, Flask
 
 from api.settings import is_ds_deployment
-from .code_gen import bp as code_gen_bp
+from .code_gen import CodeGenFactory, bp as code_gen_bp
 import os
 
 import logging
 
-healthz_bp = Blueprint("healthz", __name__)
 
-@healthz_bp.route("/healthz")
-def get_healthz():
-    """health check endpoint."""
+probe_bp = Blueprint("app_probe", __name__)
+
+@probe_bp.route("/healthz")
+def healthz():
+    """To AutoMLab, there is nothing specific to check. So we just return 200."""
+    return "OK", 200
+
+@probe_bp.route("/ready")
+def ready():
+    """We check the code-gen engine is ready or not."""
+    if CodeGenFactory().get_engine() is None:
+        return "CodeGenEngine is not ready", 500
+    
     return "OK", 200
 
 def create_tb_app(config: Config):
@@ -26,7 +35,7 @@ def create_tb_app(config: Config):
     tb_bp.register_blueprint(code_gen_bp)
     app: Flask = create_app(name=__name__, config=config, k8s_app=is_ds_deployment())
     app.register_blueprint(tb_bp)
-    app.register_blueprint(healthz_bp)
+    app.register_blueprint(probe_bp)
     
     """
     NOTE: For now, we're NOT integrating any user-identity system, so the user is always anonymous by default.

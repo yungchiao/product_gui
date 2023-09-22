@@ -1,11 +1,25 @@
 import os
-from flask import Blueprint, Flask
+from flask import Blueprint, Flask, current_app
 from api.config import Config
 from api.base_app import create_app as create_base_app
 from api.settings import is_ds_deployment
-from .code_gen import bp as code_gen_bp
+from .code_gen import bp as code_gen_bp, get_code_gen_engine
 import logging
 
+probe_bp = Blueprint("app_probe", __name__)
+
+@probe_bp.route("/healthz")
+def healthz():
+    """To AutoMLab, there is nothing specific to check. So we just return 200."""
+    return "OK", 200
+
+@probe_bp.route("/ready")
+def ready():
+    """We check the code-gen engine is ready or not."""
+    if get_code_gen_engine() is None:
+        return "CodeGenEngine is not ready", 500
+    
+    return "OK", 200
 
 def create_app(config: Config):
     """creates Flask app for AutoMLab services."""
@@ -17,13 +31,10 @@ def create_app(config: Config):
     logging.info(f"API_VERSION={config.api_version}")
     aml_bp = Blueprint("automlab", __name__, url_prefix=f"/{config.api_version}/automlab")
     aml_bp.register_blueprint(code_gen_bp)
-    # config.app_prefix = "/tb"
-    # 整合 kubeflow -- 根據 APP_PREFIX 改變實體 api 的 prefix
-    # if config.app_prefix != '/':
-    #     v1_main_bp.url_prefix = config.app_prefix + v1_main_bp.url_prefix
     is_ds = is_ds_deployment()
     app: Flask = create_base_app(name=__name__, config=config, k8s_app=is_ds)
     app.register_blueprint(aml_bp)
+    app.register_blueprint(probe_bp)
     # add template folder for code-gen
     app.config['static_template_folder'] = os.path.join(os.path.abspath( os.path.dirname(__file__) ), '../code_templates')
     """

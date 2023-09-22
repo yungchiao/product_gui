@@ -18,11 +18,11 @@ from werkzeug.utils import secure_filename
 
 ALLOWED_EXTENSIONS = {'txt', 'conf'}
 DEFAULT_MOUNT_PATH = "/home/jovyan/mole/"
+MAX_NUM_CACHED_CODE_SNIPPET = 200
 
 bp = Blueprint("mole_code_gen", __name__)
 logger = logging.getLogger(__name__)
 
-MAX_NUM_CACHED_CODE_SNIPPET = 200
 
 
 def simple_gen_code_cache(uid: str, code: str):
