@@ -145,3 +145,25 @@ rollback-to-official-dashboard-image:
 
 rollout-custom-dashboard-image:
 	k set image deployment/centraldashboard centraldashboard=${IMAGE_URL}:${TAG}
+
+
+# ============  Update image version on Data Studio  ============ 
+
+deploy-automlab:
+	kubectl set image deployment/aml-ui aml-ui-pod=docker.io/rshiue/product-gui-automlab:${TAG}
+
+deploy-tumblebug:
+	kubectl set image deployment/tb-ui tb-ui-pod=docker.io/rshiue/product-gui-tumblebug:${TAG}
+
+deploy-whale:
+	kubectl set image deployment/whl-ui whl-ui-pod=docker.io/rshiue/product-gui-whale:${TAG}
+
+deploy-mole:
+	kubectl set image deployment/mole-ui mole-ui-pod=docker.io/rshiue/product-gui-mole:${TAG}
+
+# ============  One Click Build and Deploy  ============ 
+
+all-automlab: docker-build-gui-automlab-ds docker-push-gui-automlab deploy-automlab
+all-tumblebug: docker-build-gui-tumblebug-ds docker-push-gui-tumblebug deploy-tumblebug
+all-mole: docker-build-gui-mole-ds docker-push-gui-mole deploy-mole
+all-whale: docker-build-gui-whale-ds docker-push-gui-whale deploy-whale
