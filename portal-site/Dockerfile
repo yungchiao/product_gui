@@ -1,6 +1,6 @@
 
 # # --- Build the frontend ---
-FROM node:18-buster-slim as frontend
+FROM node:18.18.0-bookworm as frontend
 
 # declare NODE env as production
 ENV NODE_ENV=production
