@@ -5,7 +5,8 @@ FROM python:3.7-slim-buster AS backend-common-wheel
 WORKDIR /src
 
 COPY ./common/backend ./
-# RUN pip3 install -r requirements.txt
+RUN pip3 install -U pip
+RUN pip3 install -U setuptools
 RUN pip3 install build
 RUN python3 -m build
 # ==>  {WORKDIR}/dist 
@@ -38,6 +39,8 @@ RUN cd ./common; pip3 install .
 
 # build product backend
 COPY ./whale/backend ./api
+RUN pip3 install -U pip
+RUN pip3 install -U setuptools
 RUN cd ./api; pip3 install -r requirements.txt
 RUN cd ./api; pip3 install . 
 COPY ./whale/backend/whale_entrypoint.py .

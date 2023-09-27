@@ -5,7 +5,8 @@ FROM python:3.7-slim-buster AS backend-common-wheel
 WORKDIR /src
 
 COPY ./common/backend ./
-# RUN pip3 install -r requirements.txt
+RUN pip3 install -U pip
+RUN pip3 install -U setuptools
 RUN pip3 install build
 RUN python3 -m build
 # ==>  {WORKDIR}/dist 
@@ -25,7 +26,7 @@ COPY ./beaver/frontend/ ./beaver/frontend
 RUN cd ./common/frontend; npm install
 RUN cd ./common/frontend; npm run build
 RUN cd ./beaver/frontend; npm install
-RUN cd ./beaver/frontend; npm run build production
+RUN cd ./beaver/frontend; baseUrl=/ VITE_API_BASE_URL=/ modeName=production npm run build
 
 # ------ Built Flask and deploy frontend build into Flask static website ---------
 FROM python:3.7-slim-buster as web-server
@@ -37,6 +38,8 @@ RUN cd ./common; pip3 install .
 
 # build product backend
 COPY ./beaver/backend ./api
+RUN pip3 install -U pip
+RUN pip3 install -U setuptools
 RUN cd ./api; pip3 install -r requirements.txt
 RUN cd ./api; pip3 install . 
 COPY ./beaver/backend/beaver_entrypoint.py .
@@ -49,24 +52,24 @@ COPY ./beaver/backend/mcctl ./mcctl
 COPY ./beaver/backend/sample ./sample
 COPY ./beaver/backend/beaver_api ./beaver_api
 # install beaver(mcctl) library
-RUN pip3 install ./mcctl/mcctl-2.0.0-py3-none-any.whl
+# RUN pip3 install ./mcctl/mcctl-2.0.0-py3-none-any.whl
 
-# copy helm
-COPY ./beaver/backend/cli/helm/helm /usr/local/bin/helm
-# copy the open-shift cli shit
-COPY ./beaver/backend/cli/openshift/oc /usr/local/bin/oc
-COPY ./beaver/backend/cli/openshift/kubectl /usr/local/bin/kubectl
+# copy helm (CANCELED)
+# COPY ./beaver/backend/cli/helm/helm /usr/local/bin/helm
+# # copy the open-shift cli shit (CANCELED)
+# COPY ./beaver/backend/cli/openshift/oc /usr/local/bin/oc
+# COPY ./beaver/backend/cli/openshift/kubectl /usr/local/bin/kubectl
 # copy the kubectl config
-COPY ./beaver/backend/cli/openshift/config /usr/local/bin/kubeconfig
+# COPY ./beaver/backend/cli/openshift/config /usr/local/bin/kubeconfig
 
 # default values w/o K8S integration
 ENV K8S_ENALBED="false"
 ENV K8S_DOMAIN_NAME="csc.ivan-beaver-test.cfhlab.studio"
 ENV K8S_NAMESPACE="beaver-ui"
 ENV K8S_REFERENCE_IMAGE_STREAM="image-registry.openshift-image-registry.svc:5000/beaver/"
-# set KUBECONFIG for kubectl. refer to: https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/#set-the-kubeconfig-environment-variable
-ENV KUBECONFIG=/usr/local/bin/kubeconfig
-RUN echo ${KUBECONFIG}
+# # set KUBECONFIG for kubectl. refer to: https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/#set-the-kubeconfig-environment-variable
+# ENV KUBECONFIG=/usr/local/bin/kubeconfig
+# RUN echo ${KUBECONFIG}
 
 # start gunicorn
 # the default PORT to be listened is 8080 by Cloud Run
