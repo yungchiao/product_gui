@@ -495,11 +495,11 @@
 
       <!-- ToolTips -->
       <template v-if="selectedTarget.name === 'ToolTips'">
-        <ToolTips>
-          <template #tooltip>
-            <p>example tooltip</p>
+        <Tooltips>
+          <template #tooltipsContent>
+            <p>Lorem ipsum dolor, sit amet<br />consectetur adipisicing elit.<br />Provident, unde.</p>
           </template>
-        </ToolTips>
+        </Tooltips>
       </template>
 
       <!-- Upload -->
@@ -638,7 +638,7 @@ import {
   Tabs,
   Textarea,
   TextInput,
-  ToolTips,
+  Tooltips,
   Upload,
   Verify,
   ProgressTab,
