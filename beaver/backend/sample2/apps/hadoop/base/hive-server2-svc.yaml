@@ -1,0 +1,28 @@
+---
+# Source: hadoop-charts/templates/hive-server2-svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: beaverctl-f8a2cd8c-hiveserver2
+  namespace: yoda
+  labels:
+    name: beaverctl-f8a2cd8c
+    app: beaverctl-f8a2cd8c-hive-server
+    component: beaver-hadoop-charts
+spec:
+  selector:
+    name: beaverctl-f8a2cd8c
+    app: beaverctl-f8a2cd8c-hive-server
+    component: beaver-hadoop-charts
+  ports:
+  - name: hiveserver2-tcp
+    protocol: TCP
+    port: 10000
+    targetPort: 10000
+  - name: hiveserver2-http
+    protocol: TCP
+    port: 10001
+    targetPort: 10001
+  - name: metrics
+    port: 9200
+    protocol: TCP

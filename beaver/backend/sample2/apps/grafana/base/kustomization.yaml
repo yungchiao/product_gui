@@ -1,0 +1,6 @@
+---
+# Source: grafana-charts/templates/kustomization.yaml
+resources:
+  - grafana-deployment.yaml
+  - grafana-route.yaml
+  - grafana-service.yaml

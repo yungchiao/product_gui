@@ -1,0 +1,26 @@
+---
+# Source: kafka-charts/templates/kafka-broker-svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: beaverctl-f8a2cd8c-kafka-brokers
+  namespace: yoda
+  labels:
+    name: beaverctl-f8a2cd8c
+    app: beaverctl-f8a2cd8c-kafka-broker
+    component: beaver-kafka-charts
+spec:
+  clusterIP: None
+  ports:
+    - name: broker
+      port: 9092
+      protocol: TCP
+      targetPort: 9092
+    - name: metrics
+      port: 9200
+      protocol: TCP
+      targetPort: 9200
+  selector:
+    name: beaverctl-f8a2cd8c
+    app: beaverctl-f8a2cd8c-kafka-broker
+    component: beaver-kafka-charts

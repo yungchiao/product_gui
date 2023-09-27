@@ -1,0 +1,36 @@
+---
+# Source: beaver-role-charts/templates/beaver-role.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  labels:
+    name: beaverctl-f8a2cd8c
+  name: beaverctl-f8a2cd8c-beaver-role
+  namespace: yoda
+rules:
+- apiGroups:
+  - ""
+  resources:
+  - configmaps
+  - secrets
+  - pods
+  - services
+  - persistentvolumeclaims
+  verbs:
+  - get
+  - list
+  - watch
+  - delete
+  - create
+- apiGroups:
+  - apps
+  resources:
+  - statefulsets
+  - deployments
+  - replicasets
+  verbs:
+  - get
+  - list
+  - watch
+  - delete
+  - create

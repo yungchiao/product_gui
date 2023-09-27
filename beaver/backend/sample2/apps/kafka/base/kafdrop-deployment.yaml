@@ -1,0 +1,67 @@
+---
+# Source: kafka-charts/templates/kafdrop-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: beaverctl-f8a2cd8c-kafdrop
+  namespace: yoda
+  labels:
+    name: beaverctl-f8a2cd8c
+    app: beaverctl-f8a2cd8c-kafdrop
+    component: beaver-kafka-charts
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      name: beaverctl-f8a2cd8c
+      app: beaverctl-f8a2cd8c-kafdrop
+      component: beaver-kafka-charts
+  template:
+    metadata:
+      labels:
+        name: beaverctl-f8a2cd8c
+        app: beaverctl-f8a2cd8c-kafdrop
+        component: beaver-kafka-charts
+    spec:
+      imagePullSecrets:
+        - name: lab-ecr
+        - name: beaver-dockercfg-m7zpj
+      initContainers:
+      - name: wait-brokers
+        image: 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/beaver/busybox:1.28
+        command:
+          - "sh"
+          - "-c"
+          - |
+            until nslookup beaverctl-f8a2cd8c-kafka-brokers.yoda
+            do
+              echo "waiting brokers"
+              sleep 5
+            done
+      containers:
+      - name: kafdrop
+        image: "404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/beaver/kafdrop:latest"
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: KAFKA_BROKERCONNECT
+          value: beaverctl-f8a2cd8c-kafka-brokers.yoda:9092
+        - name: SERVER_PORT
+          value: "9000"
+        ports:
+          - name: http
+            containerPort: 9000
+            protocol: TCP
+        livenessProbe:
+          httpGet:
+            path: "/actuator/health"
+            port: http
+          initialDelaySeconds: 180
+          periodSeconds: 30
+          timeoutSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: "/actuator/health"
+            port: http
+          initialDelaySeconds: 20
+          periodSeconds: 5
+          timeoutSeconds: 10

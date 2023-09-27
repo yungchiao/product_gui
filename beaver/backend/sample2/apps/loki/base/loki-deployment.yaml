@@ -1,0 +1,60 @@
+---
+# Source: loki-charts/templates/loki-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: beaverctl-f8a2cd8c-loki
+  namespace: yoda
+  labels:
+    name: beaverctl-f8a2cd8c
+    app: beaverctl-f8a2cd8c-loki
+    component: beaver-loki-charts
+spec:
+  selector:
+    matchLabels:
+      name: beaverctl-f8a2cd8c
+      app: beaverctl-f8a2cd8c-loki
+      component: beaver-loki-charts
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        name: beaverctl-f8a2cd8c
+        app: beaverctl-f8a2cd8c-loki
+        component: beaver-loki-charts
+    spec:
+      imagePullSecrets:
+        - name: lab-ecr
+        - name: beaver-dockercfg-m7zpj
+      serviceAccount: beaver
+      securityContext:
+        runAsUser: 0
+      containers:
+      - name: loki
+        image: "404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/beaver/grafana/loki:2.7.1"
+        imagePullPolicy: IfNotPresent
+        args:
+          - "-config.file=/etc/loki/config.yaml"
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 3100
+        ports:
+        - containerPort: 3100
+          name: loki
+        volumeMounts:
+        - name: logging-config
+          mountPath: /etc/loki/config.yaml
+          subPath: loki-config.yaml
+        resources:
+          limits:
+            cpu: 1000m
+            memory: 2G
+          requests:
+            cpu: 10m
+            memory: 256Mi
+      restartPolicy: Always
+      volumes:
+      - name: logging-config
+        configMap:
+          name: beaverctl-f8a2cd8c-logging-config

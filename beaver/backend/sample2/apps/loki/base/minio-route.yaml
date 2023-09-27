@@ -1,0 +1,14 @@
+---
+# Source: loki-charts/templates/minio-route.yaml
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: beaverctl-f8a2cd8c-minio
+  namespace: yoda
+spec:
+  host: beaverctl-f8a2cd8c-minio.apps.csc.ivan-beaver-test.cfhlab.studio
+  port:
+    targetPort: 9001
+  to:
+    kind: Service
+    name: beaverctl-f8a2cd8c-minio

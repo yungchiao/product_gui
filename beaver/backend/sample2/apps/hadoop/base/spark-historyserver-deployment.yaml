@@ -1,0 +1,107 @@
+---
+# Source: hadoop-charts/templates/spark-historyserver-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: beaverctl-f8a2cd8c-spark-historyserver
+  namespace: yoda
+  labels:
+    name: beaverctl-f8a2cd8c
+    app: beaverctl-f8a2cd8c-spark-historyserver
+    component: beaver-hadoop-charts
+    sidecar.beaver/logging: "True"
+  annotations:
+    promtail-config: "spark-historyserver-prometail-config.yaml"
+    share-log-dir: "/opt/spark/logs"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      name: beaverctl-f8a2cd8c
+      app: beaverctl-f8a2cd8c-spark-historyserver
+      component: beaver-hadoop-charts
+  template:
+    metadata:
+      labels:
+        name: beaverctl-f8a2cd8c
+        app: beaverctl-f8a2cd8c-spark-historyserver
+        component: beaver-hadoop-charts
+    spec:
+      imagePullSecrets:
+        - name: lab-ecr
+        - name: beaver-dockercfg-m7zpj
+      serviceAccount: beaver
+      securityContext:
+        fsGroup: 0
+      initContainers:
+      - name: wait-metastore
+        image: 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/beaver/busybox:1.28
+        command:
+        - "sh"
+        - "-c"
+        - |
+          until nslookup beaverctl-f8a2cd8c-hive-metastore-0.beaverctl-f8a2cd8c-metastore.yoda.svc.cluster.local
+          do
+            echo "waiting metastore"
+            sleep 5
+          done
+      containers:
+      - name: spark
+        securityContext:
+          runAsUser: 1000
+        image: "404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/beaver/hadoop:beaver-v2"
+        imagePullPolicy: IfNotPresent
+        command:
+        - "/bin/bash"
+        - "-c"
+        - "/usr/bin/spark-historyserver-bootstrap.sh"
+        ports:
+        - containerPort: 18080
+        env:
+          - name: HIVE_CONF_DIR
+            value: /home/beaver/hive-confs
+          - name: HADOOP_CONF_DIR
+            value: /home/beaver/hadoop-confs
+          - name: SPARK_CONF_DIR
+            value: /home/beaver/spark-confs
+          - name: HIVE_METASTORE_HOST
+            value: beaverctl-f8a2cd8c-hive-metastore-0.beaverctl-f8a2cd8c-metastore.yoda.svc.cluster.local
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 18080
+          initialDelaySeconds: 10
+          timeoutSeconds: 300
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 18080
+          initialDelaySeconds: 30
+          timeoutSeconds: 300
+        volumeMounts:
+        - name: hadoop-xml
+          mountPath: /home/beaver/hadoop-confs
+        - name: hive-xml
+          mountPath: /home/beaver/hive-confs
+        - name: spark-conf
+          mountPath: /home/beaver/spark-confs
+        - name: bootstrap
+          mountPath: /usr/bin/spark-historyserver-bootstrap.sh
+          subPath: spark-historyserver-bootstrap.sh
+        - name: bootstrap
+          mountPath: /opt/health_check.py
+          subPath: health_check.py
+      volumes:
+        - name: hadoop-xml
+          configMap:
+            name: beaverctl-f8a2cd8c-beaver-hadoop-confs
+        - name: hive-xml
+          configMap:
+            name: beaverctl-f8a2cd8c-beaver-hive-confs
+        - name: spark-conf
+          configMap:
+            name: beaverctl-f8a2cd8c-beaver-spark-confs
+        - name: bootstrap
+          configMap:
+            defaultMode: 0777
+            name: beaver-bootstrap

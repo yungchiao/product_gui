@@ -1,0 +1,14 @@
+---
+# Source: hadoop-charts/templates/spark-route.yaml
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: beaverctl-f8a2cd8c-spark-historyserver
+  namespace: yoda
+spec:
+  host: beaverctl-f8a2cd8c-spark-historyserver.apps.csc.ivan-beaver-test.cfhlab.studio
+  port:
+    targetPort: 18080
+  to:
+    kind: Service
+    name: beaverctl-f8a2cd8c-spark-historyserver

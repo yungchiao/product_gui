@@ -1,0 +1,10 @@
+---
+# Source: loki-charts/templates/kustomization.yaml
+resources:
+- logging-configmap.yaml
+- logging-secret.yaml
+- minio-statefulset.yaml
+- minio-svc.yaml
+- minio-route.yaml
+- loki-deployment.yaml
+- loki-svc.yaml

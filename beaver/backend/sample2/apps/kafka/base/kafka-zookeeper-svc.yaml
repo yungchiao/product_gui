@@ -1,0 +1,31 @@
+---
+# Source: kafka-charts/templates/kafka-zookeeper-svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: beaverctl-f8a2cd8c-kafka-zookeeper
+  namespace: yoda
+  labels:
+    name: beaverctl-f8a2cd8c
+    app: beaverctl-f8a2cd8c-kafka-zookeeper
+    component: beaver-kafka-charts
+spec:
+  clusterIP: None
+  ports:
+    - name: client
+      port: 2181
+      targetPort: 2181
+    - name: server
+      port: 2888
+      targetPort: 2888
+    - name: leader-election
+      port: 3888
+      targetPort: 3888
+    - name: metrics
+      port: 9200
+      protocol: TCP
+      targetPort: 9200
+  selector:
+    name: beaverctl-f8a2cd8c
+    app: beaverctl-f8a2cd8c-kafka-zookeeper
+    component: beaver-kafka-charts

@@ -25,13 +25,15 @@ K8S_ENALBED = os.getenv("K8S_ENALBED", "false").lower() == "true"
 K8S_DOMAIN_NAME = os.getenv("K8S_DOMAIN_NAME")
 K8S_NAMESPACE = os.getenv("K8S_NAMESPACE")
 K8S_K8S_REFERENCE_IMAGE_STREAM = os.getenv("K8S_REFERENCE_IMAGE_STREAM")
+K8S_IMAGE_PULL_SECRETS = os.getenv("K8S_IMAGE_PULL_SECRETS")
 WORKSPACE_DIRNAME = "workspaces"
 MAIN_CLUSTER_CONF_NAME = "cluster-config.yaml"
 LOG_FORMAT = "%(asctime)s | %(name)s | %(levelname)s | %(message)s"
 USER_CONTENT_BUCKET_NAME = os.getenv("USER_CONTENT_BUCKET_NAME", "beaver-user-content.cfhlab.studio")
 FILE_EXPIRES_TIME = int( os.getenv("FILE_EXPIRES_TIME", 86400) ) # 24 hours by default
-SAMPLE_CLUSTER_ID="mcctl-f2cbc0fd" # the uid cluster id to be replaced by a new one
-SAMPLE_DIR = "sample"
+# SAMPLE_CLUSTER_ID="mcctl-f2cbc0fd" # the uid cluster id to be replaced by a new one
+SAMPLE_CLUSTER_ID="beaverctl-f8a2cd8c" # the uid cluster id to be replaced by a new one
+SAMPLE_DIR = "sample2"
 
 logging.basicConfig(format=LOG_FORMAT, level=logging.getLevelName(os.getenv("LOG_LEVEL", "INFO")))
 logger = logging.getLogger(__name__)
@@ -90,14 +92,18 @@ def init_service_configs_by_json():
     domain_name = cluster_config["domain"]
     namespace = cluster_config["namespace"]
     ref_img_repo = cluster_config["referenceImageStream"]
+    # FIXME: add IMAGE_PULL_SECRETS to the sample config
+    # image_pull_secrets = cluster_config["imagePullSecrets"]
     if K8S_ENALBED is False:
         time.sleep(FAKE_SLEEP_TIME)
         samples = [K8S_DOMAIN_NAME, K8S_NAMESPACE, K8S_K8S_REFERENCE_IMAGE_STREAM, SAMPLE_CLUSTER_ID]
         # create a new uid for the new cluster in hex format of length 8, and prefix is 'mcctl'
-        new_cluster_uid = "mcctl-" + secrets.token_hex(4)[:8]
+        new_cluster_uid = "beaverctl-" + secrets.token_hex(4)[:8]
         repls = [domain_name, namespace, ref_img_repo, new_cluster_uid]
         return get_copy_of_service_configs(samples, repls)
     
+    raise Exception("no longer supported")
+
     is_hadoop_enabled = cluster_config["is_hadoop_enabled"]
     is_prometheus_enabled = cluster_config["is_prometheus_enabled"]
     is_grafana_enabled = cluster_config["is_grafana_enabled"]
@@ -237,7 +243,8 @@ def get_or_create_beaver_process():
 def create_main_cluster_config(**kwargs):
     return dict({ "domain": K8S_DOMAIN_NAME, 
                  "namespace": K8S_NAMESPACE, 
-                 "referenceImageStream": K8S_K8S_REFERENCE_IMAGE_STREAM },
+                 "referenceImageStream": K8S_K8S_REFERENCE_IMAGE_STREAM,
+                 "imagePullSecrets": K8S_IMAGE_PULL_SECRETS },
                  **kwargs)
 
 def get_copy_of_service_configs(targets, repls):

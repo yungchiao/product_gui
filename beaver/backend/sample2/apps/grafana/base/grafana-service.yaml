@@ -1,0 +1,19 @@
+---
+# Source: grafana-charts/templates/grafana-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: beaverctl-f8a2cd8c-grafana
+  namespace: yoda
+  annotations:
+    prometheus.io/scrape: 'true'
+    prometheus.io/port: '3000'
+spec:
+  selector:
+    name: beaverctl-f8a2cd8c
+    app: beaverctl-f8a2cd8c-grafana
+  ports:
+  - name: grafana-ui
+    protocol: TCP
+    port: 3000
+    targetPort: 3000

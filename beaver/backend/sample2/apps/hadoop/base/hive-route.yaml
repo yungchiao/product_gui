@@ -1,0 +1,14 @@
+---
+# Source: hadoop-charts/templates/hive-route.yaml
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: beaverctl-f8a2cd8c-hive-server
+  namespace: yoda
+spec:
+  host: beaverctl-f8a2cd8c-hive-server.apps.csc.ivan-beaver-test.cfhlab.studio
+  port:
+    targetPort: 10002
+  to:
+    kind: Service
+    name: beaverctl-f8a2cd8c-hive-server-ui

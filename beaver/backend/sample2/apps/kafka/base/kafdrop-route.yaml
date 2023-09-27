@@ -1,0 +1,14 @@
+---
+# Source: kafka-charts/templates/kafdrop-route.yaml
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: beaverctl-f8a2cd8c-kafdrop
+  namespace: yoda
+spec:
+  host: beaverctl-f8a2cd8c-kafdrop.apps.csc.ivan-beaver-test.cfhlab.studio
+  port:
+    targetPort: 9000
+  to:
+    kind: Service
+    name: beaverctl-f8a2cd8c-kafdrop

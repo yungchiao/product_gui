@@ -1,0 +1,76 @@
+---
+# Source: kafka-charts/templates/kafka-schema-registry-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: beaverctl-f8a2cd8c-kafka-schema-registry
+  namespace: yoda
+  labels:
+    name: beaverctl-f8a2cd8c
+    app: beaverctl-f8a2cd8c-kafka-schema-registry
+    component: beaver-kafka-charts
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      name: beaverctl-f8a2cd8c
+      app: beaverctl-f8a2cd8c-kafka-schema-registry
+      component: beaver-kafka-charts
+  template:
+    metadata:
+      labels:
+        name: beaverctl-f8a2cd8c
+        app: beaverctl-f8a2cd8c-kafka-schema-registry
+        component: beaver-kafka-charts
+    spec:
+      imagePullSecrets:
+        - name: lab-ecr
+        - name: beaver-dockercfg-m7zpj
+      serviceAccount: beaver
+      securityContext:
+        runAsUser: 1000
+        fsGroup: 0
+      initContainers:
+        - name: wait-bootstrap-server
+          image: 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/beaver/busybox:1.28
+          command:
+          - "sh"
+          - "-c"
+          - |
+            until nslookup beaverctl-f8a2cd8c-kafka-broker-2.beaverctl-f8a2cd8c-kafka-brokers.yoda.svc.cluster.local
+            do
+              echo "waiting bootstrap server"
+              sleep 5
+            done
+      containers:
+      - name: schema-registry
+        image: "404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/beaver/cp-schema-registry:7.3.1"
+        imagePullPolicy: IfNotPresent
+        envFrom:
+        - configMapRef:
+            name: beaverctl-f8a2cd8c-beaver-kafka-schema-registry
+        ports:
+        - name: schema-registry
+          containerPort: 8081
+        - name: jmx
+          containerPort: 5555
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8081
+          initialDelaySeconds: 10
+          timeoutSeconds: 300
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 8081
+          initialDelaySeconds: 30
+          timeoutSeconds: 300
+          periodSeconds: 60
+        env:
+        - name: SCHEMA_REGISTRY_HOST_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
+        - name: JMX_PORT
+          value: "5555"

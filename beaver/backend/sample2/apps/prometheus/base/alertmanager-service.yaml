@@ -1,0 +1,18 @@
+---
+# Source: prometheus-charts/templates/alertmanager-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: beaverctl-f8a2cd8c-alertmanager
+  namespace: yoda
+  annotations:
+    prometheus.io/scrape: 'true'
+    prometheus.io/port: '9093'
+spec:
+  selector:
+    name: beaverctl-f8a2cd8c
+    app: beaverctl-f8a2cd8c-alertmanager
+    component: beaver-prometheus-charts
+  ports:
+    - port: 9093
+      targetPort: 9093

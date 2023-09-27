@@ -39,12 +39,14 @@ def client(app, monkeypatch):
     monkeypatch.setattr("beaver_api.K8S_DOMAIN_NAME", "test_domain")
     monkeypatch.setattr("beaver_api.K8S_NAMESPACE", "test_ns")
     monkeypatch.setattr("beaver_api.K8S_K8S_REFERENCE_IMAGE_STREAM", "test_ref_image_stream")
+    monkeypatch.setattr("beaver_api.K8S_IMAGE_PULL_SECRETS", "test_image_pull_secrets")
     yield app.test_client()
 
 @pytest.fixture
 def valid_service_params(app):
     raw = """
-{"is_hadoop_enabled": true, "is_prometheus_enabled": false, "is_grafana_enabled": false, "domain": "foobar", "namespace":"barbar", "referenceImageStream": "mstream.com:2222"}
+{"is_hadoop_enabled": true, "is_prometheus_enabled": false, "is_grafana_enabled": false, "domain": "foobar", "namespace":"barbar", "referenceImageStream": "mstream.com:2222",
+"imagePullSecrets": "secret1,secret2"}
 """
     return json.loads(raw)
 
@@ -91,7 +93,8 @@ def test_init_cluster_config_should_return_main_config_bag(client, monkeypatch):
     assert resp.status_code == 200
     assert resp.get_json() == { "domain": "test_domain", 
                  "namespace": "test_ns", 
-                 "referenceImageStream": "test_ref_image_stream" }
+                 "referenceImageStream": "test_ref_image_stream",
+                  "imagePullSecrets": "test_image_pull_secrets" }
     
 def test_init_service_configs_with_valid_params_should_return_complete_service_config_tree(client, monkeypatch, valid_service_params):
     # Arrange
@@ -102,3 +105,6 @@ def test_init_service_configs_with_valid_params_should_return_complete_service_c
 
     # Assert
     assert resp.status_code == 200
+    # content = resp.get_json()
+    # logger.info(content)
+    # assert content is not None

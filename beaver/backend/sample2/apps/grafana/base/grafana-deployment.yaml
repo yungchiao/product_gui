@@ -1,0 +1,56 @@
+---
+# Source: grafana-charts/templates/grafana-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: beaverctl-f8a2cd8c-grafana
+  namespace: yoda
+  labels:
+    name: beaverctl-f8a2cd8c
+    app: beaverctl-f8a2cd8c-grafana
+    component: beaver-grafana-charts
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      name: beaverctl-f8a2cd8c
+      app: beaverctl-f8a2cd8c-grafana
+      component: beaver-grafana-charts
+  template:
+    metadata:
+      labels:
+        name: beaverctl-f8a2cd8c
+        app: beaverctl-f8a2cd8c-grafana
+        component: beaver-grafana-charts
+    spec:
+      imagePullSecrets:
+        - name: lab-ecr
+        - name: beaver-dockercfg-m7zpj
+      serviceAccount: beaver
+      serviceAccountName: beaver
+      containers:
+      - name: grafana
+        image: "404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/beaver/grafana:v8.4.3"
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: grafana
+          containerPort: 3000
+        volumeMounts:
+        - name: grafana-pvc
+          mountPath: /var/lib/grafana
+        - name: grafana-datasources
+          mountPath: /etc/grafana/provisioning/datasources/datasource.yaml
+          subPath: datasource.yaml
+        - name: logging-config
+          mountPath: /etc/grafana/provisioning/datasources/loki.yaml
+          subPath: grafana-loki-datasource.yaml
+      volumes:
+        - name: grafana-datasources
+          configMap:
+            name: beaverctl-f8a2cd8c-beaver-grafana
+        - name: grafana-pvc
+          persistentVolumeClaim:
+            claimName: beaverctl-f8a2cd8c-grafana-pvc
+        - name: logging-config
+          configMap:
+            name: beaverctl-f8a2cd8c-logging-config

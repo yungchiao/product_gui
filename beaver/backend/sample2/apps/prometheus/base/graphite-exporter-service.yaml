@@ -1,0 +1,24 @@
+---
+# Source: prometheus-charts/templates/graphite-exporter-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: beaverctl-f8a2cd8c-graphite-exporter
+  namespace: yoda
+  labels:
+    name: beaverctl-f8a2cd8c
+    app: beaverctl-f8a2cd8c-graphite-exporter
+    component: beaver-prometheus-charts
+spec:
+  selector:
+    name: beaverctl-f8a2cd8c
+    app: beaverctl-f8a2cd8c-graphite-exporter
+    component: beaver-prometheus-charts
+  ports:
+    - name: metrics-ui
+      port: 9108
+      targetPort: 9108
+      protocol: TCP
+    - name: api
+      port: 9109
+      targetPort: 9109

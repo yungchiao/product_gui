@@ -1,0 +1,24 @@
+---
+# Source: hadoop-charts/templates/hive-metastore-svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: beaverctl-f8a2cd8c-metastore
+  namespace: yoda
+  labels:
+    name: beaverctl-f8a2cd8c
+    app: beaverctl-f8a2cd8c-hive-metastore
+    component: beaver-hadoop-charts
+spec:
+  clusterIP: None
+  selector:
+    name: beaverctl-f8a2cd8c
+    app: beaverctl-f8a2cd8c-hive-metastore
+    component: beaver-hadoop-charts
+  ports:
+  - name: thrift
+    port: 9083
+    protocol: TCP
+  - name: metrics
+    port: 9200
+    protocol: TCP

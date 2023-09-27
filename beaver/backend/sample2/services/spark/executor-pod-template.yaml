@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  namespace: yoda
+  labels:
+    chflab.beaver/user: "Beaver"
+spec:
+  securityContext:
+    runAsUser: 1000

@@ -1,0 +1,35 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  namespace: yoda
+  labels:
+    chflab.beaver/user: "Beaver"
+spec:
+  securityContext:
+    runAsUser: 1000
+  containers:
+    - name: spark-driver
+      volumeMounts:
+        - name: hadoop-xml
+          mountPath: /home/beaver/hadoop-confs
+        - name: hive-xml
+          mountPath: /home/beaver/hive-confs
+        - name: spark-conf
+          mountPath: /home/beaver/spark-confs
+      env:
+        - name: HIVE_CONF_DIR
+          value: /home/beaver/hive-confs
+        - name: HADOOP_CONF_DIR
+          value: /home/beaver/hadoop-confs
+        - name: SPARK_CONF_DIR
+          value: /home/beaver/spark-confs
+  volumes:
+    - name: hadoop-xml
+      configMap:
+        name: beaverctl-f8a2cd8c-beaver-hadoop-confs
+    - name: hive-xml
+      configMap:
+        name: beaverctl-f8a2cd8c-beaver-hive-confs
+    - name: spark-conf
+      configMap:
+        name: beaverctl-f8a2cd8c-beaver-spark-confs

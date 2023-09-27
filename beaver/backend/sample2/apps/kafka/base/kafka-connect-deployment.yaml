@@ -1,0 +1,111 @@
+---
+# Source: kafka-charts/templates/kafka-connect-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: beaverctl-f8a2cd8c-kafka-connect
+  namespace: yoda
+  labels:
+    name: beaverctl-f8a2cd8c
+    app: beaverctl-f8a2cd8c-kafka-connect
+    component: beaver-kafka-charts
+    sidecar.beaver/logging: "True"
+  annotations:
+    promtail-config: "kafka-connect-prometail-config.yaml"
+    share-log-dir: "/var/log/kafka-connect"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      name: beaverctl-f8a2cd8c
+      app: beaverctl-f8a2cd8c-kafka-connect
+      component: beaver-kafka-charts
+  template:
+    metadata:
+      labels:
+        name: beaverctl-f8a2cd8c
+        app: beaverctl-f8a2cd8c-kafka-connect
+        component: beaver-kafka-charts
+    spec:
+      imagePullSecrets:
+        - name: lab-ecr
+        - name: beaver-dockercfg-m7zpj
+      serviceAccount: beaver
+      securityContext:
+        runAsUser: 1000
+        fsGroup: 0
+      initContainers:
+        - name: wait-bootstrap-server
+          image: 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/beaver/busybox:1.28
+          command:
+          - "sh"
+          - "-c"
+          - |
+            until nslookup beaverctl-f8a2cd8c-kafka-broker-2.beaverctl-f8a2cd8c-kafka-brokers.yoda.svc.cluster.local
+            do
+              echo "waiting bootstrap server"
+              sleep 5
+            done
+      containers:
+      - name: connect
+        image: "404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/beaver/cp-kafka-connect:7.3.1"
+        imagePullPolicy: IfNotPresent
+        envFrom:
+        - configMapRef:
+            name: beaverctl-f8a2cd8c-beaver-kafka-connect
+        ports:
+          - name: kafka-connect
+            containerPort: 8083
+            protocol: TCP
+          - containerPort: 5555
+            name: jmx
+        env:
+        - name: CONNECT_REST_ADVERTISED_HOST_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: JMX_PORT
+          value: "5555"
+        command:
+          - "/bin/bash"
+          - "-c"
+          - |
+            sed -i 's/, stdout/, stdout, kafkaConnectAppender/g' /etc/confluent/docker/log4j.properties.template
+            cat <<EOF >> /etc/confluent/docker/log4j.properties.template
+            log4j.appender.kafkaConnectAppender=org.apache.log4j.RollingFileAppender
+            log4j.appender.kafkaConnectAppender.append=true
+            log4j.appender.kafkaConnectAppender.MaxFileSize=10MB
+            log4j.appender.kafkaConnectAppender.MaxBackupIndex=3
+            log4j.appender.kafkaConnectAppender.layout=org.apache.log4j.PatternLayout
+            EOF
+            echo log4j.appender.kafkaConnectAppender.File=/var/log/kafka-connect/${POD_NAME}.log >> /etc/confluent/docker/log4j.properties.template
+            echo 'log4j.appender.kafkaConnectAppender.layout.ConversionPattern=[%p] %p %m (%c)%n' >> /etc/confluent/docker/log4j.properties.template
+            connect-custom-script
+            /etc/confluent/docker/run &
+            sleep infinity
+        startupProbe:
+          httpGet:
+            path: /
+            port: 8083
+          initialDelaySeconds: 30
+          timeoutSeconds: 300
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 8083
+          initialDelaySeconds: 60
+          timeoutSeconds: 300
+          periodSeconds: 60
+        volumeMounts:
+          - name: script
+            mountPath: /usr/local/bin/connect-custom-script
+            subPath: connect-custom-script.sh
+      volumes:
+        - name: script
+          configMap:
+            name: beaverctl-f8a2cd8c-beaver-kafka-connect
+            defaultMode: 0777

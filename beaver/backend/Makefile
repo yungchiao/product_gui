@@ -27,8 +27,9 @@ run-dev:
 	DS_DEPLOYMENT=false \
 	K8S_ENALBED=false \
 	K8S_DOMAIN_NAME=csc.ivan-beaver-test.cfhlab.studio \
-	K8S_NAMESPACE=beaver-ui \
-	K8S_REFERENCE_IMAGE_STREAM=image-registry.openshift-image-registry.svc:5000/beaver/ \
+	K8S_NAMESPACE=yoda \
+	K8S_REFERENCE_IMAGE_STREAM=404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/beaver/ \
+	K8S_IMAGE_PULL_SECRETS=lab-ecr,beaver-dockercfg-m7zpj \
 	FAKE_SLEEP_TIME=1 \
     python3 -m gunicorn -w 1 --bind 0.0.0.0:4400 --access-logfile - beaver_entrypoint:app --timeout 240
 

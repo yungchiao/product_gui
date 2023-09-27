@@ -1,0 +1,14 @@
+---
+# Source: prometheus-charts/templates/prometheus-route.yaml
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: beaverctl-f8a2cd8c-prometheus
+  namespace: yoda
+spec:
+  host: beaverctl-f8a2cd8c-prometheus.apps.csc.ivan-beaver-test.cfhlab.studio
+  port:
+    targetPort: 9090
+  to:
+    kind: Service
+    name: beaverctl-f8a2cd8c-prometheus

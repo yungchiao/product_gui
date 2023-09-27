@@ -1,0 +1,95 @@
+---
+# Source: loki-charts/templates/minio-statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: beaverctl-f8a2cd8c-minio
+  namespace: yoda
+  labels:
+    name: beaverctl-f8a2cd8c
+    app: beaverctl-f8a2cd8c-minio
+    component: beaver-loki-charts
+spec:
+  serviceName: beaverctl-f8a2cd8c-minio
+  replicas: 1
+  selector:
+    matchLabels:
+      name: beaverctl-f8a2cd8c
+      app: beaverctl-f8a2cd8c-minio
+      component: beaver-loki-charts
+  template:
+    metadata:
+      labels:
+        name: beaverctl-f8a2cd8c
+        app: beaverctl-f8a2cd8c-minio
+        component: beaver-loki-charts
+    spec:
+      imagePullSecrets:
+        - name: lab-ecr
+        - name: beaver-dockercfg-m7zpj
+      serviceAccount: beaver
+      containers:
+      - name: minio
+        image: "404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/beaver/minio/minio:v1"
+        imagePullPolicy: IfNotPresent
+        command:
+          - "sh"
+        args:
+          - "-euc"
+          - |
+            mkdir -p /data/loki-data && \
+            mkdir -p /data/loki-ruler && \
+            minio server /data --console-address :9001
+        resources:
+          limits:
+            cpu: 1000m
+            memory: 2G
+          requests:
+            cpu: 10m
+            memory: 256Mi
+        readinessProbe:
+          httpGet:
+            path: /minio/health/live
+            port: 9000
+          initialDelaySeconds: 5
+          timeoutSeconds: 20
+          successThreshold: 1
+          failureThreshold: 3
+          periodSeconds: 10
+        env:
+        - name: MINIO_ROOT_USER
+          valueFrom:
+            secretKeyRef:
+              name: beaverctl-f8a2cd8c-logging-secret
+              key: MINIO_ROOT_USER
+        - name: MINIO_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: beaverctl-f8a2cd8c-logging-secret
+              key: MINIO_ROOT_PASSWORD
+        - name: MINIO_PROMETHEUS_AUTH_TYPE
+          valueFrom:
+            configMapKeyRef:
+              name: beaverctl-f8a2cd8c-logging-config
+              key: MINIO_PROMETHEUS_AUTH_TYPE
+        - name: MINIO_UPDATE
+          valueFrom:
+            configMapKeyRef:
+              name: beaverctl-f8a2cd8c-logging-config
+              key: MINIO_UPDATE
+        ports:
+        - containerPort: 9000
+          name: minio
+        - containerPort: 9001
+          name: minio-console
+        volumeMounts:
+        - name: data
+          mountPath: /data
+  volumeClaimTemplates:
+  - metadata:
+      name: data
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      resources:
+        requests:
+          storage: 5G
