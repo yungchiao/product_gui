@@ -1,0 +1,154 @@
+---
+# Source: hadoop-charts/templates/hive-metastore-statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: beaverctl-f8a2cd8c-hive-metastore
+  namespace: yoda
+  labels:
+    name: beaverctl-f8a2cd8c
+    app: beaverctl-f8a2cd8c-hive-metastore
+    component: beaver-hadoop-charts
+    sidecar.beaver/logging: "True"
+  annotations:
+    promtail-config: "hivemetastore-prometail-config.yaml"
+    share-log-dir: "/opt/hive/logs"
+spec:
+  serviceName: beaverctl-f8a2cd8c-metastore
+  replicas: 1
+  selector:
+    matchLabels:
+      name: beaverctl-f8a2cd8c
+      app: beaverctl-f8a2cd8c-hive-metastore
+      component: beaver-hadoop-charts
+  template:
+    metadata:
+      labels:
+        name: beaverctl-f8a2cd8c
+        app: beaverctl-f8a2cd8c-hive-metastore
+        component: beaver-hadoop-charts
+    spec:
+      imagePullSecrets:
+        - name: lab-ecr
+        - name: beaver-dockercfg-m7zpj
+      serviceAccount: beaver
+      securityContext:
+        fsGroup: 0
+      initContainers:
+      - name: wait-hadoop
+        image: 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/beaver/busybox:1.28
+        command:
+        - "sh"
+        - "-c"
+        - |
+          until nslookup beaverctl-f8a2cd8c-hdfs-datanode-2.beaverctl-f8a2cd8c-datanode.yoda.svc.cluster.local
+          do
+            echo "waiting hadoop"
+            sleep 5
+          done
+      containers:
+      - name: hive-metastore
+        securityContext:
+          runAsUser: 1000
+        image: "404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/beaver/hadoop:beaver-v2"
+        imagePullPolicy: IfNotPresent
+        command:
+        - "/bin/bash"
+        - "-c"
+        - "/usr/bin/hive-metastore-bootstrap.sh"
+        ports:
+          - containerPort: 9083
+            name: thrift
+          - containerPort: 9200
+            name: metrics
+        env:
+          - name: HADOOP_HOME
+            value: /home/beaver/hadoop
+          - name: HIVE_HOME
+            value: /home/beaver/hive
+          - name: HIVE_CONF_DIR
+            value: /home/beaver/hive-confs
+          - name: HADOOP_CONF_DIR
+            value: /home/beaver/hadoop-confs
+        readinessProbe:
+          tcpSocket:
+            port: 9083
+          initialDelaySeconds: 10
+          timeoutSeconds: 300
+        livenessProbe:
+          tcpSocket:
+            port: 9083
+          initialDelaySeconds: 30
+          timeoutSeconds: 300
+        volumeMounts:
+        - name: hadoop-xml
+          mountPath: /home/beaver/hadoop-confs
+        - name: hive-xml
+          mountPath: /home/beaver/hive-confs
+        - name: metastore
+          mountPath: /var/lib/mysql
+        - name: bootstrap
+          mountPath: /usr/bin/hive-metastore-bootstrap.sh
+          subPath: hive-metastore-bootstrap.sh
+        - name: mysql-socket
+          mountPath: /var/run/mysqld
+      - name: mysql
+        securityContext:
+          runAsUser: 999
+        image: 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/beaver/mysql:5.6
+        imagePullPolicy: IfNotPresent
+        args:
+          - "--datadir"
+          - "/var/lib/mysql/datadir"
+        env:
+          - name: MYSQL_ALLOW_EMPTY_PASSWORD
+            value: "true"
+          - name: MYSQL_DATABASE
+            value: "mysql"
+        ports:
+          - name: mysql
+            containerPort: 3306
+        readinessProbe:
+          exec:
+            command:
+              - "/bin/bash"
+              - "-c"
+              - "mysql -D ${MYSQL_DATABASE} -u root -e 'SELECT 1'"
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 1
+        livenessProbe:
+          exec:
+            command:
+              - "/bin/bash"
+              - "-c"
+              - "mysqladmin ping -u root"
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+        volumeMounts:
+        - name: metastore
+          mountPath: /var/lib/mysql
+        - name: mysql-socket
+          mountPath: /var/run/mysqld
+      volumes:
+        - name: hadoop-xml
+          configMap:
+            name: beaverctl-f8a2cd8c-beaver-hadoop-confs
+        - name: hive-xml
+          configMap:
+            name: beaverctl-f8a2cd8c-beaver-hive-confs
+        - name: bootstrap
+          configMap:
+            defaultMode: 0777
+            name: beaver-bootstrap
+        - name: mysql-socket
+          emptyDir: {}
+  volumeClaimTemplates:
+  - metadata:
+      name: metastore
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      resources:
+        requests:
+          storage: 5G

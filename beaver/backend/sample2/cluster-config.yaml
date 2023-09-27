@@ -1,0 +1,406 @@
+### All the resources requests/limits configs are optional.
+### This is a YAML-formatted file.
+### Declare variables to be passed into your templates.
+
+# The Kubernetes domain name. (required)
+# Example: example.beaver-zzz-test.cfhlab.studio
+domain_name: csc.ivan-beaver-test.cfhlab.studio
+
+# The Kubernetes namespace where services should be created. (required)
+# Example: beaver-system
+namespace: yoda
+
+# The image stream refers to (required)
+# Example: image-registry.openshift-image-registry.svc:5000/beaver/
+referenceImageStream: 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/beaver/
+
+# ImagePullSecrets is an optional list of references to secrets in the same namespace to use for pulling any of the images.
+imagePullSecrets:
+- name: lab-ecr
+- name: beaver-dockercfg-m7zpj
+
+
+## ------------------------------------------------------
+## Hadoop
+## ------------------------------------------------------
+
+HADOOP:
+  enable: true
+
+  hdfs:
+    image:
+      repository: hadoop
+      pullPolicy: IfNotPresent
+
+    namenode:
+      resources: {}
+      # If you do want to specify resource, uncomment the following lines,
+      # adjust them as necessary, and remove the `{}` after 'resources:'.
+      # requests:
+      #   memory: 256Mi
+      #   cpu: 10m
+      # limits:
+      #   memory: 2048Mi
+      #   cpu: 1000m
+
+      # namenode persistence volume size. (required)
+      persistence_volumes:
+        storage_size: 5G
+        storage_class_name:
+
+    datanode:
+      # Number of datanodes worker. (required)
+      replicas: 3
+      resources: {}
+      # If you do want to specify resource, uncomment the following lines,
+      # adjust them as necessary, and remove the `{}` after 'resources:'.
+      # requests:
+      #   memory: 256Mi
+      #   cpu: 10m
+      # limits:
+      #   memory: 2048Mi
+      #   cpu: 1000m
+
+      # datanode persistence volume size. (required)
+      persistence_volumes:
+        storage_size: 5G
+        storage_class_name:
+
+  yarn:
+    enable: true
+    image:
+      repository: hadoop
+      pullPolicy: IfNotPresent
+
+    resource_manager:
+      resources: {}
+      # If you do want to specify resource, uncomment the following lines,
+      # adjust them as necessary, and remove the `{}` after 'resources:'.
+      # requests:
+      #   memory: 256Mi
+      #   cpu: 10m
+      # limits:
+      #   memory: 2048Mi
+      #   cpu: 1000m
+
+    node_manager:
+      # Number of nodemanagers node. (required)
+      replicas: 3
+      resources: {}
+      # If you do want to specify resource, uncomment the following lines,
+      # adjust them as necessary, and remove the `{}` after 'resources:'.
+      # requests:
+      #   memory: 256Mi
+      #   cpu: 10m
+      # limits:
+      #   memory: 2048Mi
+      #   cpu: 1000m
+
+  hive:
+    image:
+      repository: hadoop
+      pullPolicy: IfNotPresent
+
+    server:
+      resources: {}
+      # If you do want to specify resource, uncomment the following lines,
+      # adjust them as necessary, and remove the `{}` after 'resources:'.
+      # requests:
+      #   memory: 256Mi
+      #   cpu: 10m
+      # limits:
+      #   memory: 2048Mi
+      #   cpu: 1000m
+
+    metastore:
+      resources: {}
+      # If you do want to specify resource, uncomment the following lines,
+      # adjust them as necessary, and remove the `{}` after 'resources:'.
+      # requests:
+      #   memory: 256Mi
+      #   cpu: 10m
+      # limits:
+      #   memory: 2048Mi
+      #   cpu: 1000m
+
+      # hive_metastore persistence volume size. (required)
+      persistence_volumes:
+        storage_size: 5G
+        storage_class_name:
+
+  spark:
+    image:
+      repository: hadoop
+      pullPolicy: IfNotPresent
+
+    spark:
+      resources: {}
+      # If you do want to specify resource, uncomment the following lines,
+      # adjust them as necessary, and remove the `{}` after 'resources:'.
+      # requests:
+      #   memory: 256Mi
+      #   cpu: 10m
+      # limits:
+      #   memory: 2048Mi
+      #   cpu: 1000m
+
+
+## ------------------------------------------------------
+## Kafka
+## ------------------------------------------------------
+
+KAFKA:
+  enable: true
+
+  brokers:
+    image:
+      repository: cp-kafka:7.3.1
+      pullPolicy: IfNotPresent
+
+    brokers:
+      # Number of kafka brokers. (required)
+      replicas: 3
+      resources: {}
+      # If you do want to specify resource, uncomment the following lines,
+      # adjust them as necessary, and remove the `{}` after 'resources:'.
+      # requests:
+      #   memory: 256Mi
+      #   cpu: 10m
+      # limits:
+      #   memory: 2048Mi
+      #   cpu: 1000m
+
+      # kafka brokers persistence volume size. (required)
+      persistence_volumes:
+        storage_size: 5G
+        storage_class_name:
+
+  zookeeper:
+    image:
+      repository: cp-zookeeper:7.3.1
+      pullPolicy: IfNotPresent
+
+    zookeeper:
+      resources: {}
+      # If you do want to specify resource, uncomment the following lines,
+      # adjust them as necessary, and remove the `{}` after 'resources:'.
+      # requests:
+      #   memory: 256Mi
+      #   cpu: 10m
+      # limits:
+      #   memory: 2048Mi
+      #   cpu: 1000m
+
+      # ZooKeeper snapshot & binlog persistence volume size. (required)
+      # Where ZooKeeper will store the in-memory database snapshots.
+      persistence_volumes:
+        storage_size: 5G
+        storage_class_name:
+
+  kafdrop:
+    image:
+      repository: kafdrop:latest
+      pullPolicy: IfNotPresent
+
+    kafdrop:
+      resources: {}
+      # If you do want to specify resource, uncomment the following lines,
+      # adjust them as necessary, and remove the `{}` after 'resources:'.
+      requests:
+        memory: 256Mi
+        cpu: 1m
+      # limits:
+      #   memory: 2048Mi
+      #   cpu: 1000m
+
+  connect:
+    enable: true
+    image:
+      repository: cp-kafka-connect:7.3.1
+      pullPolicy: IfNotPresent
+
+    connect:
+      resources: {}
+      # If you do want to specify resource, uncomment the following lines,
+      # adjust them as necessary, and remove the `{}` after 'resources:'.
+      # requests:
+      #   memory: 256Mi
+      #   cpu: 10m
+      # limits:
+      #   memory: 2048Mi
+      #   cpu: 1000m
+
+  rest:
+    enable: true
+    image:
+      repository: cp-kafka-rest:7.3.1
+      pullPolicy: IfNotPresent
+
+    rest:
+      resources: {}
+      # If you do want to specify resource, uncomment the following lines,
+      # adjust them as necessary, and remove the `{}` after 'resources:'.
+      # requests:
+      #   memory: 256Mi
+      #   cpu: 10m
+      # limits:
+      #   memory: 2048Mi
+      #   cpu: 1000m
+
+  schema_registry:
+    enable: true
+    image:
+      repository: cp-schema-registry:7.3.1
+      pullPolicy: IfNotPresent
+
+    schema_registry:
+      resources: {}
+      # If you do want to specify resource, uncomment the following lines,
+      # adjust them as necessary, and remove the `{}` after 'resources:'.
+      # requests:
+      #   memory: 256Mi
+      #   cpu: 10m
+      # limits:
+      #   memory: 2048Mi
+      #   cpu: 1000m
+
+
+## ------------------------------------------------------
+## Prometheus
+## ------------------------------------------------------
+
+# prometheus-charts values
+PROMETHEUS:
+  enable: true
+
+  prometheus:
+    image:
+      repository: prometheus
+      pullPolicy: IfNotPresent
+
+    prometheus:
+      resources: {}
+      # If you do want to specify resource, uncomment the following lines,
+      # adjust them as necessary, and remove the `{}` after 'resources:'.
+      # requests:
+      #   memory: 256Mi
+      #   cpu: 10m
+      # limits:
+      #   memory: 2048Mi
+      #   cpu: 1000m
+
+      # prometheus persistence volume size. (required)
+      persistence_volumes:
+        storage_size: 5G
+        storage_class_name:
+
+  alertmanager:
+    image:
+      repository: alertmanager
+      pullPolicy: IfNotPresent
+
+    alertmanager:
+      resources: {}
+      # If you do want to specify resource, uncomment the following lines,
+      # adjust them as necessary, and remove the `{}` after 'resources:'.
+      # requests:
+      #   memory: 256Mi
+      #   cpu: 10m
+      # limits:
+      #   memory: 2048Mi
+      #   cpu: 1000m
+
+      # alertmanager persistence volume size. (required)
+      persistence_volumes:
+        storage_size: 5G
+        storage_class_name:
+
+  graphite_exporter:
+    image:
+      repository: graphite-exporter
+      pullPolicy: IfNotPresent
+
+    graphite_exporter:
+      resources: {}
+      # If you do want to specify resource, uncomment the following lines,
+      # adjust them as necessary, and remove the `{}` after 'resources:'.
+      # requests:
+      #   memory: 256Mi
+      #   cpu: 10m
+      # limits:
+      #   memory: 2048Mi
+      #   cpu: 1000m
+
+
+## ------------------------------------------------------
+## Grafana
+## ------------------------------------------------------
+
+GRAFANA:
+  enable: true
+
+  grafana:
+    image:
+      repository: grafana:v8.4.3
+      pullPolicy: IfNotPresent
+
+    grafana:
+      resources: {}
+      # If you do want to specify resource, uncomment the following lines,
+      # adjust them as necessary, and remove the `{}` after 'resources:'.
+      # requests:
+      #   memory: 256Mi
+      #   cpu: 10m
+      # limits:
+      #   memory: 2048Mi
+      #   cpu: 1000m
+
+      # grafana persistence volume size. (required)
+      persistence_volumes:
+        storage_size: 5G
+        storage_class_name:
+
+
+## ------------------------------------------------------
+## Loki
+## ------------------------------------------------------
+
+LOKI:
+  enable: true
+
+  loki:
+    image:
+      repository: grafana/loki:2.7.1
+      pullPolicy: IfNotPresent
+
+    node:
+      resources:
+        requests:
+          memory: 256Mi
+          cpu: 10m
+        limits:
+          memory: 2G
+          cpu: 1000m
+
+      persistence_volumes:
+        storage_size: 5G
+        storage_class_name:
+
+  minio:
+    image:
+      repository: minio/minio:v1
+      pullPolicy: IfNotPresent
+
+
+    node:
+      resources:
+        requests:
+          memory: 256Mi
+          cpu: 10m
+        limits:
+          memory: 2G
+          cpu: 1000m
+
+      persistence_volumes:
+        storage_size: 5G
+        storage_class_name:

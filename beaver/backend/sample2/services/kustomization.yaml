@@ -1,0 +1,98 @@
+configMapGenerator:
+- files:
+  - hadoop/core-site.xml
+  - hadoop/hdfs-site.xml
+  - hadoop/yarn-site.xml
+  - hadoop/mapred-site.xml
+  - hadoop/log4j.properties
+  - hadoop/capacity-scheduler.xml
+  name: beaverctl-f8a2cd8c-beaver-hadoop-confs
+  namespace: yoda
+  options:
+    labels:
+      component: beaver-hadoop-charts
+      name: beaverctl-f8a2cd8c
+- files:
+  - hive/hive-site.xml
+  name: beaverctl-f8a2cd8c-beaver-hive-confs
+  namespace: yoda
+  options:
+    labels:
+      component: beaver-hadoop-charts
+      name: beaverctl-f8a2cd8c
+- files:
+  - spark/spark-defaults.conf
+  - spark/spark-env.sh
+  - spark/log4j.properties
+  - spark/log4j2.properties
+  - spark/driver-pod-template.yaml
+  - spark/executor-pod-template.yaml
+  - spark/metrics.properties
+  name: beaverctl-f8a2cd8c-beaver-spark-confs
+  namespace: yoda
+  options:
+    labels:
+      component: beaver-hadoop-charts
+      name: beaverctl-f8a2cd8c
+- files:
+  - prometheus/prometheus/prometheus.yaml
+  - prometheus/prometheus/prometheus.rules
+  - prometheus/alertmanager/config.yaml
+  name: beaverctl-f8a2cd8c-beaver-prometheus
+  namespace: yoda
+  options:
+    labels:
+      component: beaver-prometheus-charts
+      name: beaverctl-f8a2cd8c
+- files:
+  - grafana/datasource.yaml
+  name: beaverctl-f8a2cd8c-beaver-grafana
+  namespace: yoda
+  options:
+    labels:
+      component: beaver-prometheus-charts
+      name: beaverctl-f8a2cd8c
+- envs:
+  - kafka/broker.env
+  name: beaverctl-f8a2cd8c-beaver-kafka-brokers
+  namespace: yoda
+  options:
+    labels:
+      component: beaver-kafka-charts
+      name: beaverctl-f8a2cd8c
+- envs:
+  - kafka/zookeeper.env
+  name: beaverctl-f8a2cd8c-beaver-kafka-zookeeper
+  namespace: yoda
+  options:
+    labels:
+      component: beaver-kafka-charts
+      name: beaverctl-f8a2cd8c
+- envs:
+  - kafka/connect.env
+  files:
+  - kafka/connect-custom-script.sh
+  name: beaverctl-f8a2cd8c-beaver-kafka-connect
+  namespace: yoda
+  options:
+    labels:
+      component: beaver-kafka-charts
+      name: beaverctl-f8a2cd8c
+- envs:
+  - kafka/rest.env
+  name: beaverctl-f8a2cd8c-beaver-kafka-rest
+  namespace: yoda
+  options:
+    labels:
+      component: beaver-kafka-charts
+      name: beaverctl-f8a2cd8c
+- envs:
+  - kafka/schema-registry.env
+  name: beaverctl-f8a2cd8c-beaver-kafka-schema-registry
+  namespace: yoda
+  options:
+    labels:
+      component: beaver-kafka-charts
+      name: beaverctl-f8a2cd8c
+generatorOptions:
+  disableNameSuffixHash: true

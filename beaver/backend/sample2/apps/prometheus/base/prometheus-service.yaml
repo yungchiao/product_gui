@@ -1,0 +1,19 @@
+---
+# Source: prometheus-charts/templates/prometheus-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: beaverctl-f8a2cd8c-prometheus
+  namespace: yoda
+  annotations:
+    prometheus.io/scrape: 'true'
+    prometheus.io/port: '9090'
+spec:
+  selector:
+    name: beaverctl-f8a2cd8c
+    app: beaverctl-f8a2cd8c-prometheus
+  ports:
+  - name: prometheus-ui
+    protocol: TCP
+    port: 9090
+    targetPort: 9090

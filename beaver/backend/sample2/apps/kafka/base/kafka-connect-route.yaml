@@ -1,0 +1,13 @@
+---
+# Source: kafka-charts/templates/kafka-connect-route.yaml
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: beaverctl-f8a2cd8c-kafka-connect
+  namespace: yoda
+spec:
+  port:
+    targetPort: 8083
+  to:
+    kind: Service
+    name: beaverctl-f8a2cd8c-kafka-connect

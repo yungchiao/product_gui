@@ -1,0 +1,14 @@
+---
+# Source: grafana-charts/templates/grafana-route.yaml
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: beaverctl-f8a2cd8c-grafana
+  namespace: yoda
+spec:
+  host: beaverctl-f8a2cd8c-grafana.apps.csc.ivan-beaver-test.cfhlab.studio
+  port:
+    targetPort: 3000
+  to:
+    kind: Service
+    name: beaverctl-f8a2cd8c-grafana

@@ -67,10 +67,12 @@ type ConfigurationRes = {
   domain: string,
   namespace: string,
   referenceImageStream: string,
+  imagePullSecrets?: string,
   errors: {
     domain: ErrorDetail,
     namespace: ErrorDetail
-    referenceImageStream: ErrorDetail
+    referenceImageStream: ErrorDetail,
+    imagePullSecrets?: ErrorDetail
   }
 }
 
@@ -1293,7 +1295,7 @@ export const useBeaverStore = defineStore('beaver', {
       try {
         const res = await axios.post(
           "v1/beaver/init_service_configs",
-          { ...cloneConfigurationRes }
+          cloneConfigurationRes
         )
 
         if (res.data.result !== "failed") {

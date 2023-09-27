@@ -1,0 +1,102 @@
+---
+# Source: hadoop-charts/templates/hive-server-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: beaverctl-f8a2cd8c-hive-server
+  namespace: yoda
+  labels:
+    name: beaverctl-f8a2cd8c
+    app: beaverctl-f8a2cd8c-hive-server
+    component: beaver-hadoop-charts
+    sidecar.beaver/logging: "True"
+  annotations:
+    promtail-config: "hiveserver-prometail-config.yaml"
+    share-log-dir: "/opt/hive/logs"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      name: beaverctl-f8a2cd8c
+      app: beaverctl-f8a2cd8c-hive-server
+      component: beaver-hadoop-charts
+  template:
+    metadata:
+      labels:
+        name: beaverctl-f8a2cd8c
+        app: beaverctl-f8a2cd8c-hive-server
+        component: beaver-hadoop-charts
+    spec:
+      imagePullSecrets:
+        - name: lab-ecr
+        - name: beaver-dockercfg-m7zpj
+      serviceAccount: beaver
+      securityContext:
+        fsGroup: 0
+      initContainers:
+      - name: wait-metastore
+        image: 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/beaver/busybox:1.28
+        command:
+        - "sh"
+        - "-c"
+        - |
+          until nslookup beaverctl-f8a2cd8c-hive-metastore-0.beaverctl-f8a2cd8c-metastore.yoda.svc.cluster.local
+          do
+            echo "waiting metastore"
+            sleep 5
+          done
+      containers:
+      - name: hive-server
+        image: "404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/beaver/hadoop:beaver-v2"
+        imagePullPolicy: IfNotPresent
+        securityContext:
+          runAsUser: 1000
+        env:
+          - name: HADOOP_HOME
+            value: /home/beaver/hadoop
+          - name: HIVE_HOME
+            value: /home/beaver/hive
+          - name: HIVE_CONF_DIR
+            value: /home/beaver/hive-confs
+          - name: HADOOP_CONF_DIR
+            value: /home/beaver/hadoop-confs
+        ports:
+          - containerPort: 10002
+            name: hive-webui
+          - containerPort: 10000
+            name: hiveserver2
+          - containerPort: 9200
+            name: metrics
+        command:
+        - "/bin/bash"
+        - "-c"
+        - |
+          mkdir -p ${HIVE_HOME}/logs
+          echo "[INFO] Starting Hive Server" >> ${HIVE_HOME}/logs/hive-server.log
+          export HADOOP_CLIENT_OPTS='-Dcom.sun.management.jmxremote -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false -Dcom.sun.management.jmxremote.local.only=false -Dcom.sun.management.jmxremote.port=8001 -javaagent:/home/beaver/jmx_prometheus_javaagent-0.18.0.jar=9200:/home/beaver/metrics-config.yaml'
+          nohup ${HIVE_HOME}/bin/hive --service hiveserver2 >> ${HIVE_HOME}/logs/hive-server.log 2>&1 &
+          find ${HIVE_HOME}/logs/*.log -type f -printf '%T@ %p\n' | sort -n | tail -1 | cut -f2- -d" " | xargs tail -f
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 10002
+          initialDelaySeconds: 10
+          timeoutSeconds: 300
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 10002
+          initialDelaySeconds: 30
+          timeoutSeconds: 300
+        volumeMounts:
+        - name: hadoop-xml
+          mountPath: /home/beaver/hadoop-confs
+        - name: hive-xml
+          mountPath: /home/beaver/hive-confs
+      volumes:
+        - name: hadoop-xml
+          configMap:
+            name: beaverctl-f8a2cd8c-beaver-hadoop-confs
+        - name: hive-xml
+          configMap:
+            name: beaverctl-f8a2cd8c-beaver-hive-confs

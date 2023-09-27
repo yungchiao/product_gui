@@ -1,0 +1,19 @@
+---
+# Source: kafka-charts/templates/kustomization.yaml
+resources:
+  - kafka-broker-statefulset.yaml
+  - kafka-zookeeper-statefulset.yaml
+  - kafka-broker-svc.yaml
+  - kafka-zookeeper-svc.yaml
+  - kafdrop-deployment.yaml
+  - kafdrop-svc.yaml
+  - kafdrop-route.yaml
+  - kafka-connect-deployment.yaml
+  - kafka-connect-svc.yaml
+  - kafka-connect-route.yaml
+  - kafka-rest-deployment.yaml
+  - kafka-rest-svc.yaml
+  - kafka-rest-route.yaml
+  - kafka-schema-registry-deployment.yaml
+  - kafka-schema-registry-svc.yaml
+  - kafka-schema-registry-route.yaml

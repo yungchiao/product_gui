@@ -1,0 +1,60 @@
+---
+# Source: prometheus-charts/templates/graphite-exporter-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: beaverctl-f8a2cd8c-graphite-exporter
+  namespace: yoda
+  labels:
+    name: beaverctl-f8a2cd8c
+    app: beaverctl-f8a2cd8c-graphite-exporter
+    component: beaver-prometheus-charts
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      name: beaverctl-f8a2cd8c
+      app: beaverctl-f8a2cd8c-graphite-exporter
+      component: beaver-prometheus-charts
+  template:
+    metadata:
+      labels:
+        name: beaverctl-f8a2cd8c
+        app: beaverctl-f8a2cd8c-graphite-exporter
+        component: beaver-prometheus-charts
+    spec:
+      imagePullSecrets:
+        - name: lab-ecr
+        - name: beaver-dockercfg-m7zpj
+      serviceAccount: beaver
+      serviceAccountName: beaver
+      containers:
+      - name: graphite-exporter
+        image: "404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/beaver/graphite-exporter:latest"
+        imagePullPolicy: IfNotPresent
+        command: ['/bin/graphite_exporter', '--graphite.mapping-config', 'mapping.yaml']
+        ports:
+        - name: metrics
+          containerPort: 9108
+        - name: api
+          containerPort: 9109
+        readinessProbe:
+          httpGet:
+            path: /metrics
+            port: 9108
+          initialDelaySeconds: 5
+          timeoutSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /metrics
+            port: 9108
+          initialDelaySeconds: 10
+          timeoutSeconds: 5
+        volumeMounts:
+        - name: spark-metrics-mapping
+          mountPath: /mapping.yaml
+          subPath: mapping.yaml
+      volumes:
+        - name: spark-metrics-mapping
+          configMap:
+            name: beaverctl-f8a2cd8c-spark-metrics-mapping

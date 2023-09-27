@@ -1,0 +1,17 @@
+---
+# Source: beaver-role-charts/templates/beaver-rolebinding.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  labels:
+    name: beaverctl-f8a2cd8c
+  name: beaverctl-f8a2cd8c-beaver-rolebinding
+  namespace: yoda
+subjects:
+- kind: ServiceAccount
+  name: beaver
+  namespace: yoda
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: beaverctl-f8a2cd8c-beaver-role

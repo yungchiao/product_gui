@@ -1,0 +1,85 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+rule_files:
+  - /etc/prometheus/prometheus.rules
+alerting:
+  alertmanagers:
+  - scheme: http
+    static_configs:
+    - targets:
+      - 'beaverctl-f8a2cd8c-alertmanager.yoda.svc.cluster.local:9093'
+
+scrape_configs:
+  - job_name: 'hdfs-namenode'
+    static_configs:
+      - targets:
+        - 'beaverctl-f8a2cd8c-namenode:9200'
+        labels:
+          cluster_name: 'beaverctl-f8a2cd8c'
+          route: 'csc.ivan-beaver-test.cfhlab.studio'
+
+  - job_name: 'hdfs-datanodes'
+    static_configs:
+      - targets:
+        - 'beaverctl-f8a2cd8c-hdfs-datanode-0.beaverctl-f8a2cd8c-datanode:9200'
+        - 'beaverctl-f8a2cd8c-hdfs-datanode-1.beaverctl-f8a2cd8c-datanode:9200'
+        - 'beaverctl-f8a2cd8c-hdfs-datanode-2.beaverctl-f8a2cd8c-datanode:9200'
+        labels:
+          cluster_name: 'beaverctl-f8a2cd8c'
+
+  - job_name: 'yarn-resourcemanager'
+    static_configs:
+      - targets:
+        - 'beaverctl-f8a2cd8c-resourcemanager:9200'
+        labels:
+          cluster_name: 'beaverctl-f8a2cd8c'
+          route: 'csc.ivan-beaver-test.cfhlab.studio'
+
+  - job_name: 'yarn-nodemanagers'
+    static_configs:
+      - targets:
+        - 'beaverctl-f8a2cd8c-yarn-nodemanager-0.beaverctl-f8a2cd8c-nodemanager:9200'
+        - 'beaverctl-f8a2cd8c-yarn-nodemanager-1.beaverctl-f8a2cd8c-nodemanager:9200'
+        - 'beaverctl-f8a2cd8c-yarn-nodemanager-2.beaverctl-f8a2cd8c-nodemanager:9200'
+        labels:
+          cluster_name: 'beaverctl-f8a2cd8c'
+
+  - job_name: 'hiveserver2'
+    static_configs:
+      - targets:
+        - 'beaverctl-f8a2cd8c-hiveserver2:9200'
+        labels:
+          cluster_name: 'beaverctl-f8a2cd8c'
+          route: 'csc.ivan-beaver-test.cfhlab.studio'
+
+  - job_name: 'hive-metastore'
+    static_configs:
+      - targets:
+        - 'beaverctl-f8a2cd8c-hive-metastore-0.beaverctl-f8a2cd8c-metastore:9200'
+        labels:
+          cluster_name: 'beaverctl-f8a2cd8c'
+          route: 'csc.ivan-beaver-test.cfhlab.studio'
+
+  - job_name: 'spark-job'
+    static_configs:
+      - targets:
+        - 'beaverctl-f8a2cd8c-graphite-exporter.yoda.svc.cluster.local:9108'
+
+  - job_name: 'kafka-brokers'
+    static_configs:
+      - targets:
+        - 'beaverctl-f8a2cd8c-kafka-broker-0.beaverctl-f8a2cd8c-kafka-brokers:9200'
+        - 'beaverctl-f8a2cd8c-kafka-broker-1.beaverctl-f8a2cd8c-kafka-brokers:9200'
+        - 'beaverctl-f8a2cd8c-kafka-broker-2.beaverctl-f8a2cd8c-kafka-brokers:9200'
+        labels:
+          cluster_name: 'beaverctl-f8a2cd8c'
+          route: 'csc.ivan-beaver-test.cfhlab.studio'
+
+  - job_name: 'kafka-zookeeper'
+    static_configs:
+      - targets:
+        - 'beaverctl-f8a2cd8c-kafka-zookeeper-0.beaverctl-f8a2cd8c-kafka-zookeeper:9200'
+        labels:
+          cluster_name: 'beaverctl-f8a2cd8c'
+          route: 'csc.ivan-beaver-test.cfhlab.studio'

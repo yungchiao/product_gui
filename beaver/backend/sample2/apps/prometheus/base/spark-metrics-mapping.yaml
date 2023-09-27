@@ -1,0 +1,101 @@
+---
+# Source: prometheus-charts/templates/spark-metrics-mapping.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: beaverctl-f8a2cd8c-spark-metrics-mapping
+  namespace: yoda
+data:
+  mapping.yaml: |
+    mappings:
+    - match: '*.*.BlockManager.*.*'
+      name: spark_app_block_manager
+      labels:
+        application: $1
+        executor_id: $2
+        type: $3
+        qty: $4
+
+    - match: '*.*.HiveExternalCatalog.*.*'
+      name: spark_app_hive_external_catalog
+      labels:
+        application: $1
+        executor_id: $2
+        type: $3
+        qty: $4
+
+    - match: '*.*.CodeGenerator.*.*'
+      name: spark_app_code_generator
+      labels:
+        application: $1
+        executor_id: $2
+        type: $3
+        qty: $4
+
+    - match: '*.*.DAGScheduler.*.*'
+      name: spark_app_dag_scheduler
+      labels:
+        application: $1
+        executor_id: $2
+        type: $3
+        qty: $4
+
+    - match: '*.*.spark.streaming.*.*'
+      name: spark_app_streaming_metrics
+      labels:
+        application: $1
+        executor_id: $2
+        run_id: $3
+        type: $4
+
+    - match: '*.*.JVMCPU.*'
+      name: spark_app_jvmcpu_metrics
+      labels:
+        application: $1
+        executor_id: $2
+        type: $3
+
+    - match: '*.*.ExecutorMetrics.*'
+      name: spark_app_executor_metrics
+      labels:
+        application: $1
+        executor_id: $2
+        type: $3
+
+    - match: '*.*.executor.*.*'
+      name: spark_app_executor_task_metrics
+      labels:
+        application: $1
+        executor_id: $2
+        type: $3
+        qty: $4
+
+    - match: '*.*.executor.filesystem.*.*'
+      name: spark_app_filesystem_usage
+      labels:
+        application: $1
+        executor_id: $2
+        fs_type: $3
+        qty: $4
+
+    - match: '*.*.jvm.*.*'
+      name: spark_app_jvm_memory_usage
+      labels:
+        application: $1
+        executor_id: $2
+        mem_type: $3
+        qty: $4
+
+    - match: '*.*.jvm.pools.*.*'
+      name: spark_app_jvm_memory_pools
+      labels:
+        application: $1
+        executor_id: $2
+        mem_type: $3
+        qty: $4
+
+    - match: '*.applicationMaster.*'
+      name: spark_app_master
+      labels:
+        application: $1
+        type: $2

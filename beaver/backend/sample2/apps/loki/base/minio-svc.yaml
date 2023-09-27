@@ -1,0 +1,24 @@
+---
+# Source: loki-charts/templates/minio-svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: beaverctl-f8a2cd8c-minio
+  namespace: yoda
+  labels:
+    name: beaverctl-f8a2cd8c
+    app: beaverctl-f8a2cd8c-minio
+    component: beaver-loki-charts
+spec:
+  selector:
+    name: beaverctl-f8a2cd8c
+    app: beaverctl-f8a2cd8c-minio
+    component: beaver-loki-charts
+  type: ClusterIP
+  ports:
+  - name: minio
+    port: 9000
+    targetPort: minio
+  - name: minio-console
+    port: 9001
+    targetPort: minio-console
