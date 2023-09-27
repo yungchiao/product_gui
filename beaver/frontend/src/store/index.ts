@@ -33,7 +33,7 @@ let _notificationCloseTimeoutId: number = NaN
 
 type TabItem = {
   id: "startView" | "serviceSetting" | "editorView",
-  name: "叢集首頁" | "服務設定" | "K8S 設定",
+  name: "開始" | "服務設定" | "Beaver 進階設定",
   isEnabled: boolean
 }
 
@@ -333,7 +333,7 @@ export const useBeaverStore = defineStore('beaver', {
     tabList: [
       {
         id: "startView",
-        name: "叢集首頁",
+        name: "開始",
         isEnabled: true
       },
       {
@@ -343,7 +343,7 @@ export const useBeaverStore = defineStore('beaver', {
       },
       {
         id: "editorView",
-        name: "K8S 設定",
+        name: "Beaver 進階設定",
         isEnabled: false
       }
     ],
