@@ -14,7 +14,7 @@ import Switcher from './Switcher.vue'
 import Tabs from './Tabs.vue'
 import Textarea from './Textarea.vue'
 import TextInput from './TextInput.vue'
-import ToolTips from './ToolTips.vue'
+import Tooltips from './Tooltips.vue'
 import Upload from './Upload.vue'
 import Verify from './Verify.vue'
 import ProgressTab from './ProgressTab.vue'
@@ -39,7 +39,7 @@ export {
   Tabs,
   Textarea,
   TextInput,
-  ToolTips,
+  Tooltips,
   Upload,
   Verify,
   ProgressTab,
