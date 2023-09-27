@@ -6,6 +6,8 @@ WORKDIR /src
 
 COPY ./common/backend ./
 # RUN pip3 install -r requirements.txt
+RUN pip3 install -U pip
+RUN pip3 install -U setuptools
 RUN pip3 install build
 RUN python3 -m build
 # ==>  {WORKDIR}/dist 
@@ -37,6 +39,8 @@ RUN cd ./common; pip3 install .
 
 # build product backend
 COPY ./automlab/backend ./api
+RUN pip3 install -U pip
+RUN pip3 install -U setuptools
 RUN cd ./api; pip3 install -r requirements.txt
 RUN cd ./api; pip3 install . 
 COPY ./automlab/backend/aml_entrypoint.py .

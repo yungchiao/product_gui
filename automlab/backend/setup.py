@@ -4,8 +4,8 @@ REQUIRES = [
     "Flask >= 1.1.1",
     "Flask-API >= 2.0",
     "requests >= 2.22.0",
-    "urllib3 >= 1.25.7",
-    "Werkzeug >= 0.16.0",
+    "urllib3 >= 1.26.5",
+    "Werkzeug >= 2.2.3",
     "Flask-Cors >= 3.0.8",
     "Jinja2 == 3.1.*"
 ]

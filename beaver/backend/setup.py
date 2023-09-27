@@ -6,11 +6,11 @@ REQUIRES = [
     "Flask-Login >= 0.6.1",
     "kubernetes==21.7.0",
     "requests >= 2.22.0",
-    "urllib3 >= 1.25.7",
-    "Werkzeug >= 0.16.0",
+    "urllib3 >= 1.26.5",
+    "Werkzeug >= 2.2.3",
     "Flask-Cors >= 3.0.8",
     "Jinja2 == 3.1.*",
-    "boto3 == 1.26.*",
+    "boto3",
     "jproperties == 2.1.*",
     "pyyaml"
 ]
