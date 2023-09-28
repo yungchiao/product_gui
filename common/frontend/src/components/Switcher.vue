@@ -14,7 +14,7 @@
           focus-visible:ring-2 focus-visible:ring-white
           focus-visible:ring-opacity-75"
         :class="[
-          [enabled ? 'bg-primary' : 'bg-enabled'],
+          [enabled ? enabledColor : 'bg-enabled'],
           [isEnabled ? 'pointer-events-auto' : '!bg-enabled pointer-events-none']
         ]"
       >
@@ -51,7 +51,6 @@ const props = defineProps({
     default: "",
     required: false
   },
-
   isError:{
     type: Boolean,
     required: false,
@@ -65,13 +64,22 @@ const props = defineProps({
   defVal: {
     type: Boolean,
     default: false
+  },
+  enabledColor: {
+    type: String,
+    default: "bg-primary"
   }
 })
 
-const { isEnabled, defVal, errorMessage, isError } = toRefs(props)
+const { isEnabled, defVal, errorMessage, isError, enabledColor } = toRefs(props)
 const enabled = ref<boolean>(false)
-enabled.value = defVal.value
 
-watch(enabled, (val: boolean) => emits("changed", val))
+watch(defVal, (val: boolean) => {
+  enabled.value = val
+}, { immediate: true })
+
+watch(enabled, (val: boolean) => {
+  emits("changed", val)
+}, { immediate: true })
 
 </script>
