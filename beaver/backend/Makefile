@@ -23,9 +23,7 @@ run-dev:
     APP_PREFIX=/ \
     APP_SECURE_COOKIES=False \
 	APP_DISABLE_AUTH=true \
-	GIT_CONFIG_FILE= \
 	DS_DEPLOYMENT=false \
-	K8S_ENALBED=false \
 	K8S_DOMAIN_NAME=csc.ivan-beaver-test.cfhlab.studio \
 	K8S_NAMESPACE=yoda \
 	K8S_REFERENCE_IMAGE_STREAM=404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/beaver/ \

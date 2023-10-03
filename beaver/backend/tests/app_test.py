@@ -39,13 +39,13 @@ def client(app, monkeypatch):
     monkeypatch.setattr("beaver_api.K8S_DOMAIN_NAME", "test_domain")
     monkeypatch.setattr("beaver_api.K8S_NAMESPACE", "test_ns")
     monkeypatch.setattr("beaver_api.K8S_K8S_REFERENCE_IMAGE_STREAM", "test_ref_image_stream")
-    monkeypatch.setattr("beaver_api.K8S_IMAGE_PULL_SECRETS", "test_image_pull_secrets")
+    monkeypatch.setattr("beaver_api.K8S_IMAGE_PULL_SECRETS", "S1,S2")
     yield app.test_client()
 
 @pytest.fixture
 def valid_service_params(app):
     raw = """
-{"is_hadoop_enabled": true, "is_prometheus_enabled": false, "is_grafana_enabled": false, "domain": "foobar", "namespace":"barbar", "referenceImageStream": "mstream.com:2222",
+{"domain": "foobar", "namespace":"barbar", "referenceImageStream": "mstream.com:2222",
 "imagePullSecrets": "secret1,secret2"}
 """
     return json.loads(raw)
@@ -94,17 +94,33 @@ def test_init_cluster_config_should_return_main_config_bag(client, monkeypatch):
     assert resp.get_json() == { "domain": "test_domain", 
                  "namespace": "test_ns", 
                  "referenceImageStream": "test_ref_image_stream",
-                  "imagePullSecrets": "test_image_pull_secrets" }
+                  "imagePullSecrets": "S1,S2" }
     
+from werkzeug.test import TestResponse
+
 def test_init_service_configs_with_valid_params_should_return_complete_service_config_tree(client, monkeypatch, valid_service_params):
     # Arrange
     url = f"/v1/beaver/init_service_configs"
     
     # Act
-    resp = client.post(url, json=valid_service_params)
+    resp:TestResponse = client.post(url, json=valid_service_params)
 
     # Assert
     assert resp.status_code == 200
-    # content = resp.get_json()
-    # logger.info(content)
-    # assert content is not None
+    content = resp.get_json(force=True)
+    assert content is not None
+    assert 'name' in content
+    assert 'children' in content
+
+
+def test_image_pull_secrets_number_should_be_the_same_as_default(client, monkeypatch, valid_service_params):
+    # Arrange
+    url = f"/v1/beaver/init_service_configs"
+    monkeypatch.setattr("beaver_api.K8S_IMAGE_PULL_SECRETS", "ONLY_ONE")
+
+    
+    # Act
+    # Assert
+    # expect a ValueError to be raised
+    with pytest.raises(ValueError) as verror:
+        resp:TestResponse = client.post(url, json=valid_service_params)
