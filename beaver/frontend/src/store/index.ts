@@ -303,6 +303,7 @@ export const useBeaverStore = defineStore('beaver', {
       domain: "csc.ivan-beaver-test.cfhlab.studio",
       namespace: "beaver-ui",
       referenceImageStream: "image-registry.openshift-image-registry.svc:5000/beaver/",
+      imagePullSecrets: "",
       errors: {
         domain: {
           isError: false,
@@ -313,6 +314,10 @@ export const useBeaverStore = defineStore('beaver', {
           errorRes: ""
         },
         referenceImageStream: {
+          isError: false,
+          errorRes: ""
+        },
+        imagePullSecrets: {
           isError: false,
           errorRes: ""
         }
@@ -1222,10 +1227,11 @@ export const useBeaverStore = defineStore('beaver', {
         const res = await axios.post("v1/beaver/init_cluster_config")
 
         if (res.data.result !== "failed") {
-          const { domain, namespace, referenceImageStream } = res.data
+          const { domain, namespace, referenceImageStream, imagePullSecrets } = res.data
           this.configurationRes.domain = domain
           this.configurationRes.namespace = namespace
           this.configurationRes.referenceImageStream = referenceImageStream
+          this.configurationRes.imagePullSecrets = imagePullSecrets
 
           this.isLoadingIndicator = false
           this.isOpenConfigSet = true

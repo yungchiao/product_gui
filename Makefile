@@ -9,8 +9,8 @@ TAG ?= $(shell git log -n 1 --pretty=format:"%h" ./)
 # Now on AWS, the image repo is created by owner. The product maintainer can change this AWS_OWNER_NAME anytime.
 # This image repository is hosted on AWS ECR. Visit: https://ap-northeast-1.console.aws.amazon.com/ecr/repositories?region=ap-northeast-1 for more info.
 # Before pushing the image, the user MUST login via AWS CLI with the same credentials as well the owners, or have valid IAM permission.
-AWS_OWNER_NAME ?= 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com
-# AWS_OWNER_NAME ?= docker.io/rshiue
+# AWS_OWNER_NAME ?= 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com
+AWS_OWNER_NAME ?= docker.io/rshiue
 
 # just a simple demo application
 # IMG_ID_DEMO ?= ${AWS_OWNER_NAME}/product-gui-demo

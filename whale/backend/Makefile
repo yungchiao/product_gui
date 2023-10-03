@@ -27,7 +27,6 @@ run-dev: copy-templates
     APP_PREFIX=/ \
     APP_SECURE_COOKIES=False \
 	APP_DISABLE_AUTH=true \
-	GIT_CONFIG_FILE= \
 	DS_DEPLOYMENT=false \
     python3 -m gunicorn -w 1 --bind 0.0.0.0:4400 --access-logfile - whale_entrypoint:app --timeout 240
 

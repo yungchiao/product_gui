@@ -21,7 +21,6 @@ from api.clients import DocFileNameBuilder
 
 # server 是否連線特定的 k8s cluster 
 FAKE_SLEEP_TIME = int( os.getenv("FAKE_SLEEP_TIME", 0) )
-K8S_ENALBED = os.getenv("K8S_ENALBED", "false").lower() == "true"
 K8S_DOMAIN_NAME = os.getenv("K8S_DOMAIN_NAME")
 K8S_NAMESPACE = os.getenv("K8S_NAMESPACE")
 K8S_K8S_REFERENCE_IMAGE_STREAM = os.getenv("K8S_REFERENCE_IMAGE_STREAM")
@@ -31,7 +30,6 @@ MAIN_CLUSTER_CONF_NAME = "cluster-config.yaml"
 LOG_FORMAT = "%(asctime)s | %(name)s | %(levelname)s | %(message)s"
 USER_CONTENT_BUCKET_NAME = os.getenv("USER_CONTENT_BUCKET_NAME", "beaver-user-content.cfhlab.studio")
 FILE_EXPIRES_TIME = int( os.getenv("FILE_EXPIRES_TIME", 86400) ) # 24 hours by default
-# SAMPLE_CLUSTER_ID="mcctl-f2cbc0fd" # the uid cluster id to be replaced by a new one
 SAMPLE_CLUSTER_ID="beaverctl-f8a2cd8c" # the uid cluster id to be replaced by a new one
 SAMPLE_DIR = "sample2"
 
@@ -69,18 +67,9 @@ def beaver_keywords():
 
 @beaver_bp.route("/init_cluster_config", methods=["POST"])
 def init_cluster_config():
-    if K8S_ENALBED is True:
-        main_conf = get_or_create_beaver_process()
-        if main_conf is None:
-            return {"result":"failed", "reason":"can not connect k8s"}
-        logger.debug("a new cluster-config.yaml(template) created.")
-        logger.debug("-" * 20)
-        logger.debug(main_conf[:100])
-        logger.debug("-" * 20)
-        return create_main_cluster_config(main_config=main_conf)
-    else:
-        time.sleep(FAKE_SLEEP_TIME)
-        return create_main_cluster_config()
+    
+    time.sleep(FAKE_SLEEP_TIME)
+    return create_main_cluster_config()
 
 
 @beaver_bp.route("/init_service_configs", methods=["POST"])
@@ -92,45 +81,36 @@ def init_service_configs_by_json():
     domain_name = cluster_config["domain"]
     namespace = cluster_config["namespace"]
     ref_img_repo = cluster_config["referenceImageStream"]
-    # FIXME: add IMAGE_PULL_SECRETS to the sample config
-    # image_pull_secrets = cluster_config["imagePullSecrets"]
-    if K8S_ENALBED is False:
-        time.sleep(FAKE_SLEEP_TIME)
-        samples = [K8S_DOMAIN_NAME, K8S_NAMESPACE, K8S_K8S_REFERENCE_IMAGE_STREAM, SAMPLE_CLUSTER_ID]
-        # create a new uid for the new cluster in hex format of length 8, and prefix is 'mcctl'
-        new_cluster_uid = "beaverctl-" + secrets.token_hex(4)[:8]
-        repls = [domain_name, namespace, ref_img_repo, new_cluster_uid]
-        return get_copy_of_service_configs(samples, repls)
-    
-    raise Exception("no longer supported")
+    img_pull_secrets = cluster_config.get('imagePullSecrets', None)
+    time.sleep(FAKE_SLEEP_TIME)
 
-    is_hadoop_enabled = cluster_config["is_hadoop_enabled"]
-    is_prometheus_enabled = cluster_config["is_prometheus_enabled"]
-    is_grafana_enabled = cluster_config["is_grafana_enabled"]
+    # ensure length of img_pull_secrets.split(',') and K8S_IMAGE_PULL_SECRETS.split(',') are the same
+    if img_pull_secrets is not None:
+        if len(img_pull_secrets.split(',')) != len(K8S_IMAGE_PULL_SECRETS.split(',')):
+            raise ValueError(f"The length of imagePullSecrets is not valid. it should be ${len(K8S_IMAGE_PULL_SECRETS.split(','))}")
+        
+
+    samples = [K8S_DOMAIN_NAME, K8S_NAMESPACE, K8S_K8S_REFERENCE_IMAGE_STREAM, SAMPLE_CLUSTER_ID]
+    # samples should join K8S_IMAGE_PULL_SECRETS.split(',') if it is not None
+    if K8S_IMAGE_PULL_SECRETS is not None:
+        samples += K8S_IMAGE_PULL_SECRETS.replace(" ", "").split(',')
+
+    # create a new uid for the new cluster in hex format of length 8, and prefix is 'mcctl'
+    new_cluster_uid = "beaverctl-" + secrets.token_hex(4)[:8]
+    repls = [domain_name, namespace, ref_img_repo, new_cluster_uid]
+    if img_pull_secrets is not None:
+        # remove all whitespace in img_pull_secrets
+        img_pull_secrets = img_pull_secrets.replace(" ", "")
+        repls += img_pull_secrets.split(',')
     
-    logger.debug(f"is_hadoop_enabled={is_hadoop_enabled}, is_prometheus_enabled={is_prometheus_enabled}, is_grafana_enabled={is_grafana_enabled}")
-    logger.debug(f"domain_name={domain_name}, namespace={namespace}, ref_img_repo={ref_img_repo}")
-    with open(f"{SAMPLE_DIR}/cluster-config.yaml", "r") as template:
-        conf = yaml.safe_load( template.read() )
-        conf["HADOOP"]["enable"] = is_hadoop_enabled
-        conf["PROMETHEUS"]["enable"] = is_prometheus_enabled
-        conf["GRAFANA"]["enable"]= is_grafana_enabled
-        conf["domain_name"] = domain_name
-        conf["namespace"] = namespace
-        conf["referenceImageStream"] = ref_img_repo
-        yaml_doc = yaml.dump(conf, default_flow_style=False)
-        return create_service_configs(yaml_text=yaml_doc)
+    return get_copy_of_service_configs(samples, repls)
 
 
 @beaver_bp.route("/k8s_status", methods=["GET"])
 def get_k8s_status():
-    if K8S_ENALBED is False:
-        time.sleep(FAKE_SLEEP_TIME)
-        logger.info("k8s is disabled, return fake k8s status.")
-        return { "connected": False }
-    
-    session["is_k8s_connected"] = get_k8s_connected()
-    return {"connected": session["is_k8s_connected"]}
+    time.sleep(FAKE_SLEEP_TIME)
+    logger.info("k8s is disabled, return fake k8s status.")
+    return { "connected": False }
     
 @beaver_bp.route("/upload", methods=["POST"])
 def upload_config_set():
@@ -333,31 +313,6 @@ def create_service_configs(yaml_text, *args, **kwargs):
         return json.dumps(map), 200
     except:
         raise
-
-
-def get_k8s_connected():
-    """
-    Try to connect remote cluster if env vars have valid credentials and path.
-
-    """
-    OC_LOGIN_CREDENTIALS = os.getenv("OC_LOGIN_CREDENTIALS")
-    OC_LOGIN_ENDPOINT = os.getenv("OC_LOGIN_ENDPOINT")
-    logger.debug(f"LOGIN={OC_LOGIN_CREDENTIALS} and ENDPOINT={OC_LOGIN_ENDPOINT}")
-    if not (OC_LOGIN_CREDENTIALS and OC_LOGIN_ENDPOINT):
-        logger.info(f"Can not find oc credentials or endpoint.")
-        return False
-    
-    try:
-        logger.info("found credentials and endpoint. Do oc loggning...")
-        command  = f"oc login --insecure-skip-tls-verify=true -u kubeadmin -p {OC_LOGIN_CREDENTIALS} {OC_LOGIN_ENDPOINT}"
-        subprocess.run( command , check=True, shell=True, capture_output=True) 
-        logger.info("oc login... ok.")
-        return True
-    except subprocess.CalledProcessError as error:
-        logging.error(error)
-        return False
-
-    return False
 
 
 def get_file_tree_map(path, record={}, is_content_filled=False):
