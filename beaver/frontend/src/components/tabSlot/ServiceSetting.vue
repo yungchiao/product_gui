@@ -18,73 +18,36 @@
 
   <div class="flex">
     <div class="border border-gray-500 pt-6 px-7 max-w-[38rem] mr-20">
-      <p class="text-3xl mb-2">Hadoop</p>
+      <p class="text-3xl mb-2">常用設定</p>
       <div>
-        <p class="text-xl mb-5">常用設定</p>
-        <div class="flex justify-between">
-          <div class="flex flex-col">
-            <div>
-              <p class="text-sm font-medium text-gray-700 mb-1">Data Node 數量</p>
-              <TextInput
-                class="rounded-3xl w-full !max-w-full"
-                :defVal="mainStore.clusterConfig.ob.HADOOP.hdfs.datanode.replicas"
-                :isError="mainStore.clusterConfig.errors.datanode.isError"
-                :errorMessage="mainStore.clusterConfig.errors.datanode.errorRes"
-                @changed="mainStore.setClusterConfigHadoopHdfsDataNode"
-              />
-            </div>
+        <div class="flex flex-col mb-12">
+          <div class="mb-2">
+            <p class="text-sm font-medium text-gray-700 mb-1">Data Node 數量</p>
+            <TextInput
+              class="!max-w-[25%] !min-w-[25%]"
+              :defVal="mainStore.clusterConfig.ob.HADOOP.hdfs.datanode.replicas"
+              :isError="mainStore.clusterConfig.errors.datanode.isError"
+              :errorMessage="mainStore.clusterConfig.errors.datanode.errorRes"
+              @changed="mainStore.setClusterConfigHadoopHdfsDataNode"
+            />
           </div>
-          <div class="flex flex-col mx-8">
-            <div class="mb-5">
-              <p class="text-sm font-medium text-gray-700 mb-1">Spark Driver 記憶體</p>
-              <TextInput
-                class="rounded-3xl w-full !max-w-full"
-                :defVal="mainStore.servicesHadoopSparkSparkDefaults.ob['spark.driver.memory']"
-                :isError="mainStore.servicesHadoopSparkSparkDefaults.errors.driverMemory.isError"
-                :errorMessage="mainStore.servicesHadoopSparkSparkDefaults.errors.driverMemory.errorRes"
-                @changed="mainStore.setServicesSparkSparkDefaultsDriverMemory"
-              />
-            </div>
-            <div>
-              <p class="text-sm font-medium text-gray-700 mb-1">Spark Executor 記憶體</p>
-              <TextInput
-                class="rounded-3xl w-full !max-w-full"
-                :defVal="mainStore.servicesHadoopSparkSparkDefaults.ob['spark.executor.memory']"
-                :isError="mainStore.servicesHadoopSparkSparkDefaults.errors.executorMemory.isError"
-                :errorMessage="mainStore.servicesHadoopSparkSparkDefaults.errors.executorMemory.errorRes"
-                @changed="mainStore.setServicesSparkSparkDefaultExecutorMemory"
-              />
-            </div>
-          </div>
-          <div class="flex flex-col">
-            <div class="mb-5">
-              <p class="text-sm font-medium text-gray-700 mb-1">Yarn Node Manager CPU 核心數</p>
-              <TextInput
-                class="rounded-3xl w-full !max-w-full"
-                :defVal="mainStore.servicesHadoopYarnSite.keys['yarn.nodemanager.resource.cpu-vcores']"
-                :isError="mainStore.servicesHadoopYarnSite.errors.cpuVcores.isError"
-                :errorMessage="mainStore.servicesHadoopYarnSite.errors.cpuVcores.errorRes"
-                @changed="mainStore.setServicesHadoopYarnSiteNodemanagerResourceCpuVcores"
-              />
-            </div>
-            <div>
-              <p class="text-sm font-medium text-gray-700 mb-1">Yarn Node Manager 記憶體 (MB)</p>
-              <TextInput
-                class="rounded-3xl w-full !max-w-full"
-                :defVal="mainStore.servicesHadoopYarnSite.keys['yarn.nodemanager.resource.memory-mb']"
-                :isError="mainStore.servicesHadoopYarnSite.errors.memoryMb.isError"
-                :errorMessage="mainStore.servicesHadoopYarnSite.errors.memoryMb.errorRes"
-                @changed="mainStore.setServicesHadoopYarnSiteNodemanagerResourceMemoryMb"
-              />
-            </div>
-          </div>
+          <p class="text-sm text-gray-500 whitespace-nowrap font-medium">*預計啟動和 Data Node 數量相同的 Node Manager, 如需調整, 請至進階設定</p>
+        </div>
+        <div class="flex items-center">
+          <Switcher
+            class="mr-3"
+            :defVal="mainStore.clusterConfig.ob.HADOOP.yarn.enable"
+            :enabledColor="'bg-yellow-600'"
+            @changed="mainStore.setClusterYarnEnable"
+          />
+          <p class="text-sm text-gray-900 font-medium">安裝 Yarn 運行 Spark<br />(如果不選，則以 K8S 運行, 不會有 Yarn Cluster 可以使用)</p>
         </div>
       </div>
 
-      <div class="w-full bg-gray-400 h-[2px] mt-12 mb-7"></div>
+      <div class="w-full bg-gray-400 h-[2px] my-8"></div>
 
       <div class="w-full mb-16">
-        <p class="text-xl mb-4">更多模組設定</p>
+        <p class="text-xl mb-4">預設服務設定</p>
         <div class="ml-7">
           <div class="flex w-4/5 justify-between mb-4">
             <p class="text-2xl">Spark</p>
@@ -108,17 +71,6 @@
               )"
             >編輯</button>
           </div>
-          <div class="flex w-4/5 justify-between mb-4">
-            <p class="text-2xl">Yarn</p>
-            <button
-              class="text-xs font-medium bg-yellow-600 shadow-sm rounded px-14 py-2 text-white"
-              @click="mainStore.openServiceSettingModal(
-                'Hadoop/Yarn',
-                '這裡列出 yarn-site.xml 的常見設定',
-                mainStore.getSettingModalComponent('HadoopYarn')
-              )"
-            >編輯</button>
-          </div>
           <div class="flex w-4/5 justify-between">
             <p class="text-2xl">HDFS</p>
             <button
@@ -135,7 +87,43 @@
     </div>
 
     <div>
-      <div class="flex flex-col h-full">
+      <div class="flex mb-14">
+        <ServiceSettingModule
+          class="mr-12"
+          :moduleName="'Yarn'"
+          :isEnabled="mainStore.clusterConfig.ob.HADOOP.yarn.enable"
+          @changed="mainStore.setClusterYarnEnable"
+          @openAdvanceModal="mainStore.openServiceSettingModal(
+            'Hadoop/Yarn',
+            '這裡列出 yarn-site.xml 的常見設定',
+            mainStore.getSettingModalComponent('HadoopYarn')
+          )"
+        >
+          <template #moduleContent>
+            <div class="flex flex-col justify-between w-[86%] my-10">
+              <p class="text-sm font-medium text-gray-700 mb-1">Yarn Node Manager CPU 核心數</p>
+              <TextInput
+                class="rounded-3xl w-full !max-w-[72%]"
+                :isEnabled="mainStore.clusterConfig.ob.HADOOP.yarn.enable"
+                :defVal="mainStore.servicesHadoopYarnSite.keys['yarn.nodemanager.resource.cpu-vcores']"
+                :isError="mainStore.servicesHadoopYarnSite.errors.cpuVcores.isError"
+                :errorMessage="mainStore.servicesHadoopYarnSite.errors.cpuVcores.errorRes"
+                @changed="mainStore.setServicesHadoopYarnSiteNodemanagerResourceCpuVcores"
+              />
+            </div>
+            <div class="flex flex-col justify-between w-[86%] my-10">
+              <p class="text-sm font-medium text-gray-700 mb-1">Yarn Node Manager 記憶體 (MB)</p>
+              <TextInput
+                class="rounded-3xl w-full !max-w-[72%]"
+                :isEnabled="mainStore.clusterConfig.ob.HADOOP.yarn.enable"
+                :defVal="mainStore.servicesHadoopYarnSite.keys['yarn.nodemanager.resource.memory-mb']"
+                :isError="mainStore.servicesHadoopYarnSite.errors.memoryMb.isError"
+                :errorMessage="mainStore.servicesHadoopYarnSite.errors.memoryMb.errorRes"
+                @changed="mainStore.setServicesHadoopYarnSiteNodemanagerResourceMemoryMb"
+              />
+            </div>
+          </template>
+        </ServiceSettingModule>
         <ServiceSettingModule
           class="mb-5"
           :moduleName="'Prometheus'"
@@ -161,6 +149,38 @@
                 :isError="mainStore.servicesPrometheus.errors.scrapeInterval.isError"
                 :errorMessage="mainStore.servicesPrometheus.errors.scrapeInterval.errorRes"
                 @changed="mainStore.setServicesPrometheusGlobalScrapeInterval"
+              />
+            </div>
+          </template>
+        </ServiceSettingModule>
+      </div>
+
+      <div class="flex">
+        <ServiceSettingModule
+          class="mr-12"
+          :moduleName="'Kafka'"
+          :isEnabled="true"
+          @changed="mainStore.setClusterKafkaEnable"
+          @openAdvanceModal="mainStore.openServiceSettingModal(
+            'Kafka',
+            'Kafka 的相關設定',
+            mainStore.getSettingModalComponent('Kafka')
+          )"
+        >
+          <template #moduleContent>
+            <div class="flex justify-between w-[86%] my-10">
+              <p class="text-sm">
+                <span class="text-gray-700 font-medium">Broker Nodes</span>
+                <br />
+                <span class="text-gray-500">設定 broker 數量</span>
+              </p>
+              <TextInput
+                class="w-1/2"
+                :isEnabled="mainStore.clusterConfig.ob.GRAFANA.enable"
+                :defVal="mainStore.servicesGrafana.ob.datasources[0].type"
+                :isError="mainStore.servicesGrafana.errors.type.isError"
+                :errorMessage="mainStore.servicesGrafana.errors.type.errorRes"
+                @changed="mainStore.setServicesGrafanaDatasourcesType"
               />
             </div>
           </template>
@@ -197,7 +217,7 @@
 </template>
 
 <script lang="ts" setup>
-import { TextInput } from '../../../../../common/frontend/src/components'
+import { TextInput, Switcher } from '../../../../../common/frontend/src/components'
 import ServiceSettingModule from '../ServiceSettingModule.vue'
 import ServiceSettingModal from '../ServiceSettingModal.vue'
 import { useBeaverStore } from '../../store'
