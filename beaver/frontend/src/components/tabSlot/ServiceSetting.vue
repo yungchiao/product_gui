@@ -159,7 +159,7 @@
         <ServiceSettingModule
           class="mr-12"
           :moduleName="'Kafka'"
-          :isEnabled="true"
+          :isEnabled="mainStore.clusterConfig.ob.KAFKA.enable"
           @changed="mainStore.setClusterKafkaEnable"
           @openAdvanceModal="mainStore.openServiceSettingModal(
             'Kafka',
@@ -176,11 +176,9 @@
               </p>
               <TextInput
                 class="w-1/2"
-                :isEnabled="mainStore.clusterConfig.ob.GRAFANA.enable"
-                :defVal="mainStore.servicesGrafana.ob.datasources[0].type"
-                :isError="mainStore.servicesGrafana.errors.type.isError"
-                :errorMessage="mainStore.servicesGrafana.errors.type.errorRes"
-                @changed="mainStore.setServicesGrafanaDatasourcesType"
+                :isEnabled="mainStore.clusterConfig.ob.KAFKA.enable"
+                :defVal="mainStore.clusterConfig.ob.KAFKA.brokers.brokers.replicas"
+                @changed="mainStore.setServicesKafkaBrokerNodes"
               />
             </div>
           </template>
@@ -250,6 +248,7 @@ mainStore.initXmlFileValue(
 )
 mainStore.initXmlFileValue(mainStore.servicesHadoopHdfsSite, ["dfs.replication"])
 
+mainStore.updateKafkaModalReview()
 mainStore.updateGrafanaModalReview()
 mainStore.updatePrometheusModalReview()
 mainStore.updateHadoopSparkModalReview()
