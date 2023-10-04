@@ -1,0 +1,93 @@
+mcctl.platforms.docker package
+==============================
+
+Subpackages
+-----------
+
+.. toctree::
+   :maxdepth: 4
+
+   mcctl.platforms.docker.utils
+
+Submodules
+----------
+
+mcctl.platforms.docker.docker\_cluster\_stats module
+----------------------------------------------------
+
+.. automodule:: mcctl.platforms.docker.docker_cluster_stats
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+mcctl.platforms.docker.docker\_container\_view module
+-----------------------------------------------------
+
+.. automodule:: mcctl.platforms.docker.docker_container_view
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+mcctl.platforms.docker.docker\_dashboard module
+-----------------------------------------------
+
+.. automodule:: mcctl.platforms.docker.docker_dashboard
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+mcctl.platforms.docker.docker\_metric\_view module
+--------------------------------------------------
+
+.. automodule:: mcctl.platforms.docker.docker_metric_view
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+mcctl.platforms.docker.docker\_operation module
+-----------------------------------------------
+
+.. automodule:: mcctl.platforms.docker.docker_operation
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+mcctl.platforms.docker.docker\_overview module
+----------------------------------------------
+
+.. automodule:: mcctl.platforms.docker.docker_overview
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+mcctl.platforms.docker.docker\_port\_mapping\_view module
+---------------------------------------------------------
+
+.. automodule:: mcctl.platforms.docker.docker_port_mapping_view
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+mcctl.platforms.docker.docker\_startflow module
+-----------------------------------------------
+
+.. automodule:: mcctl.platforms.docker.docker_startflow
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+mcctl.platforms.docker.docker\_tasks module
+-------------------------------------------
+
+.. automodule:: mcctl.platforms.docker.docker_tasks
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Module contents
+---------------
+
+.. automodule:: mcctl.platforms.docker
+   :members:
+   :undoc-members:
+   :show-inheritance:

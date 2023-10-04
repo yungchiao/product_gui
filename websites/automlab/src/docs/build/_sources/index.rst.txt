@@ -1,0 +1,50 @@
+.. rst-class:: hide-header
+
+.. image:: _static/automlab-banner.png
+    :alt: AutoMLab: Your AI buddy, not your AI copy.
+    :align: center
+    :target: http://automlab.com
+
+歡迎來到 Lab 研發的 AutoMLab：自動化機器學習工具，這裏描述完整的使用方法與進階用法。目前只提供給國泰集團內部員工使用，
+有任何建議歡迎來電或找我們聊聊喔！
+
+   "我覺得很好！"   -- *Marcus*
+
+   "AutoMLab is your AI buddy, not your AI copy."   -- *Samuel Tai*
+
+
+使用手冊
+--------
+
+貼心有趣的一步步教學，引導初心者安裝與使用 AutoMLab
+
+.. toctree::
+   :maxdepth: 2
+
+   installation
+   design
+   quickstart
+   examples
+   advancedusage
+
+
+API 文件
+-------------
+
+了解類別與方法、屬性等細節
+
+.. toctree::
+   :maxdepth: 2
+
+   api
+
+
+開發團隊
+--------
+
+- Robert Shiue (robert.s@cathayholdings.com.tw)
+- Samuel Tai (SamuelTai@cathayholdings.com.tw)
+- Yen-Ju Pon (yenjupon@cathayholdings.com.tw)
+- Ivan Liu (ivanliu@cathayholdings.com.tw)
+- Michael Kuo (kuomichael@cathayholdings.com.tw)
+- [Your Name Here]

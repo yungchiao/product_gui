@@ -1,0 +1,30 @@
+mcctl.platforms package
+=======================
+
+Subpackages
+-----------
+
+.. toctree::
+   :maxdepth: 4
+
+   mcctl.platforms.docker
+   mcctl.platforms.k8s
+
+Submodules
+----------
+
+mcctl.platforms.driver module
+-----------------------------
+
+.. automodule:: mcctl.platforms.driver
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Module contents
+---------------
+
+.. automodule:: mcctl.platforms
+   :members:
+   :undoc-members:
+   :show-inheritance:

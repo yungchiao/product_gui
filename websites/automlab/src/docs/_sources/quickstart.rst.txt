@@ -1,0 +1,59 @@
+簡易使用方法
+============
+
+這裡我們展現最簡單、易學的使用方法，可以讓你儘快看到且得到一個二分類資料模型
+如果還沒安裝，可以按照文件 :doc:`installation` 先安裝 AutoMLab 到你的機器喔！
+
+
+啟動 AutoMLab(...).build()
+----------------------------
+
+只用一行 Python Code 就可以建模：
+
+.. code-block:: python
+
+    from automlab import AutoMLab
+
+    AutoMLab(training_data='SELECT * FROM my_table', timeout='12h', label_column='y_flag', ...).build()
+
+    # ...等待完成
+
+    model_instance = AutoMLab.best['fitted_model']
+
+這麼短的 code 做了什麼？
+
+1.  我們先用 import :class:`~automlab.AutoMLab` 類別，這是程式的進入點
+2.  必須設定要訓練的資料集合 ``training_data``
+3.  必須定義訓練資料中，標籤欄位的名字 ``label_column``
+4.  可以設定要訓練的時間長度 ``timeout``，超過時間就會終止，把當下最好的模型回傳
+5.  呼叫 ``build()`` 開始自動訓練
+6.  等待一陣子後， **你會看到自動訓練結果的變數重要性、各種指標、圖表**
+7.  如果需要產出預測資料，可以用 ``AutoMLab.best['fitted_model']`` 的實體，呼叫 transform() 產出預測資料
+
+.. code-block:: python
+
+	AutoMLab.best['fitted_model'].transform(pred_data_frame)
+
+``transform`` 是 pyspark 的模型方法，可以參照 `Spark 2.3.1 官方文件 <https://spark.apache.org/docs/2.3.1/api/python/pyspark.ml.html#pyspark.ml.Model.transform>`_
+
+
+輸出最佳模型細節
+----------------
+
+每次成功完成後，AutoMLab 會輸出最佳模型的細節資訊、成效，讓你知道要用哪些前處理、演算法
+
+.. image:: _static/best-solution.png
+    :alt: best solution
+    :align: center
+
+
+
+輸出自動訓練的每個世代之細節
+----------------------------
+
+每次成功完成後，AutoMLab 會輸出其他訓練過程得到的成效
+
+.. image:: _static/generation-reports.png
+    :alt: best solution
+    :align: center
+

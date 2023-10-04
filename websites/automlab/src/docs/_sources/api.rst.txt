@@ -1,0 +1,127 @@
+API Reference
+=============
+
+.. module:: automlab
+.. module:: automlab.application.application
+.. module:: automlab.application.user_configuration
+.. module:: automlab.application.context
+.. module:: automlab.application.local_storage
+.. module:: automlab.exceptions
+.. module:: automlab.generation.generation_logbook
+.. module:: automlab.runner.service
+.. module:: automlab.runner.protocol
+.. module:: automlab.runner.runner_factory
+.. module:: automlab.runner.protocol.pyspark_runner
+.. module:: automlab.runner.pyspark.compiler
+.. module:: automlab.reporter.handlers
+
+
+歡迎來到 AutoMLab 的底層 API 文件，在這裡你會看到所有 AutoMLab 的類別、方法和秘密，隨時歡迎來跟我們一起討論喔！
+
+
+AutoMLab
+--------
+
+.. currentmodule:: automlab
+.. autoclass:: AutoMLab
+   :members:
+
+
+
+Application
+-----------
+
+.. currentmodule:: automlab.application.application
+.. autoclass:: Application
+   :members:
+   :inherited-members:
+
+.. autoclass:: Context
+   :members:
+
+.. currentmodule:: automlab.application.local_storage
+.. autoclass:: SqliteDb
+   :members:
+
+
+User Configuration
+------------------
+
+.. currentmodule:: automlab.application.application
+.. autoclass:: UserConfiguration
+   :members:
+
+.. autoclass:: ConfKey
+   :members:
+   :undoc-members:
+
+
+Controller
+----------
+
+.. currentmodule:: automlab.controller.hyper_controller
+.. autoclass:: HyperController
+   :members:
+   :inherited-members:
+
+
+Runner
+------
+
+Runner 是實際執行 Spark Framework 的相關運算的地方
+
+.. currentmodule:: automlab.runner.service
+.. autoclass:: RunnerService
+   :members:
+
+.. currentmodule:: automlab.runner.protocol
+.. autoclass:: Request
+   :members:
+.. autoclass:: Response
+   :members:
+
+.. currentmodule:: automlab.runner.pyspark.pyspark_runner
+.. autoclass:: SparkPipelineRunner
+   :members:
+   :inherited-members:
+
+.. currentmodule:: automlab.runner.pyspark.compiler
+.. autoclass:: SparkPipelineCompiler
+   :members:
+   :inherited-members:
+
+Reporters
+---------
+每次模型訓練後，呈現結果的方法
+
+.. currentmodule:: automlab.reporter.handlers
+.. autoclass:: RichConsoleHandler
+   :members:
+   :inherited-members:
+
+.. autoclass:: VisualizationHandler
+   :members:
+   :inherited-members:
+
+
+
+
+Generations
+-----------
+
+.. currentmodule:: automlab.generation.generation_logbook
+.. autoclass:: ReportingGenLog
+   :members:
+
+.. autoclass:: GenerationLogbook
+   :members:
+
+
+Commons
+-------
+
+.. automodule:: automlab.commons
+.. autofunction:: iso8601_now
+.. autofunction:: iso8601_to_datetime
+.. autofunction:: datetime_diff
+

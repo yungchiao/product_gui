@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>mcctl.platforms.k8s package &#8212; Beaver 2.0.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+    <link rel="stylesheet" type="text/css" href="_static/haiku.css" />
+    <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+    <script src="_static/jquery.js"></script>
+    <script src="_static/underscore.js"></script>
+    <script src="_static/doctools.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" /> 
+  </head><body>
+      <div class="header" role="banner"><h1 class="heading"><a href="index.html">
+        <h2 class="heading"><span>mcctl.platforms.k8s package</span></h2>
+      </div>
+      <div class="topnav" role="navigation" aria-label="top navigation">
+      
+        <p>
+        <a class="uplink" href="index.html">Contents</a>
+        </p>
+
+      </div>
+      <div class="content" role="main">
+        
+        
+  <section id="mcctl-platforms-k8s-package">
+<h1>mcctl.platforms.k8s package<a class="headerlink" href="#mcctl-platforms-k8s-package" title="Permalink to this headline">¶</a></h1>
+<section id="subpackages">
+<h2>Subpackages<a class="headerlink" href="#subpackages" title="Permalink to this headline">¶</a></h2>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="mcctl.platforms.k8s.utils.html">mcctl.platforms.k8s.utils package</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="mcctl.platforms.k8s.utils.html#submodules">Submodules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mcctl.platforms.k8s.utils.html#module-mcctl.platforms.k8s.utils.k8s_provider">mcctl.platforms.k8s.utils.k8s_provider module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mcctl.platforms.k8s.utils.html#module-mcctl.platforms.k8s.utils.k8s_utils">mcctl.platforms.k8s.utils.k8s_utils module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mcctl.platforms.k8s.utils.html#module-mcctl.platforms.k8s.utils">Module contents</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
+<section id="submodules">
+<h2>Submodules<a class="headerlink" href="#submodules" title="Permalink to this headline">¶</a></h2>
+</section>
+<section id="module-mcctl.platforms.k8s.k8s_operation">
+<span id="mcctl-platforms-k8s-k8s-operation-module"></span><h2>mcctl.platforms.k8s.k8s_operation module<a class="headerlink" href="#module-mcctl.platforms.k8s.k8s_operation" title="Permalink to this headline">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.platforms.k8s.k8s_operation.K8sOperation">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.platforms.k8s.k8s_operation.</span></span><span class="sig-name descname"><span class="pre">K8sOperation</span></span><a class="headerlink" href="#mcctl.platforms.k8s.k8s_operation.K8sOperation" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="mcctl.cluster_runtime.html#mcctl.cluster_runtime.base_operation.BaseOperation" title="mcctl.cluster_runtime.base_operation.BaseOperation"><code class="xref py py-class docutils literal notranslate"><span class="pre">mcctl.cluster_runtime.base_operation.BaseOperation</span></code></a></p>
+<p>K8s driver Operation.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.k8s.k8s_operation.K8sOperation.delete">
+<span class="sig-name descname"><span class="pre">delete</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">volumes</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">bool</span></span> <span class="o"><span class="pre">=</span></span> <span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.k8s.k8s_operation.K8sOperation.delete" title="Permalink to this definition">¶</a></dt>
+<dd><p>Delete pods of k8s cluster.</p>
+<dl class="simple">
+<dt>Args:</dt><dd><p>volumes (bool): Remove pvc, configmap.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.k8s.k8s_operation.K8sOperation.generate_configs">
+<span class="sig-name descname"><span class="pre">generate_configs</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.k8s.k8s_operation.K8sOperation.generate_configs" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.k8s.k8s_operation.K8sOperation.start">
+<span class="sig-name descname"><span class="pre">start</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.k8s.k8s_operation.K8sOperation.start" title="Permalink to this definition">¶</a></dt>
+<dd><p>Start the cluster of k8s.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.k8s.k8s_operation.K8sOperation.stop">
+<span class="sig-name descname"><span class="pre">stop</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.k8s.k8s_operation.K8sOperation.stop" title="Permalink to this definition">¶</a></dt>
+<dd><p>Delete pods of k8s cluster.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.k8s.k8s_operation.K8sOperation.total_services_replica_set">
+<span class="sig-name descname"><span class="pre">total_services_replica_set</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">service</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> &#x2192; <span class="pre">int</span><a class="headerlink" href="#mcctl.platforms.k8s.k8s_operation.K8sOperation.total_services_replica_set" title="Permalink to this definition">¶</a></dt>
+<dd><p>Get total service replica set.</p>
+<dl class="simple">
+<dt>Returns:</dt><dd><p>(int): Number of replica set.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.k8s.k8s_operation.K8sOperation.update">
+<span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.k8s.k8s_operation.K8sOperation.update" title="Permalink to this definition">¶</a></dt>
+<dd><p>Update pods of k8s cluster.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-mcctl.platforms.k8s.k8s_startflow">
+<span id="mcctl-platforms-k8s-k8s-startflow-module"></span><h2>mcctl.platforms.k8s.k8s_startflow module<a class="headerlink" href="#module-mcctl.platforms.k8s.k8s_startflow" title="Permalink to this headline">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.platforms.k8s.k8s_startflow.K8sStartFlow">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.platforms.k8s.k8s_startflow.</span></span><span class="sig-name descname"><span class="pre">K8sStartFlow</span></span><a class="headerlink" href="#mcctl.platforms.k8s.k8s_startflow.K8sStartFlow" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="mcctl.cluster_runtime.html#mcctl.cluster_runtime.base_start_flow.BaseStartFlow" title="mcctl.cluster_runtime.base_start_flow.BaseStartFlow"><code class="xref py py-class docutils literal notranslate"><span class="pre">mcctl.cluster_runtime.base_start_flow.BaseStartFlow</span></code></a></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.k8s.k8s_startflow.K8sStartFlow.deploy_configs">
+<span class="sig-name descname"><span class="pre">deploy_configs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">namespace</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.k8s.k8s_startflow.K8sStartFlow.deploy_configs" title="Permalink to this definition">¶</a></dt>
+<dd><p>Deploy services configmap resource.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.k8s.k8s_startflow.K8sStartFlow.prepare_environment">
+<span class="sig-name descname"><span class="pre">prepare_environment</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cluster_config</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.k8s.k8s_startflow.K8sStartFlow.prepare_environment" title="Permalink to this definition">¶</a></dt>
+<dd><p>Prepare service kustomization file and deploy bootstrap configmap resource.</p>
+<dl class="simple">
+<dt>Args:</dt><dd><p>cluster_config (Dict[str, Any]): Cluster config information.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.k8s.k8s_startflow.K8sStartFlow.start_cluster">
+<span class="sig-name descname"><span class="pre">start_cluster</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cmd</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">service</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cluster_config</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.k8s.k8s_startflow.K8sStartFlow.start_cluster" title="Permalink to this definition">¶</a></dt>
+<dd><p>kustomize deploy beaver service on k8s.</p>
+<dl class="simple">
+<dt>Args:</dt><dd><p>cmd (List[str]): Kubectl command.
+service (str): Service name.
+cluster_config (Dict[str, Any]): Cluster config information.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-mcctl.platforms.k8s.k8s_tasks">
+<span id="mcctl-platforms-k8s-k8s-tasks-module"></span><h2>mcctl.platforms.k8s.k8s_tasks module<a class="headerlink" href="#module-mcctl.platforms.k8s.k8s_tasks" title="Permalink to this headline">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.platforms.k8s.k8s_tasks.K8sDriverTasks">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.platforms.k8s.k8s_tasks.</span></span><span class="sig-name descname"><span class="pre">K8sDriverTasks</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cluster_config</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.k8s.k8s_tasks.K8sDriverTasks" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.k8s.k8s_tasks.K8sDriverTasks.create_beaver_role_rolebinding">
+<span class="sig-name descname"><span class="pre">create_beaver_role_rolebinding</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.k8s.k8s_tasks.K8sDriverTasks.create_beaver_role_rolebinding" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.k8s.k8s_tasks.K8sDriverTasks.create_bootstrap_configmap">
+<span class="sig-name descname"><span class="pre">create_bootstrap_configmap</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.k8s.k8s_tasks.K8sDriverTasks.create_bootstrap_configmap" title="Permalink to this definition">¶</a></dt>
+<dd><p>Create beaver bootstrap configmap.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.k8s.k8s_tasks.K8sDriverTasks.render_service_kustomize_configmap_generator">
+<span class="sig-name descname"><span class="pre">render_service_kustomize_configmap_generator</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.k8s.k8s_tasks.K8sDriverTasks.render_service_kustomize_configmap_generator" title="Permalink to this definition">¶</a></dt>
+<dd><p>Create service xml/conf kustomize configmap generator kustomization.yaml.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-mcctl.platforms.k8s">
+<span id="module-contents"></span><h2>Module contents<a class="headerlink" href="#module-mcctl.platforms.k8s" title="Permalink to this headline">¶</a></h2>
+</section>
+</section>
+
+
+      </div>
+      <div class="bottomnav" role="navigation" aria-label="bottom navigation">
+      
+        <p>
+        <a class="uplink" href="index.html">Contents</a>
+        </p>
+
+      </div>
+
+    <div class="footer" role="contentinfo">
+        &#169; Copyright 2021, Ivan Liu, Jacky Chu.
+      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 4.0.2.
+    </div>
+  </body>
+</html>

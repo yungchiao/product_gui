@@ -1,0 +1,7 @@
+mcctl
+=====
+
+.. toctree::
+   :maxdepth: 4
+
+   mcctl

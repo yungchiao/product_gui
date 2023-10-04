@@ -1,0 +1,7 @@
+# More info: https://docs.docker.com/engine/reference/builder/#dockerignore-file
+# Ignore build and test binaries.
+.git
+bin/
+
+# ignore the node_modules directory due to esbuild cause build failed.
+**/node_modules

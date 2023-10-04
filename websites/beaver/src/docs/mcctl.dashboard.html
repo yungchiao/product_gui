@@ -1,0 +1,272 @@
+
+<!DOCTYPE html>
+
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>mcctl.dashboard package &#8212; Beaver 2.0.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+    <link rel="stylesheet" type="text/css" href="_static/haiku.css" />
+    <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+    <script src="_static/jquery.js"></script>
+    <script src="_static/underscore.js"></script>
+    <script src="_static/doctools.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" /> 
+  </head><body>
+      <div class="header" role="banner"><h1 class="heading"><a href="index.html">
+        <h2 class="heading"><span>mcctl.dashboard package</span></h2>
+      </div>
+      <div class="topnav" role="navigation" aria-label="top navigation">
+      
+        <p>
+        <a class="uplink" href="index.html">Contents</a>
+        </p>
+
+      </div>
+      <div class="content" role="main">
+        
+        
+  <section id="mcctl-dashboard-package">
+<h1>mcctl.dashboard package<a class="headerlink" href="#mcctl-dashboard-package" title="Permalink to this headline">¶</a></h1>
+<section id="submodules">
+<h2>Submodules<a class="headerlink" href="#submodules" title="Permalink to this headline">¶</a></h2>
+</section>
+<section id="module-mcctl.dashboard.base_cluster_stats">
+<span id="mcctl-dashboard-base-cluster-stats-module"></span><h2>mcctl.dashboard.base_cluster_stats module<a class="headerlink" href="#module-mcctl.dashboard.base_cluster_stats" title="Permalink to this headline">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_cluster_stats.BaseClusterStats">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.dashboard.base_cluster_stats.</span></span><span class="sig-name descname"><span class="pre">BaseClusterStats</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.dashboard.base_cluster_stats.BaseClusterStats" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">abc.ABC</span></code></p>
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_cluster_stats.BaseClusterStats.cpu_usage">
+<em class="property"><span class="pre">abstract</span> <span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">cpu_usage</span></span><em class="property"><span class="pre">:</span> <span class="pre">Iterator[Tuple[str,</span> <span class="pre">float]]</span></em><a class="headerlink" href="#mcctl.dashboard.base_cluster_stats.BaseClusterStats.cpu_usage" title="Permalink to this definition">¶</a></dt>
+<dd><p>get the percentage of total cpu usage</p>
+<dl class="simple">
+<dt>Returns:</dt><dd><p>(Tuple[str, float]): container_name, cpu usage</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_cluster_stats.BaseClusterStats.disk_usage">
+<em class="property"><span class="pre">abstract</span> <span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">disk_usage</span></span><em class="property"><span class="pre">:</span> <span class="pre">Iterator[Tuple[str,</span> <span class="pre">int]]</span></em><a class="headerlink" href="#mcctl.dashboard.base_cluster_stats.BaseClusterStats.disk_usage" title="Permalink to this definition">¶</a></dt>
+<dd><p>get disk usage of each container</p>
+<dl class="simple">
+<dt>Returns:</dt><dd><p>(Tuple[str, int]): container name, memory usage in bytes</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_cluster_stats.BaseClusterStats.memory_usage">
+<em class="property"><span class="pre">abstract</span> <span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">memory_usage</span></span><em class="property"><span class="pre">:</span> <span class="pre">List[Tuple[str,</span> <span class="pre">int]]</span></em><a class="headerlink" href="#mcctl.dashboard.base_cluster_stats.BaseClusterStats.memory_usage" title="Permalink to this definition">¶</a></dt>
+<dd><p>get memory usage of each container</p>
+<dl class="simple">
+<dt>Returns:</dt><dd><p>(Tuple[str, int]): container name, memory usage in bytes</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_cluster_stats.BaseClusterStats.network_usage">
+<em class="property"><span class="pre">abstract</span> <span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">network_usage</span></span><em class="property"><span class="pre">:</span> <span class="pre">List[Tuple[str,</span> <span class="pre">int,</span> <span class="pre">int]]</span></em><a class="headerlink" href="#mcctl.dashboard.base_cluster_stats.BaseClusterStats.network_usage" title="Permalink to this definition">¶</a></dt>
+<dd><p>get network traffic on eth0</p>
+<dl class="simple">
+<dt>Returns: (str, int, int)</dt><dd><p>container_name, input traffic in bytes, output traffic in bytes</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_cluster_stats.BaseClusterStats.volume_usage">
+<em class="property"><span class="pre">abstract</span> <span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">volume_usage</span></span><em class="property"><span class="pre">:</span> <span class="pre">Iterator[Tuple[str,</span> <span class="pre">str,</span> <span class="pre">int]]</span></em><a class="headerlink" href="#mcctl.dashboard.base_cluster_stats.BaseClusterStats.volume_usage" title="Permalink to this definition">¶</a></dt>
+<dd><p>get the volume usage of related volumes</p>
+<dl class="simple">
+<dt>Returns:</dt><dd><p>(Tuple[str, str, int]): container name, volume name, size in bytes</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_cluster_stats.BaseSelectedContainerStats">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.dashboard.base_cluster_stats.</span></span><span class="sig-name descname"><span class="pre">BaseSelectedContainerStats</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">container_name_list</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">project_name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.dashboard.base_cluster_stats.BaseSelectedContainerStats" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#mcctl.dashboard.base_cluster_stats.BaseClusterStats" title="mcctl.dashboard.base_cluster_stats.BaseClusterStats"><code class="xref py py-class docutils literal notranslate"><span class="pre">mcctl.dashboard.base_cluster_stats.BaseClusterStats</span></code></a></p>
+</dd></dl>
+
+</section>
+<section id="module-mcctl.dashboard.base_container_view">
+<span id="mcctl-dashboard-base-container-view-module"></span><h2>mcctl.dashboard.base_container_view module<a class="headerlink" href="#module-mcctl.dashboard.base_container_view" title="Permalink to this headline">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_container_view.BaseContainerView">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.dashboard.base_container_view.</span></span><span class="sig-name descname"><span class="pre">BaseContainerView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.dashboard.base_container_view.BaseContainerView" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">abc.ABC</span></code></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_container_view.BaseContainerView.create_container_block">
+<span class="sig-name descname"><span class="pre">create_container_block</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cpu</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ram</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">disk</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> &#x2192; <span class="pre">rich.panel.Panel</span><a class="headerlink" href="#mcctl.dashboard.base_container_view.BaseContainerView.create_container_block" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_container_view.BaseContainerView.create_cpu_block">
+<span class="sig-name descname"><span class="pre">create_cpu_block</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">usage</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> &#x2192; <span class="pre">rich.console.Group</span><a class="headerlink" href="#mcctl.dashboard.base_container_view.BaseContainerView.create_cpu_block" title="Permalink to this definition">¶</a></dt>
+<dd><dl class="simple">
+<dt>Args:</dt><dd><p>usage (Tuple[str, float]): container_name, used percentage</p>
+</dd>
+</dl>
+<p>Returns (Group): cpu block</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_container_view.BaseContainerView.create_disk_usage_block">
+<span class="sig-name descname"><span class="pre">create_disk_usage_block</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">usage</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> &#x2192; <span class="pre">rich.console.Group</span><a class="headerlink" href="#mcctl.dashboard.base_container_view.BaseContainerView.create_disk_usage_block" title="Permalink to this definition">¶</a></dt>
+<dd><dl class="simple">
+<dt>Args:</dt><dd><p>usage (Tuple[str, int]): container_name, used_bytes</p>
+</dd>
+</dl>
+<p>Returns (Group): disk block</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_container_view.BaseContainerView.create_memory_block">
+<span class="sig-name descname"><span class="pre">create_memory_block</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">usage</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> &#x2192; <span class="pre">rich.console.Group</span><a class="headerlink" href="#mcctl.dashboard.base_container_view.BaseContainerView.create_memory_block" title="Permalink to this definition">¶</a></dt>
+<dd><dl class="simple">
+<dt>Args:</dt><dd><p>usage (Tuple[str, int]): container_name, used_bytes</p>
+</dd>
+</dl>
+<p>Returns (Group): memory block</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_container_view.BaseContainerView.draw">
+<span class="sig-name descname"><span class="pre">draw</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.dashboard.base_container_view.BaseContainerView.draw" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-mcctl.dashboard.base_dashboard">
+<span id="mcctl-dashboard-base-dashboard-module"></span><h2>mcctl.dashboard.base_dashboard module<a class="headerlink" href="#module-mcctl.dashboard.base_dashboard" title="Permalink to this headline">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_dashboard.BaseDashboard">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.dashboard.base_dashboard.</span></span><span class="sig-name descname"><span class="pre">BaseDashboard</span></span><a class="headerlink" href="#mcctl.dashboard.base_dashboard.BaseDashboard" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">abc.ABC</span></code></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_dashboard.BaseDashboard.draw_containers">
+<em class="property"><span class="pre">abstract</span> <span class="pre">static</span> </em><span class="sig-name descname"><span class="pre">draw_containers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">project_name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.dashboard.base_dashboard.BaseDashboard.draw_containers" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_dashboard.BaseDashboard.draw_metric">
+<em class="property"><span class="pre">abstract</span> <span class="pre">static</span> </em><span class="sig-name descname"><span class="pre">draw_metric</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.dashboard.base_dashboard.BaseDashboard.draw_metric" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_dashboard.BaseDashboard.draw_overview">
+<em class="property"><span class="pre">abstract</span> <span class="pre">static</span> </em><span class="sig-name descname"><span class="pre">draw_overview</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.dashboard.base_dashboard.BaseDashboard.draw_overview" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_dashboard.BaseDashboard.draw_port_map">
+<em class="property"><span class="pre">abstract</span> <span class="pre">static</span> </em><span class="sig-name descname"><span class="pre">draw_port_map</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.dashboard.base_dashboard.BaseDashboard.draw_port_map" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-mcctl.dashboard.base_metric_view">
+<span id="mcctl-dashboard-base-metric-view-module"></span><h2>mcctl.dashboard.base_metric_view module<a class="headerlink" href="#module-mcctl.dashboard.base_metric_view" title="Permalink to this headline">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_metric_view.BaseMetricView">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.dashboard.base_metric_view.</span></span><span class="sig-name descname"><span class="pre">BaseMetricView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.dashboard.base_metric_view.BaseMetricView" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">abc.ABC</span></code></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_metric_view.BaseMetricView.draw">
+<span class="sig-name descname"><span class="pre">draw</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">target</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.dashboard.base_metric_view.BaseMetricView.draw" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-mcctl.dashboard.base_overview">
+<span id="mcctl-dashboard-base-overview-module"></span><h2>mcctl.dashboard.base_overview module<a class="headerlink" href="#module-mcctl.dashboard.base_overview" title="Permalink to this headline">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_overview.BaseOverview">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.dashboard.base_overview.</span></span><span class="sig-name descname"><span class="pre">BaseOverview</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.dashboard.base_overview.BaseOverview" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">abc.ABC</span></code></p>
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_overview.BaseOverview.container_disk_usage_block">
+<em class="property"><span class="pre">abstract</span> <span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">container_disk_usage_block</span></span><em class="property"><span class="pre">:</span> <span class="pre">rich.panel.Panel</span></em><a class="headerlink" href="#mcctl.dashboard.base_overview.BaseOverview.container_disk_usage_block" title="Permalink to this definition">¶</a></dt>
+<dd><p>create the block for container disk details.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_overview.BaseOverview.cpu_usage_block">
+<em class="property"><span class="pre">abstract</span> <span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">cpu_usage_block</span></span><em class="property"><span class="pre">:</span> <span class="pre">rich.panel.Panel</span></em><a class="headerlink" href="#mcctl.dashboard.base_overview.BaseOverview.cpu_usage_block" title="Permalink to this definition">¶</a></dt>
+<dd><p>create the block for cpu details.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_overview.BaseOverview.draw">
+<span class="sig-name descname"><span class="pre">draw</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.dashboard.base_overview.BaseOverview.draw" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_overview.BaseOverview.memory_usage_block">
+<em class="property"><span class="pre">abstract</span> <span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">memory_usage_block</span></span><em class="property"><span class="pre">:</span> <span class="pre">rich.panel.Panel</span></em><a class="headerlink" href="#mcctl.dashboard.base_overview.BaseOverview.memory_usage_block" title="Permalink to this definition">¶</a></dt>
+<dd><p>create the block for memory details.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_overview.BaseOverview.network_usage_block">
+<em class="property"><span class="pre">abstract</span> <span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">network_usage_block</span></span><em class="property"><span class="pre">:</span> <span class="pre">rich.panel.Panel</span></em><a class="headerlink" href="#mcctl.dashboard.base_overview.BaseOverview.network_usage_block" title="Permalink to this definition">¶</a></dt>
+<dd><p>create the block for network details.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_overview.BaseOverview.volume_usage_block">
+<em class="property"><span class="pre">abstract</span> <span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">volume_usage_block</span></span><em class="property"><span class="pre">:</span> <span class="pre">rich.panel.Panel</span></em><a class="headerlink" href="#mcctl.dashboard.base_overview.BaseOverview.volume_usage_block" title="Permalink to this definition">¶</a></dt>
+<dd><p>create the block for volume details.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-mcctl.dashboard.base_port_mapping_view">
+<span id="mcctl-dashboard-base-port-mapping-view-module"></span><h2>mcctl.dashboard.base_port_mapping_view module<a class="headerlink" href="#module-mcctl.dashboard.base_port_mapping_view" title="Permalink to this headline">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_port_mapping_view.BasePortMapping">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.dashboard.base_port_mapping_view.</span></span><span class="sig-name descname"><span class="pre">BasePortMapping</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.dashboard.base_port_mapping_view.BasePortMapping" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">abc.ABC</span></code></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.dashboard.base_port_mapping_view.BasePortMapping.draw">
+<span class="sig-name descname"><span class="pre">draw</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.dashboard.base_port_mapping_view.BasePortMapping.draw" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-mcctl.dashboard">
+<span id="module-contents"></span><h2>Module contents<a class="headerlink" href="#module-mcctl.dashboard" title="Permalink to this headline">¶</a></h2>
+</section>
+</section>
+
+
+      </div>
+      <div class="bottomnav" role="navigation" aria-label="bottom navigation">
+      
+        <p>
+        <a class="uplink" href="index.html">Contents</a>
+        </p>
+
+      </div>
+
+    <div class="footer" role="contentinfo">
+        &#169; Copyright 2021, Ivan Liu, Jacky Chu.
+      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 4.0.2.
+    </div>
+  </body>
+</html>

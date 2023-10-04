@@ -1,0 +1,1085 @@
+
+
+
+
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Whale Package &mdash; Whale  documentation</title>
+      <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="_static/css/nextstrain.css" type="text/css" />
+    <link rel="shortcut icon" href="_static/favicon.ico"/>
+  <!--[if lt IE 9]>
+    <script src="_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+        <script src="_static/jquery.js"></script>
+        <script src="_static/underscore.js"></script>
+        <script src="_static/doctools.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #f2f2f2" >
+
+
+
+
+  <a href="https://nextstrain.org">
+    <img src="_static/whale.png" class="logo" alt="Logo"/>
+  </a>
+
+
+
+  <div class="subproject">
+    <a href="index.html" class="project-name" alt="Documentation Home">
+      Whale
+    </a>
+
+    
+    
+    
+
+  </div>
+
+  <div>
+    (<a href="https://docs.nextstrain.org">Click here</a> to return to the main nextstrain docs)
+  </div>
+
+
+
+
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+
+
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <!-- Local TOC -->
+              <div class="local-toc"><ul>
+<li><a class="reference internal" href="#">Whale Package</a><ul>
+<li><a class="reference internal" href="#id1">支援環境</a></li>
+<li><a class="reference internal" href="#source">Source 端支援環境</a></li>
+<li><a class="reference internal" href="#sink">Sink 端支援環境</a></li>
+<li><a class="reference internal" href="#jar-files-requirements">Jar files requirements</a></li>
+<li><a class="reference internal" href="#id2">使用方法</a><ul>
+<li><a class="reference internal" href="#pip-install">1. 使用 pip install 進行安裝</a></li>
+<li><a class="reference internal" href="#json-configs-template">2. 生成 json configs template</a></li>
+<li><a class="reference internal" href="#id3">3. 複製並修改 json configs template</a></li>
+<li><a class="reference internal" href="#id4">4. 編寫串流應用程式</a></li>
+<li><a class="reference internal" href="#id5">5. 執行串流應用程式</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#json-configs">Json configs 內容說明</a><ul>
+<li><a class="reference internal" href="#source-kafka-kafka-json-source-json-template">source/kafka/kafka_json_source.json.template</a></li>
+<li><a class="reference internal" href="#source-kafka-kafka-csv-source-json-template">source/kafka/kafka_csv_source.json.template</a></li>
+<li><a class="reference internal" href="#source-hive-hive-source-json-template">source/hive/hive_source.json.template</a></li>
+<li><a class="reference internal" href="#sink-kafka-kafka-json-sink-json-template">sink/kafka/kafka_json_sink.json.template</a></li>
+<li><a class="reference internal" href="#sink-kafka-kafka-csv-sink-json-template">sink/kafka/kafka_csv_sink.json.template</a></li>
+<li><a class="reference internal" href="#sink-mongo-mongo-sink-json-template">sink/mongo/mongo_sink.json.template</a></li>
+<li><a class="reference internal" href="#sink-es-es-sink-json-template">sink/es/es_sink.json.template</a></li>
+<li><a class="reference internal" href="#sink-foreach-foreach-sink-json-template">sink/foreach/foreach_sink.json.template</a></li>
+<li><a class="reference internal" href="#sink-foreach-batch-foreach-batch-sink-json-template">sink/foreach_batch/foreach_batch_sink.json.template</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #f2f2f2" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">Whale</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home"></a> &raquo;</li>
+      <li>Whale Package</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/user_guide.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="whale-package">
+<h1>Whale Package<a class="headerlink" href="#whale-package" title="Permalink to this headline"></a></h1>
+<p>Whale package 為基於 spark structured streaming 的串流框架, 以 json config files 形式提供資料來源端與資料目的地端功能. 於填寫 config 後並呼叫 whale source 端功能後即可獲取相關 source 端服務, 使用者只需專注於自身串流專案上的 spark dataframe 邏輯開發, 最後並透過 whale sink 功能寫入對應的目的地.</p>
+<section id="id1">
+<h2>支援環境<a class="headerlink" href="#id1" title="Permalink to this headline"></a></h2>
+<p>以下為測試過所需要的環境版本:</p>
+<ul class="simple">
+<li><p>OS : Linux like systems</p></li>
+<li><p>Hadoop &gt;= 2.6</p></li>
+<li><p>Spark &gt;= 2.4.4</p></li>
+<li><p>Python &gt;= 3.6, &lt;= 3.7</p></li>
+</ul>
+<p><strong>Note:</strong>
+spark 執行環境須倚賴 hadoop hdfs 做為 checkpoint 儲存層, 故須結合 hadoop 環境.</p>
+</section>
+<section id="source">
+<h2>Source 端支援環境<a class="headerlink" href="#source" title="Permalink to this headline"></a></h2>
+<p>目前支援 kafka, hive, 以下為測試過的環境版本:</p>
+<ul class="simple">
+<li><p>kafka == 2.1.0-cp1</p></li>
+<li><p>hive : 目前僅支援與 spark 相同叢集下的 hive table</p></li>
+</ul>
+</section>
+<section id="sink">
+<h2>Sink 端支援環境<a class="headerlink" href="#sink" title="Permalink to this headline"></a></h2>
+<p>目前支援 kafka, mongo, elasticsearch, 以下為測試過的環境版本:</p>
+<ul class="simple">
+<li><p>kafka == 2.1.0-cp1</p></li>
+<li><p>mongo == 3.4.10</p></li>
+<li><p>elasticsearch == 7.0.0</p></li>
+</ul>
+</section>
+<section id="jar-files-requirements">
+<h2>Jar files requirements<a class="headerlink" href="#jar-files-requirements" title="Permalink to this headline"></a></h2>
+<p>以 spark 2.4.4 版本為例:</p>
+<ul class="simple">
+<li><p>kafka</p>
+<ul>
+<li><p>spark-sql-kafka-0-10_2.11-2.4.4.jar</p></li>
+<li><p>spark-streaming-kafka-0-10_2.11-2.4.4.jar</p></li>
+<li><p>spark-streaming-kafka-0-10-assembly_2.11-2.4.4.jar</p></li>
+</ul>
+</li>
+<li><p>mongo</p>
+<ul>
+<li><p>mongo-java-driver-3.12.5.jar</p></li>
+<li><p>mongo-spark-connector_2.11-2.4.2.jar</p></li>
+</ul>
+</li>
+<li><p>elasticsearch</p>
+<ul>
+<li><p>elasticsearch-hadoop-7.2.0.jar</p></li>
+</ul>
+</li>
+</ul>
+<p>如使用不同 spark 版本再自行下載對應需要使用到的 jar file</p>
+<p><strong>Note:</strong>
+如是使用 spark 3 以上版本須額外下載 <code class="docutils literal notranslate"><span class="pre">commons-pool2</span></code> jar file, Ex: <strong>commons-pool2-2.6.2.jar</strong></p>
+</section>
+<section id="id2">
+<h2>使用方法<a class="headerlink" href="#id2" title="Permalink to this headline"></a></h2>
+<section id="pip-install">
+<h3>1. 使用 pip install 進行安裝<a class="headerlink" href="#pip-install" title="Permalink to this headline"></a></h3>
+<p>於有 spark 且 linux 環境使用 pip install 來安裝 whale package (安裝於 &gt;= 3.6, &lt; 3.8 python 環境中)</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip install cathay-whale -i http://cathaydslab:cathaydslab@54.248.245.239:8081/repository/pypi-group/simple --trusted-host <span class="m">54</span>.248.245.239 --retries <span class="m">10</span>
+</pre></div>
+</div>
+</section>
+<section id="json-configs-template">
+<h3>2. 生成 json configs template<a class="headerlink" href="#json-configs-template" title="Permalink to this headline"></a></h3>
+<p>利用 Whale cli 生成 json configs template</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>whale init -e <span class="si">${</span><span class="nv">your_streaming_event_name</span><span class="si">}</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">${your</span> <span class="pre">streaming</span> <span class="pre">event</span> <span class="pre">name}</span></code> 為使用者自行定義串流事件名, 如 <code class="docutils literal notranslate"><span class="pre">'credict_card_open'</span></code></p></li>
+<li><p>如串流專案需接收兩種以上串流事件, 則可於<code class="docutils literal notranslate"><span class="pre">同一目錄下</span></code>執行兩次以上指令, Ex:</p></li>
+</ul>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># 假使需要兩種串流事件來源分別為 &#39;credict_card_open&#39;, &#39;credict_card_auth&#39;</span>
+whale init -e credict_card_open
+whale init -e credict_card_auth
+</pre></div>
+</div>
+<p>執行完後會於當前目錄生成 <code class="docutils literal notranslate"><span class="pre">whale_configs</span></code> folder, 範例結構如下:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>whale_configs/
+├── credict_card_auth
+│   ├── sink
+│   │   ├── es
+│   │   │   └── es_sink.json.template
+│   │   ├── foreach
+│   │   │   └── foreach_sink.json.template
+│   │   ├── foreach_batch
+│   │   │   └── foreach_batch_sink.json.template
+│   │   ├── kafka
+│   │   │   ├── kafka_csv_sink.json.template
+│   │   │   └── kafka_json_sink.json.template
+│   │   └── mongo
+│   │       └── mongo_sink.json.template
+│   └── source
+│       ├── hive
+│       │   └── hive_source.json.template
+│       └── kafka
+│           ├── kafka_csv_source.json.template
+│           └── kafka_json_source.json.template
+└── credict_card_open
+    ├── sink
+    │   ├── es
+    │   │   └── es_sink.json.template
+    │   ├── foreach
+    │   │   └── foreach_sink.json.template
+    │   ├── foreach_batch
+    │   │   └── foreach_batch_sink.json.template
+    │   ├── kafka
+    │   │   ├── kafka_csv_sink.json.template
+    │   │   └── kafka_json_sink.json.template
+    │   └── mongo
+    │       └── mongo_sink.json.template
+    └── source
+        ├── hive
+        │   └── hive_source.json.template
+        └── kafka
+            ├── kafka_csv_source.json.template
+            └── kafka_json_source.json.template
+</pre></div>
+</div>
+<p><strong>結構說明:</strong></p>
+<p>在 whale_configs/credict_card_auth, whale_configs/credict_card_open 路徑下各自會有 source, sink 資料夾:</p>
+<ul class="simple">
+<li><p>source</p>
+<ul>
+<li><p>kafka: 讀取 kafka, 支援 json, csv 格式, 範例檔名為 <code class="docutils literal notranslate"><span class="pre">kafka_json_source.json.template</span></code>, <code class="docutils literal notranslate"><span class="pre">kafka_csv_source.json.template</span></code></p></li>
+<li><p>hive: 讀取 hive table, 範例檔名為 <code class="docutils literal notranslate"><span class="pre">hive_source.json.template</span></code></p></li>
+</ul>
+</li>
+<li><p>sink</p>
+<ul>
+<li><p>kafka: 寫入 kafka, 支援 json, csv 格式, 範例檔名為 <code class="docutils literal notranslate"><span class="pre">kafka_json_sink.json.template</span></code>, <code class="docutils literal notranslate"><span class="pre">kafka_csv_sink.json.template</span></code></p></li>
+<li><p>mongo: 寫入 mongo, 範例檔名為 <code class="docutils literal notranslate"><span class="pre">mongo_sink.json.template</span></code></p></li>
+<li><p>es: 寫入 elasticsearch, 範例檔名為 <code class="docutils literal notranslate"><span class="pre">mongo_sink.json.template</span></code></p></li>
+<li><p>foreach: 支援 structured streaming foreach sink, 範例檔名為 <code class="docutils literal notranslate"><span class="pre">foreach_sink.json.template</span></code></p></li>
+<li><p>foreach_batch: 支援 structured streaming foreach batch sink, 範例檔名為 <code class="docutils literal notranslate"><span class="pre">foreach_batch_sink.json.template</span></code></p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="id3">
+<h3>3. 複製並修改 json configs template<a class="headerlink" href="#id3" title="Permalink to this headline"></a></h3>
+<ul class="simple">
+<li><p>以步驟 2 範例 <code class="docutils literal notranslate"><span class="pre">credit_card_open</span></code> 為例, 假使 source 端使用到 kafka 且資料格式來源為 json (假設命名為 <code class="docutils literal notranslate"><span class="pre">credit_card_json_source</span></code>) , sink 端需使用到 kafka 且資料格式來源為 csv (假設命名為 <code class="docutils literal notranslate"><span class="pre">credit_card_csv_sink</span></code>), mongo (假設命名為 <code class="docutils literal notranslate"><span class="pre">credit_card_mongo_sink</span></code>) 並執行以下複製 template 動作:</p></li>
+</ul>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cp whale_configs/credict_card_open/source/kafka/kafka_json_source.json.template whale_configs/credict_card_open/source/kafka/credit_card_json_source.json
+
+cp whale_configs/credict_card_open/sink/kafka/kafka_csv_sink.json.template whale_configs/credict_card_open/sink/kafka/credit_card_csv_sink.json
+
+cp whale_configs/credict_card_open/sink/mongo/mongo_sink.json.template whale_configs/credict_card_open/sink/mongo/credit_card_mongo_sink.json
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>將拷貝後的 json file 根據檔案內的範例說明進行修改選擇需要的服務 (範例為 credit_card_json_source.json, credit_card_mongo_sink.json, credit_card_mongo_sink.json 三個 json files)</p></li>
+</ul>
+</section>
+<section id="id4">
+<h3>4. 編寫串流應用程式<a class="headerlink" href="#id4" title="Permalink to this headline"></a></h3>
+<p>於個人 python script 中自行帶起 spark session 並呼叫 whale 並撰寫 spark dataframe 商業邏輯, 以下為範例:</p>
+<div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">pyspark.sql</span> <span class="kn">import</span> <span class="n">SparkSession</span>
+
+<span class="c1"># whale config merger 功能</span>
+<span class="kn">from</span> <span class="nn">whale.config.merger.config_merger</span> <span class="kn">import</span> <span class="n">ConfigMerger</span>
+
+<span class="c1"># whale source 所有功能, 匯入實際有需要的功能即可</span>
+<span class="kn">from</span> <span class="nn">whale.source.kafka_source</span> <span class="kn">import</span> <span class="n">KafkaSource</span>
+<span class="kn">from</span> <span class="nn">whale.source.hive_source</span> <span class="kn">import</span> <span class="n">HiveSource</span>
+
+<span class="c1"># whale sink 所有功能, 匯入實際有需要的功能即可</span>
+<span class="kn">from</span> <span class="nn">whale.sink.kafka_sink</span> <span class="kn">import</span> <span class="n">KafkaSink</span>
+<span class="kn">from</span> <span class="nn">whale.sink.mongo_sink</span> <span class="kn">import</span> <span class="n">MongoSink</span>
+<span class="kn">from</span> <span class="nn">whale.sink.es_sink</span> <span class="kn">import</span> <span class="n">EsSink</span>
+<span class="kn">from</span> <span class="nn">whale.sink.arbitrary_sink</span> <span class="kn">import</span> <span class="n">ArbitrarySink</span>
+
+<span class="c1"># create spark session example</span>
+<span class="n">spark</span>  <span class="o">=</span> <span class="n">SparkSession</span><span class="o">.</span><span class="n">builder</span>\
+                  <span class="o">.</span><span class="n">master</span><span class="p">(</span><span class="s2">&quot;local&quot;</span><span class="p">)</span>\
+                  <span class="o">.</span><span class="n">enableHiveSupport</span><span class="p">()</span>\
+                  <span class="o">.</span><span class="n">getOrCreate</span><span class="p">()</span>
+
+<span class="c1"># load Whale config, 帶入 whale_configs folder 層路徑後並選擇 run 指定的 event (範例為 &#39;credict_card_open&#39;), 此舉會合併 &#39;credit_card_open&#39; 下所有 source, sink 中的 .json file 成ㄧ dictionary</span>
+<span class="n">configs</span> <span class="o">=</span> <span class="n">ConfigMerger</span><span class="p">(</span><span class="s2">&quot;whale_configs&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">&quot;credict_card_open&quot;</span><span class="p">)</span>
+
+<span class="c1"># === your dataframe logic === 編寫串流商業邏輯</span>
+
+<span class="c1">## 呼叫 whale source 端 api</span>
+<span class="n">kafka_instance</span> <span class="o">=</span> <span class="n">KafkaSource</span><span class="p">(</span><span class="n">spark</span><span class="p">,</span> <span class="n">configs</span><span class="p">)</span>
+<span class="c1">### 呼叫 kafka source load_table, &#39;credit_card_json_source&#39; 為 whale_configs/credict_card_open/source/kafka/credit_card_json_source.json 之檔名, 回傳值為 dataframe</span>
+<span class="n">json_source_df</span> <span class="o">=</span> <span class="n">kafka_instance</span><span class="o">.</span><span class="n">load_table</span><span class="p">(</span><span class="s2">&quot;credit_card_json_source&quot;</span><span class="p">)</span>
+
+<span class="c1">## 使用者撰寫 spark dataframe 程式邏輯</span>
+<span class="c1">### 假設程式邏輯為過濾出 column &#39;id&#39; &gt; 1 的資料</span>
+<span class="n">json_source_df_filter</span> <span class="o">=</span> <span class="n">json_source_df</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="s2">&quot;id &gt; 1&quot;</span><span class="p">)</span>
+
+<span class="c1">## 呼叫 whale sink 端 api</span>
+<span class="n">kafka_sink_instance</span> <span class="o">=</span> <span class="n">KafkaSink</span><span class="p">(</span><span class="n">configs</span><span class="p">)</span>
+<span class="n">mongo_sink_instance</span> <span class="o">=</span> <span class="n">MongoSink</span><span class="p">(</span><span class="n">configs</span><span class="p">)</span>
+<span class="c1">### 呼叫 kafka sink start, &#39;credit_card_csv_sink&#39; 為 whale_configs/credict_card_open/sink/kafka/credit_card_csv_sink.json 之檔名, 將資料以 csv 格式寫至指定 kafka topic 中</span>
+<span class="n">kafka_sink_instance</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">json_source_df_filter</span><span class="p">,</span> <span class="s2">&quot;credit_card_csv_sink&quot;</span><span class="p">)</span>
+<span class="c1">### 呼叫 mongo sink start, &#39;credit_card_mongo_sink&#39; 為 whale_configs/credict_card_open/sink/mongo/credit_card_mongo_sink.json 之檔名, 將資料寫入指定 mongo db collection 中</span>
+<span class="n">mongo_sink_instance</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">json_source_df_filter</span><span class="p">,</span> <span class="s2">&quot;credit_card_mongo_sink&quot;</span><span class="p">)</span>
+<span class="c1">### 使串流操作持續進行</span>
+<span class="n">spark</span><span class="o">.</span><span class="n">streams</span><span class="o">.</span><span class="n">awaitAnyTermination</span><span class="p">()</span>
+
+<span class="c1"># === your dataframe logic end ===</span>
+</pre></div>
+</div>
+<p>其餘 whale 提供功能範例:</p>
+<div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="c1"># spark, configs 請參考上述範例生成方式</span>
+<span class="c1"># source, sink 呼叫方式如同上述範例方式</span>
+
+<span class="c1"># kafka source example</span>
+<span class="n">kafka_instance</span> <span class="o">=</span> <span class="n">KafkaSource</span><span class="p">(</span><span class="n">spark</span><span class="p">,</span> <span class="n">configs</span><span class="p">)</span>
+<span class="n">json_source_df</span> <span class="o">=</span> <span class="n">kafka_instance</span><span class="o">.</span><span class="n">load_table</span><span class="p">(</span><span class="s2">&quot;kafka_json_source&quot;</span><span class="p">)</span>
+<span class="n">csv_source_df</span> <span class="o">=</span> <span class="n">kafka_instance</span><span class="o">.</span><span class="n">load_table</span><span class="p">(</span><span class="s2">&quot;kafka_csv_source&quot;</span><span class="p">)</span>
+
+<span class="c1"># hive source example</span>
+<span class="c1">## 因 whale hive table 有提供更新機制, 故需帶入參數 &#39;kafka_source_obj&#39;, 如無啟用更新機制則不需帶入 &#39;kafka_source_obj&#39; 參數</span>
+<span class="n">hive_instance</span> <span class="o">=</span> <span class="n">HiveSource</span><span class="p">(</span><span class="n">spark</span><span class="p">,</span> <span class="n">configs</span><span class="p">,</span> <span class="n">kafka_source_obj</span><span class="o">=</span><span class="n">kafka_instance</span><span class="p">)</span>
+<span class="n">hive_df</span> <span class="o">=</span> <span class="n">hive_instance</span><span class="o">.</span><span class="n">load_table</span><span class="p">(</span><span class="s2">&quot;hive_source&quot;</span><span class="p">)</span>
+
+
+<span class="c1"># kafka sink example</span>
+<span class="n">kafka_sink_instance</span> <span class="o">=</span> <span class="n">KafkaSink</span><span class="p">(</span><span class="n">configs</span><span class="p">)</span>
+<span class="n">kafka_sink_instance</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">json_source_df</span><span class="p">,</span> <span class="s2">&quot;kafka_json_sink&quot;</span><span class="p">)</span>
+<span class="n">kafka_sink_instance</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">csv_source_df</span><span class="p">,</span> <span class="s2">&quot;kafka_csv_sink&quot;</span><span class="p">)</span>
+
+<span class="c1"># mongo sink example</span>
+<span class="n">mongo_sink_instance</span> <span class="o">=</span> <span class="n">MongoSink</span><span class="p">(</span><span class="n">configs</span><span class="p">)</span>
+<span class="n">mongo_sink_instance</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">json_source_df</span><span class="p">,</span> <span class="s2">&quot;mongo_sink&quot;</span><span class="p">)</span>
+
+<span class="c1"># elasticsearch sink example</span>
+<span class="n">es_sink_instance</span> <span class="o">=</span> <span class="n">EsSink</span><span class="p">(</span><span class="n">configs</span><span class="p">)</span>
+<span class="n">es_sink_instance</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">json_source_df</span><span class="p">,</span> <span class="s2">&quot;es_sink&quot;</span><span class="p">)</span>
+
+<span class="c1"># foreach, foreach_batch 支援使用者帶入自行開發 udf function, 並支援以 dict 型態傳入於 udf 中使用到的變數</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="sd"># 使用者自訂 foreach batch udf function 依照下列格式撰寫</span>
+<span class="sd">      df -&gt; structure streaming dataframe</span>
+<span class="sd">      other_variable -&gt; 運算過程需要的參數, 如有多個參數請以 dict 格式傳入, 如無參數需傳入將此預設值設為 None</span>
+
+<span class="sd">    Ex:</span>
+<span class="sd">    def test_foreachbatch_udf(df, other_variable):</span>
+<span class="sd">        print(&#39;start foreach batch udf&#39;)</span>
+<span class="sd">        df.show()</span>
+<span class="sd">        print(&quot;user need other variable&quot;)</span>
+<span class="sd">        print(other_variable.keys())</span>
+
+<span class="sd">    # 使用者自訂 foreach udf function 依照下列格式撰寫</span>
+<span class="sd">      row -&gt; 每筆資料於 executor 上各自執行</span>
+<span class="sd">      other_variable -&gt; 運算過程需要的參數, 如有多個參數請以 dict 格式傳入, 如無參數需傳入將此預設值設為 None</span>
+
+<span class="sd">    Ex:</span>
+<span class="sd">    def test_foreach_udf(row,other_variable):</span>
+<span class="sd">        print(&#39;start foreach udf&#39;)</span>
+<span class="sd">        print(row)</span>
+<span class="sd">        print(&quot;user need other variable&quot;)</span>
+<span class="sd">        print(other_variable.keys())</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="c1">## foreach, foreach_batch sink example</span>
+<span class="n">user_foreachbatch_variable_dict</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;test_foreachbatch&quot;</span><span class="p">:</span> <span class="s2">&quot;abc&quot;</span><span class="p">}</span>
+
+<span class="k">def</span> <span class="nf">test_foreachbatch_udf</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">user_variable</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;start foreach batch udf&#39;</span><span class="p">)</span>
+    <span class="n">df</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;user need user variable&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">user_variable</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
+
+<span class="n">user_foreach_variable_dict</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;test_foreachbatch&quot;</span><span class="p">:</span> <span class="s2">&quot;abc&quot;</span><span class="p">}</span>
+
+<span class="k">def</span> <span class="nf">test_foreach_udf</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">user_variable</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;start foreach udf&#39;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;user need user variable&quot;</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">user_variable</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
+
+<span class="n">arbitrary_sink_instance</span> <span class="o">=</span> <span class="n">ArbitrarySink</span><span class="p">(</span><span class="n">configs</span><span class="p">)</span>
+
+<span class="n">arbitrary_sink_instance</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">json_source_df</span><span class="p">,</span> <span class="s2">&quot;foreach_sink&quot;</span><span class="p">,</span>
+                               <span class="n">test_foreach_udf</span><span class="p">,</span> <span class="n">user_foreach_variable_dict</span><span class="p">)</span>
+
+<span class="n">arbitrary_sink_instance</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">csv_source_df</span><span class="p">,</span> <span class="s2">&quot;foreach_batch_sink&quot;</span><span class="p">,</span>
+                               <span class="n">test_foreachbatch_udf</span><span class="p">,</span> <span class="n">user_foreachbatch_variable_dict</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="id5">
+<h3>5. 執行串流應用程式<a class="headerlink" href="#id5" title="Permalink to this headline"></a></h3>
+<p>執行 pyspark 程式碼, 可能有兩種方式:</p>
+<ul class="simple">
+<li><p>透過 spark-submit 方式執行串流程式 py file</p></li>
+<li><p>套用行內 python template 框架</p></li>
+</ul>
+<p><strong>Note:</strong></p>
+<p>無論何種執行程式 方式請記得帶入所需的 jar files (請參考上述 ‘jar files requirements’ 說明)</p>
+</section>
+</section>
+<section id="json-configs">
+<h2>Json configs 內容說明<a class="headerlink" href="#json-configs" title="Permalink to this headline"></a></h2>
+<p>說明各 source, sink config 中設定值</p>
+<section id="source-kafka-kafka-json-source-json-template">
+<h3>source/kafka/kafka_json_source.json.template<a class="headerlink" href="#source-kafka-kafka-json-source-json-template" title="Permalink to this headline"></a></h3>
+<ul>
+<li><p>source_info.<code class="docutils literal notranslate"><span class="pre">kafka_connect_info</span></code>:<span class="raw-html-m2r"><br></span>
+kafka server 連線資訊</p>
+<ul class="simple">
+<li><p>source_info.kafka_connect_info.main_options.<code class="docutils literal notranslate"><span class="pre">kafka.bootstrap.servers</span></code>: kafka broker 資訊</p></li>
+<li><p>source_info.kafka_connect_info.main_options.<code class="docutils literal notranslate"><span class="pre">topic</span></code>: 欲讀取的 kafka topic</p></li>
+<li><p>source_info.kafka_connect_info.main_options.<code class="docutils literal notranslate"><span class="pre">startingOffsets</span></code>:<span class="raw-html-m2r"><br></span>
+該值填入 <code class="docutils literal notranslate"><span class="pre">'earliest'</span></code> (重頭開始讀資料), <code class="docutils literal notranslate"><span class="pre">'lastest'</span></code> (只讀最新資料) or 指定特定 kafka partition offest 範圍 (請參考官網)</p></li>
+<li><p>source_info.kafka_connect_info.<code class="docutils literal notranslate"><span class="pre">extra_options</span></code>:<span class="raw-html-m2r"><br></span>
+讀取 kafka 時額外要加入的參數 (可參考官網), 若無則留空 dict 即可. template 提供 <code class="docutils literal notranslate"><span class="pre">'maxOffsetsPerTrigger'</span></code> 參數為每次 micro-batch 所處理的資料筆數</p></li>
+</ul>
+</li>
+<li><p>source_info.<code class="docutils literal notranslate"><span class="pre">kafka_source_format</span></code>:<span class="raw-html-m2r"><br></span>
+kafka topic 中資料內容</p>
+<ul>
+<li><p>source_info.kafka_source_format.<code class="docutils literal notranslate"><span class="pre">data_type</span></code>: 填入 ‘json’</p></li>
+<li><p>source_info.kafka_source_format.<code class="docutils literal notranslate"><span class="pre">data_format</span></code>:<span class="raw-html-m2r"><br></span>
+如 data_type = ‘json’, 使用者自行提供 kafka topic 中 json 格式資料範例, 用來自動讀取 schema 用途. 字串格式中遇 <code class="docutils literal notranslate"><span class="pre">&quot;</span></code> 記得改為 <code class="docutils literal notranslate"><span class="pre">\&quot;</span></code>. EX:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="s2">&quot;</span><span class="se">\&quot;</span><span class="s2">col_string</span><span class="se">\&quot;</span><span class="s2">:</span><span class="se">\&quot;</span><span class="s2">test</span><span class="se">\&quot;</span><span class="s2">, </span><span class="se">\&quot;</span><span class="s2">col_int</span><span class="se">\&quot;</span><span class="s2">:1, </span><span class="se">\&quot;</span><span class="s2">col_float</span><span class="se">\&quot;</span><span class="s2">:12.34&quot;</span>
+</pre></div>
+</div>
+<p>此 data_format 範例 whale 會自動擷取 schema 並轉換成 spark dataframe, 欄位分別為 <code class="docutils literal notranslate"><span class="pre">col_string</span></code>, <code class="docutils literal notranslate"><span class="pre">col_int</span></code>, <code class="docutils literal notranslate"><span class="pre">col_float</span></code>, 欄位值型態分別為 <code class="docutils literal notranslate"><span class="pre">string</span></code>, <code class="docutils literal notranslate"><span class="pre">int</span></code>, <code class="docutils literal notranslate"><span class="pre">float</span></code>.</p>
+<p><strong>Note:</strong> 填寫 data_format 範例值時務必注意型態是否正確, 如假使某欄位值應為 float 型態但卻填 int 型態會導致所有 parse to dataframe 結果皆為 null!</p>
+</li>
+<li><p>source_info.kafka_source_format.<code class="docutils literal notranslate"><span class="pre">replacement_rules</span></code>:<span class="raw-html-m2r"><br></span>
+從 kafka 中讀取資料後且在轉換成 dataframe 之前是否要做字串取代的動作已防止錯誤格式導致解析失敗, 一種取代規則新增一個 <code class="docutils literal notranslate"><span class="pre">[]</span></code>, list 中第一個值需被替換值, 第二個值為替換值, 可使用正規表達式</p></li>
+</ul>
+</li>
+<li><p>checker.<code class="docutils literal notranslate"><span class="pre">event_time_delay</span></code>:<span class="raw-html-m2r"><br></span>
+確認 event_time 和 ingestion time 是否差距過大</p>
+<ul class="simple">
+<li><p>checker.event_time_delay.<code class="docutils literal notranslate"><span class="pre">default_handle</span></code>: 是否開啟自動刪除遲到資料機制, true or false</p></li>
+<li><p>checker.event_time_delay.<code class="docutils literal notranslate"><span class="pre">colname</span></code>: 原始資料 event time 欄位名稱</p></li>
+<li><p>checker.event_time_delay.<code class="docutils literal notranslate"><span class="pre">type</span></code>: 原始資料 event time 欄位型態, 填 ‘string’ or ‘unixtime’</p></li>
+<li><p>checker.event_time_delay.<code class="docutils literal notranslate"><span class="pre">format</span></code>:<span class="raw-html-m2r"><br></span>
+如果 type 是 ‘string’ 則需填 format, ‘unixtime’則不需填, format 形式為 java date format: <a class="reference external" href="https://docs.oracle.com/javase/7/docs/api/java/text/SimpleDateFormat.html">https://docs.oracle.com/javase/7/docs/api/java/text/SimpleDateFormat.html</a></p></li>
+<li><p>checker.event_time_delay.<code class="docutils literal notranslate"><span class="pre">threshold</span></code>:<span class="raw-html-m2r"><br></span>
+event time 和 ingestion time 差距應在幾秒內, 值為 int type</p></li>
+</ul>
+</li>
+<li><dl class="simple">
+<dt>checker.<code class="docutils literal notranslate"><span class="pre">json_parse_all_null</span></code>:<span class="raw-html-m2r"><br></span></dt><dd><p>當 kafka source 來源為 json, parse 成 dataframe 後檢查是否所有欄位值皆為 null, 並將所有欄位為 null 的該筆原始資料寫出至指定的 kafka topic 中</p>
+</dd>
+</dl>
+<ul class="simple">
+<li><dl class="simple">
+<dt>checker.json_parse_all_null.<code class="docutils literal notranslate"><span class="pre">main_options</span></code>:<span class="raw-html-m2r"><br></span></dt><dd><p>格式有誤的原始資料寫入指定 kafka topic 中所需填寫的參數:
+<strong>‘kafka.bootstrap.servers’</strong>: kafka server 資訊<span class="raw-html-m2r"><br></span>
+<strong>‘checkpointLocation’</strong>: sink 端需指定 checkpoint 路徑, 為 hdfs 路徑<span class="raw-html-m2r"><br></span>
+<strong>‘topic’</strong>: 寫入的 kafka topic</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>checker.json_parse_all_null.<code class="docutils literal notranslate"><span class="pre">extra_options</span></code>:<span class="raw-html-m2r"><br></span></dt><dd><p>格式有誤的原始資料寫入指定 kafka topic 中額外要加入的參數 (可參考官網), 若無則留空 dict 即可</p>
+</dd>
+</dl>
+</li>
+<li><p>checker.json_parse_all_null.<code class="docutils literal notranslate"><span class="pre">stop_process</span></code>:<span class="raw-html-m2r"><br></span>
+如遇到錯誤格式資料時是否中斷 process, 填 true or false</p></li>
+</ul>
+</li>
+<li><p>extra_features.<code class="docutils literal notranslate"><span class="pre">add_start_time</span></code>:<span class="raw-html-m2r"><br></span>
+新增一欄位: 當下開始處理時間</p>
+<ul class="simple">
+<li><p>extra_features.add_start_time.`format`: format 形式為 java date format: <a class="reference external" href="https://docs.oracle.com/javase/7/docs/api/java/text/SimpleDateFormat.html">https://docs.oracle.com/javase/7/docs/api/java/text/SimpleDateFormat.html</a></p></li>
+<li><p>extra_features.add_start_time.<code class="docutils literal notranslate"><span class="pre">colname</span></code>: 命名此欄位名稱</p></li>
+</ul>
+</li>
+<li><p>extra_features.<code class="docutils literal notranslate"><span class="pre">hash_tag</span></code>:<span class="raw-html-m2r"><br></span>
+使用特定欄位值合併再一起進行 MD5 hash</p>
+<ul class="simple">
+<li><p>extra_features.hash_tag.<code class="docutils literal notranslate"><span class="pre">use_columns</span></code>:<span class="raw-html-m2r"><br></span>
+使用哪些欄位做 md5 hash, 以填入 list 中欄位名做為 hash 用的欄位 , 需使用全部欄位則填空 list []</p></li>
+<li><p>extra_features.hash_tag.<code class="docutils literal notranslate"><span class="pre">colname</span></code>: 命名此欄位</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="source-kafka-kafka-csv-source-json-template">
+<h3>source/kafka/kafka_csv_source.json.template<a class="headerlink" href="#source-kafka-kafka-csv-source-json-template" title="Permalink to this headline"></a></h3>
+<ul>
+<li><p>source_info.<code class="docutils literal notranslate"><span class="pre">kafka_connect_info</span></code>:<span class="raw-html-m2r"><br></span>
+kafka server 連線資訊</p>
+<ul class="simple">
+<li><p>source_info.kafka_connect_info.main_options.<code class="docutils literal notranslate"><span class="pre">kafka.bootstrap.servers</span></code>: kafka broker 資訊</p></li>
+<li><p>source_info.kafka_connect_info.main_options.<code class="docutils literal notranslate"><span class="pre">topic</span></code>: 欲讀取的 kafka topic</p></li>
+<li><p>source_info.kafka_connect_info.main_options.<code class="docutils literal notranslate"><span class="pre">startingOffsets</span></code>:<span class="raw-html-m2r"><br></span>
+該值填入 <code class="docutils literal notranslate"><span class="pre">'earliest'</span></code> (重頭開始讀資料), <code class="docutils literal notranslate"><span class="pre">'lastest'</span></code> (只讀最新資料) or 指定特定 kafka partition offest 範圍 (請參考官網)</p></li>
+<li><p>source_info.kafka_connect_info.<code class="docutils literal notranslate"><span class="pre">extra_options</span></code>:<span class="raw-html-m2r"><br></span>
+讀取 kafka 時額外要加入的參數 (可參考官網), 若無則留空 dict 即可. template 提供 <code class="docutils literal notranslate"><span class="pre">'maxOffsetsPerTrigger'</span></code> 參數為每次 micro-batch 所處理的資料筆數</p></li>
+</ul>
+</li>
+<li><p>source_info.<code class="docutils literal notranslate"><span class="pre">kafka_source_format</span></code>:<span class="raw-html-m2r"><br></span>
+kafka topic 中資料內容</p>
+<ul class="simple">
+<li><p>source_info.kafka_source_format.<code class="docutils literal notranslate"><span class="pre">data_type</span></code>: 填入 ‘csv’</p></li>
+<li><p>source_info.kafka_source_format.<code class="docutils literal notranslate"><span class="pre">delimiter</span></code>: 如 data_type 為 csv 格式, 需提供分隔符號字串</p></li>
+<li><p>source_info.kafka_source_format.<code class="docutils literal notranslate"><span class="pre">replacement_rules</span></code>:<span class="raw-html-m2r"><br></span>
+從 kafka 中讀取資料後且在轉換成 dataframe 之前是否要做字串取代的動作已防止錯誤格式導致解析失敗, 一種取代規則新增一個 <code class="docutils literal notranslate"><span class="pre">[]</span></code>, list 中第一個值需被替換值, 第二個值為替換值, 可使用正規表達式</p></li>
+<li><p>source_info.kafka_source_format.<code class="docutils literal notranslate"><span class="pre">assign_colname</span></code>:<span class="raw-html-m2r"><br></span>
+csv 格式資料解析成 dataframe 後為所有欄位命名, 型態為 list, 按照順序填入自定義的欄位名稱</p></li>
+</ul>
+</li>
+<li><p>checker.<code class="docutils literal notranslate"><span class="pre">event_time_delay</span></code>:<span class="raw-html-m2r"><br></span>
+確認 event_time 和 ingestion time 是否差距過大</p>
+<ul class="simple">
+<li><p>checker.event_time_delay.<code class="docutils literal notranslate"><span class="pre">default_handle</span></code>: 是否開啟自動刪除遲到資料機制, true or false</p></li>
+<li><p>checker.event_time_delay.<code class="docutils literal notranslate"><span class="pre">colname</span></code>: 原始資料 event time 欄位名稱</p></li>
+<li><p>checker.event_time_delay.<code class="docutils literal notranslate"><span class="pre">type</span></code>: 原始資料 event time 欄位型態, 填 ‘string’ or ‘unixtime’</p></li>
+<li><p>checker.event_time_delay.<code class="docutils literal notranslate"><span class="pre">format</span></code>:<span class="raw-html-m2r"><br></span>
+如果 type 是 ‘string’ 則需填 format, ‘unixtime’則不需填, format 形式為 java date format: <a class="reference external" href="https://docs.oracle.com/javase/7/docs/api/java/text/SimpleDateFormat.html">https://docs.oracle.com/javase/7/docs/api/java/text/SimpleDateFormat.html</a></p></li>
+<li><p>checker.event_time_delay.<code class="docutils literal notranslate"><span class="pre">threshold</span></code>:<span class="raw-html-m2r"><br></span>
+event time 和 ingestion time 差距應在幾秒內, 值為 int type</p></li>
+</ul>
+</li>
+<li><dl class="simple">
+<dt>checker.<code class="docutils literal notranslate"><span class="pre">csv_field_count_mismatch</span></code>:<span class="raw-html-m2r"><br></span></dt><dd><p>當 source 來源為 csv parse 成 dataframe 後檢查是否欄位個數與使用者定義的欄位個數一致 (assign_colname), 並將不一致的資料寫出至指定的 kafka topic 中</p>
+</dd>
+</dl>
+<ul class="simple">
+<li><p>checker.csv_field_count_mismatch.<code class="docutils literal notranslate"><span class="pre">error_condition</span></code>:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">'exact'</span></code>: field count 真實欄位數與使用者定義欄位數不符合就錯誤</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">'less'</span></code>: field count 真實欄位數比使用者定義欄位數少時才算錯誤</p></li>
+</ul>
+</li>
+<li><dl class="simple">
+<dt>checker.csv_field_count_mismatch.<code class="docutils literal notranslate"><span class="pre">main_options</span></code>:<span class="raw-html-m2r"><br></span></dt><dd><p>格式有誤的原始資料寫入指定 kafka topic 中所需填寫的參數<span class="raw-html-m2r"><br></span>
+<strong>‘kafka.bootstrap.servers’</strong>: kafka server 資訊<span class="raw-html-m2r"><br></span>
+<strong>‘checkpointLocation’</strong>: sink 端需指定 checkpoint 路徑, 為 hdfs 路徑<span class="raw-html-m2r"><br></span>
+<strong>‘topic’</strong>: 寫入的 kafka topic</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>checker.csv_field_count_mismatch.<code class="docutils literal notranslate"><span class="pre">extra_options</span></code>:<span class="raw-html-m2r"><br></span></dt><dd><p>格式有誤的原始資料寫入指定 kafka topic 中額外要加入的參數 (可參考官網), 若無則留空 dict 即可</p>
+</dd>
+</dl>
+</li>
+<li><p>checker.csv_field_count_mismatch.<code class="docutils literal notranslate"><span class="pre">stop_process</span></code>:<span class="raw-html-m2r"><br></span>
+如遇到錯誤格式資料時是否中斷 process, 填 true or false</p></li>
+</ul>
+</li>
+<li><p>extra_features.<code class="docutils literal notranslate"><span class="pre">add_start_time</span></code>:<span class="raw-html-m2r"><br></span>
+新增一欄位: 當下開始處理時間</p>
+<ul class="simple">
+<li><p>extra_features.add_start_time.`format`: format 形式為 java date format: <a class="reference external" href="https://docs.oracle.com/javase/7/docs/api/java/text/SimpleDateFormat.html">https://docs.oracle.com/javase/7/docs/api/java/text/SimpleDateFormat.html</a></p></li>
+<li><p>extra_features.add_start_time.<code class="docutils literal notranslate"><span class="pre">colname</span></code>: 命名此欄位名稱</p></li>
+</ul>
+</li>
+<li><p>extra_features.<code class="docutils literal notranslate"><span class="pre">hash_tag</span></code>:<span class="raw-html-m2r"><br></span>
+使用特定欄位值合併再一起進行 MD5 hash</p>
+<ul class="simple">
+<li><p>extra_features.hash_tag.<code class="docutils literal notranslate"><span class="pre">use_columns</span></code>:<span class="raw-html-m2r"><br></span>
+使用哪些欄位做 md5 hash, 以填入 list 中欄位名做為 hash 用的欄位 , 需使用全部欄位則填空 list []</p></li>
+<li><p>extra_features.hash_tag.<code class="docutils literal notranslate"><span class="pre">colname</span></code>: 命名此欄位</p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="source-hive-hive-source-json-template">
+<h3>source/hive/hive_source.json.template<a class="headerlink" href="#source-hive-hive-source-json-template" title="Permalink to this headline"></a></h3>
+<ul>
+<li><p>source_info.<code class="docutils literal notranslate"><span class="pre">query</span></code>:<span class="raw-html-m2r"><br></span>
+查詢 hive sql 語法</p></li>
+<li><dl class="simple">
+<dt>source_info.<code class="docutils literal notranslate"><span class="pre">register_temp_view_name</span></code>:<span class="raw-html-m2r"><br></span></dt><dd><p>將讀入的 hive table 註冊一個 temp_view, 主要目的為提供刷新 hive table 機制 ,同時使用者也可利用此 view 進行 spark sql 語法操作</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">refresh_info</span></code>:<span class="raw-html-m2r"><br></span></dt><dd><p>提供更新 hive table 機制所需資訊</p>
+</dd>
+</dl>
+<ul class="simple">
+<li><p>refresh_info.<code class="docutils literal notranslate"><span class="pre">refresh_source_name</span></code>:<span class="raw-html-m2r"><br></span>
+因更新機制為監聽使用者所指定的 kafka topic, 而此 topic 資訊應於 config folder json file <code class="docutils literal notranslate"><span class="pre">source/kafka/xxx.json</span></code> 中, 假使 xxx 名稱為 kafka_for_hive.json, ‘refresh_source_name’ 值則需填入 ‘kafka_for_hive’</p></li>
+<li><p>refresh_info.<code class="docutils literal notranslate"><span class="pre">refresh_pattern</span></code>:<span class="raw-html-m2r"><br></span>
+讀取的 kafak source 來源中利用 spark sql expression 方式來指定特定條件下才做更新, 如需 kafka topic 一有資料就須更新的情況下則留空字串 <code class="docutils literal notranslate"><span class="pre">''</span></code></p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="sink-kafka-kafka-json-sink-json-template">
+<h3>sink/kafka/kafka_json_sink.json.template<a class="headerlink" href="#sink-kafka-kafka-json-sink-json-template" title="Permalink to this headline"></a></h3>
+<ul>
+<li><p>sink_info.<code class="docutils literal notranslate"><span class="pre">data_type</span></code>: 填入 ‘json’</p></li>
+<li><p>sink_info.<code class="docutils literal notranslate"><span class="pre">output_mode</span></code>:</p>
+<ul class="simple">
+<li><p>值為 <strong>‘append’</strong>: 一有新資料就做輸出, 相同的 key 資料不會輸出第二次</p></li>
+<li><p>值為 <strong>‘update’</strong>: 相同 key 之下的資料有做更動才做輸出</p></li>
+<li><p>值為 <strong>‘complete’</strong>: 每當一有資料就全部輸出, 包含過去所有輸出過的資料, 此模式會永久保留所有資料, 非常耗費記憶體</p></li>
+</ul>
+</li>
+<li><dl class="simple">
+<dt>sink_info.<code class="docutils literal notranslate"><span class="pre">main_options</span></code>:<span class="raw-html-m2r"><br></span></dt><dd><p>寫入 kafka topic 所必要的參數值</p>
+</dd>
+</dl>
+<ul class="simple">
+<li><p><strong>‘kafka.bootstrap.servers’</strong>: kafka server 資訊</p></li>
+<li><p><strong>‘checkpointLocation’</strong>: sink 端需指定 checkpoint 路徑, 為 hdfs 路徑</p></li>
+<li><p><strong>‘topic’</strong>: 寫入的 kafka topic</p></li>
+</ul>
+</li>
+<li><dl class="simple">
+<dt>sink_info.<code class="docutils literal notranslate"><span class="pre">extra_options</span></code>:<span class="raw-html-m2r"><br></span></dt><dd><p>寫入 kafka topic 中額外要加入的參數 (可參考官網), 若無則留空 dict 即可</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>sink_info.<code class="docutils literal notranslate"><span class="pre">batch_period</span></code><span class="raw-html-m2r"><br></span></dt><dd><p>整個 streaming process trigger 頻率, 0 = ASAP, 1 = 1 秒, 2 = 2 秒, 以此類推, 此值型態為 int</p>
+</dd>
+</dl>
+</li>
+</ul>
+</section>
+<section id="sink-kafka-kafka-csv-sink-json-template">
+<h3>sink/kafka/kafka_csv_sink.json.template<a class="headerlink" href="#sink-kafka-kafka-csv-sink-json-template" title="Permalink to this headline"></a></h3>
+<ul>
+<li><p>sink_info.<code class="docutils literal notranslate"><span class="pre">data_type</span></code>: 填入 ‘csv’</p></li>
+<li><p>sink_info.<code class="docutils literal notranslate"><span class="pre">output_mode</span></code>:</p>
+<ul class="simple">
+<li><p>值為 <strong>‘append’</strong>: 一有新資料就做輸出, 相同的 key 資料不會輸出第二次</p></li>
+<li><p>值為 <strong>‘update’</strong>: 相同 key 之下的資料有做更動才做輸出</p></li>
+<li><p>值為 <strong>‘complete’</strong>: 每當一有資料就全部輸出, 包含過去所有輸出過的資料, 此模式會永久保留所有資料, 非常耗費記憶體</p></li>
+</ul>
+</li>
+<li><p>sink_info.<code class="docutils literal notranslate"><span class="pre">delimiter</span></code>: 如資料 sink format 為 csv 格式時需填入分隔符號字串</p></li>
+<li><dl class="simple">
+<dt>sink_info.<code class="docutils literal notranslate"><span class="pre">main_options</span></code>:<span class="raw-html-m2r"><br></span></dt><dd><p>寫入 kafka topic 所必要的參數值</p>
+</dd>
+</dl>
+<ul class="simple">
+<li><p><strong>‘kafka.bootstrap.servers’</strong>: kafka server 資訊</p></li>
+<li><p><strong>‘checkpointLocation’</strong>: sink 端需指定 checkpoint 路徑, 為 hdfs 路徑</p></li>
+<li><p><strong>‘topic’</strong>: 寫入的 kafka topic</p></li>
+</ul>
+</li>
+<li><dl class="simple">
+<dt>sink_info.<code class="docutils literal notranslate"><span class="pre">extra_options</span></code>:<span class="raw-html-m2r"><br></span></dt><dd><p>寫入 kafka topic 中額外要加入的參數 (可參考官網), 若無則留空 dict 即可</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>sink_info.<code class="docutils literal notranslate"><span class="pre">batch_period</span></code><span class="raw-html-m2r"><br></span></dt><dd><p>整個 streaming process trigger 頻率, 0 = ASAP, 1 = 1 秒, 2 = 2 秒, 以此類推, 此值型態為 int</p>
+</dd>
+</dl>
+</li>
+</ul>
+</section>
+<section id="sink-mongo-mongo-sink-json-template">
+<h3>sink/mongo/mongo_sink.json.template<a class="headerlink" href="#sink-mongo-mongo-sink-json-template" title="Permalink to this headline"></a></h3>
+<ul>
+<li><p>sink_info.<code class="docutils literal notranslate"><span class="pre">output_mode</span></code>:</p>
+<ul class="simple">
+<li><p>值為 <strong>‘append’</strong>: 一有新資料就做輸出, 相同的 key 資料不會輸出第二次</p></li>
+<li><p>值為 <strong>‘update’</strong>: 相同 key 之下的資料有做更動才做輸出</p></li>
+<li><p>值為 <strong>‘complete’</strong>: 每當一有資料就全部輸出, 包含過去所有輸出過的資料, 此模式會永久保留所有資料, 非常耗費記憶體</p></li>
+</ul>
+</li>
+<li><dl class="simple">
+<dt>sink_info.<code class="docutils literal notranslate"><span class="pre">main_options</span></code>:<span class="raw-html-m2r"><br></span></dt><dd><p>寫入 mongo db 所必要的參數值</p>
+</dd>
+</dl>
+<ul class="simple">
+<li><p><strong>‘spark.mongodb.output.uri’</strong>: mongodb cluster uri 資訊</p></li>
+<li><p><strong>‘checkpointLocation’</strong>: sink 端需指定 checkpoint 路徑, 為 hdfs 路徑</p></li>
+<li><p><strong>‘database’</strong>: 寫入的 mongo db 名稱</p></li>
+<li><p><strong>‘collection’</strong>: 寫入的 mongo db 中的 collection 名稱</p></li>
+</ul>
+</li>
+<li><dl class="simple">
+<dt>sink_info.<code class="docutils literal notranslate"><span class="pre">extra_options</span></code>:<span class="raw-html-m2r"><br></span></dt><dd><p>寫入 mongo db 中額外要加入的參數 (可參考官網), 若無則留空 dict 即可</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>sink_info.<code class="docutils literal notranslate"><span class="pre">batch_period</span></code><span class="raw-html-m2r"><br></span></dt><dd><p>整個 streaming process trigger 頻率, 0 = ASAP, 1 = 1 秒, 2 = 2 秒, 以此類推, 此值型態為 int</p>
+</dd>
+</dl>
+</li>
+</ul>
+</section>
+<section id="sink-es-es-sink-json-template">
+<h3>sink/es/es_sink.json.template<a class="headerlink" href="#sink-es-es-sink-json-template" title="Permalink to this headline"></a></h3>
+<ul>
+<li><p>sink_info.<code class="docutils literal notranslate"><span class="pre">output_mode</span></code>:</p>
+<ul class="simple">
+<li><p>值為 <strong>‘append’</strong>: 一有新資料就做輸出, 相同的 key 資料不會輸出第二次</p></li>
+<li><p>值為 <strong>‘update’</strong>: 相同 key 之下的資料有做更動才做輸出</p></li>
+<li><p>值為 <strong>‘complete’</strong>: 每當一有資料就全部輸出, 包含過去所有輸出過的資料, 此模式會永久保留所有資料, 非常耗費記憶體</p></li>
+</ul>
+</li>
+<li><dl class="simple">
+<dt>sink_info.<code class="docutils literal notranslate"><span class="pre">main_options</span></code>:<span class="raw-html-m2r"><br></span></dt><dd><p>寫入 elasticsearch 所必要的參數值</p>
+</dd>
+</dl>
+<ul class="simple">
+<li><p><strong>‘es.nodes’</strong>: es cluster uri, 以 node1:port1,node2:port2 方式表示</p></li>
+<li><p><strong>‘checkpointLocation’</strong>: sink 端需指定 checkpoint 路徑, 為 hdfs 路徑</p></li>
+</ul>
+</li>
+<li><dl class="simple">
+<dt>sink_info.<code class="docutils literal notranslate"><span class="pre">extra_options</span></code>:<span class="raw-html-m2r"><br></span></dt><dd><p>寫入 elasticsearch 中額外要加入的參數 (可參考官網), 若無則留空 dict 即可</p>
+</dd>
+</dl>
+<ul class="simple">
+<li><p><strong>‘es.nodes.wan.only’</strong>: template 範例所給此參數意義為當需 spark 不同節點上的 executor 能訪問 es node, 需加入此參數為 true, 預設值為 false</p></li>
+</ul>
+</li>
+<li><dl class="simple">
+<dt>sink_info.<code class="docutils literal notranslate"><span class="pre">write_index</span></code>:<span class="raw-html-m2r"><br></span></dt><dd><p>寫入 es index 模式</p>
+</dd>
+</dl>
+<ul class="simple">
+<li><p><strong>‘use_dynamic’</strong>: 是否使用動態寫入 es index, true or false, 如為 true, 則需填 ‘dynamic_write_by_column’ 欄位名稱</p></li>
+<li><p><strong>‘dynamic_write_by_column’</strong>: 如 use_dynamic=true, 則需指定使用 dataframe 哪個欄位做為 dynamic write idex column, use_dynamic=false 則可忽略此 key</p></li>
+<li><p><strong>‘static_write_to_index’</strong>: 如 use_dynamic=false, 則需指定寫入的 index, use_dynamic=true 則可忽略此 key</p></li>
+</ul>
+</li>
+<li><dl class="simple">
+<dt>sink_info.<code class="docutils literal notranslate"><span class="pre">batch_period</span></code><span class="raw-html-m2r"><br></span></dt><dd><p>整個 streaming process trigger 頻率, 0 = ASAP, 1 = 1 秒, 2 = 2 秒, 以此類推, 此值型態為 int</p>
+</dd>
+</dl>
+</li>
+</ul>
+</section>
+<section id="sink-foreach-foreach-sink-json-template">
+<h3>sink/foreach/foreach_sink.json.template<a class="headerlink" href="#sink-foreach-foreach-sink-json-template" title="Permalink to this headline"></a></h3>
+<ul class="simple">
+<li><p>sink_info.<code class="docutils literal notranslate"><span class="pre">output_mode</span></code>:</p>
+<ul>
+<li><p>值為 <strong>‘append’</strong>: 一有新資料就做輸出, 相同的 key 資料不會輸出第二次</p></li>
+<li><p>值為 <strong>‘update’</strong>: 相同 key 之下的資料有做更動才做輸出</p></li>
+<li><p>值為 <strong>‘complete’</strong>: 每當一有資料就全部輸出, 包含過去所有輸出過的資料, 此模式會永久保留所有資料, 非常耗費記憶體</p></li>
+</ul>
+</li>
+<li><dl class="simple">
+<dt>sink_info.<code class="docutils literal notranslate"><span class="pre">main_options</span></code>:<span class="raw-html-m2r"><br></span></dt><dd><p>執行 foreach sink 必要的參數值, 若無則留空 dict 即可</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>sink_info.<code class="docutils literal notranslate"><span class="pre">extra_options</span></code>:<span class="raw-html-m2r"><br></span></dt><dd><p>執行 foreach sink 中額外要加入的參數, 若無則留空 dict 即可</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>sink_info.<code class="docutils literal notranslate"><span class="pre">batch_period</span></code><span class="raw-html-m2r"><br></span></dt><dd><p>整個 streaming process trigger 頻率, 0 = ASAP, 1 = 1 秒, 2 = 2 秒, 以此類推, 此值型態為 int</p>
+</dd>
+</dl>
+</li>
+</ul>
+</section>
+<section id="sink-foreach-batch-foreach-batch-sink-json-template">
+<h3>sink/foreach_batch/foreach_batch_sink.json.template<a class="headerlink" href="#sink-foreach-batch-foreach-batch-sink-json-template" title="Permalink to this headline"></a></h3>
+<ul class="simple">
+<li><p>sink_info.<code class="docutils literal notranslate"><span class="pre">output_mode</span></code>:</p>
+<ul>
+<li><p>值為 <strong>‘append’</strong>: 一有新資料就做輸出, 相同的 key 資料不會輸出第二次</p></li>
+<li><p>值為 <strong>‘update’</strong>: 相同 key 之下的資料有做更動才做輸出</p></li>
+<li><p>值為 <strong>‘complete’</strong>: 每當一有資料就全部輸出, 包含過去所有輸出過的資料, 此模式會永久保留所有資料, 非常耗費記憶體</p></li>
+</ul>
+</li>
+<li><dl class="simple">
+<dt>sink_info.<code class="docutils literal notranslate"><span class="pre">main_options</span></code>:<span class="raw-html-m2r"><br></span></dt><dd><p>執行 foreach batch sink 必要的參數值, 若無則留空 dict 即可</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>sink_info.<code class="docutils literal notranslate"><span class="pre">extra_options</span></code>:<span class="raw-html-m2r"><br></span></dt><dd><p>執行 foreach batch sink 中額外要加入的參數, 若無則留空 dict 即可</p>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>sink_info.<code class="docutils literal notranslate"><span class="pre">batch_period</span></code><span class="raw-html-m2r"><br></span></dt><dd><p>整個 streaming process trigger 頻率, 0 = ASAP, 1 = 1 秒, 2 = 2 秒, 以此類推, 此值型態為 int</p>
+</dd>
+</dl>
+</li>
+</ul>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p></p>
+  </div>
+
+  
+
+  <div class="citation">
+    Hadfield <i>et al.,</i>
+    <a href="https://doi.org/10.1093/bioinformatics/bty407">Nextstrain: real-time tracking of pathogen evolution</a>
+    <i>, Bioinformatics</i> (2018)
+  </def>
+
+
+  <p class="avatar">Nextstrain is built by</p>
+  <div class="avatar">
+    
+    
+    <span>
+      <a href="http://bedford.io/team/trevor-bedford/">
+        <img src="_static/team/trevor-bedford.jpg" width="32"/>
+        Trevor Bedford
+      </a>
+    </span>
+    ,
+    
+    <span>
+      <a href="https://neherlab.org/richard-neher.html">
+        <img src="_static/team/richard-neher.jpg" width="32"/>
+        Richard Neher
+      </a>
+    </span>
+    ,
+    
+    <span>
+      <a href="http://bedford.io/team/james-hadfield/">
+        <img src="_static/team/james-hadfield.jpg" width="32"/>
+        James Hadfield
+      </a>
+    </span>
+    ,
+    
+    <span>
+      <a href="http://emmahodcroft.com/">
+        <img src="_static/team/emma-hodcroft.jpg" width="32"/>
+        Emma Hodcroft
+      </a>
+    </span>
+    ,
+    
+    <span>
+      <a href="https://bedford.io/team/thomas-sibley/">
+        <img src="_static/team/thomas-sibley.jpg" width="32"/>
+        Thomas Sibley
+      </a>
+    </span>
+    ,
+    
+    <span>
+      <a href="http://bedford.io/team/john-huddleston/">
+        <img src="_static/team/john-huddleston.jpg" width="32"/>
+        John Huddleston
+      </a>
+    </span>
+    ,
+    
+    <span>
+      <a href="https://neherlab.org/ivan-aksamentov.html">
+        <img src="_static/team/ivan-aksamentov.jpg" width="32"/>
+        Ivan Aksamentov
+      </a>
+    </span>
+    ,
+    
+    <span>
+      <a href="http://bedford.io/team/jover-lee/">
+        <img src="_static/team/jover-lee.jpg" width="32"/>
+        Jover Lee
+      </a>
+    </span>
+    ,
+    
+    <span>
+      <a href="http://bedford.io/team/kairsten-fay/">
+        <img src="_static/team/kairsten-fay.jpg" width="32"/>
+        Kairsten Fay
+      </a>
+    </span>
+    ,
+    
+    <span>
+      
+        <img src="_static/team/moira-zuber.jpg" width="32"/>
+        Moira Zuber
+      
+    </span>
+    ,
+    
+    <span>
+      <a href="https://bedford.io/team/eli-harkins/">
+        <img src="_static/team/eli-harkins.jpg" width="32"/>
+        Eli Harkins
+      </a>
+    </span>
+    ,
+    
+    <span>
+      <a href="http://bedford.io/team/misja-ilcisin/">
+        <img src="_static/team/misja-ilcisin.jpg" width="32"/>
+        Misja Ilcisin
+      </a>
+    </span>
+    ,
+    
+    <span>
+      <a href="https://bedford.io/team/cassia-wagner/">
+        <img src="_static/team/cassia-wagner.jpg" width="32"/>
+        Cassia Wagner
+      </a>
+    </span>
+    ,
+    
+    <span>
+      <a href="http://bedford.io/team/louise-moncla/">
+        <img src="_static/team/louise-moncla.jpg" width="32"/>
+        Louise Moncla
+      </a>
+    </span>
+    ,
+    
+    <span>
+      <a href="http://bedford.io/team/allison-black/">
+        <img src="_static/team/allison-black.jpg" width="32"/>
+        Allison Black
+      </a>
+    </span>
+    ,
+    
+    <span>
+      <a href="http://bedford.io/team/sidney-bell/">
+        <img src="_static/team/sidney-bell.jpg" width="32"/>
+        Sidney Bell
+      </a>
+    </span>
+    ,
+    
+    <span>
+      <a href="https://bedford.io/team/miguel-parades/">
+        <img src="_static/team/miguel-parades.jpg" width="32"/>
+        Miguel Parades
+      </a>
+    </span>
+    ,
+    
+    <span>
+      <a href="http://www.colinmegill.com/">
+        <img src="_static/team/colin-megill.jpg" width="32"/>
+        Colin Megill
+      </a>
+    </span>
+    ,
+    
+    <span>
+      <a href="http://bedford.io/team/barney-potter/">
+        <img src="_static/team/barney-potter.jpg" width="32"/>
+        Barney Potter
+      </a>
+    </span>
+    ,
+    
+    <span>
+      <a href="https://neherlab.org/pavel-sagulenko.html">
+        <img src="_static/team/pavel-sagulenko.jpg" width="32"/>
+        Pavel Sagulenko
+      </a>
+    </span>
+    ,
+    
+    <span>
+      <a href="http://bedford.io/team/charlton-callender/">
+        <img src="_static/team/charlton-callender.jpg" width="32"/>
+        Charlton Callender
+      </a>
+    </span>
+    
+  </div>
+
+
+  <div class="footer-small-text">
+    All <a href="https://github.com/nextstrain">source code for Nextstrain</a> is freely available under the terms of an <a href="https://opensource.org/osd">open-source license</a>, typically <a href="https://opensource.org/licenses/AGPL-3.0">AGPL-3.0</a> or <a href="https://opensource.org/licenses/MIT">MIT</a>.
+    Refer to specific projects for details.
+    Screenshots may be used under a <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0 license</a> and attribution to nextstrain.org must be provided.
+  </div>
+
+  <div class="footer-small-text">
+    This work is made possible by the open sharing of genetic data by research groups from all over the world.
+    We gratefully acknowledge their contributions.
+    Special thanks to Kristian Andersen, Josh Batson, David Blazes, Jesse Bloom, Peter Bogner, Anderson Brito, Matt Cotten, Ana Crisan, Tulio de Oliveira, Gytis Dudas, Vivien Dugan, Karl Erlandson, Nuno Faria, Jennifer Gardy, Nate Grubaugh, Becky Kondor, Dylan George, Ian Goodfellow, Betz Halloran, Christian Happi, Jeff Joy, Paul Kellam, Philippe Lemey, Nick Loman, Duncan MacCannell, Erick Matsen, Sebastian Maurer-Stroh, Placide Mbala, Danny Park, Oliver Pybus, Andrew Rambaut, Colin Russell, Pardis Sabeti, Katherine Siddle, Kristof Theys, Dave Wentworth, Shirlee Wohl and Cecile Viboud for comments, suggestions and data sharing.
+  </div>
+
+  <hr/>
+
+  <div class="logo">
+    <a class="logo" href="http://www.fredhutch.org/">
+      <span class="logo"></span>
+      <img alt="Logo of the Fred Hutch" style="width:90px; max-width:90px;" src="_static/logos/fred-hutch-logo-small.png" />
+    </a>
+    <a class="logo" href="http://www.sib.swiss/">
+      <span class="logo"></span>
+      <img alt="Logo of the Swiss Institute of Bioinformatics" style="width:90px; max-width:90px;" src="_static/logos/sib-logo.png"/>
+    </a>
+    <a class="logo" href="https://www.nih.gov/">
+      <span class="logo"></span>
+      <img alt="Logo of the National Institutes of Health" style="width:65px; max-width:65px;" src="_static/logos/nih-logo.jpg"/>
+    </a>
+    <a class="logo" href="https://www.mapbox.com">
+      <span class="logo"></span>
+      <img alt="Logo of Mapbox" style="width:115px; max-width:115px;" src="_static/logos/mapbox-logo-black.svg"/>
+    </a>
+    <a class="logo" href="https://unibas.ch/">
+      <span class="logo"></span>
+      <img alt="Logo of the University of Basel" style="width:110px; max-width:110px;" src="_static/logos/unibas-logo.svg"/>
+    </a>
+    <a class="logo" href="https://www.nih.gov/news-events/news-releases/open-science-prize-announces-epidemic-tracking-tool-grand-prize-winner">
+      <span class="logo"></span>
+      <img alt="Logo of the Open Science Prize" style="width:110px; max-width:110px;" src="_static/logos/osp-logo-small.png"/>
+    </a>
+    <a class="logo" href="http://biozentrum.org/">
+      <span class="logo"></span>
+      <img alt="Logo of the Biozentrum" style="width:115px; max-width:115px;" src="_static/logos/bz_logo.png"/>
+    </a>
+  </div>
+
+  <div class="copyright">
+    &copy; Copyright 2021, jerryhong
+  </div>
+
+  <div class="copyright">
+    </p>
+    Built with <a href="https://www.sphinx-doc.org/">Sphinx</a>
+    using <a href="https://github.com/nextstrain/sphinx-theme">our customised version</a> of a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">base theme</a> provided by
+    <a href="https://readthedocs.org">Read the Docs</a>.
+  </div>
+
+
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

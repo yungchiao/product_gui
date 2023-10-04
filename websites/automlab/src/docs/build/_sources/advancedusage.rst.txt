@@ -1,0 +1,211 @@
+進階使用方法
+============
+
+對於自動化的模型訓練，其實還有很多可以優化調整的地方，在這裏我們一一說明。
+如果還沒安裝，可以按照文件 :doc:`installation` 先安裝 AutoMLab 到你的機器喔！
+
+
+初始化
+------
+
+跟 :doc:`quickstart` 相同，建議用 ``AutoMLab`` 開始
+
+.. code-block:: python
+
+    from automlab import AutoMLab
+
+    AutoMLab(training_data='SELECT * FROM my_table', timeout='12h', label_column='y_flag', ...)
+
+
+設定訓練資料與測試資料
+----------------------
+
+``AutoMLab(training_data=..., testing_data=....)`` 的參數可分別指定 訓練資料 和 測試資料，如果沒有設定測試資料，AutoMLab 會自動從訓練資料隨機分出八比二的資料集合
+
+參數與值：
+
+- training_data: 可用 SQL Script, 表格名稱, CSV 檔案路徑
+- testing_data: 可用 SQL Script, 表格名稱, CSV 檔案路徑
+
+
+初始化(進階)
+~~~~~~~~~~~~
+
+AutoMLab 背後其實有個 :class: Application 負責整個系統的運作，可以建立很多 Application 一起運行，然而這種狀況在行內比較少見
+
+.. code-block:: python
+
+    from automlab import AutoMLab
+    from automlab import Application
+
+    app = Application()
+    app.context.shared_spark_session = my_spark_session
+
+
+
+取得 Spark session
+-------------------
+
+使用者的工作環境必須能啟動或取得 Spark Session 實體，比如： pyspark 可以看到 pyspark 的 CLI，
+AutoMLab 先假定使用者有權限，在初始化的時候就會嘗試到環境中取出 Spark session，如果找不到，就會嘗試啟動一個。
+
+
+能分散運行的 LightGBM
+----------------------
+
+LightGBM 是大家殷殷期盼的，面對大量資料，單靠一台機器跑 LightGBM 還是需要浪費很多時間，因此微軟開發了 `SynapseML LightGBM`_ - 可以支援 Spark 的 LightGBM，
+AutoMLab 1.2 之後的版本特別整合了此套件，並且預設先執行，可以更快地產出模型。
+AutoMLab 初始化 Spark session 時，會嘗試安裝 SynapseML，如果發現無法安裝，則用 Spark 原生的隨機森林 運算。
+
+.. _SynapseML LightGBM: https://microsoft.github.io/SynapseML/docs/features/lightgbm/about/
+
+
+
+
+稀少樣本殺手 -- SMOTE
+---------------------
+
+AutoMLab 1.1 之後，我們開發了支援 Spark 的稀少樣本抽樣方法：SMOTE (Synthetic Minority Over-sampling Technique)，這個被譽為不平衡資料集殺手，對於行內往往有懸殊正樣本比例的分析專案，
+有很大的幫助，使用方法也很簡單，只要啟動 SMOTE 開關就可以了。
+想了解我們更多開發 SMOTE 的細節，可以參照 `這篇 SMOTE on SPark 文章 <https://mailchi.mp/2250454e5d28/smote-on-spark>`_ 還有 `這篇 SMOTE 詳解 <https://mailchi.mp/0dbf1ddecb7f/automlab-v11-smote>`_ 。
+
+**預設是打開的(on)**
+
+.. code-block:: python
+
+	from automlab import AutoMLab
+	from automlab.application.user_configuration import ConfKey, MlModelName, BuildApproach
+
+	# imbalanced_data_handling = on 會進行 SMOTE/random 的抽樣);
+	# imbalanced_data_handling = off 完全不做
+	app = AutoMLab(training_data=..., imbalanced_data_handling='on'})
+	app.build()
+
+
+自動化圖表
+----------
+
+分析們仰賴直觀的圖表來快速掌握資料狀況，和與他人溝通，我們聽到了這個聲音，因此 AutoMLab 內建產出變數重要性、資料分布的圖表，是你工作和報告的好夥伴。
+
+**預設是打開的(on)**
+
+.. code-block:: python
+
+	from automlab import AutoMLab
+	from automlab.application.user_configuration import ConfKey, MlModelName, BuildApproach
+	app = AutoMLab(training_data=..., visualization='on'})
+	app.build()
+
+
+
+細部設定
+========
+
+在 AutoMLab.build() 之前，可透過 Application.configure() 更改任何系統參數，你可以參照 :class:`ConfKey` 得知所有參數的名字
+
+
+
+手動更改部分參數
+----------------
+
+.. code-block:: python
+
+	from automlab import AutoMLab
+	from automlab.application.user_configuration import ConfKey, MlModelName
+
+	lab = AutoMLab(training_data='btmp_cmd.my_table21')
+	lab._app.configure(ConfKey.IS_SMOTE_ENABLED, True)
+
+
+
+手動一次設定所有參數
+--------------------
+
+.. code-block:: python
+
+	from automlab import AutoMLab
+	from automlab.application.user_configuration import ConfKey, MlModelName
+
+	my_properties = { ConfKey.DATASET_TRAINING : 'SELECT * FROM my_table WHERE age > 20',
+			  ConfKey.DATASET_TEST: 'SELECT * FROM my_table_test WHERE age > 20',
+			  ConfKey.LABEL_COLUMN: 'my_y_label',
+			  ConfKey.MODELS_TO_RUN: [MlModelName.LIGHTGBM, MlModelName.LOGISTIC_REGRESSION, ],
+			  BUILD_APPROACH: ...
+			}
+
+	# 用 configs=... 覆蓋預設設定值
+	app = AutoMLab(training_data=None, configs=my_properties )
+
+
+排除特定欄位(變數)不要放入訓練
+------------------------------
+
+訓練時，往往有些資料欄位（變數）不需要放入模型運算，這時候可以用 ``excluded_columns`` 來過濾之。
+
+.. code-block:: python
+
+	from automlab import AutoMLab
+
+	AutoMLab(training_data='...',
+	excluded_columns=['customer_id', 'customer_name', 'customer_boss_name', 'customer_boss_wife_name',...]).build()
+
+
+速度先決
+--------
+
+以時間內能產出 **最多模型數量為方針** ，比如：2小時能訓練 3 個模型，選出效能最好的
+
+.. code-block:: python
+
+	from automlab import AutoMLab
+	from automlab.application.user_configuration import ConfKey, MlModelName, BuildApproach
+
+	# 設定速度先決：跑 2 個世代、並且在 30 minutes 內完成，否則中斷
+	app = AutoMLab(training_data='my_table', configs={ConfKey.BUILD_APPROACH: BuildApproach.Speed(num_generations=2, system_timeout='30m')})
+	app.build()
+
+
+準度先決
+--------
+
+以模型效能到達 **指定水準** 為方針，比如：AUC 必須達到 0.6 才算有成功完成，可設定多個，系統會依序判斷，並以第一個作為訓練的優化的目標
+
+.. code-block:: python
+
+	from automlab import AutoMLab
+	from automlab.application.user_configuration import ConfKey, MlModelName, BuildApproach
+
+	# 以準度先決，你必須設定要達到的指標門檻
+	my_approach = BuildApproach.Performance(
+					  conditions=[
+						  AUC.greater_than(0.6),
+						  Recall.greater_than(0.2),
+						  F1Score.greater_than(0),
+						  Precision.greater_than(0),
+						  ACC.greater_than(0)
+					  ]
+				  )
+	app = AutoMLab(training_data='my_table', configs={ConfKey.BUILD_APPROACH: my_approach})
+	app.build()
+
+
+改變訓練的演算法
+----------------
+
+- AutoMLab 1.2 支援的演算法是：LightGBM, Logistic Regression, Random Forest, Gradient Boosting Tree
+- AutoMLab 1.1 之前支援的演算法是：Logistic Regression, Random Forest, Gradient Boosting Tree
+
+系統會照此順序自動訓練，但使用者可以調整：
+
+.. code-block:: python
+
+	from automlab import AutoMLab
+	from automlab.application.user_configuration import ConfKey, MlModelName, BuildApproach
+
+	# 更改 ConfKey.MODELS_TO_RUN，抽掉特定演算法
+	app = AutoMLab(training_data='my_table', configs={ConfKey.MODELS_TO_RUN:
+		[ MlModelName.LIGHTGBM, MlModelName.LOGISTIC_REGRESSION ]})
+	app.build()
+
+
+

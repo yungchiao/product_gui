@@ -1,0 +1,413 @@
+
+
+.. image:: beaver-banner.png
+   :target: beaver-banner.png
+   :alt: Beaver
+
+
+Beaver 1.0 - 彈指即成的資料科學平台
+===================================
+
+環境需求
+========
+
+
+* python: 3.7+
+* Docker: 19.03.0+
+* Docker Compose: 1.26.0+
+
+安裝(使用pip install)
+=====================
+
+行內環境
+--------
+
+輸入指令:
+
+
+#. 
+   本地安裝
+
+   .. code-block:: shell
+
+       pip install PATH_TO_MCCTL_TARBALL
+
+#. 
+   Nexus 安裝
+
+   .. code-block:: shell
+
+       pip install mcctl -i http://54.248.245.239:8081/repository/pypi-group/simple/
+
+準備 Images
+-----------
+
+可以透過兩種方式下載 Cluster 所需的 base images。
+
+
+#. 
+   網路環境許可
+   在網路環境允許的情況可以在啟動時透過 --pull 下載 base images，或者透過下面 command line 下載 base images。
+
+   .. code-block:: shell
+
+       $ mcctl images pull
+
+   建議透過啟動時 --pull 下載 images。
+
+#. 
+   離線載入
+   透過 tar archive 載入 images
+
+   .. code-block:: shell
+
+       $ mcctl images load -f PATH_TO_TARBALL
+
+Getting Started with mcctl
+==========================
+
+Quick Start
+-----------
+
+**1. 建立專案目錄**
+
+.. code-block:: shell
+
+      $ mkdir hello-cluster && cd hello-cluster
+
+**2. 初始化 Cluster**
+
+.. code-block:: shell
+
+      $ mcctl init -d docker
+
+
+* 
+  defaults:
+
+
+  * cluster name 為 [mcctl-8碼英數亂數]
+  * port range 為 20000:22767
+
+* 
+  透過 command line 設定 cluster name 和 port range
+
+..
+
+   **注意**\ : cluster name 必須符合 hostname 命名規則，只能包含 [0-9、a-zA-Z、連字元-]，如: my-cluster1，dwhm3
+
+
+.. code-block:: shell
+
+      $ mcctl init -d docker -n hello-cluster -p 2334:2350
+
+完成初始化後將在當前目錄看到 **cluster-config.yaml**\ ，請依據需求修改 cluster-config.yaml。
+
+**3. 配置 Cluster**
+
+請先確認 cluster-config.yaml 已完成配置。
+
+.. code-block:: shell
+
+      $ mcctl configure
+
+完成配置將在當前目錄看到 **docker-compose.yaml** 及放置各個服務設定檔案的 **services 資料夾**\ ，啟動服務前可依需求自行修改 docker-compose.yaml 及 services 下各個服務設定檔案，如: core-site.xml、yarn-site.xml，等等。也可客製化 docker-compose.yaml。
+當重複執行 ``mcctl configure``\ ，mcctl 會保留使用者修改過的 docker-compose.yaml 及服務設定檔內容。
+如果需要恢復 docker-compose.yaml 及服務設定檔最初的配置請先刪除該檔案再次執行 ``mcctl configure``\ 。
+
+**4. 啟動服務**
+
+.. code-block:: shell
+
+      $ mcctl cluster start
+
+如果網路環境允許可以透過 **--pull** 載入 base images。
+
+.. code-block:: shell
+
+      $ mcctl cluster start --pull
+
+客製化 docker-compose.yaml
+--------------------------
+
+
+* 
+  **將 source code 綁定掛載至 container 並對外開放 port**\ 。
+  如: 從 host 連至 container 中的 jupyter notebook 並開啟 source code
+
+  .. code-block:: yaml
+
+      mcctl-417cf689-spark:
+        image: spark-base:latest
+        hostname: mcctl-417cf689-spark
+        container_name: mcctl-417cf689-spark
+        environment:
+          HIVE_METASTORE_HOST: mcctl-417cf689-hive-metastore
+          NAMENODE_HOST: mcctl-417cf689-hdfs-namenode
+        mem_limit: 1024m
+        ports:
+        - 20008:8080
+        - 20009:7077
+        - 20010:18080
+        - 20011:4040
+        - 30001:8888    # localhost port 30001 mapping container port 8888
+        networks:
+        - default
+        volumes:
+        - /my/src/source_code:/opt/src/soruce_code    # bind mount source code
+
+----
+
+
+* **增加更多的 container instance**\ ，如: 增加更多 spark container instance，複製原本 spark instance 的設定並修改 ``service``\ 、\ ``hostname``\ 、\ ``container_name``\ 、\ ``ports``\ 。
+  ..
+
+     注意: 自行增加的 container instance 請不要用原本的 cluster name 為開頭
+
+
+
+#. 
+   修改 docker-compose.yaml 增加 spark instance
+
+   .. code-block:: yaml
+
+      spark-1:
+        image: spark-base:latest
+        hostname: spark-1
+        container_name: spark-1
+        environment:
+          HIVE_METASTORE_HOST: mcctl-417cf689-hive-metastore
+          NAMENODE_HOST: mcctl-417cf689-hdfs-namenode
+        mem_limit: 1024m
+        ports:         # 注意 port 不能有衝突
+        - 30008:8080
+        - 30009:7077
+        - 30010:18080
+        - 30011:4040
+        - 30002:8888   # localhost port 30002 mapping container port 8888
+        networks:
+        - default
+
+#. 
+   修改 ``./services/ansible/inventory.ini``\ ，在 spark group 下增加 instance 名稱。
+
+   ..
+
+      增加 container instance 不一定都要修改 inventoy.ini 還請依照各自需求，此範例需要修改 inventory.ini 是因為使用 micro cluster 提供的 ``spark-base`` image 才需要多做額外設定，如果使用非 micro cluster 提供的 images 則可以略過次步驟。
+
+
+   .. code-block::
+
+      [hadoop:children]
+      namenode
+      datanodes
+      hive_server
+      hive_metastore
+      spark
+
+      --- skip ---
+
+      [spark]
+      mcctl-417cf689-spark
+      spark-1      # 增加 spark instance 名稱
+
+----
+
+
+* 
+  **自行增加的 container instance 和 micro cluster 溝通**
+  將 container instance 的 networks 掛上和 micro cluster 相同的 networks
+
+  .. code-block:: yaml
+
+      services:
+        customer-node:
+          image: customer:latest
+          hostname: customer-node
+          container_name: customer-node
+          networks:
+          - default      # 設定為使用相同的 network
+      networks:
+        default:
+          name: micro-cluster-networks        # micro cluster 使用中的 network
+
+ref: `docker-compose doc <https://docs.docker.com/compose/>`_
+
+更新 Cluster
+------------
+
+..
+
+   注意: 更新 cluster 會暫停或刪除原本的 container instance，請確保要執行 update 時重要資料或 source code 皆有掛上 volumes
+
+
+更新服務設定檔
+^^^^^^^^^^^^^^
+
+在 runtime 期間修改服務設定檔，如: core-site.xml、yarn-site.xml，這時請修改專案目錄中 ``services`` 下的設定檔，完成修改後透過 ``update`` 指令更新 cluster。
+
+.. code-block:: shell
+
+      $ mcctl cluster update
+
+修改 docker-compose.yaml
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+在 runtime 期間修改 docker-compose.yaml，如: 增加 port mapping、掛 volumes、增加 container instance，完成修改後透過 ``update`` 更新 cluster。
+
+.. code-block:: shell
+
+      $ mcctl cluster update
+
+修改 cluster-config.yaml
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+在 runtime 期間新增加 cluster service，如: KAFKA: enable true，完成修改後透過，需要先進行 ``mcctl configure`` 在 docker-compose.yaml 產出對應的 tag 後再透過 ``update`` 更新 cluster。
+
+
+#. 
+   cluster configure 更新 docker-compose.yaml 會保留原本客製化的內容並產生需要的 instance tag。
+
+   .. code-block:: shell
+
+       $ mcctl configure
+
+#. 
+   更新 cluster
+
+   .. code-block:: shell
+
+      $ mcctl cluster update
+
+暫停 Cluster
+------------
+
+.. code-block:: shell
+
+      $ mcctl cluster stop
+
+刪除 Cluster
+------------
+
+.. code-block:: shell
+
+      $ mcctl cluster delete
+
+..
+
+   透過 -v 刪除 volumes
+
+
+FANCY Dashboard
+---------------
+
+透過 ``dashboard`` command 可以監控 cluster metrics，如: cpu, memory,disk, network
+
+
+* 
+  Cluster Overview
+
+  .. code-block:: shell
+
+      $ mcctl dashboard overview
+
+* 
+  特定 container instances
+
+  .. code-block:: shell
+
+      $ mcctl dashboard container CONTAINER_NAME
+
+* 
+  特定 metrics
+
+  .. code-block:: shell
+
+      $ mcctl dashboard metric -t cpu
+
+Port Mapping
+------------
+
+
+* **Hadoop**
+
+.. list-table::
+   :header-rows: 1
+
+   * - SERVICE
+     - PORT
+   * - NameNode Web UI
+     - 50070
+   * - NameNode metadata service
+     - 9000
+   * - Resource Manager WebUI
+     - 8088
+
+
+
+* **Hive**
+
+.. list-table::
+   :header-rows: 1
+
+   * - SERVICE
+     - PORT
+   * - Hive Web UI
+     - 9999
+   * - Hive Server2
+     - 10002
+   * - Hive Metastore
+     - 9083
+
+
+
+* **Spark**
+
+.. list-table::
+   :header-rows: 1
+
+   * - SERVICE
+     - PORT
+   * - Spark Master
+     - 7077
+   * - Master Web UI
+     - 8080
+   * - Spark History Server
+     - 18080
+   * - SparkContext Web UI
+     - 4040
+   * - Juypter Notebook
+     - 8888
+
+
+
+* **Kafka**
+
+.. list-table::
+   :header-rows: 1
+
+   * - SERVICE
+     - PORT
+   * - Zookeeper clientPort
+     - 2181, 2888, 3888
+   * - Schema Registry
+     - 8081
+   * - Rest Proxy
+     - 8082
+   * - Connect
+     - 8083
+   * - Control Center
+     - 9021
+
+
+
+* **KSQL**
+
+.. list-table::
+   :header-rows: 1
+
+   * - SERVICE
+     - PORT
+   * - KSQL Server
+     - 8089
+

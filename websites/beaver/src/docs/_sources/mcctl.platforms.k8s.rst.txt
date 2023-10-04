@@ -1,0 +1,45 @@
+mcctl.platforms.k8s package
+===========================
+
+Subpackages
+-----------
+
+.. toctree::
+   :maxdepth: 4
+
+   mcctl.platforms.k8s.utils
+
+Submodules
+----------
+
+mcctl.platforms.k8s.k8s\_operation module
+-----------------------------------------
+
+.. automodule:: mcctl.platforms.k8s.k8s_operation
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+mcctl.platforms.k8s.k8s\_startflow module
+-----------------------------------------
+
+.. automodule:: mcctl.platforms.k8s.k8s_startflow
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+mcctl.platforms.k8s.k8s\_tasks module
+-------------------------------------
+
+.. automodule:: mcctl.platforms.k8s.k8s_tasks
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Module contents
+---------------
+
+.. automodule:: mcctl.platforms.k8s
+   :members:
+   :undoc-members:
+   :show-inheritance:
