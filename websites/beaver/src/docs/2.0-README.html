@@ -1,0 +1,445 @@
+
+<!DOCTYPE html>
+
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Beaver 2.0 - 彈指即成的資料科學平台 &#8212; Beaver 2.0.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+    <link rel="stylesheet" type="text/css" href="_static/haiku.css" />
+    <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+    <script src="_static/jquery.js"></script>
+    <script src="_static/underscore.js"></script>
+    <script src="_static/doctools.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" /> 
+  </head><body>
+      <div class="header" role="banner"><h1 class="heading"><a href="index.html">
+        <h2 class="heading"><span>Beaver 2.0 - 彈指即成的資料科學平台</span></h2>
+      </div>
+      <div class="topnav" role="navigation" aria-label="top navigation">
+      
+        <p>
+        <a class="uplink" href="index.html">Contents</a>
+        </p>
+
+      </div>
+      <div class="content" role="main">
+        
+        
+  <a class="reference external image-reference" href="beaver-banner.png"><img alt="Beaver" src="beaver-banner.png" /></a>
+<section id="beaver-2-0">
+<h1>Beaver 2.0 - 彈指即成的資料科學平台<a class="headerlink" href="#beaver-2-0" title="Permalink to this headline">¶</a></h1>
+</section>
+<section id="section-1">
+<h1>環境需求<a class="headerlink" href="#section-1" title="Permalink to this headline">¶</a></h1>
+<ul class="simple">
+<li><p>Python: 3.7+</p></li>
+<li><p>Docker 19.03+</p></li>
+<li><p>OKD/OCP: 4.7.*</p></li>
+<li><p>Helm 3.7.2+</p></li>
+<li><p>Kustomize: v4.4.1</p></li>
+</ul>
+</section>
+<section id="section-2">
+<h1>最低資源需求<a class="headerlink" href="#section-2" title="Permalink to this headline">¶</a></h1>
+<p>最低資源需求為 3 master node + 3 worker node</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Node</p></th>
+<th class="head"><p>CPU</p></th>
+<th class="head"><p>Memory</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Master Node 1</p></td>
+<td><p>2</p></td>
+<td><p>8 G</p></td>
+</tr>
+<tr class="row-odd"><td><p>Master Node 2</p></td>
+<td><p>2</p></td>
+<td><p>8 G</p></td>
+</tr>
+<tr class="row-even"><td><p>Master Node 3</p></td>
+<td><p>2</p></td>
+<td><p>8 G</p></td>
+</tr>
+<tr class="row-odd"><td><p>Worker Node 1</p></td>
+<td><p>4</p></td>
+<td><p>16 G</p></td>
+</tr>
+<tr class="row-even"><td><p>Worker Node 2</p></td>
+<td><p>4</p></td>
+<td><p>16 G</p></td>
+</tr>
+<tr class="row-odd"><td><p>Worker Node 3</p></td>
+<td><p>4</p></td>
+<td><p>16 G</p></td>
+</tr>
+</tbody>
+</table>
+<p>由於 master node 不能水平擴增，建議在環境評估初期時先評估整體用量。
+詳細資源需求可參考 <a class="reference external" href="https://docs.okd.io/4.8/scalability_and_performance/recommended-host-practices.html#master-node-sizing_recommended-host-practices">OKD 官方文件</a> 。</p>
+</section>
+<section id="pip-install">
+<h1>安裝(使用pip install)<a class="headerlink" href="#pip-install" title="Permalink to this headline">¶</a></h1>
+<section id="section-3">
+<h2>行內環境<a class="headerlink" href="#section-3" title="Permalink to this headline">¶</a></h2>
+<p>輸入指令:</p>
+<ol class="arabic simple">
+<li><p>本地安裝
+<code class="docutils literal notranslate"><span class="pre">shell</span> <span class="pre">script</span>
+<span class="pre">pip</span> <span class="pre">install</span> <span class="pre">PATH_TO_MCCTL_TARBALL</span></code></p></li>
+<li><p>Nexus 安裝
+<code class="docutils literal notranslate"><span class="pre">shell</span> <span class="pre">script</span>
+<span class="pre">pip</span> <span class="pre">install</span> <span class="pre">mcctl</span> <span class="pre">-i</span> <span class="pre">http://54.248.245.239:8081/repository/pypi-group/simple/</span></code></p></li>
+</ol>
+</section>
+<section id="section-4">
+<h2>前置作業<a class="headerlink" href="#section-4" title="Permalink to this headline">¶</a></h2>
+<section id="section-5">
+<h3>使用者<a class="headerlink" href="#section-5" title="Permalink to this headline">¶</a></h3>
+<ol class="arabic simple">
+<li><p>向管理者申請使用 Beaver，管理者需要替使用者開通權限</p></li>
+<li><p>向管理者詢問如何設定 <code class="docutils literal notranslate"><span class="pre">KUBECONFIG</span></code> 或是詢問登入方式</p></li>
+<li><p>向管理者確認 <code class="docutils literal notranslate"><span class="pre">domain_name</span></code>、<code class="docutils literal notranslate"><span class="pre">namespace</span></code> 與 <code class="docutils literal notranslate"><span class="pre">referenceImageStream</span></code> 的值</p></li>
+</ol>
+</section>
+<section id="section-6">
+<h3>管理者<a class="headerlink" href="#section-6" title="Permalink to this headline">¶</a></h3>
+<p>每當有新的使用者申請使用時，管理者需要替使用者準備</p>
+<ol class="arabic simple">
+<li><p>使用者的 namespace，並讓使用者成為該 namespace 的 admin</p></li>
+<li><p>在使用者的 namespace 中建立 Beaver service account 並綁定 beaver-scc</p></li>
+<li><p>建立 Monitor 用的 ClusterRole 與 ClusterRoleBinding</p></li>
+<li><p>依照部署環境不同，確認是在各個 namespace 中使用 image stream 或是參考 beaver namespace 底下的。如果是參考 beaver 底下的
+需要提供使用者<code class="docutils literal notranslate"><span class="pre">referenceImageStream</span></code> 的值, 並確認 image-puller 權限</p></li>
+<li><p>上述流程可以使用 kustomize template 協助完成，目前相關參考的 scripts 記錄於 <code class="docutils literal notranslate"><span class="pre">Beaver</span></code> repository 中的 <code class="docutils literal notranslate"><span class="pre">chaos-mesh-test/add-beaver-scc-and-role.sh</span></code>
+與 <code class="docutils literal notranslate"><span class="pre">chaos-mesh-test/setup-beaver-for-user.sh</span></code> 中。</p></li>
+</ol>
+</section>
+</section>
+</section>
+<section id="getting-started-with-mcctl">
+<h1>Getting Started with mcctl<a class="headerlink" href="#getting-started-with-mcctl" title="Permalink to this headline">¶</a></h1>
+<section id="quick-start">
+<h2>Quick Start<a class="headerlink" href="#quick-start" title="Permalink to this headline">¶</a></h2>
+<ol class="arabic simple">
+<li><p>登入 OKD</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>$ oc login -u <span class="nv">$USER</span> -p <span class="nv">$PASSWORD</span> <span class="nv">$DOMAIN</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">$USER</span></code>、<code class="docutils literal notranslate"><span class="pre">$PASSWORD</span></code>、 <code class="docutils literal notranslate"><span class="pre">$DOMAIN</span></code> 會由 admin 提供</p>
+<ol class="arabic simple">
+<li><p>建立專案目錄</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>$ mkdir hello-cluster <span class="o">&amp;&amp;</span> <span class="nb">cd</span> hello-cluster
+</pre></div>
+</div>
+<ol class="arabic simple">
+<li><p>初始化 Cluster</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>$ mcctl init -d k8s
+</pre></div>
+</div>
+<ol class="arabic simple">
+<li><p>配置 Cluster</p></li>
+</ol>
+<p>打開 <code class="docutils literal notranslate"><span class="pre">cluster-config.yaml</span></code></p>
+<ul class="simple">
+<li><p>請依照管理員提供資訊填入 <code class="docutils literal notranslate"><span class="pre">domain_name</span></code>，<code class="docutils literal notranslate"><span class="pre">namespace</span></code> 與 <code class="docutils literal notranslate"><span class="pre">referenceImageStream</span></code></p></li>
+<li><p>依照個人需求勾選所啟動的服務</p></li>
+</ul>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>$ mcctl configure
+</pre></div>
+</div>
+<p>將在當前目錄看到 <code class="docutils literal notranslate"><span class="pre">apps</span></code> 與 <code class="docutils literal notranslate"><span class="pre">services</span></code> 資料夾</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">apps</span></code>: 存放如 <code class="docutils literal notranslate"><span class="pre">grafana</span></code>、<code class="docutils literal notranslate"><span class="pre">hadoop</span></code>、<code class="docutils literal notranslate"><span class="pre">prometheus</span></code> 等服務的 <code class="docutils literal notranslate"><span class="pre">YAML</span></code> 配置檔. 每個服務的資料夾底下都分為 <code class="docutils literal notranslate"><span class="pre">base</span></code> 與 <code class="docutils literal notranslate"><span class="pre">overlays</span></code>，
+使用者如需修改服務請參考 <code class="docutils literal notranslate"><span class="pre">kustomize</span> <span class="pre">overlay</span></code> 的架構編輯 <code class="docutils literal notranslate"><span class="pre">overlays</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">services</span></code>: 存放各個服務的設定檔，如有客製化需求請參考 <code class="docutils literal notranslate"><span class="pre">services</span></code> 資料夾下的檔案如：core-site.xml、yarn-site.xml 等等。</p></li>
+</ul>
+<ol class="arabic simple">
+<li><p>啟動服務</p></li>
+</ol>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>$ mcctl cluster start
+</pre></div>
+</div>
+</section>
+<section id="datanodes-cluster">
+<h2>如何客製化(整合自訂的服務 / 導出自訂服務 / 增加 datanodes / 介接 cluster 內部服務)<a class="headerlink" href="#datanodes-cluster" title="Permalink to this headline">¶</a></h2>
+<section id="deployments-statefulsets">
+<h3>整合自訂的服務 (Deployments, StatefulSets)<a class="headerlink" href="#deployments-statefulsets" title="Permalink to this headline">¶</a></h3>
+<p>以在 hadoop service 中加入 nginx deployment 為範例</p>
+<ul class="simple">
+<li><p>到 <code class="docutils literal notranslate"><span class="pre">apps/hadoop</span></code> 資料夾能看到 <code class="docutils literal notranslate"><span class="pre">base</span></code> 與 <code class="docutils literal notranslate"><span class="pre">overlays</span></code> 資料夾, 使用者的客製化變更請在 <code class="docutils literal notranslate"><span class="pre">overlays</span></code> 內增加</p></li>
+<li><p>在 <code class="docutils literal notranslate"><span class="pre">overlays</span></code> 內新增 <code class="docutils literal notranslate"><span class="pre">nginx-deployment.yaml</span></code></p></li>
+<li><p>在 <code class="docutils literal notranslate"><span class="pre">overlays/kustomization.yaml</span></code> 內的 resources 新增 <code class="docutils literal notranslate"><span class="pre">nginx-deployment.yaml</span></code>，請參考下面範例</p></li>
+</ul>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="c1"># nginx-deployment.yaml</span>
+apiVersion: v1
+kind: Service
+metadata:
+  name: jupyter
+  namespace: qoo
+spec:
+  selector:
+    app: mcctl-d82c1ad1-spark
+    component: beaver-hadoop-charts
+  ports:
+  - name: jupyter
+    protocol: TCP
+    port: <span class="m">8888</span>
+    targetPort: <span class="m">8888</span>
+</pre></div>
+</div>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="c1"># overlays/kustomization.yaml</span>
+bases:
+- ../base
+
+resources:
+- nginx-deployment.yaml
+</pre></div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="routes">
+<h3>導出自訂服務 / 透過網路存取服務 (Routes)<a class="headerlink" href="#routes" title="Permalink to this headline">¶</a></h3>
+<p>以在 spark pod 上額外導出 jupyter port 為範例</p>
+<ul class="simple">
+<li><p>建立 jupyter service</p></li>
+<li><p>建立 jupyter route</p></li>
+<li><p>修改(patch) spark pod 啟動流程: 讓未來每次 spark container 啟動時都帶起 jupyter notebook</p></li>
+</ul>
+<p>操作方式:</p>
+<ul class="simple">
+<li><p>因為 spark pod 在 hadoop service 底下，這邊在 <code class="docutils literal notranslate"><span class="pre">apps/hadoop/overlays</span></code> 進行修改。因為 <code class="docutils literal notranslate"><span class="pre">apps/hadoop/base</span></code> 是預先設定好的，
+使用者的額外修改都應該放在 <code class="docutils literal notranslate"><span class="pre">overlays</span></code> 底下（可參考 kustomize overlays 的運作方式）。</p></li>
+<li><p>在 <code class="docutils literal notranslate"><span class="pre">apps/hadoop/overlays</span></code> 新增 <code class="docutils literal notranslate"><span class="pre">jupyter-route.yaml</span></code> 與 <code class="docutils literal notranslate"><span class="pre">patch-spark-entrypoint.yaml</span></code></p></li>
+<li><p>參考下面範例調整 <code class="docutils literal notranslate"><span class="pre">apps/hadoop/overlays</span></code> 下的 <code class="docutils literal notranslate"><span class="pre">kustomization.yaml</span></code></p></li>
+<li><p>完成後 <code class="docutils literal notranslate"><span class="pre">oc</span> <span class="pre">get</span> <span class="pre">route</span> <span class="pre">-n</span> <span class="pre">example</span></code> 確認導出的 route</p></li>
+</ul>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="c1"># jupyter-route.yaml</span>
+apiVersion: v1
+kind: Service
+metadata:
+  name: jupyter
+  namespace: example
+spec:
+  selector:
+    app: mcctl-b1702a61-spark
+    component: beaver-hadoop-charts
+  ports:
+  - name: jupyter
+    protocol: TCP
+    port: <span class="m">8888</span>
+    targetPort: <span class="m">8888</span>
+
+---
+
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: jupyter
+  namespace: example
+spec:
+  host: jupyter.apps.example.beaver-zzz-test.cfhlab.studio
+  port:
+    targetPort: jupyter
+  to:
+    kind: Service
+    name: jupyter
+</pre></div>
+</div>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="c1"># patch-spark-entrypoint.yaml</span>
+- op: replace
+  path: /spec/template/spec/containers/0/command
+  value: <span class="o">[</span><span class="s1">&#39;/bin/bash&#39;</span>, <span class="s1">&#39;-c&#39;</span>, <span class="s1">&#39;/usr/bin/spark-bootstrap.sh &amp; jupyter-notebook --ip 0.0.0.0 --allow-root --port 8888 --notebook-dir=/opt/src&#39;</span><span class="o">]</span>
+
+- op: add
+  path: /spec/volumeClaimTemplates
+  value:
+  - metadata:
+      name: jupyter-pvc
+    spec:
+      accessModes: <span class="o">[</span><span class="s2">&quot;ReadWriteOnce&quot;</span><span class="o">]</span>
+      resources:
+        requests:
+          storage: 1G
+
+- op: add
+  path: /spec/template/spec/containers/0/volumeMounts/-
+  value:
+    name: jupyter-pvc
+    mountPath: /opt/src
+</pre></div>
+</div>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="c1"># kustomization.yaml</span>
+bases:
+- ../base
+
+resources:
+- jupyter-route.yaml
+
+patches:
+  - path: patch-spark-entrypoint.yaml
+    target:
+      group: apps
+      version: v1
+      kind: StatefulSet
+      name: mcctl-b1702a61-spark
+</pre></div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="datanodes">
+<h3>增加 datanodes<a class="headerlink" href="#datanodes" title="Permalink to this headline">¶</a></h3>
+<p>在 cluster 正在運作的狀態下</p>
+<ul class="simple">
+<li><p>編輯 <code class="docutils literal notranslate"><span class="pre">cluster-config.yaml</span></code> 中 <code class="docutils literal notranslate"><span class="pre">HADOOP.datanode.replicas</span></code> 的數量</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">$</span> <span class="pre">mcctl</span> <span class="pre">configure</span></code> 更新 yaml</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">$</span> <span class="pre">mcctl</span> <span class="pre">cluster</span> <span class="pre">update</span></code></p></li>
+<li><p>觀察 hdfs-datanode 的 <code class="docutils literal notranslate"><span class="pre">pod</span></code> 是否有變多, 或是可觀察 hdfs-datanode 的 <code class="docutils literal notranslate"><span class="pre">statefulset</span></code></p></li>
+</ul>
+<p>Noted. 不建議對儲存資源的數量做<code class="docutils literal notranslate"><span class="pre">刪減</span></code>，有可能會造成資料無法正確存取</p>
+</section>
+<hr class="docutils" />
+<section id="cluster">
+<h3>介接 cluster 內部服務<a class="headerlink" href="#cluster" title="Permalink to this headline">¶</a></h3>
+<p>如果有自行添加的服務需要與 Beaver 內的服務介接，相關的服務設定或是位置可以使用下列幾項指令尋找相關的內容</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="c1"># 列出該 namespace 中的 Service</span>
+kubectl get svc -n <span class="nv">$NAMESPACE</span>
+
+<span class="c1"># 列出該 namespace 中的 Route</span>
+kubectl get route -n <span class="nv">$NAMESPACE</span>
+
+<span class="c1"># 列出該 namespace 中的 ConfigMap</span>
+kubectl get cm -n <span class="nv">$NAMESPACE</span>
+
+<span class="c1"># 該 Cluster 的設定檔內容都可以在該 $NAMESPACE 底下的 mcctl-$CLUSTER-PREFIX--beaver-configmap 中找到</span>
+<span class="c1"># 如 mcctl-0636419f-beaver-configmap</span>
+<span class="c1"># 可以使用下列指令進一步查看資訊</span>
+kubectl describe cm mcctl-0636419f-beaver-configmap -n <span class="nv">$NAMESPACE</span>
+</pre></div>
+</div>
+<p>建議使用者如果要使用這些檔案的話可以直接將這些 ConfigMaps mount 進入你的服務中對應的路徑使用。</p>
+</section>
+</section>
+<hr class="docutils" />
+<section id="cluster-1">
+<h2>更新 Cluster<a class="headerlink" href="#cluster-1" title="Permalink to this headline">¶</a></h2>
+<blockquote>
+<div><p>注意: 更新 cluster 會暫停或刪除原本的 container instance，請確保要執行 update 時重要資料或 source code 皆有掛上 volumes</p>
+<p>在 runtime 期間修改服務設定檔，如: core-site.xml、yarn-site.xml 等。這時請修改專案目錄中 <code class="docutils literal notranslate"><span class="pre">services</span></code> 下的設定檔，完成修改後透過 <code class="docutils literal notranslate"><span class="pre">update</span></code> 指令更新 cluster。
+<code class="docutils literal notranslate"><span class="pre">shell</span> <span class="pre">scripts</span>
+<span class="pre">$</span> <span class="pre">mcctl</span> <span class="pre">cluster</span> <span class="pre">update</span></code></p>
+</div></blockquote>
+<section id="cluster-config-yaml">
+<h3>修改 cluster-config.yaml<a class="headerlink" href="#cluster-config-yaml" title="Permalink to this headline">¶</a></h3>
+<p>在 runtime 期間變更資源配置，例如想增加 node_manager 數量：可以在 <code class="docutils literal notranslate"><span class="pre">cluster-config.yaml</span></code> 的 <code class="docutils literal notranslate"><span class="pre">yarn.node_manager.replicas</span></code>
+調整。完成修改後透過，需要先進行 <code class="docutils literal notranslate"><span class="pre">mcctl</span> <span class="pre">configure</span></code> 產出對應的 yaml 檔後再透過 <code class="docutils literal notranslate"><span class="pre">update</span></code> 更新 cluster。</p>
+<ol class="arabic simple">
+<li><p>cluster configure 更新 <code class="docutils literal notranslate"><span class="pre">apps</span></code> 底下的 <code class="docutils literal notranslate"><span class="pre">yaml</span></code> 檔案
+<code class="docutils literal notranslate"><span class="pre">shell</span> <span class="pre">scripts</span>
+<span class="pre">$</span> <span class="pre">mcctl</span> <span class="pre">configure</span></code></p></li>
+<li><p>更新 cluster
+<code class="docutils literal notranslate"><span class="pre">shell</span> <span class="pre">scripts</span>
+<span class="pre">$</span> <span class="pre">mcctl</span> <span class="pre">cluster</span> <span class="pre">update</span></code></p></li>
+</ol>
+</section>
+</section>
+<hr class="docutils" />
+<section id="cluster-2">
+<h2>暫停 Cluster<a class="headerlink" href="#cluster-2" title="Permalink to this headline">¶</a></h2>
+<p>停止運行中的 cluster</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>$ mcctl cluster stop
+</pre></div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="cluster-3">
+<h2>刪除 Cluster<a class="headerlink" href="#cluster-3" title="Permalink to this headline">¶</a></h2>
+<p>刪除現有的 cluster</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>$ mcctl cluster delete
+</pre></div>
+</div>
+<blockquote>
+<div><p>透過 -v 刪除 volumes</p>
+</div></blockquote>
+</section>
+<section id="section-7">
+<h2>存取服務<a class="headerlink" href="#section-7" title="Permalink to this headline">¶</a></h2>
+<p>使用指令列出服務列表</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>$ oc get route -n <span class="nv">$NAMESPACE</span>
+</pre></div>
+</div>
+<p>會顯示類似, 可以透過 <code class="docutils literal notranslate"><span class="pre">HOST</span></code> 內容存取服務 (HTTP)</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>NAME</p></th>
+<th class="head"><p>HOST/PORT</p></th>
+<th class="head"><p>PATH</p></th>
+<th class="head"><p>SERVICES</p></th>
+<th class="head"><p>PORT</p></th>
+<th class="head"><p>TERMINATION</p></th>
+<th class="head"><p>WILDCARD</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>mcctl-520089bc-yarn-rm</p></td>
+<td><p>mcctl-520089bc-yarn-rm.apps.demo.beaver-test.cfhlab.studio</p></td>
+<td></td>
+<td><p>mcctl-520089bc-yarn-rm-ui</p></td>
+<td><p>8088</p></td>
+<td></td>
+<td><p>None</p></td>
+</tr>
+<tr class="row-odd"><td><p>mcctl-520089bc-yarn-nm-node-0</p></td>
+<td><p>mcctl-520089bc-yarn-nm-node-0.demo.beaver-test.cfhlab.studio</p></td>
+<td></td>
+<td><p>mcctl-520089bc-yarn-nm-node-0-ui</p></td>
+<td><p>8042</p></td>
+<td></td>
+<td><p>None</p></td>
+</tr>
+</tbody>
+</table>
+<p>從網頁存取 cluster 內資源時會因為內部 DNS 命名規則等產生一些連線上的不便，建議可以使用 <code class="docutils literal notranslate"><span class="pre">chrome</span> <span class="pre">extensions</span></code> 的 <code class="docutils literal notranslate"><span class="pre">Redirector</span></code> 進行網址的轉換。
+可參考以下設定</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>OKD: Yarn NodeManager
+  Redirect: http://(mcctl-.{8})-yarn-nodemanager-([0-9]+).*svc.cluster.local.*
+        to: http://$1-yarn-nm-node-$2.apps.qoo.ivan-beaver-test.cfhlab.studio
+Applies to: Main window (address bar)
+
+OKD: Spark Tracking UI
+  Redirect: (mcctl-.{8})-yarn-resourcemanager-([0-9]+).*svc.cluster.local:8088(.*)
+        to: http://$1-yarn-rm.apps.qoo.ivan-beaver-test.cfhlab.studio$3
+Applies to: Main window (address bar)
+
+  Redirect: https(.*)
+        to: http$1
+Applies to: Main window (address bar)
+</pre></div>
+</div>
+</section>
+</section>
+
+
+      </div>
+      <div class="bottomnav" role="navigation" aria-label="bottom navigation">
+      
+        <p>
+        <a class="uplink" href="index.html">Contents</a>
+        </p>
+
+      </div>
+
+    <div class="footer" role="contentinfo">
+        &#169; Copyright 2021, Ivan Liu, Jacky Chu.
+      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 4.0.2.
+    </div>
+  </body>
+</html>

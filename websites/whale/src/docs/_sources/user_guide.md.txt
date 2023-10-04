@@ -1,0 +1,475 @@
+# Whale Package
+Whale package 為基於 spark structured streaming 的串流框架, 以 json config files 形式提供資料來源端與資料目的地端功能. 於填寫 config 後並呼叫 whale source 端功能後即可獲取相關 source 端服務, 使用者只需專注於自身串流專案上的 spark dataframe 邏輯開發, 最後並透過 whale sink 功能寫入對應的目的地.
+## 支援環境
+以下為測試過所需要的環境版本:
+* OS : Linux like systems
+* Hadoop >= 2.6
+* Spark >= 2.4.4
+* Python >= 3.6, <= 3.7
+
+**Note:** 
+spark 執行環境須倚賴 hadoop hdfs 做為 checkpoint 儲存層, 故須結合 hadoop 環境.
+
+## Source 端支援環境
+目前支援 kafka, hive, 以下為測試過的環境版本:
+* kafka == 2.1.0-cp1
+* hive : 目前僅支援與 spark 相同叢集下的 hive table
+
+## Sink 端支援環境
+目前支援 kafka, mongo, elasticsearch, 以下為測試過的環境版本:
+* kafka == 2.1.0-cp1
+* mongo == 3.4.10
+* elasticsearch == 7.0.0
+
+## Jar files requirements
+以 spark 2.4.4 版本為例:
+* kafka
+    * spark-sql-kafka-0-10_2.11-2.4.4.jar
+    * spark-streaming-kafka-0-10_2.11-2.4.4.jar
+    * spark-streaming-kafka-0-10-assembly_2.11-2.4.4.jar
+* mongo
+    * mongo-java-driver-3.12.5.jar
+    * mongo-spark-connector_2.11-2.4.2.jar
+* elasticsearch
+    * elasticsearch-hadoop-7.2.0.jar
+
+如使用不同 spark 版本再自行下載對應需要使用到的 jar file
+
+**Note:** 
+如是使用 spark 3 以上版本須額外下載 `commons-pool2` jar file, Ex: **commons-pool2-2.6.2.jar**
+
+## 使用方法
+### 1. 使用 pip install 進行安裝
+於有 spark 且 linux 環境使用 pip install 來安裝 whale package (安裝於 >= 3.6, < 3.8 python 環境中)
+```bash 
+pip install cathay-whale -i http://cathaydslab:cathaydslab@54.248.245.239:8081/repository/pypi-group/simple --trusted-host 54.248.245.239 --retries 10
+```
+
+### 2. 生成 json configs template
+利用 Whale cli 生成 json configs template
+```bash 
+whale init -e ${your_streaming_event_name}
+```
+* `${your streaming event name}` 為使用者自行定義串流事件名, 如 `'credict_card_open'`
+* 如串流專案需接收兩種以上串流事件, 則可於`同一目錄下`執行兩次以上指令, Ex:
+
+```bash 
+# 假使需要兩種串流事件來源分別為 'credict_card_open', 'credict_card_auth'
+whale init -e credict_card_open
+whale init -e credict_card_auth
+```
+執行完後會於當前目錄生成 `whale_configs` folder, 範例結構如下:
+```
+whale_configs/
+├── credict_card_auth
+│   ├── sink
+│   │   ├── es
+│   │   │   └── es_sink.json.template
+│   │   ├── foreach
+│   │   │   └── foreach_sink.json.template
+│   │   ├── foreach_batch
+│   │   │   └── foreach_batch_sink.json.template
+│   │   ├── kafka
+│   │   │   ├── kafka_csv_sink.json.template
+│   │   │   └── kafka_json_sink.json.template
+│   │   └── mongo
+│   │       └── mongo_sink.json.template
+│   └── source
+│       ├── hive
+│       │   └── hive_source.json.template
+│       └── kafka
+│           ├── kafka_csv_source.json.template
+│           └── kafka_json_source.json.template
+└── credict_card_open
+    ├── sink
+    │   ├── es
+    │   │   └── es_sink.json.template
+    │   ├── foreach
+    │   │   └── foreach_sink.json.template
+    │   ├── foreach_batch
+    │   │   └── foreach_batch_sink.json.template
+    │   ├── kafka
+    │   │   ├── kafka_csv_sink.json.template
+    │   │   └── kafka_json_sink.json.template
+    │   └── mongo
+    │       └── mongo_sink.json.template
+    └── source
+        ├── hive
+        │   └── hive_source.json.template
+        └── kafka
+            ├── kafka_csv_source.json.template
+            └── kafka_json_source.json.template
+```
+
+**結構說明:**
+
+在 whale_configs/credict_card_auth, whale_configs/credict_card_open 路徑下各自會有 source, sink 資料夾:
+* source
+    * kafka: 讀取 kafka, 支援 json, csv 格式, 範例檔名為 `kafka_json_source.json.template`, `kafka_csv_source.json.template`
+    * hive: 讀取 hive table, 範例檔名為 `hive_source.json.template` 
+* sink
+    * kafka: 寫入 kafka, 支援 json, csv 格式, 範例檔名為 `kafka_json_sink.json.template`, `kafka_csv_sink.json.template`
+    * mongo: 寫入 mongo, 範例檔名為 `mongo_sink.json.template`
+    * es: 寫入 elasticsearch, 範例檔名為 `mongo_sink.json.template` 
+    * foreach: 支援 structured streaming foreach sink, 範例檔名為 `foreach_sink.json.template` 
+    * foreach_batch: 支援 structured streaming foreach batch sink, 範例檔名為 `foreach_batch_sink.json.template` 
+
+### 3. 複製並修改 json configs template
+* 以步驟 2 範例 `credit_card_open` 為例, 假使 source 端使用到 kafka 且資料格式來源為 json (假設命名為 `credit_card_json_source`) , sink 端需使用到 kafka 且資料格式來源為 csv (假設命名為 `credit_card_csv_sink`), mongo (假設命名為 `credit_card_mongo_sink`) 並執行以下複製 template 動作:
+
+```bash
+cp whale_configs/credict_card_open/source/kafka/kafka_json_source.json.template whale_configs/credict_card_open/source/kafka/credit_card_json_source.json 
+
+cp whale_configs/credict_card_open/sink/kafka/kafka_csv_sink.json.template whale_configs/credict_card_open/sink/kafka/credit_card_csv_sink.json 
+
+cp whale_configs/credict_card_open/sink/mongo/mongo_sink.json.template whale_configs/credict_card_open/sink/mongo/credit_card_mongo_sink.json
+```
+* 將拷貝後的 json file 根據檔案內的範例說明進行修改選擇需要的服務 (範例為 credit_card_json_source.json, credit_card_mongo_sink.json, credit_card_mongo_sink.json 三個 json files)
+
+### 4. 編寫串流應用程式
+於個人 python script 中自行帶起 spark session 並呼叫 whale 並撰寫 spark dataframe 商業邏輯, 以下為範例:
+```py
+from pyspark.sql import SparkSession
+
+# whale config merger 功能 
+from whale.config.merger.config_merger import ConfigMerger
+
+# whale source 所有功能, 匯入實際有需要的功能即可
+from whale.source.kafka_source import KafkaSource
+from whale.source.hive_source import HiveSource
+
+# whale sink 所有功能, 匯入實際有需要的功能即可
+from whale.sink.kafka_sink import KafkaSink
+from whale.sink.mongo_sink import MongoSink
+from whale.sink.es_sink import EsSink
+from whale.sink.arbitrary_sink import ArbitrarySink
+
+# create spark session example
+spark  = SparkSession.builder\
+                  .master("local")\
+                  .enableHiveSupport()\
+                  .getOrCreate()
+
+# load Whale config, 帶入 whale_configs folder 層路徑後並選擇 run 指定的 event (範例為 'credict_card_open'), 此舉會合併 'credit_card_open' 下所有 source, sink 中的 .json file 成ㄧ dictionary
+configs = ConfigMerger("whale_configs").run("credict_card_open")
+
+# === your dataframe logic === 編寫串流商業邏輯
+
+## 呼叫 whale source 端 api
+kafka_instance = KafkaSource(spark, configs)
+### 呼叫 kafka source load_table, 'credit_card_json_source' 為 whale_configs/credict_card_open/source/kafka/credit_card_json_source.json 之檔名, 回傳值為 dataframe
+json_source_df = kafka_instance.load_table("credit_card_json_source")
+
+## 使用者撰寫 spark dataframe 程式邏輯
+### 假設程式邏輯為過濾出 column 'id' > 1 的資料
+json_source_df_filter = json_source_df.filter("id > 1")
+
+## 呼叫 whale sink 端 api
+kafka_sink_instance = KafkaSink(configs)
+mongo_sink_instance = MongoSink(configs)
+### 呼叫 kafka sink start, 'credit_card_csv_sink' 為 whale_configs/credict_card_open/sink/kafka/credit_card_csv_sink.json 之檔名, 將資料以 csv 格式寫至指定 kafka topic 中
+kafka_sink_instance.start(json_source_df_filter, "credit_card_csv_sink")
+### 呼叫 mongo sink start, 'credit_card_mongo_sink' 為 whale_configs/credict_card_open/sink/mongo/credit_card_mongo_sink.json 之檔名, 將資料寫入指定 mongo db collection 中
+mongo_sink_instance.start(json_source_df_filter, "credit_card_mongo_sink")
+### 使串流操作持續進行
+spark.streams.awaitAnyTermination()
+
+# === your dataframe logic end ===
+```
+其餘 whale 提供功能範例:
+```py
+# spark, configs 請參考上述範例生成方式
+# source, sink 呼叫方式如同上述範例方式
+
+# kafka source example
+kafka_instance = KafkaSource(spark, configs)
+json_source_df = kafka_instance.load_table("kafka_json_source")
+csv_source_df = kafka_instance.load_table("kafka_csv_source")
+
+# hive source example
+## 因 whale hive table 有提供更新機制, 故需帶入參數 'kafka_source_obj', 如無啟用更新機制則不需帶入 'kafka_source_obj' 參數
+hive_instance = HiveSource(spark, configs, kafka_source_obj=kafka_instance)
+hive_df = hive_instance.load_table("hive_source")
+    
+
+# kafka sink example
+kafka_sink_instance = KafkaSink(configs)
+kafka_sink_instance.start(json_source_df, "kafka_json_sink")
+kafka_sink_instance.start(csv_source_df, "kafka_csv_sink")
+
+# mongo sink example
+mongo_sink_instance = MongoSink(configs)
+mongo_sink_instance.start(json_source_df, "mongo_sink")
+
+# elasticsearch sink example
+es_sink_instance = EsSink(configs)
+es_sink_instance.start(json_source_df, "es_sink")
+
+# foreach, foreach_batch 支援使用者帶入自行開發 udf function, 並支援以 dict 型態傳入於 udf 中使用到的變數
+"""
+# 使用者自訂 foreach batch udf function 依照下列格式撰寫
+      df -> structure streaming dataframe
+      other_variable -> 運算過程需要的參數, 如有多個參數請以 dict 格式傳入, 如無參數需傳入將此預設值設為 None
+
+    Ex:
+    def test_foreachbatch_udf(df, other_variable):
+        print('start foreach batch udf')
+        df.show()
+        print("user need other variable")
+        print(other_variable.keys())
+
+    # 使用者自訂 foreach udf function 依照下列格式撰寫
+      row -> 每筆資料於 executor 上各自執行
+      other_variable -> 運算過程需要的參數, 如有多個參數請以 dict 格式傳入, 如無參數需傳入將此預設值設為 None
+
+    Ex:
+    def test_foreach_udf(row,other_variable):
+        print('start foreach udf')
+        print(row)
+        print("user need other variable")
+        print(other_variable.keys())  
+"""
+## foreach, foreach_batch sink example
+user_foreachbatch_variable_dict = {"test_foreachbatch": "abc"}
+
+def test_foreachbatch_udf(df, user_variable):
+    print('start foreach batch udf')
+    df.show()
+    print("user need user variable")
+    print(user_variable.keys())
+
+user_foreach_variable_dict = {"test_foreachbatch": "abc"}
+
+def test_foreach_udf(row, user_variable):
+    print('start foreach udf')
+    print(row)
+    print("user need user variable")
+    print(user_variable.keys())
+
+arbitrary_sink_instance = ArbitrarySink(configs)
+
+arbitrary_sink_instance.start(json_source_df, "foreach_sink",
+                               test_foreach_udf, user_foreach_variable_dict)
+
+arbitrary_sink_instance.start(csv_source_df, "foreach_batch_sink",
+                               test_foreachbatch_udf, user_foreachbatch_variable_dict)
+```
+
+### 5. 執行串流應用程式
+執行 pyspark 程式碼, 可能有兩種方式:
+- 透過 spark-submit 方式執行串流程式 py file
+- 套用行內 python template 框架
+
+**Note:**
+
+無論何種執行程式 方式請記得帶入所需的 jar files (請參考上述 'jar files requirements' 說明)
+
+## Json configs 內容說明
+說明各 source, sink config 中設定值 
+### source/kafka/kafka_json_source.json.template
+* source_info.`kafka_connect_info`:  
+  kafka server 連線資訊  
+  * source_info.kafka_connect_info.main_options.`kafka.bootstrap.servers`: kafka broker 資訊  
+  * source_info.kafka_connect_info.main_options.`topic`: 欲讀取的 kafka topic  
+  * source_info.kafka_connect_info.main_options.`startingOffsets`:  
+    該值填入 `'earliest'` (重頭開始讀資料), `'lastest'` (只讀最新資料) or 指定特定 kafka partition offest 範圍 (請參考官網)  
+  * source_info.kafka_connect_info.`extra_options`:  
+    讀取 kafka 時額外要加入的參數 (可參考官網), 若無則留空 dict 即可. template 提供 `'maxOffsetsPerTrigger'` 參數為每次 micro-batch 所處理的資料筆數  
+* source_info.`kafka_source_format`:  
+  kafka topic 中資料內容  
+  * source_info.kafka_source_format.`data_type`: 填入 'json'    
+  * source_info.kafka_source_format.`data_format`:  
+    如 data_type = 'json', 使用者自行提供 kafka topic 中 json 格式資料範例, 用來自動讀取 schema 用途. 字串格式中遇 `"` 記得改為 `\"`. EX: 
+    ```
+    "\"col_string\":\"test\", \"col_int\":1, \"col_float\":12.34"
+    ```
+    此 data_format 範例 whale 會自動擷取 schema 並轉換成 spark dataframe, 欄位分別為 `col_string`, `col_int`, `col_float`, 欄位值型態分別為 `string`, `int`, `float`.
+
+    **Note:** 填寫 data_format 範例值時務必注意型態是否正確, 如假使某欄位值應為 float 型態但卻填 int 型態會導致所有 parse to dataframe 結果皆為 null! 
+  * source_info.kafka_source_format.`replacement_rules`:  
+    從 kafka 中讀取資料後且在轉換成 dataframe 之前是否要做字串取代的動作已防止錯誤格式導致解析失敗, 一種取代規則新增一個 `[]`, list 中第一個值需被替換值, 第二個值為替換值, 可使用正規表達式
+* checker.`event_time_delay`:  
+  確認 event_time 和 ingestion time 是否差距過大  
+  * checker.event_time_delay.`default_handle`: 是否開啟自動刪除遲到資料機制, true or false  
+  * checker.event_time_delay.`colname`: 原始資料 event time 欄位名稱
+  * checker.event_time_delay.`type`: 原始資料 event time 欄位型態, 填 'string' or 'unixtime'
+  * checker.event_time_delay.`format`:  
+    如果 type 是 'string' 則需填 format, 'unixtime'則不需填, format 形式為 java date format: https://docs.oracle.com/javase/7/docs/api/java/text/SimpleDateFormat.html  
+  * checker.event_time_delay.`threshold`:  
+    event time 和 ingestion time 差距應在幾秒內, 值為 int type
+* checker.`json_parse_all_null`:  
+    當 kafka source 來源為 json, parse 成 dataframe 後檢查是否所有欄位值皆為 null, 並將所有欄位為 null 的該筆原始資料寫出至指定的 kafka topic 中  
+    * checker.json_parse_all_null.`main_options`:  
+        格式有誤的原始資料寫入指定 kafka topic 中所需填寫的參數:
+        **'kafka.bootstrap.servers'**: kafka server 資訊  
+        **'checkpointLocation'**: sink 端需指定 checkpoint 路徑, 為 hdfs 路徑  
+        **'topic'**: 寫入的 kafka topic
+    * checker.json_parse_all_null.`extra_options`:  
+        格式有誤的原始資料寫入指定 kafka topic 中額外要加入的參數 (可參考官網), 若無則留空 dict 即可  
+    * checker.json_parse_all_null.`stop_process`:  
+      如遇到錯誤格式資料時是否中斷 process, 填 true or false  
+* extra_features.`add_start_time`:  
+  新增一欄位: 當下開始處理時間
+
+  * extra_features.add_start_time.`format`: format 形式為 java date format: https://docs.oracle.com/javase/7/docs/api/java/text/SimpleDateFormat.html  
+  * extra_features.add_start_time.`colname`: 命名此欄位名稱
+* extra_features.`hash_tag`:  
+  使用特定欄位值合併再一起進行 MD5 hash     
+  * extra_features.hash_tag.`use_columns`:  
+    使用哪些欄位做 md5 hash, 以填入 list 中欄位名做為 hash 用的欄位 , 需使用全部欄位則填空 list []  
+  * extra_features.hash_tag.`colname`: 命名此欄位
+
+### source/kafka/kafka_csv_source.json.template
+* source_info.`kafka_connect_info`:  
+  kafka server 連線資訊  
+  * source_info.kafka_connect_info.main_options.`kafka.bootstrap.servers`: kafka broker 資訊  
+  * source_info.kafka_connect_info.main_options.`topic`: 欲讀取的 kafka topic  
+  * source_info.kafka_connect_info.main_options.`startingOffsets`:  
+    該值填入 `'earliest'` (重頭開始讀資料), `'lastest'` (只讀最新資料) or 指定特定 kafka partition offest 範圍 (請參考官網)  
+  * source_info.kafka_connect_info.`extra_options`:  
+    讀取 kafka 時額外要加入的參數 (可參考官網), 若無則留空 dict 即可. template 提供 `'maxOffsetsPerTrigger'` 參數為每次 micro-batch 所處理的資料筆數  
+* source_info.`kafka_source_format`:  
+  kafka topic 中資料內容      
+  * source_info.kafka_source_format.`data_type`: 填入 'csv'    
+  * source_info.kafka_source_format.`delimiter`: 如 data_type 為 csv 格式, 需提供分隔符號字串  
+  * source_info.kafka_source_format.`replacement_rules`:  
+    從 kafka 中讀取資料後且在轉換成 dataframe 之前是否要做字串取代的動作已防止錯誤格式導致解析失敗, 一種取代規則新增一個 `[]`, list 中第一個值需被替換值, 第二個值為替換值, 可使用正規表達式   
+  * source_info.kafka_source_format.`assign_colname`:  
+    csv 格式資料解析成 dataframe 後為所有欄位命名, 型態為 list, 按照順序填入自定義的欄位名稱
+* checker.`event_time_delay`:  
+  確認 event_time 和 ingestion time 是否差距過大  
+  * checker.event_time_delay.`default_handle`: 是否開啟自動刪除遲到資料機制, true or false  
+  * checker.event_time_delay.`colname`: 原始資料 event time 欄位名稱
+  * checker.event_time_delay.`type`: 原始資料 event time 欄位型態, 填 'string' or 'unixtime'
+  * checker.event_time_delay.`format`:  
+    如果 type 是 'string' 則需填 format, 'unixtime'則不需填, format 形式為 java date format: https://docs.oracle.com/javase/7/docs/api/java/text/SimpleDateFormat.html  
+  * checker.event_time_delay.`threshold`:  
+    event time 和 ingestion time 差距應在幾秒內, 值為 int type    
+* checker.`csv_field_count_mismatch`:  
+    當 source 來源為 csv parse 成 dataframe 後檢查是否欄位個數與使用者定義的欄位個數一致 (assign_colname), 並將不一致的資料寫出至指定的 kafka topic 中  
+    * checker.csv_field_count_mismatch.`error_condition`:  
+        * `'exact'`: field count 真實欄位數與使用者定義欄位數不符合就錯誤 
+        * `'less'`: field count 真實欄位數比使用者定義欄位數少時才算錯誤
+    * checker.csv_field_count_mismatch.`main_options`:  
+        格式有誤的原始資料寫入指定 kafka topic 中所需填寫的參數   
+        **'kafka.bootstrap.servers'**: kafka server 資訊  
+        **'checkpointLocation'**: sink 端需指定 checkpoint 路徑, 為 hdfs 路徑  
+        **'topic'**: 寫入的 kafka topic
+    * checker.csv_field_count_mismatch.`extra_options`:  
+        格式有誤的原始資料寫入指定 kafka topic 中額外要加入的參數 (可參考官網), 若無則留空 dict 即可  
+    * checker.csv_field_count_mismatch.`stop_process`:  
+      如遇到錯誤格式資料時是否中斷 process, 填 true or false         
+* extra_features.`add_start_time`:  
+  新增一欄位: 當下開始處理時間  
+  * extra_features.add_start_time.`format`: format 形式為 java date format: https://docs.oracle.com/javase/7/docs/api/java/text/SimpleDateFormat.html  
+  * extra_features.add_start_time.`colname`: 命名此欄位名稱
+* extra_features.`hash_tag`:  
+  使用特定欄位值合併再一起進行 MD5 hash     
+  * extra_features.hash_tag.`use_columns`:  
+    使用哪些欄位做 md5 hash, 以填入 list 中欄位名做為 hash 用的欄位 , 需使用全部欄位則填空 list []  
+  * extra_features.hash_tag.`colname`: 命名此欄位
+
+### source/hive/hive_source.json.template
+* source_info.`query`:  
+  查詢 hive sql 語法 
+* source_info.`register_temp_view_name`:  
+    將讀入的 hive table 註冊一個 temp_view, 主要目的為提供刷新 hive table 機制 ,同時使用者也可利用此 view 進行 spark sql 語法操作
+* `refresh_info`:  
+    提供更新 hive table 機制所需資訊  
+    * refresh_info.`refresh_source_name`:  
+      因更新機制為監聽使用者所指定的 kafka topic, 而此 topic 資訊應於 config folder json file `source/kafka/xxx.json` 中, 假使 xxx 名稱為 kafka_for_hive.json, 'refresh_source_name' 值則需填入 'kafka_for_hive'  
+    * refresh_info.`refresh_pattern`:  
+      讀取的 kafak source 來源中利用 spark sql expression 方式來指定特定條件下才做更新, 如需 kafka topic 一有資料就須更新的情況下則留空字串 `''`
+
+### sink/kafka/kafka_json_sink.json.template
+* sink_info.`data_type`: 填入 'json'
+* sink_info.`output_mode`:  
+    * 值為 **'append'**: 一有新資料就做輸出, 相同的 key 資料不會輸出第二次 
+    * 值為 **'update'**: 相同 key 之下的資料有做更動才做輸出
+    * 值為 **'complete'**: 每當一有資料就全部輸出, 包含過去所有輸出過的資料, 此模式會永久保留所有資料, 非常耗費記憶體
+* sink_info.`main_options`:  
+    寫入 kafka topic 所必要的參數值  
+    * **'kafka.bootstrap.servers'**: kafka server 資訊  
+    * **'checkpointLocation'**: sink 端需指定 checkpoint 路徑, 為 hdfs 路徑  
+    * **'topic'**: 寫入的 kafka topic
+* sink_info.`extra_options`:  
+    寫入 kafka topic 中額外要加入的參數 (可參考官網), 若無則留空 dict 即可  
+* sink_info.`batch_period`  
+    整個 streaming process trigger 頻率, 0 = ASAP, 1 = 1 秒, 2 = 2 秒, 以此類推, 此值型態為 int
+
+### sink/kafka/kafka_csv_sink.json.template
+* sink_info.`data_type`: 填入 'csv'
+* sink_info.`output_mode`:  
+    * 值為 **'append'**: 一有新資料就做輸出, 相同的 key 資料不會輸出第二次 
+    * 值為 **'update'**: 相同 key 之下的資料有做更動才做輸出
+    * 值為 **'complete'**: 每當一有資料就全部輸出, 包含過去所有輸出過的資料, 此模式會永久保留所有資料, 非常耗費記憶體  
+* sink_info.`delimiter`: 如資料 sink format 為 csv 格式時需填入分隔符號字串 
+* sink_info.`main_options`:  
+    寫入 kafka topic 所必要的參數值  
+    * **'kafka.bootstrap.servers'**: kafka server 資訊  
+    * **'checkpointLocation'**: sink 端需指定 checkpoint 路徑, 為 hdfs 路徑  
+    * **'topic'**: 寫入的 kafka topic
+* sink_info.`extra_options`:  
+    寫入 kafka topic 中額外要加入的參數 (可參考官網), 若無則留空 dict 即可  
+* sink_info.`batch_period`  
+    整個 streaming process trigger 頻率, 0 = ASAP, 1 = 1 秒, 2 = 2 秒, 以此類推, 此值型態為 int
+
+### sink/mongo/mongo_sink.json.template
+* sink_info.`output_mode`:  
+    * 值為 **'append'**: 一有新資料就做輸出, 相同的 key 資料不會輸出第二次 
+    * 值為 **'update'**: 相同 key 之下的資料有做更動才做輸出
+    * 值為 **'complete'**: 每當一有資料就全部輸出, 包含過去所有輸出過的資料, 此模式會永久保留所有資料, 非常耗費記憶體
+* sink_info.`main_options`:  
+    寫入 mongo db 所必要的參數值  
+    * **'spark.mongodb.output.uri'**: mongodb cluster uri 資訊  
+    * **'checkpointLocation'**: sink 端需指定 checkpoint 路徑, 為 hdfs 路徑  
+    * **'database'**: 寫入的 mongo db 名稱  
+    * **'collection'**: 寫入的 mongo db 中的 collection 名稱
+* sink_info.`extra_options`:  
+    寫入 mongo db 中額外要加入的參數 (可參考官網), 若無則留空 dict 即可       
+* sink_info.`batch_period`  
+    整個 streaming process trigger 頻率, 0 = ASAP, 1 = 1 秒, 2 = 2 秒, 以此類推, 此值型態為 int
+
+### sink/es/es_sink.json.template
+* sink_info.`output_mode`:  
+    * 值為 **'append'**: 一有新資料就做輸出, 相同的 key 資料不會輸出第二次 
+    * 值為 **'update'**: 相同 key 之下的資料有做更動才做輸出
+    * 值為 **'complete'**: 每當一有資料就全部輸出, 包含過去所有輸出過的資料, 此模式會永久保留所有資料, 非常耗費記憶體
+* sink_info.`main_options`:  
+    寫入 elasticsearch 所必要的參數值  
+    * **'es.nodes'**: es cluster uri, 以 node1:port1,node2:port2 方式表示  
+    * **'checkpointLocation'**: sink 端需指定 checkpoint 路徑, 為 hdfs 路徑  
+* sink_info.`extra_options`:  
+    寫入 elasticsearch 中額外要加入的參數 (可參考官網), 若無則留空 dict 即可  
+    * **'es.nodes.wan.only'**: template 範例所給此參數意義為當需 spark 不同節點上的 executor 能訪問 es node, 需加入此參數為 true, 預設值為 false  
+* sink_info.`write_index`:  
+    寫入 es index 模式  
+    * **'use_dynamic'**: 是否使用動態寫入 es index, true or false, 如為 true, 則需填 'dynamic_write_by_column' 欄位名稱  
+    * **'dynamic_write_by_column'**: 如 use_dynamic=true, 則需指定使用 dataframe 哪個欄位做為 dynamic write idex column, use_dynamic=false 則可忽略此 key  
+    * **'static_write_to_index'**: 如 use_dynamic=false, 則需指定寫入的 index, use_dynamic=true 則可忽略此 key
+* sink_info.`batch_period`  
+    整個 streaming process trigger 頻率, 0 = ASAP, 1 = 1 秒, 2 = 2 秒, 以此類推, 此值型態為 int
+
+### sink/foreach/foreach_sink.json.template
+* sink_info.`output_mode`:  
+    * 值為 **'append'**: 一有新資料就做輸出, 相同的 key 資料不會輸出第二次 
+    * 值為 **'update'**: 相同 key 之下的資料有做更動才做輸出
+    * 值為 **'complete'**: 每當一有資料就全部輸出, 包含過去所有輸出過的資料, 此模式會永久保留所有資料, 非常耗費記憶體   
+* sink_info.`main_options`:  
+    執行 foreach sink 必要的參數值, 若無則留空 dict 即可 
+* sink_info.`extra_options`:  
+    執行 foreach sink 中額外要加入的參數, 若無則留空 dict 即可 
+* sink_info.`batch_period`  
+    整個 streaming process trigger 頻率, 0 = ASAP, 1 = 1 秒, 2 = 2 秒, 以此類推, 此值型態為 int
+
+### sink/foreach_batch/foreach_batch_sink.json.template
+* sink_info.`output_mode`:  
+    * 值為 **'append'**: 一有新資料就做輸出, 相同的 key 資料不會輸出第二次 
+    * 值為 **'update'**: 相同 key 之下的資料有做更動才做輸出
+    * 值為 **'complete'**: 每當一有資料就全部輸出, 包含過去所有輸出過的資料, 此模式會永久保留所有資料, 非常耗費記憶體   
+* sink_info.`main_options`:  
+    執行 foreach batch sink 必要的參數值, 若無則留空 dict 即可 
+* sink_info.`extra_options`:  
+    執行 foreach batch sink 中額外要加入的參數, 若無則留空 dict 即可 
+* sink_info.`batch_period`  
+    整個 streaming process trigger 頻率, 0 = ASAP, 1 = 1 秒, 2 = 2 秒, 以此類推, 此值型態為 int        

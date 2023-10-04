@@ -1,0 +1,439 @@
+
+
+.. image:: beaver-banner.png
+   :target: beaver-banner.png
+   :alt: Beaver
+
+
+Beaver 2.0 - 彈指即成的資料科學平台
+===================================
+
+環境需求
+========
+
+
+* Python: 3.7+
+* Docker 19.03+
+* OKD/OCP: 4.7.*
+* Helm 3.7.2+
+* Kustomize: v4.4.1
+
+最低資源需求
+============
+
+最低資源需求為 3 master node + 3 worker node
+
+.. list-table::
+   :header-rows: 1
+
+   * - Node
+     - CPU
+     - Memory
+   * - Master Node 1
+     - 2
+     - 8 G
+   * - Master Node 2
+     - 2
+     - 8 G
+   * - Master Node 3
+     - 2
+     - 8 G
+   * - Worker Node 1
+     - 4
+     - 16 G
+   * - Worker Node 2
+     - 4
+     - 16 G
+   * - Worker Node 3
+     - 4
+     - 16 G
+
+
+由於 master node 不能水平擴增，建議在環境評估初期時先評估整體用量。
+詳細資源需求可參考 `OKD 官方文件 <https://docs.okd.io/4.8/scalability_and_performance/recommended-host-practices.html#master-node-sizing_recommended-host-practices>`_ 。
+
+安裝(使用pip install)
+=====================
+
+行內環境
+--------
+
+輸入指令:
+
+
+#. 本地安裝
+   ``shell script
+   pip install PATH_TO_MCCTL_TARBALL``
+#. Nexus 安裝
+   ``shell script
+   pip install mcctl -i http://54.248.245.239:8081/repository/pypi-group/simple/``
+
+前置作業
+--------
+
+使用者
+^^^^^^
+
+
+#. 向管理者申請使用 Beaver，管理者需要替使用者開通權限
+#. 向管理者詢問如何設定 ``KUBECONFIG`` 或是詢問登入方式
+#. 向管理者確認 ``domain_name``\ 、\ ``namespace`` 與 ``referenceImageStream`` 的值
+
+管理者
+^^^^^^
+
+每當有新的使用者申請使用時，管理者需要替使用者準備
+
+
+#. 使用者的 namespace，並讓使用者成為該 namespace 的 admin
+#. 在使用者的 namespace 中建立 Beaver service account 並綁定 beaver-scc
+#. 建立 Monitor 用的 ClusterRole 與 ClusterRoleBinding
+#. 依照部署環境不同，確認是在各個 namespace 中使用 image stream 或是參考 beaver namespace 底下的。如果是參考 beaver 底下的
+   需要提供使用者\ ``referenceImageStream`` 的值, 並確認 image-puller 權限
+#. 上述流程可以使用 kustomize template 協助完成，目前相關參考的 scripts 記錄於 ``Beaver`` repository 中的 ``chaos-mesh-test/add-beaver-scc-and-role.sh`` 
+   與 ``chaos-mesh-test/setup-beaver-for-user.sh`` 中。
+
+Getting Started with mcctl
+==========================
+
+Quick Start
+-----------
+
+
+#. 登入 OKD
+
+.. code-block:: shell
+
+   $ oc login -u $USER -p $PASSWORD $DOMAIN
+
+``$USER``\ 、\ ``$PASSWORD``\ 、 ``$DOMAIN`` 會由 admin 提供
+
+
+#. 建立專案目錄
+
+.. code-block:: shell
+
+   $ mkdir hello-cluster && cd hello-cluster
+
+
+#. 初始化 Cluster
+
+.. code-block:: shell
+
+   $ mcctl init -d k8s
+
+
+#. 配置 Cluster
+
+打開 ``cluster-config.yaml``
+
+
+* 請依照管理員提供資訊填入 ``domain_name``\ ，\ ``namespace`` 與 ``referenceImageStream``
+* 依照個人需求勾選所啟動的服務
+
+.. code-block:: shell
+
+   $ mcctl configure
+
+將在當前目錄看到 ``apps`` 與 ``services`` 資料夾
+
+
+* ``apps``\ : 存放如 ``grafana``\ 、\ ``hadoop``\ 、\ ``prometheus`` 等服務的 ``YAML`` 配置檔. 每個服務的資料夾底下都分為 ``base`` 與 ``overlays``\ ， 
+  使用者如需修改服務請參考 ``kustomize overlay`` 的架構編輯 ``overlays``
+* ``services``\ : 存放各個服務的設定檔，如有客製化需求請參考 ``services`` 資料夾下的檔案如：core-site.xml、yarn-site.xml 等等。
+
+
+#. 啟動服務
+
+.. code-block:: shell
+
+   $ mcctl cluster start
+
+如何客製化(整合自訂的服務 / 導出自訂服務 / 增加 datanodes / 介接 cluster 內部服務)
+----------------------------------------------------------------------------------
+
+整合自訂的服務 (Deployments, StatefulSets)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+以在 hadoop service 中加入 nginx deployment 為範例
+
+
+* 到 ``apps/hadoop`` 資料夾能看到 ``base`` 與 ``overlays`` 資料夾, 使用者的客製化變更請在 ``overlays`` 內增加 
+* 在 ``overlays`` 內新增 ``nginx-deployment.yaml``
+* 在 ``overlays/kustomization.yaml`` 內的 resources 新增 ``nginx-deployment.yaml``\ ，請參考下面範例
+
+.. code-block:: shell
+
+   # nginx-deployment.yaml
+   apiVersion: v1
+   kind: Service
+   metadata:
+     name: jupyter
+     namespace: qoo
+   spec:
+     selector:
+       app: mcctl-d82c1ad1-spark
+       component: beaver-hadoop-charts
+     ports:
+     - name: jupyter
+       protocol: TCP
+       port: 8888
+       targetPort: 8888
+
+.. code-block:: shell
+
+   # overlays/kustomization.yaml
+   bases:
+   - ../base
+
+   resources:
+   - nginx-deployment.yaml
+
+----
+
+導出自訂服務 / 透過網路存取服務 (Routes)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+以在 spark pod 上額外導出 jupyter port 為範例
+
+
+* 建立 jupyter service
+* 建立 jupyter route
+* 修改(patch) spark pod 啟動流程: 讓未來每次 spark container 啟動時都帶起 jupyter notebook
+
+操作方式:
+
+
+* 因為 spark pod 在 hadoop service 底下，這邊在 ``apps/hadoop/overlays`` 進行修改。因為 ``apps/hadoop/base`` 是預先設定好的，
+  使用者的額外修改都應該放在 ``overlays`` 底下（可參考 kustomize overlays 的運作方式）。
+* 在 ``apps/hadoop/overlays`` 新增 ``jupyter-route.yaml`` 與 ``patch-spark-entrypoint.yaml``
+* 參考下面範例調整 ``apps/hadoop/overlays`` 下的 ``kustomization.yaml``
+* 完成後 ``oc get route -n example`` 確認導出的 route
+
+.. code-block:: shell
+
+   # jupyter-route.yaml
+   apiVersion: v1
+   kind: Service
+   metadata:
+     name: jupyter
+     namespace: example
+   spec:
+     selector:
+       app: mcctl-b1702a61-spark 
+       component: beaver-hadoop-charts
+     ports:
+     - name: jupyter
+       protocol: TCP
+       port: 8888
+       targetPort: 8888
+
+   ---
+
+   apiVersion: route.openshift.io/v1
+   kind: Route
+   metadata:
+     name: jupyter
+     namespace: example
+   spec:
+     host: jupyter.apps.example.beaver-zzz-test.cfhlab.studio
+     port:
+       targetPort: jupyter
+     to:
+       kind: Service
+       name: jupyter
+
+.. code-block:: shell
+
+   # patch-spark-entrypoint.yaml
+   - op: replace
+     path: /spec/template/spec/containers/0/command
+     value: ['/bin/bash', '-c', '/usr/bin/spark-bootstrap.sh & jupyter-notebook --ip 0.0.0.0 --allow-root --port 8888 --notebook-dir=/opt/src']
+
+   - op: add
+     path: /spec/volumeClaimTemplates
+     value:
+     - metadata:
+         name: jupyter-pvc
+       spec:
+         accessModes: ["ReadWriteOnce"]
+         resources:
+           requests:
+             storage: 1G
+
+   - op: add
+     path: /spec/template/spec/containers/0/volumeMounts/-
+     value:
+       name: jupyter-pvc
+       mountPath: /opt/src
+
+.. code-block:: shell
+
+   # kustomization.yaml
+   bases:
+   - ../base
+
+   resources:
+   - jupyter-route.yaml
+
+   patches:
+     - path: patch-spark-entrypoint.yaml
+       target:
+         group: apps
+         version: v1
+         kind: StatefulSet
+         name: mcctl-b1702a61-spark
+
+----
+
+增加 datanodes
+^^^^^^^^^^^^^^
+
+在 cluster 正在運作的狀態下
+
+
+* 編輯 ``cluster-config.yaml`` 中 ``HADOOP.datanode.replicas`` 的數量
+* ``$ mcctl configure`` 更新 yaml
+* ``$ mcctl cluster update``
+* 觀察 hdfs-datanode 的 ``pod`` 是否有變多, 或是可觀察 hdfs-datanode 的 ``statefulset``
+
+Noted. 不建議對儲存資源的數量做\ ``刪減``\ ，有可能會造成資料無法正確存取
+
+----
+
+介接 cluster 內部服務
+^^^^^^^^^^^^^^^^^^^^^
+
+如果有自行添加的服務需要與 Beaver 內的服務介接，相關的服務設定或是位置可以使用下列幾項指令尋找相關的內容
+
+.. code-block:: shell
+
+   # 列出該 namespace 中的 Service
+   kubectl get svc -n $NAMESPACE
+
+   # 列出該 namespace 中的 Route
+   kubectl get route -n $NAMESPACE
+
+   # 列出該 namespace 中的 ConfigMap
+   kubectl get cm -n $NAMESPACE
+
+   # 該 Cluster 的設定檔內容都可以在該 $NAMESPACE 底下的 mcctl-$CLUSTER-PREFIX--beaver-configmap 中找到
+   # 如 mcctl-0636419f-beaver-configmap
+   # 可以使用下列指令進一步查看資訊
+   kubectl describe cm mcctl-0636419f-beaver-configmap -n $NAMESPACE
+
+建議使用者如果要使用這些檔案的話可以直接將這些 ConfigMaps mount 進入你的服務中對應的路徑使用。
+
+----
+
+更新 Cluster
+------------
+
+..
+
+   注意: 更新 cluster 會暫停或刪除原本的 container instance，請確保要執行 update 時重要資料或 source code 皆有掛上 volumes
+
+   更新服務設定檔
+   ^^^^^^^^^^^^^^
+
+   在 runtime 期間修改服務設定檔，如: core-site.xml、yarn-site.xml 等。這時請修改專案目錄中 ``services`` 下的設定檔，完成修改後透過 ``update`` 指令更新 cluster。
+   ``shell scripts
+   $ mcctl cluster update``
+
+
+修改 cluster-config.yaml
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+在 runtime 期間變更資源配置，例如想增加 node_manager 數量：可以在 ``cluster-config.yaml`` 的 ``yarn.node_manager.replicas``
+調整。完成修改後透過，需要先進行 ``mcctl configure`` 產出對應的 yaml 檔後再透過 ``update`` 更新 cluster。
+
+
+#. cluster configure 更新 ``apps`` 底下的 ``yaml`` 檔案
+   ``shell scripts
+   $ mcctl configure`` 
+#. 更新 cluster
+   ``shell scripts
+   $ mcctl cluster update`` 
+
+----
+
+暫停 Cluster
+------------
+
+停止運行中的 cluster
+
+.. code-block:: shell
+
+   $ mcctl cluster stop
+
+----
+
+刪除 Cluster
+------------
+
+刪除現有的 cluster
+
+.. code-block:: shell
+
+   $ mcctl cluster delete
+
+..
+
+   透過 -v 刪除 volumes
+
+
+存取服務
+--------
+
+使用指令列出服務列表
+
+.. code-block:: shell
+
+   $ oc get route -n $NAMESPACE
+
+會顯示類似, 可以透過 ``HOST`` 內容存取服務 (HTTP)
+
+.. list-table::
+   :header-rows: 1
+
+   * - NAME
+     - HOST/PORT
+     - PATH
+     - SERVICES
+     - PORT
+     - TERMINATION
+     - WILDCARD
+   * - mcctl-520089bc-yarn-rm
+     - mcctl-520089bc-yarn-rm.apps.demo.beaver-test.cfhlab.studio
+     - 
+     - mcctl-520089bc-yarn-rm-ui
+     - 8088
+     - 
+     - None
+   * - mcctl-520089bc-yarn-nm-node-0
+     - mcctl-520089bc-yarn-nm-node-0.demo.beaver-test.cfhlab.studio
+     - 
+     - mcctl-520089bc-yarn-nm-node-0-ui
+     - 8042
+     - 
+     - None
+
+
+從網頁存取 cluster 內資源時會因為內部 DNS 命名規則等產生一些連線上的不便，建議可以使用 ``chrome extensions`` 的 ``Redirector`` 進行網址的轉換。
+可參考以下設定
+
+.. code-block::
+
+   OKD: Yarn NodeManager
+     Redirect: http://(mcctl-.{8})-yarn-nodemanager-([0-9]+).*svc.cluster.local.*
+           to: http://$1-yarn-nm-node-$2.apps.qoo.ivan-beaver-test.cfhlab.studio
+   Applies to: Main window (address bar)
+
+   OKD: Spark Tracking UI
+     Redirect: (mcctl-.{8})-yarn-resourcemanager-([0-9]+).*svc.cluster.local:8088(.*)
+           to: http://$1-yarn-rm.apps.qoo.ivan-beaver-test.cfhlab.studio$3
+   Applies to: Main window (address bar)
+
+     Redirect: https(.*)
+           to: http$1
+   Applies to: Main window (address bar)

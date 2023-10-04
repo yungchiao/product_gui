@@ -1,0 +1,22 @@
+{
+  "name": "tumblebug-product-web",
+  "version": "1.0.0",
+  "description": "",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://gitlab.com/robert.shiue/tumblebug-product-web.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://gitlab.com/robert.shiue/tumblebug-product-web/issues"
+  },
+  "homepage": "https://gitlab.com/robert.shiue/tumblebug-product-web#readme",
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

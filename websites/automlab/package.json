@@ -1,0 +1,23 @@
+{
+  "name": "automlab-product-web",
+  "version": "1.0.0",
+  "description": "official product website of AutoMLab",
+  "main": "index.js",
+  "scripts": {
+    "preview": "node app.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://gitlab.com/robert.shiue/automlab-product-web.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://gitlab.com/robert.shiue/automlab-product-web/issues"
+  },
+  "homepage": "https://gitlab.com/robert.shiue/automlab-product-web#readme",
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

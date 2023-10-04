@@ -1,0 +1,44 @@
+mcctl package
+=============
+
+Subpackages
+-----------
+
+.. toctree::
+   :maxdepth: 4
+
+   mcctl.cli
+   mcctl.cluster_runtime
+   mcctl.dashboard
+   mcctl.exceptions
+   mcctl.image
+   mcctl.platforms
+   mcctl.resources
+   mcctl.utils
+
+Submodules
+----------
+
+mcctl.configuration module
+--------------------------
+
+.. automodule:: mcctl.configuration
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+mcctl.settings module
+---------------------
+
+.. automodule:: mcctl.settings
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Module contents
+---------------
+
+.. automodule:: mcctl
+   :members:
+   :undoc-members:
+   :show-inheritance:

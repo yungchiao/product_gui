@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>AutoMLab 1.2 - 自動化機器學習工具 by 資料科學實驗室</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,700,800" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/animate.css">
+    <link rel="stylesheet" href="css/owl.carousel.min.css">
+
+    <link rel="stylesheet" href="fonts/ionicons/css/ionicons.min.css">
+    <link rel="stylesheet" href="fonts/fontawesome/css/font-awesome.min.css">
+
+    <link rel="stylesheet" href="fonts/flaticon/font/flaticon.css">
+
+    <link rel="shortcut icon" type="image/x-icon" href="images/automlab-logo-xs.png"/>
+
+    <!-- Theme Style -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Global site tag (gtag.js) - Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-178017193-1"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'UA-178017193-1');
+    </script>
+
+  </head>
+  <body>
+
+    <header role="banner">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+          <a class="navbar-brand " href="index.html">AutoMLab 1.2</a>
+          <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarsExample05" aria-controls="navbarsExample05" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+
+          <div class="collapse navbar-collapse" id="navbarsExample05">
+            <ul class="navbar-nav pl-md-5">
+              <li class="nav-item">
+                <a class="nav-link" href="#section-1">介紹</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#section-2">主要功能</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#section-3">安裝</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#section-4">開始使用</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#section-5">運算結果</a>
+              </li>
+
+              <li class="nav-item">
+                <a class="nav-link" href="#section-6">更多參數</a>
+              </li>
+
+              <li class="nav-item">
+                <a class="nav-link" href="#section-7">成功案例</a>
+              </li>
+
+              <li class="nav-item">
+                <a class="nav-link" href="/docs">使用文件</a>
+              </li>
+
+              <li class="nav-item">
+                <a class="nav-link" href="https://forms.gle/CcDcvHHq2C2GioRj7">給予我們回饋</a>
+              </li>
+            </ul>
+
+          </div>
+        </div>
+      </nav>
+
+    </header>
+    <!-- END header -->
+
+    <section class="home-slider owl-carousel">
+      <div class="slider-item" style="background-image: url('images/automlab_bg3.png');">
+
+        <div class="container">
+          <div class="row slider-text align-items-center justify-content-center">
+            <div class="col-md-10 text-center col-sm-12 element-animate">
+              <p><img src="images/automlab-logo.png" alt="AutoMLab logo"/></p>
+              <p class="mb-5 sub-text">AutoMLab, Our AI Buddy, Makes ML Easy</p>
+              <p><a href="/docs" class="btn btn-white btn-outline-white px-3 py-3">瀏覽使用文件</a></p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+    <!-- END slider -->
+
+
+    <section class="section bg-light">
+
+      <div class="container">
+        <div class="row">
+          <div class="col-md-6 col-lg-4 element-animate ">
+            <div class="media block-6 d-block text-center">
+              <div class="icon mb-3"><span class="ion-ios-bell-outline"></span></div>
+              <div class="media-body">
+                <h3 class="heading">自動訓練</h3>
+                <p>自動化：補值、稀少樣本處理(支援SMOTE)、模型訓練...
+              </div>
+            </div>
+
+          </div>
+          <div class="col-md-6 col-lg-4 element-animate ">
+            <div class="media block-6 d-block text-center">
+              <div class="icon mb-3"><span class="ion-ios-heart-outline"></span></div>
+              <div class="media-body">
+                <h3 class="heading">只要三行程式碼</h3>
+                <p>只要輸入您的資料表名稱或SQL就可以跑了</p>
+              </div>
+            </div>
+
+          </div>
+          <div class="col-md-6 col-lg-4 element-animate ">
+            <div class="media block-6 d-block text-center">
+              <div class="icon mb-3"><span class="ion-ios-bolt-outline"></span></div>
+              <div class="media-body">
+                <h3 class="heading">速度飛快</h3>
+                <p>針對行內環境特別優化，凌駕單機運算的效能</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- END section -->
+
+    <section class="section element-animate" id="section-1">
+      <div class="container">
+        <div class="row align-items-center mb-5">
+          <div class="col-md-9 pr-md-9 mb-9">
+            <div class="block-41">
+              <div class="block-41-subheading d-flex">
+                <div class="block-41-number">01</div>
+                <div class="block-41-line align-self-center mx-2"></div>
+                <div class="block-41-subheading-2">Introduction</div>
+              </div>
+              <h2 class="block-41-heading mb-5">產品介紹</h2>
+              <div class="block-41-text">
+                <strong>AutoMLab 是個讓大家能對資料快速產生模型、縮短驗證想法所需時間的自動化工具。</strong>
+                <p>AutoMLab 以 Spark 架構為基礎進行開發，承襲 Spark 快如閃電的特點。Spark 是一個叢集運算框架（翻譯：利用一群電腦一起執行任務），因為具備在記憶體中運算的能力，相較於傳統在資料存入硬碟後才運算的方式快上許多。這個特點讓 Spark 非常適合執行機器學習演算法，因為機器學習在訓練模型時需要頻繁查詢資料，而 Spark 能省去大量對硬碟讀寫的操作時間。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section element-animate" id="section-2">
+      <div class="container">
+        <div class="row align-items-center mb-5">
+          <div class="col-md-9 pr-md-9 mb-9">
+            <div class="block-41">
+              <div class="block-41-subheading d-flex">
+                <div class="block-41-number">02</div>
+                <div class="block-41-line align-self-center mx-2"></div>
+                <div class="block-41-subheading-2">Features</div>
+              </div>
+              <h2 class="block-41-heading mb-5">主要功能</h2>
+              <div class="block-41">
+                <h4 class="mb-4">自動模型訓練支援 LightGBM 演算法，並支援 Spark 架構 </h4>
+                <div class="block-41-text px-5 py-3">
+                  <div class="row">
+                    <div class="logo-display-sm" style="background-image: url('images/logo-lightgbm2.png'); width: 30%; height: 200px"></div>
+                    <div class="logo-display-sm" style="background-image: url('images/logo-apache-spark.png'); width: 30%; height: 200px"></div>
+                  </div>
+
+                  <p>LightGBM 是目前最受歡迎的模型演算法之一，AutoMLab 支援了 <code>Spark 架構下的 LightGBM</code>。對於巨量資料的建模，速度大大提升，比起傳統的隨機森林演算法，<code>快上
+                    10 倍！</code></p>
+                </div>
+              </div>
+
+              <div class="block-41">
+                <h4 class="mb-4">自動生成訓練結果圖表</h4>
+                <div class="block-41-text block-41-text px-5 py-3">
+                  <div class="logo-display-sm" style="background-image: url('images/autoviz-feature-importance-distribution.png'); width: 70%; height:400px"></div>
+                  <p>每次模型建立完成後，不需要閱讀變數重要性或資料分布的數字了，我們自動產生了圖表，幫助分析師們可以快速閱覽和建立報告。</p>
+                </div>
+              </div>
+
+              <div class="block-41">
+                <h4 class="mb-4">可互動的 Confusion Matrix</h4>
+                <div class="block-41-text block-41-text px-5 py-3">
+                  <video controls width="600" height="500px">
+                    <source src="images/movie-interactive-confusion-matrix.mp4" type="video/mp4">
+                    <p>您的瀏覽器似乎不支援影片，請下載 <a href="/images/movie-interactive-confusion-matrix.mp4"> </a> 後觀賞.</p>
+                  </video>
+                  <p>每次模型建立完成後，可以在 Jupyter Notebook 上直接調整 <code>threshold</code> 的值，見到 <code>Confusion Matrix</code> 的對應變化，幫助分析師選定適合的 threshold 進行模型優化。</p>
+                </div>
+              </div>
+
+              <div class="block-41">
+                <h4 class="mb-4">稀少樣本的處理神器: SMOTE 並支援 Spark 高速運算</h4>
+                <div class="block-41-text block-41-text px-5 py-3">
+                  <div class="logo-display-sm" style="background-image: url('images/smote-bucket.png'); width: 70%; height: 400px"></div>
+                  <p>面對集團內常見的稀少樣本問題，我們研究實作了 <code>Spark 架構下的 SMOTE 抽樣方法</code>，我們利用 Spark 原生的方法 BucketedRandomProjectionLSH，有效降低運算複雜度。這個方法是 LSH（Locality Sensitive Hashing）的一種，它會將所有稀少樣本分到數個桶子裡，並盡可能讓比較相近的樣本有較大的機率被分在同一個桶子裡。分桶完畢後，我們可以假設一個樣本的最近鄰居有很大的機率在同一個桶子內，因此我們只需要在同個桶子內計算樣本間距離，就能找出最近鄰居，有效減少需要的計算量，提升效率。</p>
+                </div>
+              </div>
+
+              <div class="block-41">
+                <h4 class="mb-4">完全運行在 Spark 的自動化模型訓練，讓你輕鬆面對巨量資料</h4>
+                <div class="block-41-text block-41-text px-5 py-3">
+                  <div class="logo-display-sm" style="background-image: url('images/logo-apache-spark.png'); width: 70%; height: 208px"></div>
+                  <p>AutoMLab 完全運用 Spark 進行每個模型訓練階段的複雜計算，對於集團內動輒數千萬到數億筆的資料，均能順暢地進行運算，並且善用快取的技術，讓重複的模型訓練，運算更有效率。</p>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section element-animate" id="section-3">
+      <div class="container">
+        <div class="row align-items-center mb-5">
+          <div class="col-md-9 pr-md-9 mb-9">
+            <div class="block-41">
+              <div class="block-41-subheading d-flex">
+                <div class="block-41-number">03</div>
+                <div class="block-41-line align-self-center mx-2"></div>
+                <div class="block-41-subheading-2">Installation</div>
+              </div>
+                <h2 class="block-41-heading mb-5">安裝</h2>
+                <div class="block-41-text">
+                    AutoMLab 是國泰集團內部使用的 Python Package，請聯絡我們以取得檔案與安裝方法。
+                    <div class="pt-3"><a href="mailto:robert.s@cathayholdings.com.tw" class="btn btn-primary px-3 py-2">詢問我們安裝檔案</a>
+                    </div>
+                </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section element-animate bg-light" id="section-4">
+      <div class="container">
+        <div class="row align-items-center mb-5">
+          <div class="col-md-9 pl-md-9 mb-9 order-md-2">
+            <div class="block-41">
+              <div class="block-41-subheading d-flex">
+                <div class="block-41-number">04</div>
+                <div class="block-41-line align-self-center mx-2"></div>
+                <div class="block-41-subheading-2">Easy to Use</div>
+              </div>
+              <h2 class="block-41-heading mb-5">開始使用</h2>
+
+              <h4 class="sub-heading">用一個資料表建立模型 </h4>
+              <div class="block-41-text">
+                <script src="https://gist.github.com/rshiue/2c937b033975cf221ed8f03f806e630d.js"></script>
+              </div>
+              <h4 class="sub-heading">用一段 SQL 建立模型</h4>
+              <div class="block-41-text">
+                <script src="https://gist.github.com/rshiue/41856e876f0f4821542f09403b903ed2.js"></script>
+              </div>
+              <h4 class="sub-heading">用一個 CSV 檔案建立模型</h4>
+              <div class="block-41-text">
+                <script src="https://gist.github.com/rshiue/06bbce81dd72843b3811f8712c07cc5f.js"></script>
+              </div>
+
+            </div>
+
+            <div class="block-41-text md-9"
+                 style="width: 100%; height: 540px; max-height: 50%;
+                   background-image: url(images/demo1.1.png); background-repeat: no-repeat;
+                   background-size: contain; background-position: center;
+                   box-shadow: 0 0 10px 5px #bdc3bd ">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section element-animate" id="section-5">
+      <div class="container">
+        <div class="row align-items-center mb-5">
+          <div class="col-md-9 pr-md-9 mb-9">
+            <div class="block-41">
+              <div class="block-41-subheading d-flex">
+                <div class="block-41-number">05</div>
+                <div class="block-41-line align-self-center mx-2"></div>
+                <div class="block-41-subheading-2">Quick Feedback</div>
+              </div>
+              <h2 class="block-41-heading mb-5">快速得到運算結果</h2>
+              <div class="block-33 vcard name-text heading">
+                <h4 class="mb-5">最佳效能的模型參數/各項評估值/變數重要性</h4>
+                <script src="https://gist.github.com/rshiue/c636b1e248e215e1ae1ed0f89133b5ad.js"></script>
+              </div>
+              <div class="block-33 vcard name-text heading">
+                <h4 class="mb-5">其他模型的參數/各項評估值/變數重要性</h4>
+                <script src="https://gist.github.com/rshiue/41744b5e50f18f2dac59bfc3f361949b.js"></script>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="section element-animate" id="section-6">
+      <div class="container">
+        <div class="row align-items-center mb-5">
+          <div class="col-md-9 pr-md-9 mb-9">
+            <div class="block-41">
+              <div class="block-41-subheading d-flex">
+                <div class="block-41-number">06</div>
+                <div class="block-41-line align-self-center mx-2"></div>
+                <div class="block-41-subheading-2">More...</div>
+              </div>
+              <h2 class="block-41-heading mb-5">更多參數可以調整</h2>
+              <div class="block-41-text">
+                <script src="https://gist.github.com/rshiue/b187121e9e0c23d1196bcbe6c7fb750d.js"></script>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section element-animate" id="section-7">
+      <div class="container">
+        <div class="row align-items-center mb-5">
+          <div class="col-md-9 pr-md-9 mb-9">
+            <div class="block-41">
+              <div class="block-41-subheading d-flex">
+                <div class="block-41-number">07</div>
+                <div class="block-41-line align-self-center mx-2"></div>
+                <div class="block-41-subheading-2">Success Story</div>
+              </div>
+              <h2 class="block-41-heading mb-5">成功案例</h2>
+              <div class="block-33 customer-success-box">
+                <div class="h4">國泰世華銀行 - 通路導航</div>
+                <div class="inner-image md" style="background-image: url('images/logo-cathay-bank.png');"></div>
+                <p>過往單一產品建模需要三個月至半年以上的開發時間，在通路導航專案上開發三個通路總共 24 項產品本<strong>需一年以上的開發時間</strong>，但透過 AutoMLab 在通路導航專案上的應用，我們<strong>僅花兩個月的時間</strong>完成模型建模與驗證，且獲得令人滿意的成效。</p>
+              </div>
+
+              <div class="block-33 customer-success-box">
+                <div class="h4">國泰世華銀行 - MY客群 2.0</div>
+                <div class="inner-image" style="background-image: url('images/logo-cathay-bank.png');"></div>
+                <p>為了推動銀行各項業務，要從巨量顧客資料中發掘客戶屬性標籤，然而因為資料過於龐大，標籤繁多，若人工建立標籤模型，<strong>需要數年才能完成</strong>；因此使用了 AutoMLab，自動化建立大量標籤模型，由領域專家調校細部參數，最後，<strong>成功在六個月完成數十個標籤模型</strong>。</p>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <footer class="site-footer" role="contentinfo">
+      <div class="container">
+        <div class="row mb-5">
+          <div class="col-md-4 mb-5">
+            <h3>About AutoMLab</h3>
+            <p class="mb-5">DDT資料科學實驗室研發的機器學習工具</p>
+          </div>
+          <div class="col-md-5 mb-5 pl-md-5">
+            <h3>Contact Info</h3>
+            <ul class="list-unstyled footer-link">
+              <li class="d-block"><span class="d-block">聯絡人</span><span class="text-white">Robert Shiue</span></li>
+              <li class="d-block">
+                <span class="d-block">Address:</span>
+                <span class="text-white">松仁總行 15F</span></li>
+              <li class="d-block"><span class="d-block">Telephone:</span><span class="text-white">(02) 27165090#7508</span></li>
+              <li class="d-block"><span class="d-block">Email:</span><span class="text-white">robert.s@cathayholdings.com.tw</span></li>
+            </ul>
+          </div>
+          <div class="col-md-3">
+
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-12 text-md-center text-left">
+            <p><!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+                Copyright &copy;
+                <script>
+                  document.write(new Date().getFullYear());
+                </script> All rights reserved | This template is made with <i class="fa fa-heart"
+                  aria-hidden="true"></i> by <a href="https://colorlib.com" target="_blank">Colorlib</a>
+                <!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. --></p>
+          </div>
+        </div>
+      </div>
+    </footer>
+    <!-- END footer -->
+
+    <!-- loader -->
+    <div id="loader" class="show fullscreen"><svg class="circular" width="48px" height="48px"><circle class="path-bg" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke="#eeeeee"/><circle class="path" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke-miterlimit="10" stroke="#f4b214"/></svg></div>
+
+    <script src="js/jquery-3.2.1.min.js"></script>
+    <script src="js/popper.min.js"></script>
+    <script src="js/bootstrap.min.js"></script>
+    <script src="js/owl.carousel.min.js"></script>
+    <script src="js/jquery.waypoints.min.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>

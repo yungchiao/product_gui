@@ -1,0 +1,37 @@
+mcctl.image.image\_builder package
+==================================
+
+Submodules
+----------
+
+mcctl.image.image\_builder.download\_manager module
+---------------------------------------------------
+
+.. automodule:: mcctl.image.image_builder.download_manager
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+mcctl.image.image\_builder.image\_info module
+---------------------------------------------
+
+.. automodule:: mcctl.image.image_builder.image_info
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+mcctl.image.image\_builder.service\_builder module
+--------------------------------------------------
+
+.. automodule:: mcctl.image.image_builder.service_builder
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Module contents
+---------------
+
+.. automodule:: mcctl.image.image_builder
+   :members:
+   :undoc-members:
+   :show-inheritance:

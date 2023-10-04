@@ -1,0 +1,276 @@
+
+<!DOCTYPE html>
+
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>mcctl.platforms.docker.utils package &#8212; Beaver 2.0.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+    <link rel="stylesheet" type="text/css" href="_static/haiku.css" />
+    <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+    <script src="_static/jquery.js"></script>
+    <script src="_static/underscore.js"></script>
+    <script src="_static/doctools.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" /> 
+  </head><body>
+      <div class="header" role="banner"><h1 class="heading"><a href="index.html">
+        <h2 class="heading"><span>mcctl.platforms.docker.utils package</span></h2>
+      </div>
+      <div class="topnav" role="navigation" aria-label="top navigation">
+      
+        <p>
+        <a class="uplink" href="index.html">Contents</a>
+        </p>
+
+      </div>
+      <div class="content" role="main">
+        
+        
+  <section id="mcctl-platforms-docker-utils-package">
+<h1>mcctl.platforms.docker.utils package<a class="headerlink" href="#mcctl-platforms-docker-utils-package" title="Permalink to this headline">¶</a></h1>
+<section id="submodules">
+<h2>Submodules<a class="headerlink" href="#submodules" title="Permalink to this headline">¶</a></h2>
+</section>
+<section id="module-mcctl.platforms.docker.utils.docker_provider">
+<span id="mcctl-platforms-docker-utils-docker-provider-module"></span><h2>mcctl.platforms.docker.utils.docker_provider module<a class="headerlink" href="#module-mcctl.platforms.docker.utils.docker_provider" title="Permalink to this headline">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.docker_provider.DockerAPIClientProvider">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.platforms.docker.utils.docker_provider.</span></span><span class="sig-name descname"><span class="pre">DockerAPIClientProvider</span></span><a class="headerlink" href="#mcctl.platforms.docker.utils.docker_provider.DockerAPIClientProvider" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Provide a singleton of docker client.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.docker_provider.DockerClientProvider">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.platforms.docker.utils.docker_provider.</span></span><span class="sig-name descname"><span class="pre">DockerClientProvider</span></span><a class="headerlink" href="#mcctl.platforms.docker.utils.docker_provider.DockerClientProvider" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Provide a singleton of docker client.</p>
+</dd></dl>
+
+</section>
+<section id="module-mcctl.platforms.docker.utils.docker_stats_subscriber">
+<span id="mcctl-platforms-docker-utils-docker-stats-subscriber-module"></span><h2>mcctl.platforms.docker.utils.docker_stats_subscriber module<a class="headerlink" href="#module-mcctl.platforms.docker.utils.docker_stats_subscriber" title="Permalink to this headline">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.docker_stats_subscriber.DockerStatsSubscriber">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.platforms.docker.utils.docker_stats_subscriber.</span></span><span class="sig-name descname"><span class="pre">DockerStatsSubscriber</span></span><a class="headerlink" href="#mcctl.platforms.docker.utils.docker_stats_subscriber.DockerStatsSubscriber" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.docker_stats_subscriber.DockerStatsSubscriber.keep_data_updated">
+<span class="sig-name descname"><span class="pre">keep_data_updated</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.utils.docker_stats_subscriber.DockerStatsSubscriber.keep_data_updated" title="Permalink to this definition">¶</a></dt>
+<dd><p>open threads to keep data updated</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-mcctl.platforms.docker.utils.docker_utils">
+<span id="mcctl-platforms-docker-utils-docker-utils-module"></span><h2>mcctl.platforms.docker.utils.docker_utils module<a class="headerlink" href="#module-mcctl.platforms.docker.utils.docker_utils" title="Permalink to this headline">¶</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.docker_utils.archive">
+<span class="sig-prename descclassname"><span class="pre">mcctl.platforms.docker.utils.docker_utils.</span></span><span class="sig-name descname"><span class="pre">archive</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">archive_name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">bytes</span></span></em><span class="sig-paren">)</span> &#x2192; <span class="pre">bytes</span><a class="headerlink" href="#mcctl.platforms.docker.utils.docker_utils.archive" title="Permalink to this definition">¶</a></dt>
+<dd><p>Archive binary data in-memory.</p>
+<dl class="simple">
+<dt>Args:</dt><dd><p>archive_name: tar archive name.
+data: binary data is going to archive.</p>
+</dd>
+<dt>Returns:</dt><dd><p>Binary tar data in-memory.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.docker_utils.docker_cp">
+<span class="sig-prename descclassname"><span class="pre">mcctl.platforms.docker.utils.docker_utils.</span></span><span class="sig-name descname"><span class="pre">docker_cp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">container</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">docker.models.containers.Container</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source_data</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">archive_filename</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">destination_path</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.utils.docker_utils.docker_cp" title="Permalink to this definition">¶</a></dt>
+<dd><p>Copy file to container. Similar to docker cp.</p>
+<dl class="simple">
+<dt>Args:</dt><dd><p>container: container instance.
+source_data: data to be extracted.
+archive_filename: specified file that present inside the container.
+destination_path: path inside the container.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.docker_utils.exec_cmd">
+<span class="sig-prename descclassname"><span class="pre">mcctl.platforms.docker.utils.docker_utils.</span></span><span class="sig-name descname"><span class="pre">exec_cmd</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">container_name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cmd</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">Union</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span> </span><span class="pre">List</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">workdir</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span> <span class="o"><span class="pre">=</span></span> <span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stream</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">bool</span></span> <span class="o"><span class="pre">=</span></span> <span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tty</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">bool</span></span> <span class="o"><span class="pre">=</span></span> <span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> &#x2192; <span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><a class="headerlink" href="#mcctl.platforms.docker.utils.docker_utils.exec_cmd" title="Permalink to this definition">¶</a></dt>
+<dd><p>Run a command inside the container. Similar to docker exec.</p>
+<dl class="simple">
+<dt>Args:</dt><dd><p>container_name (str): Target container where exec instance will be created
+cmd (Union[str, List): Command to be executed
+stdout (bool): Attach to stdout. Default: True
+stderr (bool): Attach to stderr. Default: True
+stdin (bool): Attach to stdin. Default: False
+stream (bool): Stream response data. Default: True
+tty (bool): Allocate a pseudo-TTY. Default: False
+detach (bool): If true, detach from the exec command. Default: False
+socket (bool): Return the connection socket to allow custom read/write operations.
+demux (bool): Return stdout and stderr separately
+privileged (bool): Run as privileged
+user (str): User to execute command as. Default: root
+environment (Union[List, Dict]): A dictionary or a list of strings in the following format [“PASSWORD=xxx”] or
+{“PASSWORD”: “xxx”}.
+workdir (str): Path to working directory for this exec session.
+detach_keys (str): Override the key sequence for detaching a container. Format is a single character [a-Z] or
+ctrl-&lt;value&gt; where &lt;value&gt; is one of: a-z, &#64;, ^, [, , or _. ~/.docker/config.json is used by default.</p>
+</dd>
+<dt>Returns:</dt><dd><p>Dictionary of values returned by the endpoint.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-mcctl.platforms.docker.utils.text_parser">
+<span id="mcctl-platforms-docker-utils-text-parser-module"></span><h2>mcctl.platforms.docker.utils.text_parser module<a class="headerlink" href="#module-mcctl.platforms.docker.utils.text_parser" title="Permalink to this headline">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.text_parser.ContainerUsageRow">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.platforms.docker.utils.text_parser.</span></span><span class="sig-name descname"><span class="pre">ContainerUsageRow</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">container_id</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">container_size</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">container_name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.utils.text_parser.ContainerUsageRow" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.text_parser.ContainerUsageRow.container_id">
+<span class="sig-name descname"><span class="pre">container_id</span></span><em class="property"><span class="pre">:</span> <span class="pre">str</span></em><a class="headerlink" href="#mcctl.platforms.docker.utils.text_parser.ContainerUsageRow.container_id" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.text_parser.ContainerUsageRow.container_name">
+<span class="sig-name descname"><span class="pre">container_name</span></span><em class="property"><span class="pre">:</span> <span class="pre">str</span></em><a class="headerlink" href="#mcctl.platforms.docker.utils.text_parser.ContainerUsageRow.container_name" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.text_parser.ContainerUsageRow.container_size">
+<span class="sig-name descname"><span class="pre">container_size</span></span><em class="property"><span class="pre">:</span> <span class="pre">int</span></em><a class="headerlink" href="#mcctl.platforms.docker.utils.text_parser.ContainerUsageRow.container_size" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.text_parser.DockerCLIParser">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.platforms.docker.utils.text_parser.</span></span><span class="sig-name descname"><span class="pre">DockerCLIParser</span></span><a class="headerlink" href="#mcctl.platforms.docker.utils.text_parser.DockerCLIParser" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.text_parser.DockerCLIParser.parse_container_usage_row">
+<em class="property"><span class="pre">static</span> </em><span class="sig-name descname"><span class="pre">parse_container_usage_row</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">row</span></span></em><span class="sig-paren">)</span> &#x2192; <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#mcctl.platforms.docker.utils.text_parser.ContainerUsageRow" title="mcctl.platforms.docker.utils.text_parser.ContainerUsageRow"><span class="pre">mcctl.platforms.docker.utils.text_parser.ContainerUsageRow</span></a><span class="p"><span class="pre">]</span></span><a class="headerlink" href="#mcctl.platforms.docker.utils.text_parser.DockerCLIParser.parse_container_usage_row" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.text_parser.DockerCLIParser.parse_stat_row">
+<em class="property"><span class="pre">static</span> </em><span class="sig-name descname"><span class="pre">parse_stat_row</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">row</span></span></em><span class="sig-paren">)</span> &#x2192; <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#mcctl.platforms.docker.utils.text_parser.StatRow" title="mcctl.platforms.docker.utils.text_parser.StatRow"><span class="pre">mcctl.platforms.docker.utils.text_parser.StatRow</span></a><span class="p"><span class="pre">]</span></span><a class="headerlink" href="#mcctl.platforms.docker.utils.text_parser.DockerCLIParser.parse_stat_row" title="Permalink to this definition">¶</a></dt>
+<dd><p>parse stats row, below is a row example.</p>
+<p>CONTAINER ID    NAME    CPU %    MEM USAGE / LIMIT    MEM %    NET I/O    BLOCK I/O    PIDS
+e7dc070f3f21  zzz-test-connect  0.24%  1.971GiB / 3GiB  65.70%  30.5MB / 28.1MB  36.8MB / 475kB  40
+Args:</p>
+<blockquote>
+<div><p>row (str): the row output of docker stats</p>
+</div></blockquote>
+<p>Returns: CONTAINER ID, NAME, CPU %, MEM USAGE / LIMIT, MEM %, NET I/O, BLOCK I/O, PIDS</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.text_parser.DockerCLIParser.parse_volume_usage_row">
+<em class="property"><span class="pre">static</span> </em><span class="sig-name descname"><span class="pre">parse_volume_usage_row</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">row</span></span></em><span class="sig-paren">)</span> &#x2192; <span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#mcctl.platforms.docker.utils.text_parser.VolumeUsageRow" title="mcctl.platforms.docker.utils.text_parser.VolumeUsageRow"><span class="pre">mcctl.platforms.docker.utils.text_parser.VolumeUsageRow</span></a><span class="p"><span class="pre">]</span></span><a class="headerlink" href="#mcctl.platforms.docker.utils.text_parser.DockerCLIParser.parse_volume_usage_row" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.text_parser.StatRow">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.platforms.docker.utils.text_parser.</span></span><span class="sig-name descname"><span class="pre">StatRow</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">container_id</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cpu</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mem_used</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mem_limit</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mem_percent</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">net_i</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">net_o</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">block_i</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">block_o</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.utils.text_parser.StatRow" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.text_parser.StatRow.block_i">
+<span class="sig-name descname"><span class="pre">block_i</span></span><em class="property"><span class="pre">:</span> <span class="pre">int</span></em><a class="headerlink" href="#mcctl.platforms.docker.utils.text_parser.StatRow.block_i" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.text_parser.StatRow.block_o">
+<span class="sig-name descname"><span class="pre">block_o</span></span><em class="property"><span class="pre">:</span> <span class="pre">int</span></em><a class="headerlink" href="#mcctl.platforms.docker.utils.text_parser.StatRow.block_o" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.text_parser.StatRow.container_id">
+<span class="sig-name descname"><span class="pre">container_id</span></span><em class="property"><span class="pre">:</span> <span class="pre">str</span></em><a class="headerlink" href="#mcctl.platforms.docker.utils.text_parser.StatRow.container_id" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.text_parser.StatRow.cpu">
+<span class="sig-name descname"><span class="pre">cpu</span></span><em class="property"><span class="pre">:</span> <span class="pre">float</span></em><a class="headerlink" href="#mcctl.platforms.docker.utils.text_parser.StatRow.cpu" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.text_parser.StatRow.mem_limit">
+<span class="sig-name descname"><span class="pre">mem_limit</span></span><em class="property"><span class="pre">:</span> <span class="pre">int</span></em><a class="headerlink" href="#mcctl.platforms.docker.utils.text_parser.StatRow.mem_limit" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.text_parser.StatRow.mem_percent">
+<span class="sig-name descname"><span class="pre">mem_percent</span></span><em class="property"><span class="pre">:</span> <span class="pre">float</span></em><a class="headerlink" href="#mcctl.platforms.docker.utils.text_parser.StatRow.mem_percent" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.text_parser.StatRow.mem_used">
+<span class="sig-name descname"><span class="pre">mem_used</span></span><em class="property"><span class="pre">:</span> <span class="pre">int</span></em><a class="headerlink" href="#mcctl.platforms.docker.utils.text_parser.StatRow.mem_used" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.text_parser.StatRow.name">
+<span class="sig-name descname"><span class="pre">name</span></span><em class="property"><span class="pre">:</span> <span class="pre">str</span></em><a class="headerlink" href="#mcctl.platforms.docker.utils.text_parser.StatRow.name" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.text_parser.StatRow.net_i">
+<span class="sig-name descname"><span class="pre">net_i</span></span><em class="property"><span class="pre">:</span> <span class="pre">int</span></em><a class="headerlink" href="#mcctl.platforms.docker.utils.text_parser.StatRow.net_i" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.text_parser.StatRow.net_o">
+<span class="sig-name descname"><span class="pre">net_o</span></span><em class="property"><span class="pre">:</span> <span class="pre">int</span></em><a class="headerlink" href="#mcctl.platforms.docker.utils.text_parser.StatRow.net_o" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.text_parser.VolumeUsageRow">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.platforms.docker.utils.text_parser.</span></span><span class="sig-name descname"><span class="pre">VolumeUsageRow</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">volume_name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">links</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">size</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.utils.text_parser.VolumeUsageRow" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.text_parser.VolumeUsageRow.links">
+<span class="sig-name descname"><span class="pre">links</span></span><em class="property"><span class="pre">:</span> <span class="pre">int</span></em><a class="headerlink" href="#mcctl.platforms.docker.utils.text_parser.VolumeUsageRow.links" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.text_parser.VolumeUsageRow.size">
+<span class="sig-name descname"><span class="pre">size</span></span><em class="property"><span class="pre">:</span> <span class="pre">int</span></em><a class="headerlink" href="#mcctl.platforms.docker.utils.text_parser.VolumeUsageRow.size" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.utils.text_parser.VolumeUsageRow.volume_name">
+<span class="sig-name descname"><span class="pre">volume_name</span></span><em class="property"><span class="pre">:</span> <span class="pre">str</span></em><a class="headerlink" href="#mcctl.platforms.docker.utils.text_parser.VolumeUsageRow.volume_name" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-mcctl.platforms.docker.utils">
+<span id="module-contents"></span><h2>Module contents<a class="headerlink" href="#module-mcctl.platforms.docker.utils" title="Permalink to this headline">¶</a></h2>
+</section>
+</section>
+
+
+      </div>
+      <div class="bottomnav" role="navigation" aria-label="bottom navigation">
+      
+        <p>
+        <a class="uplink" href="index.html">Contents</a>
+        </p>
+
+      </div>
+
+    <div class="footer" role="contentinfo">
+        &#169; Copyright 2021, Ivan Liu, Jacky Chu.
+      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 4.0.2.
+    </div>
+  </body>
+</html>

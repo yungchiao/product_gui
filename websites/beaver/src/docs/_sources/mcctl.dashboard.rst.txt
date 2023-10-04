@@ -1,0 +1,61 @@
+mcctl.dashboard package
+=======================
+
+Submodules
+----------
+
+mcctl.dashboard.base\_cluster\_stats module
+-------------------------------------------
+
+.. automodule:: mcctl.dashboard.base_cluster_stats
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+mcctl.dashboard.base\_container\_view module
+--------------------------------------------
+
+.. automodule:: mcctl.dashboard.base_container_view
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+mcctl.dashboard.base\_dashboard module
+--------------------------------------
+
+.. automodule:: mcctl.dashboard.base_dashboard
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+mcctl.dashboard.base\_metric\_view module
+-----------------------------------------
+
+.. automodule:: mcctl.dashboard.base_metric_view
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+mcctl.dashboard.base\_overview module
+-------------------------------------
+
+.. automodule:: mcctl.dashboard.base_overview
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+mcctl.dashboard.base\_port\_mapping\_view module
+------------------------------------------------
+
+.. automodule:: mcctl.dashboard.base_port_mapping_view
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Module contents
+---------------
+
+.. automodule:: mcctl.dashboard
+   :members:
+   :undoc-members:
+   :show-inheritance:

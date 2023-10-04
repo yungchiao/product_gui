@@ -1,0 +1,10 @@
+mcctl.exceptions package
+========================
+
+Module contents
+---------------
+
+.. automodule:: mcctl.exceptions
+   :members:
+   :undoc-members:
+   :show-inheritance:

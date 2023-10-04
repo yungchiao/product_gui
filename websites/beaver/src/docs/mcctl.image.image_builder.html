@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>mcctl.image.image_builder package &#8212; Beaver 2.0.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+    <link rel="stylesheet" type="text/css" href="_static/haiku.css" />
+    <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+    <script src="_static/jquery.js"></script>
+    <script src="_static/underscore.js"></script>
+    <script src="_static/doctools.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" /> 
+  </head><body>
+      <div class="header" role="banner"><h1 class="heading"><a href="index.html">
+        <h2 class="heading"><span>mcctl.image.image_builder package</span></h2>
+      </div>
+      <div class="topnav" role="navigation" aria-label="top navigation">
+      
+        <p>
+        <a class="uplink" href="index.html">Contents</a>
+        </p>
+
+      </div>
+      <div class="content" role="main">
+        
+        
+  <section id="mcctl-image-image-builder-package">
+<h1>mcctl.image.image_builder package<a class="headerlink" href="#mcctl-image-image-builder-package" title="Permalink to this headline">¶</a></h1>
+<section id="submodules">
+<h2>Submodules<a class="headerlink" href="#submodules" title="Permalink to this headline">¶</a></h2>
+</section>
+<section id="module-mcctl.image.image_builder.download_manager">
+<span id="mcctl-image-image-builder-download-manager-module"></span><h2>mcctl.image.image_builder.download_manager module<a class="headerlink" href="#module-mcctl.image.image_builder.download_manager" title="Permalink to this headline">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.image.image_builder.download_manager.DownloadManager">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.image.image_builder.download_manager.</span></span><span class="sig-name descname"><span class="pre">DownloadManager</span></span><a class="headerlink" href="#mcctl.image.image_builder.download_manager.DownloadManager" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.image.image_builder.download_manager.DownloadManager.download">
+<span class="sig-name descname"><span class="pre">download</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_path</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">s3_file_path</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.image.image_builder.download_manager.DownloadManager.download" title="Permalink to this definition">¶</a></dt>
+<dd><dl class="simple">
+<dt>Args:</dt><dd><p>file_path (Path): the file path to save file
+s3_file_path (str): the file path of resource on S3</p>
+</dd>
+<dt>Returns:</dt><dd><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.image.image_builder.download_manager.DownloadManager.download_require_files">
+<span class="sig-name descname"><span class="pre">download_require_files</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.image.image_builder.download_manager.DownloadManager.download_require_files" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.image.image_builder.download_manager.DownloadManager.upload">
+<span class="sig-name descname"><span class="pre">upload</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_path</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">s3_file_path</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.image.image_builder.download_manager.DownloadManager.upload" title="Permalink to this definition">¶</a></dt>
+<dd><dl class="simple">
+<dt>Args:</dt><dd><p>file_path (Path): the file path of uploading file
+s3_file_path (str): the file path to store on S3</p>
+</dd>
+<dt>Returns:</dt><dd><p>None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.image.image_builder.download_manager.FileInfo">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.image.image_builder.download_manager.</span></span><span class="sig-name descname"><span class="pre">FileInfo</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.image.image_builder.download_manager.FileInfo" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></p>
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.image.image_builder.download_manager.FileInfo.source">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">source</span></span><a class="headerlink" href="#mcctl.image.image_builder.download_manager.FileInfo.source" title="Permalink to this definition">¶</a></dt>
+<dd><p>Alias for field number 0</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.image.image_builder.download_manager.FileInfo.target">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">target</span></span><a class="headerlink" href="#mcctl.image.image_builder.download_manager.FileInfo.target" title="Permalink to this definition">¶</a></dt>
+<dd><p>Alias for field number 1</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-mcctl.image.image_builder.image_info">
+<span id="mcctl-image-image-builder-image-info-module"></span><h2>mcctl.image.image_builder.image_info module<a class="headerlink" href="#module-mcctl.image.image_builder.image_info" title="Permalink to this headline">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.image.image_builder.image_info.ImageInfo">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.image.image_builder.image_info.</span></span><span class="sig-name descname"><span class="pre">ImageInfo</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context_path</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">Optional</span><span class="p"><span class="pre">[</span></span><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span> <span class="o"><span class="pre">=</span></span> <span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.image.image_builder.image_info.ImageInfo" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></p>
+<p>A class to organize information for building a image</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.image.image_builder.image_info.ImageInfo.context_path">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">context_path</span></span><a class="headerlink" href="#mcctl.image.image_builder.image_info.ImageInfo.context_path" title="Permalink to this definition">¶</a></dt>
+<dd><p>Alias for field number 1</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.image.image_builder.image_info.ImageInfo.kwargs">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">kwargs</span></span><a class="headerlink" href="#mcctl.image.image_builder.image_info.ImageInfo.kwargs" title="Permalink to this definition">¶</a></dt>
+<dd><p>Alias for field number 2</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.image.image_builder.image_info.ImageInfo.tag">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">tag</span></span><a class="headerlink" href="#mcctl.image.image_builder.image_info.ImageInfo.tag" title="Permalink to this definition">¶</a></dt>
+<dd><p>Alias for field number 0</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.image.image_builder.image_info.RepositoryMeta">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.image.image_builder.image_info.</span></span><span class="sig-name descname"><span class="pre">RepositoryMeta</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repository</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span> <span class="o"><span class="pre">=</span></span> <span class="default_value"><span class="pre">'latest'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.image.image_builder.image_info.RepositoryMeta" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></p>
+<p>A class for representing repository information</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.image.image_builder.image_info.RepositoryMeta.repository">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">repository</span></span><a class="headerlink" href="#mcctl.image.image_builder.image_info.RepositoryMeta.repository" title="Permalink to this definition">¶</a></dt>
+<dd><p>Alias for field number 0</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.image.image_builder.image_info.RepositoryMeta.tag">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">tag</span></span><a class="headerlink" href="#mcctl.image.image_builder.image_info.RepositoryMeta.tag" title="Permalink to this definition">¶</a></dt>
+<dd><p>Alias for field number 1</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-mcctl.image.image_builder.service_builder">
+<span id="mcctl-image-image-builder-service-builder-module"></span><h2>mcctl.image.image_builder.service_builder module<a class="headerlink" href="#module-mcctl.image.image_builder.service_builder" title="Permalink to this headline">¶</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="mcctl.image.image_builder.service_builder.build_ansible_images">
+<span class="sig-prename descclassname"><span class="pre">mcctl.image.image_builder.service_builder.</span></span><span class="sig-name descname"><span class="pre">build_ansible_images</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.image.image_builder.service_builder.build_ansible_images" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="mcctl.image.image_builder.service_builder.build_hadoop_base_images">
+<span class="sig-prename descclassname"><span class="pre">mcctl.image.image_builder.service_builder.</span></span><span class="sig-name descname"><span class="pre">build_hadoop_base_images</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.image.image_builder.service_builder.build_hadoop_base_images" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="mcctl.image.image_builder.service_builder.build_image">
+<span class="sig-prename descclassname"><span class="pre">mcctl.image.image_builder.service_builder.</span></span><span class="sig-name descname"><span class="pre">build_image</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">service_name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">info</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">Union</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#mcctl.image.image_builder.image_info.ImageInfo" title="mcctl.image.image_builder.image_info.ImageInfo"><span class="pre">mcctl.image.image_builder.image_info.ImageInfo</span></a><span class="p"><span class="pre">,</span> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#mcctl.image.image_builder.image_info.ImageInfo" title="mcctl.image.image_builder.image_info.ImageInfo"><span class="pre">mcctl.image.image_builder.image_info.ImageInfo</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.image.image_builder.service_builder.build_image" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="mcctl.image.image_builder.service_builder.build_kafka_base_images">
+<span class="sig-prename descclassname"><span class="pre">mcctl.image.image_builder.service_builder.</span></span><span class="sig-name descname"><span class="pre">build_kafka_base_images</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.image.image_builder.service_builder.build_kafka_base_images" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="mcctl.image.image_builder.service_builder.build_mongo_base_image">
+<span class="sig-prename descclassname"><span class="pre">mcctl.image.image_builder.service_builder.</span></span><span class="sig-name descname"><span class="pre">build_mongo_base_image</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.image.image_builder.service_builder.build_mongo_base_image" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="mcctl.image.image_builder.service_builder.build_os_base_images">
+<span class="sig-prename descclassname"><span class="pre">mcctl.image.image_builder.service_builder.</span></span><span class="sig-name descname"><span class="pre">build_os_base_images</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.image.image_builder.service_builder.build_os_base_images" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="mcctl.image.image_builder.service_builder.download_libraries">
+<span class="sig-prename descclassname"><span class="pre">mcctl.image.image_builder.service_builder.</span></span><span class="sig-name descname"><span class="pre">download_libraries</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.image.image_builder.service_builder.download_libraries" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="mcctl.image.image_builder.service_builder.pull_and_build_base_image">
+<span class="sig-prename descclassname"><span class="pre">mcctl.image.image_builder.service_builder.</span></span><span class="sig-name descname"><span class="pre">pull_and_build_base_image</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">build_os_base</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">bool</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.image.image_builder.service_builder.pull_and_build_base_image" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="mcctl.image.image_builder.service_builder.pull_base_images">
+<span class="sig-prename descclassname"><span class="pre">mcctl.image.image_builder.service_builder.</span></span><span class="sig-name descname"><span class="pre">pull_base_images</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.image.image_builder.service_builder.pull_base_images" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</section>
+<section id="module-mcctl.image.image_builder">
+<span id="module-contents"></span><h2>Module contents<a class="headerlink" href="#module-mcctl.image.image_builder" title="Permalink to this headline">¶</a></h2>
+</section>
+</section>
+
+
+      </div>
+      <div class="bottomnav" role="navigation" aria-label="bottom navigation">
+      
+        <p>
+        <a class="uplink" href="index.html">Contents</a>
+        </p>
+
+      </div>
+
+    <div class="footer" role="contentinfo">
+        &#169; Copyright 2021, Ivan Liu, Jacky Chu.
+      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 4.0.2.
+    </div>
+  </body>
+</html>

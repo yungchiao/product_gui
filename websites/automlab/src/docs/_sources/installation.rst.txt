@@ -1,0 +1,64 @@
+安裝
+====
+
+環境需求
+---------
+
+ - 必須具備 Python 3.6 以上
+ - 必須具備 Spark 2.4.0 以上
+
+
+國泰世華銀行 HAP 內安裝方法
+---------------------------
+
+透過 `pip install` 指令安裝，由於 HAP 環境是封閉的網路，你必須手動加上套件的伺服器位址，如下所示
+
+.. code-block:: sh
+
+   pip install -U wheel setuptools pypandoc==1.5 -i http://88.8.63.50:8081/repository/pypi-group/simple/ --trusted-host 88.8.63.50 --timeout 30 --retries 10
+   pip install -U automlab -i http://88.8.63.50:8081/repository/pypi-group/simple/ --trusted-host 88.8.63.50 --timeout 30 --retries 10
+
+其中 ``88.8.63.50:8081`` 是 **銀行的 Production Nexus Sever**
+
+特別注意安裝 ``pypandoc==1.5`` 是為了避開 pyspark 2.4.* 的安裝問題，建議照這上述兩個語法安裝。安裝完成後，看看簡單的使用方式 :doc:`/quickstart` 或回到 :doc:`索引 </index>`.
+
+
+國泰金控 HAP 內安裝方法
+-----------------------
+
+透過 `pip install` 指令安裝，由於 HAP 環境是封閉的網路，你必須手動加上套件的伺服器位址，如下所示
+
+.. code-block:: sh
+
+   pip install -U wheel setuptools pypandoc==1.5 -i http://10.75.28.70:8081/repository/pypi-group/simple/ --trusted-host 10.75.28.70 --timeout 30 --retries 10
+   pip install -U automlab -i http://10.75.28.70:8081/repository/pypi-group/simple/ --trusted-host 10.75.28.70 --timeout 30 --retries 10
+
+其中 ``10.75.28.70:8081`` 是 **金控的 Production Nexus Sever**
+
+特別注意安裝 ``pypandoc==1.5`` 是為了避開 pyspark 2.4.* 的安裝問題，建議照這上述兩個語法安裝。
+
+
+主要依賴套件
+------------
+
+這些套件會隨著安裝 AutoMLab 時安裝到你的機器
+
+* `pyspark`_ 分散式運算架構 Spark 的 Python 介面，由 Databricks 維護開發
+* `hyperopt`_ 參數最佳化套件，我們用它來挑選、最佳化機器學習的每個階段的運作參數
+
+
+.. _pyspark: https://spark.apache.org/docs/latest/api/python/getting_started/index.html
+.. _hyperopt: https://github.com/hyperopt/hyperopt
+
+
+非必要但很好用的依賴套件
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+* `mmlspark(SynapseML)`_ 支援分散式運算架構 Spark 的 LightGBM，由微軟開發
+
+.. _mmlSpark(SynapseML): https://microsoft.github.io/SynapseML/
+.. _Blinker: https://pythonhosted.org/blinker/
+.. _python-dotenv: https://github.com/theskumar/python-dotenv#readme
+.. _watchdog: https://pythonhosted.org/watchdog/
+
+

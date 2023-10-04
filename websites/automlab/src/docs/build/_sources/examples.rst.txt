@@ -1,0 +1,67 @@
+程式範例
+========
+
+AutoMLab 最適合在分析專案的初期，探索資料變數（特徵）時使用，可以大大減少評估變數的時間，
+對於行內巨量資料，往往需要一整天的訓練時間，然而 AutoMLab 訓練模型的速度非常的快，可以在一個工作天內，給你好幾次訓練的結果。
+
+這篇文章我們列舉了實際的 Jupyter Notebook 的程式範例，你可以自由地複製貼上，替換上你的 SQL 就可以跑了。
+
+下載
+----
+
+:download:`📄 下載 Jupyter Notebook 樣板 <./_static/AutoMLab-notebook-template.ipynb>`
+
+
+在 銀行/金控 HAP 中使用 Jupyter Notebook 與 AutoMLab
+----------------------------------------------------
+
+複製下方程式範例，貼到每個 Jupyter Notebook 裡面執行即可
+
+1.1 安裝 AutoMLab (銀行 HAP 專用)
+
+.. code-block:: sh
+
+   !pip install -U wheel setuptools pypandoc==1.5 -i http://88.8.63.50:8081/repository/pypi-group/simple/ --trusted-host 88.8.63.50 --timeout 30 --retries 10
+   !pip install -U automlab -i http://88.8.63.50:8081/repository/pypi-group/simple/ --trusted-host 88.8.63.50 --timeout 30 --retries 10
+
+    # 等待安裝完成，約 1 ~ 2 分鐘
+
+
+1.2 安裝 AutoMLab (金控 HAP 專用)
+
+.. code-block:: sh
+
+   !pip install -U wheel setuptools pypandoc==1.5 -i http://10.75.28.70:8081/repository/pypi-group/simple/ --trusted-host 88.8.63.50 --timeout 30 --retries 10
+   !pip install -U automlab -i http://10.75.28.70:8081/repository/pypi-group/simple/ --trusted-host 88.8.63.50 --timeout 30 --retries 10
+
+    # 等待安裝完成，約 1 ~ 2 分鐘
+
+
+2. 確認安裝完成
+
+.. code-block:: python
+
+	from automlab import AutoMLab
+	AutoMLab.help()
+	# 應該要印出說明文字
+
+3. 呼叫 AutoMLab
+
+.. code-block:: python
+
+	AutoMLab(training_data='你的訓練資料 SQL',
+		 testing_data='你的測試資料 SQL (可不填)',
+		 label_column='my_label',
+		 timeout='2h',
+		).build()
+
+	AutoMLab.best
+
+4. 完成了，可以做預測了
+
+.. code-block:: python
+
+	# 最佳模型是一個 Spark PipelineModel
+	model = AutoMLab.best['fitted_model']
+	# 產生預測資料表：
+	model.transform(你的預測資料集_data_frame)

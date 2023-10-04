@@ -1,0 +1,373 @@
+
+<!DOCTYPE html>
+
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>mcctl.platforms.docker package &#8212; Beaver 2.0.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+    <link rel="stylesheet" type="text/css" href="_static/haiku.css" />
+    <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+    <script src="_static/jquery.js"></script>
+    <script src="_static/underscore.js"></script>
+    <script src="_static/doctools.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" /> 
+  </head><body>
+      <div class="header" role="banner"><h1 class="heading"><a href="index.html">
+        <h2 class="heading"><span>mcctl.platforms.docker package</span></h2>
+      </div>
+      <div class="topnav" role="navigation" aria-label="top navigation">
+      
+        <p>
+        <a class="uplink" href="index.html">Contents</a>
+        </p>
+
+      </div>
+      <div class="content" role="main">
+        
+        
+  <section id="mcctl-platforms-docker-package">
+<h1>mcctl.platforms.docker package<a class="headerlink" href="#mcctl-platforms-docker-package" title="Permalink to this headline">¶</a></h1>
+<section id="subpackages">
+<h2>Subpackages<a class="headerlink" href="#subpackages" title="Permalink to this headline">¶</a></h2>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="mcctl.platforms.docker.utils.html">mcctl.platforms.docker.utils package</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="mcctl.platforms.docker.utils.html#submodules">Submodules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mcctl.platforms.docker.utils.html#module-mcctl.platforms.docker.utils.docker_provider">mcctl.platforms.docker.utils.docker_provider module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mcctl.platforms.docker.utils.html#module-mcctl.platforms.docker.utils.docker_stats_subscriber">mcctl.platforms.docker.utils.docker_stats_subscriber module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mcctl.platforms.docker.utils.html#module-mcctl.platforms.docker.utils.docker_utils">mcctl.platforms.docker.utils.docker_utils module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mcctl.platforms.docker.utils.html#module-mcctl.platforms.docker.utils.text_parser">mcctl.platforms.docker.utils.text_parser module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="mcctl.platforms.docker.utils.html#module-mcctl.platforms.docker.utils">Module contents</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
+<section id="submodules">
+<h2>Submodules<a class="headerlink" href="#submodules" title="Permalink to this headline">¶</a></h2>
+</section>
+<section id="module-mcctl.platforms.docker.docker_cluster_stats">
+<span id="mcctl-platforms-docker-docker-cluster-stats-module"></span><h2>mcctl.platforms.docker.docker_cluster_stats module<a class="headerlink" href="#module-mcctl.platforms.docker.docker_cluster_stats" title="Permalink to this headline">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_cluster_stats.DockerClusterStats">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.platforms.docker.docker_cluster_stats.</span></span><span class="sig-name descname"><span class="pre">DockerClusterStats</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.docker_cluster_stats.DockerClusterStats" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="mcctl.dashboard.html#mcctl.dashboard.base_cluster_stats.BaseClusterStats" title="mcctl.dashboard.base_cluster_stats.BaseClusterStats"><code class="xref py py-class docutils literal notranslate"><span class="pre">mcctl.dashboard.base_cluster_stats.BaseClusterStats</span></code></a></p>
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_cluster_stats.DockerClusterStats.cpu_usage">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">cpu_usage</span></span><em class="property"><span class="pre">:</span> <span class="pre">List[Tuple[str,</span> <span class="pre">float]]</span></em><a class="headerlink" href="#mcctl.platforms.docker.docker_cluster_stats.DockerClusterStats.cpu_usage" title="Permalink to this definition">¶</a></dt>
+<dd><p>get the percentage of total cpu usage</p>
+<dl class="simple">
+<dt>Returns:</dt><dd><p>(Tuple[str, float]): container_name, cpu usage</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_cluster_stats.DockerClusterStats.disk_usage">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">disk_usage</span></span><em class="property"><span class="pre">:</span> <span class="pre">Iterator[Tuple[str,</span> <span class="pre">int]]</span></em><a class="headerlink" href="#mcctl.platforms.docker.docker_cluster_stats.DockerClusterStats.disk_usage" title="Permalink to this definition">¶</a></dt>
+<dd><p>get disk usage of each container</p>
+<dl class="simple">
+<dt>Returns:</dt><dd><p>(Tuple[str, int]): container name, disk usage in bytes</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_cluster_stats.DockerClusterStats.memory_usage">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">memory_usage</span></span><em class="property"><span class="pre">:</span> <span class="pre">List[Tuple[str,</span> <span class="pre">int]]</span></em><a class="headerlink" href="#mcctl.platforms.docker.docker_cluster_stats.DockerClusterStats.memory_usage" title="Permalink to this definition">¶</a></dt>
+<dd><p>get memory usage of each container</p>
+<dl class="simple">
+<dt>Returns:</dt><dd><p>(Tuple[str, int]): container name, memory usage in bytes</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_cluster_stats.DockerClusterStats.network_usage">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">network_usage</span></span><em class="property"><span class="pre">:</span> <span class="pre">List[Tuple[str,</span> <span class="pre">int,</span> <span class="pre">int]]</span></em><a class="headerlink" href="#mcctl.platforms.docker.docker_cluster_stats.DockerClusterStats.network_usage" title="Permalink to this definition">¶</a></dt>
+<dd><p>get network traffic on eth0</p>
+<dl class="simple">
+<dt>Returns: (str, int, int)</dt><dd><p>container_name, input traffic in bytes, output traffic in bytes</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_cluster_stats.DockerClusterStats.volume_usage">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">volume_usage</span></span><em class="property"><span class="pre">:</span> <span class="pre">Iterator[Tuple[str,</span> <span class="pre">str,</span> <span class="pre">int]]</span></em><a class="headerlink" href="#mcctl.platforms.docker.docker_cluster_stats.DockerClusterStats.volume_usage" title="Permalink to this definition">¶</a></dt>
+<dd><p>get the volume usage of related volumes</p>
+<dl class="simple">
+<dt>Returns:</dt><dd><p>(Tuple[str, str, int]): container name, volume name, size in bytes</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_cluster_stats.DockerSelectedDockerContainerStats">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.platforms.docker.docker_cluster_stats.</span></span><span class="sig-name descname"><span class="pre">DockerSelectedDockerContainerStats</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">container_name_list</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">project_name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.docker_cluster_stats.DockerSelectedDockerContainerStats" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#mcctl.platforms.docker.docker_cluster_stats.DockerClusterStats" title="mcctl.platforms.docker.docker_cluster_stats.DockerClusterStats"><code class="xref py py-class docutils literal notranslate"><span class="pre">mcctl.platforms.docker.docker_cluster_stats.DockerClusterStats</span></code></a></p>
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_cluster_stats.DockerSelectedDockerContainerStats.disk_usage">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">disk_usage</span></span><em class="property"><span class="pre">:</span> <span class="pre">Iterator[Tuple[str,</span> <span class="pre">int]]</span></em><a class="headerlink" href="#mcctl.platforms.docker.docker_cluster_stats.DockerSelectedDockerContainerStats.disk_usage" title="Permalink to this definition">¶</a></dt>
+<dd><p>get disk usage of each container</p>
+<dl class="simple">
+<dt>Returns:</dt><dd><p>(Tuple[str, int]): container name, disk usage in bytes</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-mcctl.platforms.docker.docker_container_view">
+<span id="mcctl-platforms-docker-docker-container-view-module"></span><h2>mcctl.platforms.docker.docker_container_view module<a class="headerlink" href="#module-mcctl.platforms.docker.docker_container_view" title="Permalink to this headline">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_container_view.DockerContainerView">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.platforms.docker.docker_container_view.</span></span><span class="sig-name descname"><span class="pre">DockerContainerView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">containers</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">project_name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.docker_container_view.DockerContainerView" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="mcctl.dashboard.html#mcctl.dashboard.base_container_view.BaseContainerView" title="mcctl.dashboard.base_container_view.BaseContainerView"><code class="xref py py-class docutils literal notranslate"><span class="pre">mcctl.dashboard.base_container_view.BaseContainerView</span></code></a></p>
+</dd></dl>
+
+</section>
+<section id="module-mcctl.platforms.docker.docker_dashboard">
+<span id="mcctl-platforms-docker-docker-dashboard-module"></span><h2>mcctl.platforms.docker.docker_dashboard module<a class="headerlink" href="#module-mcctl.platforms.docker.docker_dashboard" title="Permalink to this headline">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_dashboard.DockerDashboard">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.platforms.docker.docker_dashboard.</span></span><span class="sig-name descname"><span class="pre">DockerDashboard</span></span><a class="headerlink" href="#mcctl.platforms.docker.docker_dashboard.DockerDashboard" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="mcctl.dashboard.html#mcctl.dashboard.base_dashboard.BaseDashboard" title="mcctl.dashboard.base_dashboard.BaseDashboard"><code class="xref py py-class docutils literal notranslate"><span class="pre">mcctl.dashboard.base_dashboard.BaseDashboard</span></code></a></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_dashboard.DockerDashboard.draw_containers">
+<em class="property"><span class="pre">static</span> </em><span class="sig-name descname"><span class="pre">draw_containers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">project_name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.docker_dashboard.DockerDashboard.draw_containers" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_dashboard.DockerDashboard.draw_metric">
+<em class="property"><span class="pre">static</span> </em><span class="sig-name descname"><span class="pre">draw_metric</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.docker_dashboard.DockerDashboard.draw_metric" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_dashboard.DockerDashboard.draw_overview">
+<em class="property"><span class="pre">static</span> </em><span class="sig-name descname"><span class="pre">draw_overview</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.docker_dashboard.DockerDashboard.draw_overview" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_dashboard.DockerDashboard.draw_port_map">
+<em class="property"><span class="pre">static</span> </em><span class="sig-name descname"><span class="pre">draw_port_map</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.docker_dashboard.DockerDashboard.draw_port_map" title="Permalink to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-mcctl.platforms.docker.docker_metric_view">
+<span id="mcctl-platforms-docker-docker-metric-view-module"></span><h2>mcctl.platforms.docker.docker_metric_view module<a class="headerlink" href="#module-mcctl.platforms.docker.docker_metric_view" title="Permalink to this headline">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_metric_view.DockerMetricView">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.platforms.docker.docker_metric_view.</span></span><span class="sig-name descname"><span class="pre">DockerMetricView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.docker_metric_view.DockerMetricView" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="mcctl.dashboard.html#mcctl.dashboard.base_metric_view.BaseMetricView" title="mcctl.dashboard.base_metric_view.BaseMetricView"><code class="xref py py-class docutils literal notranslate"><span class="pre">mcctl.dashboard.base_metric_view.BaseMetricView</span></code></a></p>
+</dd></dl>
+
+</section>
+<section id="module-mcctl.platforms.docker.docker_operation">
+<span id="mcctl-platforms-docker-docker-operation-module"></span><h2>mcctl.platforms.docker.docker_operation module<a class="headerlink" href="#module-mcctl.platforms.docker.docker_operation" title="Permalink to this headline">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_operation.DockerOperation">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.platforms.docker.docker_operation.</span></span><span class="sig-name descname"><span class="pre">DockerOperation</span></span><a class="headerlink" href="#mcctl.platforms.docker.docker_operation.DockerOperation" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="mcctl.cluster_runtime.html#mcctl.cluster_runtime.base_operation.BaseOperation" title="mcctl.cluster_runtime.base_operation.BaseOperation"><code class="xref py py-class docutils literal notranslate"><span class="pre">mcctl.cluster_runtime.base_operation.BaseOperation</span></code></a></p>
+<p>Docker driver Operation.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_operation.DockerOperation.delete">
+<em class="property"><span class="pre">static</span> </em><span class="sig-name descname"><span class="pre">delete</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">volumes</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">bool</span></span> <span class="o"><span class="pre">=</span></span> <span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.docker_operation.DockerOperation.delete" title="Permalink to this definition">¶</a></dt>
+<dd><p>Delete the micro-cluster.</p>
+<dl class="simple">
+<dt>Args:</dt><dd><p>volumes (bool): Remove volumes.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_operation.DockerOperation.start">
+<span class="sig-name descname"><span class="pre">start</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pull</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">bool</span></span> <span class="o"><span class="pre">=</span></span> <span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.docker_operation.DockerOperation.start" title="Permalink to this definition">¶</a></dt>
+<dd><p>Start the micro-cluster.</p>
+<dl class="simple">
+<dt>Args:</dt><dd><p>pull (bool): pull the images from the repository.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_operation.DockerOperation.stop">
+<em class="property"><span class="pre">static</span> </em><span class="sig-name descname"><span class="pre">stop</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.docker_operation.DockerOperation.stop" title="Permalink to this definition">¶</a></dt>
+<dd><p>Stop the micro-cluster.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_operation.DockerOperation.update">
+<span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.docker_operation.DockerOperation.update" title="Permalink to this definition">¶</a></dt>
+<dd><p>Update the micro-cluster.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_operation.is_configured">
+<span class="sig-prename descclassname"><span class="pre">mcctl.platforms.docker.docker_operation.</span></span><span class="sig-name descname"><span class="pre">is_configured</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> &#x2192; <span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><a class="headerlink" href="#mcctl.platforms.docker.docker_operation.is_configured" title="Permalink to this definition">¶</a></dt>
+<dd><p>Compare cluster-config.yaml docker-compose.yaml before start, If different, Prompt user to run configure.</p>
+<dl class="simple">
+<dt>Returns:</dt><dd><p>cluster_config (dict): Host cluster-config.yaml information.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-mcctl.platforms.docker.docker_overview">
+<span id="mcctl-platforms-docker-docker-overview-module"></span><h2>mcctl.platforms.docker.docker_overview module<a class="headerlink" href="#module-mcctl.platforms.docker.docker_overview" title="Permalink to this headline">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_overview.DockerOverview">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.platforms.docker.docker_overview.</span></span><span class="sig-name descname"><span class="pre">DockerOverview</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.docker_overview.DockerOverview" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="mcctl.dashboard.html#mcctl.dashboard.base_overview.BaseOverview" title="mcctl.dashboard.base_overview.BaseOverview"><code class="xref py py-class docutils literal notranslate"><span class="pre">mcctl.dashboard.base_overview.BaseOverview</span></code></a></p>
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_overview.DockerOverview.container_disk_usage_block">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">container_disk_usage_block</span></span><em class="property"><span class="pre">:</span> <span class="pre">rich.panel.Panel</span></em><a class="headerlink" href="#mcctl.platforms.docker.docker_overview.DockerOverview.container_disk_usage_block" title="Permalink to this definition">¶</a></dt>
+<dd><p>create the block for container disk details.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_overview.DockerOverview.cpu_usage_block">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">cpu_usage_block</span></span><em class="property"><span class="pre">:</span> <span class="pre">rich.panel.Panel</span></em><a class="headerlink" href="#mcctl.platforms.docker.docker_overview.DockerOverview.cpu_usage_block" title="Permalink to this definition">¶</a></dt>
+<dd><p>create the block for cpu details.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_overview.DockerOverview.memory_usage_block">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">memory_usage_block</span></span><em class="property"><span class="pre">:</span> <span class="pre">rich.panel.Panel</span></em><a class="headerlink" href="#mcctl.platforms.docker.docker_overview.DockerOverview.memory_usage_block" title="Permalink to this definition">¶</a></dt>
+<dd><p>create the block for memory details.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_overview.DockerOverview.network_usage_block">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">network_usage_block</span></span><em class="property"><span class="pre">:</span> <span class="pre">rich.panel.Panel</span></em><a class="headerlink" href="#mcctl.platforms.docker.docker_overview.DockerOverview.network_usage_block" title="Permalink to this definition">¶</a></dt>
+<dd><p>create the block for network details.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_overview.DockerOverview.volume_usage_block">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">volume_usage_block</span></span><a class="headerlink" href="#mcctl.platforms.docker.docker_overview.DockerOverview.volume_usage_block" title="Permalink to this definition">¶</a></dt>
+<dd><p>create the block for volume details.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-mcctl.platforms.docker.docker_port_mapping_view">
+<span id="mcctl-platforms-docker-docker-port-mapping-view-module"></span><h2>mcctl.platforms.docker.docker_port_mapping_view module<a class="headerlink" href="#module-mcctl.platforms.docker.docker_port_mapping_view" title="Permalink to this headline">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_port_mapping_view.DockerPortMapping">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.platforms.docker.docker_port_mapping_view.</span></span><span class="sig-name descname"><span class="pre">DockerPortMapping</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">project_name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.docker_port_mapping_view.DockerPortMapping" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="mcctl.dashboard.html#mcctl.dashboard.base_port_mapping_view.BasePortMapping" title="mcctl.dashboard.base_port_mapping_view.BasePortMapping"><code class="xref py py-class docutils literal notranslate"><span class="pre">mcctl.dashboard.base_port_mapping_view.BasePortMapping</span></code></a></p>
+</dd></dl>
+
+</section>
+<section id="module-mcctl.platforms.docker.docker_startflow">
+<span id="mcctl-platforms-docker-docker-startflow-module"></span><h2>mcctl.platforms.docker.docker_startflow module<a class="headerlink" href="#module-mcctl.platforms.docker.docker_startflow" title="Permalink to this headline">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_startflow.DockerStartFlow">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.platforms.docker.docker_startflow.</span></span><span class="sig-name descname"><span class="pre">DockerStartFlow</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cluster_config</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.docker_startflow.DockerStartFlow" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="mcctl.cluster_runtime.html#mcctl.cluster_runtime.base_start_flow.BaseStartFlow" title="mcctl.cluster_runtime.base_start_flow.BaseStartFlow"><code class="xref py py-class docutils literal notranslate"><span class="pre">mcctl.cluster_runtime.base_start_flow.BaseStartFlow</span></code></a></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_startflow.DockerStartFlow.deploy_configs">
+<span class="sig-name descname"><span class="pre">deploy_configs</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.docker_startflow.DockerStartFlow.deploy_configs" title="Permalink to this definition">¶</a></dt>
+<dd><p>Prepare inventory and service config to ansible container</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_startflow.DockerStartFlow.prepare_environment">
+<span class="sig-name descname"><span class="pre">prepare_environment</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pull</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">bool</span></span> <span class="o"><span class="pre">=</span></span> <span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.docker_startflow.DockerStartFlow.prepare_environment" title="Permalink to this definition">¶</a></dt>
+<dd><p>docker-compose up.</p>
+<dl class="simple">
+<dt>Args:</dt><dd><p>pull (bool): pull the images from the remote registry.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_startflow.DockerStartFlow.start_cluster">
+<span class="sig-name descname"><span class="pre">start_cluster</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.docker_startflow.DockerStartFlow.start_cluster" title="Permalink to this definition">¶</a></dt>
+<dd><p>Execute playbooks start service</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-mcctl.platforms.docker.docker_tasks">
+<span id="mcctl-platforms-docker-docker-tasks-module"></span><h2>mcctl.platforms.docker.docker_tasks module<a class="headerlink" href="#module-mcctl.platforms.docker.docker_tasks" title="Permalink to this headline">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_tasks.DockerDriverTasks">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.platforms.docker.docker_tasks.</span></span><span class="sig-name descname"><span class="pre">DockerDriverTasks</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cluster_name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.docker_tasks.DockerDriverTasks" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="mcctl.cluster_runtime.html#mcctl.cluster_runtime.base_tasks.BaseDriverTasks" title="mcctl.cluster_runtime.base_tasks.BaseDriverTasks"><code class="xref py py-class docutils literal notranslate"><span class="pre">mcctl.cluster_runtime.base_tasks.BaseDriverTasks</span></code></a></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_tasks.DockerDriverTasks.put_host_hadoop_cluster_xml_to_ansible_control_node">
+<span class="sig-name descname"><span class="pre">put_host_hadoop_cluster_xml_to_ansible_control_node</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.docker_tasks.DockerDriverTasks.put_host_hadoop_cluster_xml_to_ansible_control_node" title="Permalink to this definition">¶</a></dt>
+<dd><p>Archive host hadoop, hive, spark xml/config files and put them to ansible control node container.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_tasks.DockerDriverTasks.put_host_inventory_to_ansible_control_node">
+<span class="sig-name descname"><span class="pre">put_host_inventory_to_ansible_control_node</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.docker_tasks.DockerDriverTasks.put_host_inventory_to_ansible_control_node" title="Permalink to this definition">¶</a></dt>
+<dd><p>Archive host inventory file and put it to ansible control node container.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_tasks.DockerDriverTasks.put_host_kafka_config_to_ansible_control_node">
+<span class="sig-name descname"><span class="pre">put_host_kafka_config_to_ansible_control_node</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.docker_tasks.DockerDriverTasks.put_host_kafka_config_to_ansible_control_node" title="Permalink to this definition">¶</a></dt>
+<dd><p>Archive host kafka configs and put them to ansible control node container.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_tasks.DockerDriverTasks.put_host_mongodb_config_to_ansible_control_node">
+<span class="sig-name descname"><span class="pre">put_host_mongodb_config_to_ansible_control_node</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">replica_set</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.docker_tasks.DockerDriverTasks.put_host_mongodb_config_to_ansible_control_node" title="Permalink to this definition">¶</a></dt>
+<dd><p>Archive host mongodb config file and put it to ansible control node container.</p>
+<dl class="simple">
+<dt>Args:</dt><dd><p>replica_set (str): MongoDB replica set name.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="mcctl.platforms.docker.docker_tasks.rebalanced_hdfs">
+<span class="sig-prename descclassname"><span class="pre">mcctl.platforms.docker.docker_tasks.</span></span><span class="sig-name descname"><span class="pre">rebalanced_hdfs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cluster_name</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.platforms.docker.docker_tasks.rebalanced_hdfs" title="Permalink to this definition">¶</a></dt>
+<dd><p>Rebalanced hdfs data.”</p>
+<dl class="simple">
+<dt>Args:</dt><dd><p>cluster_name (str): user defined cluster name.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-mcctl.platforms.docker">
+<span id="module-contents"></span><h2>Module contents<a class="headerlink" href="#module-mcctl.platforms.docker" title="Permalink to this headline">¶</a></h2>
+</section>
+</section>
+
+
+      </div>
+      <div class="bottomnav" role="navigation" aria-label="bottom navigation">
+      
+        <p>
+        <a class="uplink" href="index.html">Contents</a>
+        </p>
+
+      </div>
+
+    <div class="footer" role="contentinfo">
+        &#169; Copyright 2021, Ivan Liu, Jacky Chu.
+      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 4.0.2.
+    </div>
+  </body>
+</html>

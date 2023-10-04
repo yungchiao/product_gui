@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>mcctl.cluster_runtime package &#8212; Beaver 2.0.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+    <link rel="stylesheet" type="text/css" href="_static/haiku.css" />
+    <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+    <script src="_static/jquery.js"></script>
+    <script src="_static/underscore.js"></script>
+    <script src="_static/doctools.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" /> 
+  </head><body>
+      <div class="header" role="banner"><h1 class="heading"><a href="index.html">
+        <h2 class="heading"><span>mcctl.cluster_runtime package</span></h2>
+      </div>
+      <div class="topnav" role="navigation" aria-label="top navigation">
+      
+        <p>
+        <a class="uplink" href="index.html">Contents</a>
+        </p>
+
+      </div>
+      <div class="content" role="main">
+        
+        
+  <section id="mcctl-cluster-runtime-package">
+<h1>mcctl.cluster_runtime package<a class="headerlink" href="#mcctl-cluster-runtime-package" title="Permalink to this headline">¶</a></h1>
+<section id="submodules">
+<h2>Submodules<a class="headerlink" href="#submodules" title="Permalink to this headline">¶</a></h2>
+</section>
+<section id="module-mcctl.cluster_runtime.base_operation">
+<span id="mcctl-cluster-runtime-base-operation-module"></span><h2>mcctl.cluster_runtime.base_operation module<a class="headerlink" href="#module-mcctl.cluster_runtime.base_operation" title="Permalink to this headline">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.cluster_runtime.base_operation.BaseOperation">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.cluster_runtime.base_operation.</span></span><span class="sig-name descname"><span class="pre">BaseOperation</span></span><a class="headerlink" href="#mcctl.cluster_runtime.base_operation.BaseOperation" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">abc.ABC</span></code></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.cluster_runtime.base_operation.BaseOperation.delete">
+<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">delete</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">volumes</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">bool</span></span> <span class="o"><span class="pre">=</span></span> <span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.cluster_runtime.base_operation.BaseOperation.delete" title="Permalink to this definition">¶</a></dt>
+<dd><p>Delete the micro-cluster.</p>
+<dl class="simple">
+<dt>Args:</dt><dd><p>volumes (bool): Remove volumes.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.cluster_runtime.base_operation.BaseOperation.start">
+<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">start</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pull</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">bool</span></span> <span class="o"><span class="pre">=</span></span> <span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.cluster_runtime.base_operation.BaseOperation.start" title="Permalink to this definition">¶</a></dt>
+<dd><p>Start the micro-cluster.</p>
+<dl class="simple">
+<dt>Args:</dt><dd><p>pull (bool): pull the images from the repository.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.cluster_runtime.base_operation.BaseOperation.stop">
+<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">stop</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.cluster_runtime.base_operation.BaseOperation.stop" title="Permalink to this definition">¶</a></dt>
+<dd><p>Stop the micro-cluster.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.cluster_runtime.base_operation.BaseOperation.update">
+<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.cluster_runtime.base_operation.BaseOperation.update" title="Permalink to this definition">¶</a></dt>
+<dd><p>Update the micro-cluster.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-mcctl.cluster_runtime.base_start_flow">
+<span id="mcctl-cluster-runtime-base-start-flow-module"></span><h2>mcctl.cluster_runtime.base_start_flow module<a class="headerlink" href="#module-mcctl.cluster_runtime.base_start_flow" title="Permalink to this headline">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.cluster_runtime.base_start_flow.BaseStartFlow">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.cluster_runtime.base_start_flow.</span></span><span class="sig-name descname"><span class="pre">BaseStartFlow</span></span><a class="headerlink" href="#mcctl.cluster_runtime.base_start_flow.BaseStartFlow" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">abc.ABC</span></code></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.cluster_runtime.base_start_flow.BaseStartFlow.deploy_configs">
+<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">deploy_configs</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.cluster_runtime.base_start_flow.BaseStartFlow.deploy_configs" title="Permalink to this definition">¶</a></dt>
+<dd><p>Prepare inventory and service config to ansible container</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.cluster_runtime.base_start_flow.BaseStartFlow.prepare_environment">
+<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">prepare_environment</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pull</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">bool</span></span> <span class="o"><span class="pre">=</span></span> <span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.cluster_runtime.base_start_flow.BaseStartFlow.prepare_environment" title="Permalink to this definition">¶</a></dt>
+<dd><p>docker-compose up.</p>
+<dl class="simple">
+<dt>Args:</dt><dd><p>pull (bool): pull the images from the remote registry.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.cluster_runtime.base_start_flow.BaseStartFlow.start_cluster">
+<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">start_cluster</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.cluster_runtime.base_start_flow.BaseStartFlow.start_cluster" title="Permalink to this definition">¶</a></dt>
+<dd><p>Execute playbooks start service</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-mcctl.cluster_runtime.base_tasks">
+<span id="mcctl-cluster-runtime-base-tasks-module"></span><h2>mcctl.cluster_runtime.base_tasks module<a class="headerlink" href="#module-mcctl.cluster_runtime.base_tasks" title="Permalink to this headline">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.cluster_runtime.base_tasks.BaseDriverTasks">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.cluster_runtime.base_tasks.</span></span><span class="sig-name descname"><span class="pre">BaseDriverTasks</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.cluster_runtime.base_tasks.BaseDriverTasks" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">abc.ABC</span></code></p>
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.cluster_runtime.base_tasks.BaseDriverTasks.put_host_hadoop_cluster_xml_to_ansible_control_node">
+<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">put_host_hadoop_cluster_xml_to_ansible_control_node</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.cluster_runtime.base_tasks.BaseDriverTasks.put_host_hadoop_cluster_xml_to_ansible_control_node" title="Permalink to this definition">¶</a></dt>
+<dd><p>Archive host hadoop, hive, spark xml/config files and put them to ansible control node container.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.cluster_runtime.base_tasks.BaseDriverTasks.put_host_inventory_to_ansible_control_node">
+<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">put_host_inventory_to_ansible_control_node</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.cluster_runtime.base_tasks.BaseDriverTasks.put_host_inventory_to_ansible_control_node" title="Permalink to this definition">¶</a></dt>
+<dd><p>Archive host inventory file and put it to ansible control node container.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.cluster_runtime.base_tasks.BaseDriverTasks.put_host_kafka_config_to_ansible_control_node">
+<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">put_host_kafka_config_to_ansible_control_node</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.cluster_runtime.base_tasks.BaseDriverTasks.put_host_kafka_config_to_ansible_control_node" title="Permalink to this definition">¶</a></dt>
+<dd><p>Archive host kafka configs and put them to ansible control node container.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="mcctl.cluster_runtime.base_tasks.BaseDriverTasks.put_host_mongodb_config_to_ansible_control_node">
+<em class="property"><span class="pre">abstract</span> </em><span class="sig-name descname"><span class="pre">put_host_mongodb_config_to_ansible_control_node</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">replica_set</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.cluster_runtime.base_tasks.BaseDriverTasks.put_host_mongodb_config_to_ansible_control_node" title="Permalink to this definition">¶</a></dt>
+<dd><p>Archive host mongodb config file and put it to ansible control node container.</p>
+<dl class="simple">
+<dt>Args:</dt><dd><p>replica_set (str): MongoDB replica set name.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.cluster_runtime.base_tasks.ConfigDir">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.cluster_runtime.base_tasks.</span></span><span class="sig-name descname"><span class="pre">ConfigDir</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">container_dir</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.cluster_runtime.base_tasks.ConfigDir" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></p>
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.cluster_runtime.base_tasks.ConfigDir.container_dir">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">container_dir</span></span><a class="headerlink" href="#mcctl.cluster_runtime.base_tasks.ConfigDir.container_dir" title="Permalink to this definition">¶</a></dt>
+<dd><p>Alias for field number 1</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.cluster_runtime.base_tasks.ConfigDir.host_dir">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">host_dir</span></span><a class="headerlink" href="#mcctl.cluster_runtime.base_tasks.ConfigDir.host_dir" title="Permalink to this definition">¶</a></dt>
+<dd><p>Alias for field number 0</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="mcctl.cluster_runtime.base_tasks.compare_cluster_config">
+<span class="sig-prename descclassname"><span class="pre">mcctl.cluster_runtime.base_tasks.</span></span><span class="sig-name descname"><span class="pre">compare_cluster_config</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cluster_config</span></span><span class="p"><span class="pre">:</span></span> <span class="n"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> &#x2192; <span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><a class="headerlink" href="#mcctl.cluster_runtime.base_tasks.compare_cluster_config" title="Permalink to this definition">¶</a></dt>
+<dd><p>Compare cluster config previous version and current version.</p>
+<dl class="simple">
+<dt>Args:</dt><dd><p>cluster_config (dict): cluster-config.yaml information.</p>
+</dd>
+<dt>Returns:</dt><dd><p>(dict) Different between cluster-config.yaml and cluster-config.pickle.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-mcctl.cluster_runtime">
+<span id="module-contents"></span><h2>Module contents<a class="headerlink" href="#module-mcctl.cluster_runtime" title="Permalink to this headline">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="mcctl.cluster_runtime.ServiceMemory">
+<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">mcctl.cluster_runtime.</span></span><span class="sig-name descname"><span class="pre">ServiceMemory</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tag</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config_service_memory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cookbook_service_memory</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#mcctl.cluster_runtime.ServiceMemory" title="Permalink to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></p>
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.cluster_runtime.ServiceMemory.config_service_memory">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">config_service_memory</span></span><a class="headerlink" href="#mcctl.cluster_runtime.ServiceMemory.config_service_memory" title="Permalink to this definition">¶</a></dt>
+<dd><p>Alias for field number 1</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.cluster_runtime.ServiceMemory.cookbook_service_memory">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">cookbook_service_memory</span></span><a class="headerlink" href="#mcctl.cluster_runtime.ServiceMemory.cookbook_service_memory" title="Permalink to this definition">¶</a></dt>
+<dd><p>Alias for field number 2</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="mcctl.cluster_runtime.ServiceMemory.tag">
+<em class="property"><span class="pre">property</span> </em><span class="sig-name descname"><span class="pre">tag</span></span><a class="headerlink" href="#mcctl.cluster_runtime.ServiceMemory.tag" title="Permalink to this definition">¶</a></dt>
+<dd><p>Alias for field number 0</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+
+
+      </div>
+      <div class="bottomnav" role="navigation" aria-label="bottom navigation">
+      
+        <p>
+        <a class="uplink" href="index.html">Contents</a>
+        </p>
+
+      </div>
+
+    <div class="footer" role="contentinfo">
+        &#169; Copyright 2021, Ivan Liu, Jacky Chu.
+      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 4.0.2.
+    </div>
+  </body>
+</html>

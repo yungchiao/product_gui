@@ -1,0 +1,427 @@
+
+<!DOCTYPE html>
+
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Beaver 1.0 - 彈指即成的資料科學平台 &#8212; Beaver 2.0.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+    <link rel="stylesheet" type="text/css" href="_static/haiku.css" />
+    <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
+    <script src="_static/jquery.js"></script>
+    <script src="_static/underscore.js"></script>
+    <script src="_static/doctools.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" /> 
+  </head><body>
+      <div class="header" role="banner"><h1 class="heading"><a href="index.html">
+        <h2 class="heading"><span>Beaver 1.0 - 彈指即成的資料科學平台</span></h2>
+      </div>
+      <div class="topnav" role="navigation" aria-label="top navigation">
+      
+        <p>
+        <a class="uplink" href="index.html">Contents</a>
+        </p>
+
+      </div>
+      <div class="content" role="main">
+        
+        
+  <a class="reference external image-reference" href="beaver-banner.png"><img alt="Beaver" src="beaver-banner.png" /></a>
+<section id="beaver-1-0">
+<h1>Beaver 1.0 - 彈指即成的資料科學平台<a class="headerlink" href="#beaver-1-0" title="Permalink to this headline">¶</a></h1>
+</section>
+<section id="section-1">
+<h1>環境需求<a class="headerlink" href="#section-1" title="Permalink to this headline">¶</a></h1>
+<ul class="simple">
+<li><p>python: 3.7+</p></li>
+<li><p>Docker: 19.03.0+</p></li>
+<li><p>Docker Compose: 1.26.0+</p></li>
+</ul>
+</section>
+<section id="pip-install">
+<h1>安裝(使用pip install)<a class="headerlink" href="#pip-install" title="Permalink to this headline">¶</a></h1>
+<section id="section-2">
+<h2>行內環境<a class="headerlink" href="#section-2" title="Permalink to this headline">¶</a></h2>
+<p>輸入指令:</p>
+<ol class="arabic">
+<li><p>本地安裝</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>pip install PATH_TO_MCCTL_TARBALL
+</pre></div>
+</div>
+</li>
+<li><p>Nexus 安裝</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>pip install mcctl -i http://54.248.245.239:8081/repository/pypi-group/simple/
+</pre></div>
+</div>
+</li>
+</ol>
+</section>
+<section id="images">
+<h2>準備 Images<a class="headerlink" href="#images" title="Permalink to this headline">¶</a></h2>
+<p>可以透過兩種方式下載 Cluster 所需的 base images。</p>
+<ol class="arabic">
+<li><p>網路環境許可
+在網路環境允許的情況可以在啟動時透過 –pull 下載 base images，或者透過下面 command line 下載 base images。</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>$ mcctl images pull
+</pre></div>
+</div>
+<p>建議透過啟動時 –pull 下載 images。</p>
+</li>
+<li><p>離線載入
+透過 tar archive 載入 images</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>$ mcctl images load -f PATH_TO_TARBALL
+</pre></div>
+</div>
+</li>
+</ol>
+</section>
+</section>
+<section id="getting-started-with-mcctl">
+<h1>Getting Started with mcctl<a class="headerlink" href="#getting-started-with-mcctl" title="Permalink to this headline">¶</a></h1>
+<section id="quick-start">
+<h2>Quick Start<a class="headerlink" href="#quick-start" title="Permalink to this headline">¶</a></h2>
+<p><strong>1. 建立專案目錄</strong></p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>$ mkdir hello-cluster <span class="o">&amp;&amp;</span> <span class="nb">cd</span> hello-cluster
+</pre></div>
+</div>
+<p><strong>2. 初始化 Cluster</strong></p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>$ mcctl init -d docker
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>defaults:</p>
+<ul>
+<li><p>cluster name 為 [mcctl-8碼英數亂數]</p></li>
+<li><p>port range 為 20000:22767</p></li>
+</ul>
+</li>
+<li><p>透過 command line 設定 cluster name 和 port range</p></li>
+</ul>
+<blockquote>
+<div><p><strong>注意</strong>: cluster name 必須符合 hostname 命名規則，只能包含 [0-9、a-zA-Z、連字元-]，如: my-cluster1，dwhm3</p>
+</div></blockquote>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>$ mcctl init -d docker -n hello-cluster -p <span class="m">2334</span>:2350
+</pre></div>
+</div>
+<p>完成初始化後將在當前目錄看到 <strong>cluster-config.yaml</strong>，請依據需求修改 cluster-config.yaml。</p>
+<p><strong>3. 配置 Cluster</strong></p>
+<p>請先確認 cluster-config.yaml 已完成配置。</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>$ mcctl configure
+</pre></div>
+</div>
+<p>完成配置將在當前目錄看到 <strong>docker-compose.yaml</strong> 及放置各個服務設定檔案的 <strong>services 資料夾</strong>，啟動服務前可依需求自行修改 docker-compose.yaml 及 services 下各個服務設定檔案，如: core-site.xml、yarn-site.xml，等等。也可客製化 docker-compose.yaml。
+當重複執行 <code class="docutils literal notranslate"><span class="pre">mcctl</span> <span class="pre">configure</span></code>，mcctl 會保留使用者修改過的 docker-compose.yaml 及服務設定檔內容。
+如果需要恢復 docker-compose.yaml 及服務設定檔最初的配置請先刪除該檔案再次執行 <code class="docutils literal notranslate"><span class="pre">mcctl</span> <span class="pre">configure</span></code>。</p>
+<p><strong>4. 啟動服務</strong></p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>$ mcctl cluster start
+</pre></div>
+</div>
+<p>如果網路環境允許可以透過 <strong>–pull</strong> 載入 base images。</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>$ mcctl cluster start --pull
+</pre></div>
+</div>
+</section>
+<section id="docker-compose-yaml">
+<h2>客製化 docker-compose.yaml<a class="headerlink" href="#docker-compose-yaml" title="Permalink to this headline">¶</a></h2>
+<ul>
+<li><p><strong>將 source code 綁定掛載至 container 並對外開放 port</strong>。
+如: 從 host 連至 container 中的 jupyter notebook 並開啟 source code</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">mcctl-417cf689-spark</span><span class="p">:</span><span class="w"></span>
+<span class="w">  </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">spark-base:latest</span><span class="w"></span>
+<span class="w">  </span><span class="nt">hostname</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mcctl-417cf689-spark</span><span class="w"></span>
+<span class="w">  </span><span class="nt">container_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mcctl-417cf689-spark</span><span class="w"></span>
+<span class="w">  </span><span class="nt">environment</span><span class="p">:</span><span class="w"></span>
+<span class="w">    </span><span class="nt">HIVE_METASTORE_HOST</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mcctl-417cf689-hive-metastore</span><span class="w"></span>
+<span class="w">    </span><span class="nt">NAMENODE_HOST</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mcctl-417cf689-hdfs-namenode</span><span class="w"></span>
+<span class="w">  </span><span class="nt">mem_limit</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1024m</span><span class="w"></span>
+<span class="w">  </span><span class="nt">ports</span><span class="p">:</span><span class="w"></span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20008:8080</span><span class="w"></span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20009:7077</span><span class="w"></span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20010:18080</span><span class="w"></span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20011:4040</span><span class="w"></span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30001:8888</span><span class="w">    </span><span class="c1"># localhost port 30001 mapping container port 8888</span><span class="w"></span>
+<span class="w">  </span><span class="nt">networks</span><span class="p">:</span><span class="w"></span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">default</span><span class="w"></span>
+<span class="w">  </span><span class="nt">volumes</span><span class="p">:</span><span class="w"></span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/my/src/source_code:/opt/src/soruce_code</span><span class="w">    </span><span class="c1"># bind mount source code</span><span class="w"></span>
+</pre></div>
+</div>
+</li>
+</ul>
+<hr class="docutils" />
+<ul>
+<li><p><strong>增加更多的 container instance</strong>，如: 增加更多 spark container instance，複製原本 spark instance 的設定並修改 <code class="docutils literal notranslate"><span class="pre">service</span></code>、<code class="docutils literal notranslate"><span class="pre">hostname</span></code>、<code class="docutils literal notranslate"><span class="pre">container_name</span></code>、<code class="docutils literal notranslate"><span class="pre">ports</span></code>。
+..</p>
+<blockquote>
+<div><p>注意: 自行增加的 container instance 請不要用原本的 cluster name 為開頭</p>
+</div></blockquote>
+</li>
+</ul>
+<ol class="arabic">
+<li><p>修改 docker-compose.yaml 增加 spark instance</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">spark-1</span><span class="p">:</span><span class="w"></span>
+<span class="w">  </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">spark-base:latest</span><span class="w"></span>
+<span class="w">  </span><span class="nt">hostname</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">spark-1</span><span class="w"></span>
+<span class="w">  </span><span class="nt">container_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">spark-1</span><span class="w"></span>
+<span class="w">  </span><span class="nt">environment</span><span class="p">:</span><span class="w"></span>
+<span class="w">    </span><span class="nt">HIVE_METASTORE_HOST</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mcctl-417cf689-hive-metastore</span><span class="w"></span>
+<span class="w">    </span><span class="nt">NAMENODE_HOST</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mcctl-417cf689-hdfs-namenode</span><span class="w"></span>
+<span class="w">  </span><span class="nt">mem_limit</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1024m</span><span class="w"></span>
+<span class="w">  </span><span class="nt">ports</span><span class="p">:</span><span class="w">         </span><span class="c1"># 注意 port 不能有衝突</span><span class="w"></span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30008:8080</span><span class="w"></span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30009:7077</span><span class="w"></span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30010:18080</span><span class="w"></span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30011:4040</span><span class="w"></span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30002:8888</span><span class="w">   </span><span class="c1"># localhost port 30002 mapping container port 8888</span><span class="w"></span>
+<span class="w">  </span><span class="nt">networks</span><span class="p">:</span><span class="w"></span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">default</span><span class="w"></span>
+</pre></div>
+</div>
+</li>
+<li><p>修改 <code class="docutils literal notranslate"><span class="pre">./services/ansible/inventory.ini</span></code>，在 spark group 下增加 instance 名稱。</p>
+<blockquote>
+<div><p>增加 container instance 不一定都要修改 inventoy.ini 還請依照各自需求，此範例需要修改 inventory.ini 是因為使用 micro cluster 提供的 <code class="docutils literal notranslate"><span class="pre">spark-base</span></code> image 才需要多做額外設定，如果使用非 micro cluster 提供的 images 則可以略過次步驟。</p>
+</div></blockquote>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="n">hadoop</span><span class="p">:</span><span class="n">children</span><span class="p">]</span>
+<span class="n">namenode</span>
+<span class="n">datanodes</span>
+<span class="n">hive_server</span>
+<span class="n">hive_metastore</span>
+<span class="n">spark</span>
+
+<span class="o">---</span> <span class="n">skip</span> <span class="o">---</span>
+
+<span class="p">[</span><span class="n">spark</span><span class="p">]</span>
+<span class="n">mcctl</span><span class="o">-</span><span class="mi">417</span><span class="n">cf689</span><span class="o">-</span><span class="n">spark</span>
+<span class="n">spark</span><span class="o">-</span><span class="mi">1</span>      <span class="c1"># 增加 spark instance 名稱</span>
+</pre></div>
+</div>
+</li>
+</ol>
+<hr class="docutils" />
+<ul>
+<li><p><strong>自行增加的 container instance 和 micro cluster 溝通</strong>
+將 container instance 的 networks 掛上和 micro cluster 相同的 networks</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">services</span><span class="p">:</span><span class="w"></span>
+<span class="w">  </span><span class="nt">customer-node</span><span class="p">:</span><span class="w"></span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">customer:latest</span><span class="w"></span>
+<span class="w">    </span><span class="nt">hostname</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">customer-node</span><span class="w"></span>
+<span class="w">    </span><span class="nt">container_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">customer-node</span><span class="w"></span>
+<span class="w">    </span><span class="nt">networks</span><span class="p">:</span><span class="w"></span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">default</span><span class="w">      </span><span class="c1"># 設定為使用相同的 network</span><span class="w"></span>
+<span class="nt">networks</span><span class="p">:</span><span class="w"></span>
+<span class="w">  </span><span class="nt">default</span><span class="p">:</span><span class="w"></span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">micro-cluster-networks</span><span class="w">        </span><span class="c1"># micro cluster 使用中的 network</span><span class="w"></span>
+</pre></div>
+</div>
+</li>
+</ul>
+<p>ref: <a class="reference external" href="https://docs.docker.com/compose/">docker-compose doc</a></p>
+</section>
+<section id="cluster">
+<h2>更新 Cluster<a class="headerlink" href="#cluster" title="Permalink to this headline">¶</a></h2>
+<blockquote>
+<div><p>注意: 更新 cluster 會暫停或刪除原本的 container instance，請確保要執行 update 時重要資料或 source code 皆有掛上 volumes</p>
+</div></blockquote>
+<section id="section-3">
+<h3>更新服務設定檔<a class="headerlink" href="#section-3" title="Permalink to this headline">¶</a></h3>
+<p>在 runtime 期間修改服務設定檔，如: core-site.xml、yarn-site.xml，這時請修改專案目錄中 <code class="docutils literal notranslate"><span class="pre">services</span></code> 下的設定檔，完成修改後透過 <code class="docutils literal notranslate"><span class="pre">update</span></code> 指令更新 cluster。</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>$ mcctl cluster update
+</pre></div>
+</div>
+</section>
+<section id="docker-compose-yaml-1">
+<h3>修改 docker-compose.yaml<a class="headerlink" href="#docker-compose-yaml-1" title="Permalink to this headline">¶</a></h3>
+<p>在 runtime 期間修改 docker-compose.yaml，如: 增加 port mapping、掛 volumes、增加 container instance，完成修改後透過 <code class="docutils literal notranslate"><span class="pre">update</span></code> 更新 cluster。</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>$ mcctl cluster update
+</pre></div>
+</div>
+</section>
+<section id="cluster-config-yaml">
+<h3>修改 cluster-config.yaml<a class="headerlink" href="#cluster-config-yaml" title="Permalink to this headline">¶</a></h3>
+<p>在 runtime 期間新增加 cluster service，如: KAFKA: enable true，完成修改後透過，需要先進行 <code class="docutils literal notranslate"><span class="pre">mcctl</span> <span class="pre">configure</span></code> 在 docker-compose.yaml 產出對應的 tag 後再透過 <code class="docutils literal notranslate"><span class="pre">update</span></code> 更新 cluster。</p>
+<ol class="arabic">
+<li><p>cluster configure 更新 docker-compose.yaml 會保留原本客製化的內容並產生需要的 instance tag。</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>$ mcctl configure
+</pre></div>
+</div>
+</li>
+<li><p>更新 cluster</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>$ mcctl cluster update
+</pre></div>
+</div>
+</li>
+</ol>
+</section>
+</section>
+<section id="cluster-1">
+<h2>暫停 Cluster<a class="headerlink" href="#cluster-1" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>$ mcctl cluster stop
+</pre></div>
+</div>
+</section>
+<section id="cluster-2">
+<h2>刪除 Cluster<a class="headerlink" href="#cluster-2" title="Permalink to this headline">¶</a></h2>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>$ mcctl cluster delete
+</pre></div>
+</div>
+<blockquote>
+<div><p>透過 -v 刪除 volumes</p>
+</div></blockquote>
+</section>
+<section id="fancy-dashboard">
+<h2>FANCY Dashboard<a class="headerlink" href="#fancy-dashboard" title="Permalink to this headline">¶</a></h2>
+<p>透過 <code class="docutils literal notranslate"><span class="pre">dashboard</span></code> command 可以監控 cluster metrics，如: cpu, memory,disk, network</p>
+<ul>
+<li><p>Cluster Overview</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>$ mcctl dashboard overview
+</pre></div>
+</div>
+</li>
+<li><p>特定 container instances</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>$ mcctl dashboard container CONTAINER_NAME
+</pre></div>
+</div>
+</li>
+<li><p>特定 metrics</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>$ mcctl dashboard metric -t cpu
+</pre></div>
+</div>
+</li>
+</ul>
+</section>
+<section id="port-mapping">
+<h2>Port Mapping<a class="headerlink" href="#port-mapping" title="Permalink to this headline">¶</a></h2>
+<ul class="simple">
+<li><p><strong>Hadoop</strong></p></li>
+</ul>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>SERVICE</p></th>
+<th class="head"><p>PORT</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>NameNode Web UI</p></td>
+<td><p>50070</p></td>
+</tr>
+<tr class="row-odd"><td><p>NameNode metadata service</p></td>
+<td><p>9000</p></td>
+</tr>
+<tr class="row-even"><td><p>Resource Manager WebUI</p></td>
+<td><p>8088</p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><strong>Hive</strong></p></li>
+</ul>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>SERVICE</p></th>
+<th class="head"><p>PORT</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Hive Web UI</p></td>
+<td><p>9999</p></td>
+</tr>
+<tr class="row-odd"><td><p>Hive Server2</p></td>
+<td><p>10002</p></td>
+</tr>
+<tr class="row-even"><td><p>Hive Metastore</p></td>
+<td><p>9083</p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><strong>Spark</strong></p></li>
+</ul>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>SERVICE</p></th>
+<th class="head"><p>PORT</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Spark Master</p></td>
+<td><p>7077</p></td>
+</tr>
+<tr class="row-odd"><td><p>Master Web UI</p></td>
+<td><p>8080</p></td>
+</tr>
+<tr class="row-even"><td><p>Spark History Server</p></td>
+<td><p>18080</p></td>
+</tr>
+<tr class="row-odd"><td><p>SparkContext Web UI</p></td>
+<td><p>4040</p></td>
+</tr>
+<tr class="row-even"><td><p>Juypter Notebook</p></td>
+<td><p>8888</p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><strong>Kafka</strong></p></li>
+</ul>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>SERVICE</p></th>
+<th class="head"><p>PORT</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Zookeeper clientPort</p></td>
+<td><p>2181, 2888, 3888</p></td>
+</tr>
+<tr class="row-odd"><td><p>Schema Registry</p></td>
+<td><p>8081</p></td>
+</tr>
+<tr class="row-even"><td><p>Rest Proxy</p></td>
+<td><p>8082</p></td>
+</tr>
+<tr class="row-odd"><td><p>Connect</p></td>
+<td><p>8083</p></td>
+</tr>
+<tr class="row-even"><td><p>Control Center</p></td>
+<td><p>9021</p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><strong>KSQL</strong></p></li>
+</ul>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>SERVICE</p></th>
+<th class="head"><p>PORT</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>KSQL Server</p></td>
+<td><p>8089</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+      </div>
+      <div class="bottomnav" role="navigation" aria-label="bottom navigation">
+      
+        <p>
+        <a class="uplink" href="index.html">Contents</a>
+        </p>
+
+      </div>
+
+    <div class="footer" role="contentinfo">
+        &#169; Copyright 2021, Ivan Liu, Jacky Chu.
+      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 4.0.2.
+    </div>
+  </body>
+</html>
