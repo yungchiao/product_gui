@@ -15,7 +15,8 @@ import {
   HadoopYarn,
   HadoopHdfs,
   Prometheus,
-  Grafana
+  Grafana,
+  Kafka
 } from '../components/serviceSettingModals'
 import getValidator, { type ErrorDetail } from '../../../../common/frontend/src/validator'
 import DateUtil from '../../../../common/frontend/src/utils/index'
@@ -26,7 +27,8 @@ type ServiceSettingModalComponentMap = {
   "HadoopYarn": typeof HadoopYarn,
   "HadoopHdfs": typeof HadoopHdfs,
   "Prometheus": typeof Prometheus,
-  "Grafana": typeof Grafana
+  "Grafana": typeof Grafana,
+  "Kafka": typeof Kafka
 }
 
 let _notificationCloseTimeoutId: number = NaN
@@ -96,6 +98,11 @@ type ServicesGrafanaErrors = {
     type: ErrorDetail,
     access: ErrorDetail
   }
+}
+
+type ServicesKafka = YamlFileSource & ServicesKafkaErrors
+type ServicesKafkaErrors = {
+  errors: {}
 }
 
 type ClusterConfig = YamlFileSource & ClusterConfigErrors
@@ -277,6 +284,7 @@ type Beaver = {
   clusterConfig: ClusterConfig,
   servicesPrometheus: ServicesPrometheus
   servicesGrafana: ServicesGrafana,
+  servicesKafka: ServicesKafka,
   servicesHadoopYarnSite: ServicesHadoopYarnSite,
   servicesHadoopHdfsSite: ServicesHadoopHdfsSite,
   servicesHadoopMapredSite: ServicesHadoopMapredSite,
@@ -377,7 +385,8 @@ export const useBeaverStore = defineStore('beaver', {
       "HadoopYarn": markRaw(HadoopYarn),
       "HadoopHdfs": markRaw(HadoopHdfs),
       "Prometheus": markRaw(Prometheus),
-      "Grafana": markRaw(Grafana)
+      "Grafana": markRaw(Grafana),
+      "Kafka": markRaw(Kafka)
     },
     confParser: new confParser({ defaultValue: "" }),
     xmlParser: new fastXMLParser.XMLParser({
@@ -446,6 +455,12 @@ export const useBeaverStore = defineStore('beaver', {
           errorRes: ""
         }
       }
+    },
+    servicesKafka: {
+      doc: {},
+      ob: {},
+      full_path: "",
+      errors: {}
     },
     // xml
     servicesHadoopYarnSite: {
@@ -1004,12 +1019,28 @@ export const useBeaverStore = defineStore('beaver', {
       }
       this.updateChangedFile(file)
     },
+    setClusterYarnEnable(val: boolean) {
+      this.clusterConfig.ob.HADOOP.yarn.enable = val
+      this.clusterConfig.doc.setIn(["HADOOP", "yarn", "enable"], val)
+      const file = {
+        name: "cluster-config.yaml",
+        content: this.clusterConfig.doc.toString()
+      }
+      this.updateChangedFile(file)
+    },
+    setClusterConfigHadoopYarnNodeManager(val: number) {
+      this.clusterConfig.ob.HADOOP.yarn.node_manager.replicas = val
+      this.clusterConfig.doc.setIn(["HADOOP", "yarn", "node_manager", "replicas"], Number(val))
+    },
     setClusterConfigHadoopHdfsDataNode(val: number) {
       this.clusterConfig.ob.HADOOP.hdfs.datanode.replicas = val
+
       const errors = getValidator("NumberRange", { min: 1, max: 999 }).validate(val)
       this.clusterConfig.errors.datanode.isError = errors.length > 0
       this.clusterConfig.errors.datanode.errorRes = errors.map((e) => e.errorRes).join(",")
+
       this.clusterConfig.doc.setIn(["HADOOP", "hdfs", "datanode", "replicas"], Number(val))
+      this.setClusterConfigHadoopYarnNodeManager(val)
       const file = {
         name: "cluster-config.yaml",
         content: this.clusterConfig.doc.toString()

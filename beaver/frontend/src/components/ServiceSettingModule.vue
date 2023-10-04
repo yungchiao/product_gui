@@ -7,8 +7,8 @@
           <p class="text-2xl">{{ moduleName }}</p>
           <Switch
             @click="switchState"
-            v-model="enable"
-            :class="enable ? 'bg-yellow-600' : 'bg-gray-200'"
+            v-model="enabled"
+            :class="enabled ? 'bg-yellow-600' : 'bg-gray-200'"
             class="
               relative inline-flex h-[1.5rem] w-[2.8rem] shrink-0
               cursor-pointer rounded-full border-2 border-transparent
@@ -18,12 +18,12 @@
           >
             <span
               aria-hidden="true"
-              :class="enable ? 'translate-x-[1.3rem]' : 'translate-x-0'"
+              :class="enabled ? 'translate-x-[1.3rem]' : 'translate-x-0'"
               class="
                 pointer-events-none flex h-[1.2rem] w-[1.2rem] transform rounded-full items-center
                 bg-white shadow-lg ring-0 transition duration-200 ease-in-out justify-center"
             >
-              <CheckIcon v-if="enable" class="w-3 text-gray-400" />
+              <CheckIcon v-if="enabled" class="w-3 text-gray-400" />
               <XMarkIcon v-else class="w-3 text-gray-400" />
             </span>
           </Switch>
@@ -46,7 +46,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, toRefs } from 'vue'
+import { ref, toRefs, watch } from 'vue'
 import { ChevronUpIcon, CheckIcon, XMarkIcon } from '@heroicons/vue/20/solid'
 import {
   Disclosure,
@@ -69,8 +69,18 @@ const props = defineProps({
 const emits = defineEmits(["changed", "openAdvanceModal"])
 
 const { moduleName, isEnabled } = toRefs(props)
-const enable = ref<boolean>(isEnabled.value)
-const switchState = () => emits("changed", enable.value = !enable.value)
+
+const enabled = ref<boolean>(false)
+
+watch(isEnabled, (val: boolean) => {
+  enabled.value = val
+}, { immediate: true })
+
+watch(enabled, (val: boolean) => {
+  emits("changed", val)
+}, { immediate: true })
+
+const switchState = () => emits("changed", enabled.value = !enabled.value)
 const openAdvanceModal = () => emits("openAdvanceModal")
 
 </script>
