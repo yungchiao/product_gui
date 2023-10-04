@@ -9,6 +9,7 @@ import YAMLParser from 'yaml'
 import fastXMLParser from 'fast-xml-parser'
 import xmlFormat from 'xml-formatter'
 import confParser from 'conf-cfg-ini'
+import { parse, serialize } from 'dotenv-parser-serializer';
 import {
   HadoopSpark,
   HadoopHive,
@@ -84,6 +85,11 @@ type YamlFileSource = {
   full_path: string
 }
 
+type EnvFileSource = {
+  ob: any,
+  full_path: string
+}
+
 type ServicesPrometheus = YamlFileSource & ServicesPrometheusErrors
 type ServicesPrometheusErrors = {
   errors: {
@@ -100,8 +106,18 @@ type ServicesGrafanaErrors = {
   }
 }
 
-type ServicesKafka = YamlFileSource & ServicesKafkaErrors
-type ServicesKafkaErrors = {
+type ServicesKafkaBroker = EnvFileSource & ServicesKafkaBrokerErrors
+type ServicesKafkaBrokerErrors = {
+  errors: {}
+}
+
+type ServicesKafkaZookeeper = EnvFileSource & ServicesKafkaZookeeperErrors
+type ServicesKafkaZookeeperErrors = {
+  errors: {}
+}
+
+type ServicesKafkaConnect = EnvFileSource & ServicesKafkaConnectErrors
+type ServicesKafkaConnectErrors = {
   errors: {}
 }
 
@@ -231,6 +247,10 @@ type SettingsReviewList = {
   "datasourcesType": "",
   "datasourcesAccess": "",
   "datasourcesEditable": "",
+  "kafkaBrokerNodes": "",
+  "kafkaConnect": "",
+  "kafkaRest": "",
+  "kafkaSchemaRegistry": "",
   // xml
   "dfs.replication": "",
   "yarn.app.mapreduce.am.resource.mb": "",
@@ -242,6 +262,15 @@ type SettingsReviewList = {
   "javax.jdo.option.ConnectionUserName": "",
   "javax.jdo.option.ConnectionPassword": "",
   "hive.execution.engine": "",
+  // env
+  "kafkaZookeeperConnectString": "",
+  "kafkaListenerSecurityProtocolMap": "",
+  "kafkaTicktime": "",
+  "kafkaSyncLimit": "",
+  "kafkaInitLimit": "",
+  "kafkaMaxClientCnxns": "",
+  "kafkaAutoPurgeSnapRetainCount": "",
+  "kafkaAutoPurgeInterval": ""
 }
 
 type Beaver = {
@@ -281,10 +310,14 @@ type Beaver = {
   xmlParser: fastXMLParser.XMLParser,
   xmlBuilder: fastXMLParser.XMLBuilder,
   confParser: any,
+  envParser: any,
+  envSerializer: any,
   clusterConfig: ClusterConfig,
   servicesPrometheus: ServicesPrometheus
   servicesGrafana: ServicesGrafana,
-  servicesKafka: ServicesKafka,
+  servicesKafkaBroker: ServicesKafkaBroker,
+  servicesKafkaZookeeper: ServicesKafkaZookeeper,
+  servicesKafkaConnect: ServicesKafkaConnect,
   servicesHadoopYarnSite: ServicesHadoopYarnSite,
   servicesHadoopHdfsSite: ServicesHadoopHdfsSite,
   servicesHadoopMapredSite: ServicesHadoopMapredSite,
@@ -404,6 +437,8 @@ export const useBeaverStore = defineStore('beaver', {
       suppressEmptyNode: true,
       commentPropName: "#comment"
     }),
+    envParser: parse,
+    envSerializer: serialize,
     executionEngineList: [
       { name: "mr" },
       { name: "tez" },
@@ -456,8 +491,18 @@ export const useBeaverStore = defineStore('beaver', {
         }
       }
     },
-    servicesKafka: {
-      doc: {},
+    // env
+    servicesKafkaBroker: {
+      ob: {},
+      full_path: "",
+      errors: {}
+    },
+    servicesKafkaZookeeper: {
+      ob: {},
+      full_path: "",
+      errors: {}
+    },
+    servicesKafkaConnect: {
       ob: {},
       full_path: "",
       errors: {}
@@ -569,6 +614,10 @@ export const useBeaverStore = defineStore('beaver', {
       "datasourcesType": "",
       "datasourcesAccess": "",
       "datasourcesEditable": "",
+      "kafkaBrokerNodes": "",
+      "kafkaConnect": "",
+      "kafkaRest": "",
+      "kafkaSchemaRegistry": "",
       // xml
       "dfs.replication": "",
       "yarn.app.mapreduce.am.resource.mb": "",
@@ -580,9 +629,55 @@ export const useBeaverStore = defineStore('beaver', {
       "javax.jdo.option.ConnectionUserName": "",
       "javax.jdo.option.ConnectionPassword": "",
       "hive.execution.engine": "",
+      // env
+      "kafkaZookeeperConnectString": "",
+      "kafkaListenerSecurityProtocolMap": "",
+      "kafkaTicktime": "",
+      "kafkaSyncLimit": "",
+      "kafkaInitLimit": "",
+      "kafkaMaxClientCnxns": "",
+      "kafkaAutoPurgeSnapRetainCount": "",
+      "kafkaAutoPurgeInterval": ""
     }
   }),
   actions: {
+    updateKafkaModalReview() {
+      const servicesKafkaBrokerResult = this.getPathFile(this.originalData, ["services", "kafka", "broker.env"])
+      const servicesKafkaZookeeperResult = this.getPathFile(this.originalData, ["services", "kafka", "zookeeper.env"])
+      const clusterConfigYamlResult = this.getPathFile(this.originalData, ["cluster-config.yaml"])
+      const brokerOb = this.envParser(servicesKafkaBrokerResult.str)
+      const zookeeperOb = this.envParser(servicesKafkaZookeeperResult.str)
+      const clusterConfigOb = YAMLParser.parse(clusterConfigYamlResult.str)
+
+      const {
+        KAFKA_ZOOKEEPER_CONNECT,
+        KAFKA_LISTENER_SECURITY_PROTOCOL_MAP
+      } = brokerOb
+
+      const {
+        ZOOKEEPER_TICK_TIME,
+        ZOOKEEPER_SYNC_LIMIT,
+        ZOOKEEPER_INIT_LIMIT,
+        ZOOKEEPER_MAX_CLIENT_CNXNS,
+        ZOOKEEPER_AUTOPURGE_SNAP_RETAIN_COUNT,
+        ZOOKEEPER_AUTOPURGE_PURGE_INTERVAL
+      } = zookeeperOb
+
+      const { brokers, connect, rest, schema_registry } = clusterConfigOb.KAFKA
+
+      this.settingsReviewList.kafkaZookeeperConnectString = KAFKA_ZOOKEEPER_CONNECT
+      this.settingsReviewList.kafkaListenerSecurityProtocolMap = KAFKA_LISTENER_SECURITY_PROTOCOL_MAP
+      this.settingsReviewList.kafkaTicktime = ZOOKEEPER_TICK_TIME
+      this.settingsReviewList.kafkaSyncLimit = ZOOKEEPER_SYNC_LIMIT
+      this.settingsReviewList.kafkaInitLimit = ZOOKEEPER_INIT_LIMIT
+      this.settingsReviewList.kafkaMaxClientCnxns = ZOOKEEPER_MAX_CLIENT_CNXNS
+      this.settingsReviewList.kafkaAutoPurgeSnapRetainCount = ZOOKEEPER_AUTOPURGE_SNAP_RETAIN_COUNT
+      this.settingsReviewList.kafkaAutoPurgeInterval = ZOOKEEPER_AUTOPURGE_PURGE_INTERVAL
+      this.settingsReviewList.kafkaConnect = connect.enable
+      this.settingsReviewList.kafkaRest = rest.enable
+      this.settingsReviewList.kafkaSchemaRegistry = schema_registry.enable
+      this.settingsReviewList.kafkaBrokerNodes = brokers.brokers.replicas
+    },
     updateGrafanaModalReview() {
       const servicesGrafanaYamlResult = this.getPathFile(this.originalData, ["services", "grafana", "datasource.yaml"])
       const ob = YAMLParser.parse(servicesGrafanaYamlResult.str)
@@ -689,6 +784,11 @@ export const useBeaverStore = defineStore('beaver', {
     assignXmlFileSource(target: any, targetFile: { str: string, full_path: string }) {
       target.array = this.xmlParser.parse(targetFile.str)
       target.full_path = targetFile.full_path
+    },
+    assignEnvFileSource(target: any, targetFile: { str: string, full_path: string }) {
+      const { str, full_path } = targetFile
+      target.ob = this.envParser(str, { extractDescriptions: true })
+      target.full_path = full_path
     },
     // ServiceSetting頁面初始化時綁定各個可以編輯的xml file裡的key value
     initXmlFileValue(target: any, keys: Array<keyof XmlFilesKeys>) {
@@ -1000,6 +1100,74 @@ export const useBeaverStore = defineStore('beaver', {
       this.servicesGrafana.ob.datasources[0].editable = val
       this.servicesGrafana.doc.setIn(["datasources", 0, "editable"], val)
     },
+    // Kafka modal methods(yaml)
+    saveServicesKafkaModalSetting() {
+      const brokerFile = {
+        name: "broker.env",
+        content: this.envSerializer(this.servicesKafkaBroker.ob)
+      }
+
+      const zookeeperFile = {
+        name: "zookeeper.env",
+        content: this.envSerializer(this.servicesKafkaZookeeper.ob)
+      }
+
+      const clusterFile = {
+        name: "cluster-config.yaml",
+        content: this.clusterConfig.doc.toString()
+      }
+
+      this.updateChangedFile(clusterFile)
+      this.updateChangedFile(brokerFile)
+      this.updateChangedFile(zookeeperFile)
+      this.updateKafkaModalReview()
+    },
+    setServicesKafkaBrokerNodes(val: number) {
+      this.clusterConfig.ob.KAFKA.brokers.brokers.replicas = val
+      this.clusterConfig.doc.setIn(["KAFKA", "brokers", "brokers", "replicas"], Number(val))
+      const file = {
+        name: "cluster-config.yaml",
+        content: this.clusterConfig.doc.toString()
+      }
+      this.updateChangedFile(file)
+      this.updateKafkaModalReview()
+    },
+    updateServicesKafkaZookeeperConnect(val: string) {
+      this.servicesKafkaBroker.ob.KAFKA_ZOOKEEPER_CONNECT.value = val
+    },
+    updateServicesKafkaListenerSecurityProtocolMap(val: string) {
+      this.servicesKafkaBroker.ob.KAFKA_LISTENER_SECURITY_PROTOCOL_MAP.value = val
+    },
+    updateServicesKafkaTicktime(val: number) {
+      this.servicesKafkaZookeeper.ob.ZOOKEEPER_TICK_TIME.value = val
+    },
+    updateServicesKafkaSyncLimit(val: number) {
+      this.servicesKafkaZookeeper.ob.ZOOKEEPER_SYNC_LIMIT.value = val
+    },
+    updateServicesKafkaInitLimit(val: number) {
+      this.servicesKafkaZookeeper.ob.ZOOKEEPER_INIT_LIMIT.value = val
+    },
+    updateServicesKafkaMaxClientCnxns(val: number) {
+      this.servicesKafkaZookeeper.ob.ZOOKEEPER_MAX_CLIENT_CNXNS.value = val
+    },
+    updateServicesKafkaAutoPurgeSnapRetainCount(val: number) {
+      this.servicesKafkaZookeeper.ob.ZOOKEEPER_AUTOPURGE_SNAP_RETAIN_COUNT.value = val
+    },
+    updateServicesKafkaAutoPurgeInterval(val: number) {
+      this.servicesKafkaZookeeper.ob.ZOOKEEPER_AUTOPURGE_PURGE_INTERVAL.value = val
+    },
+    updateServicesKafkaConnect(val: boolean) {
+      this.clusterConfig.ob.KAFKA.connect.enable = val
+      this.clusterConfig.doc.setIn(["KAFKA", "connect", "enable"], val)
+    },
+    updateServicesKafkaRest(val: boolean) {
+      this.clusterConfig.ob.KAFKA.rest.enable = val
+      this.clusterConfig.doc.setIn(["KAFKA", "rest", "enable"], val)
+    },
+    updateServicesKafkaSchemaRegistry(val: boolean) {
+      this.clusterConfig.ob.KAFKA.schema_registry.enable = val
+      this.clusterConfig.doc.setIn(["KAFKA", "schema_registry", "enable"], val)
+    },
     // cluster-config(yaml)
     setClusterPrometheusEnable(val: boolean) {
       this.clusterConfig.ob.PROMETHEUS.enable = val
@@ -1018,6 +1186,10 @@ export const useBeaverStore = defineStore('beaver', {
         content: this.clusterConfig.doc.toString()
       }
       this.updateChangedFile(file)
+    },
+    setClusterKafkaEnable(val: boolean) {
+      this.clusterConfig.ob.KAFKA.enable = val
+      this.clusterConfig.doc.setIn(["KAFKA", "enable"], val)
     },
     setClusterYarnEnable(val: boolean) {
       this.clusterConfig.ob.HADOOP.yarn.enable = val
@@ -1060,7 +1232,8 @@ export const useBeaverStore = defineStore('beaver', {
         "Hadoop/Hive": this.saveServicesHiveModalSetting,
         "Hadoop/Yarn": this.saveServicesYarnModalSetting,
         "Hadoop/HDFS": this.saveServicesHdfsModalSetting,
-        "Hadoop/Spark": this.saveServicesSparkSparkDefaultsModal
+        "Hadoop/Spark": this.saveServicesSparkSparkDefaultsModal,
+        "Kafka": this.saveServicesKafkaModalSetting
       }
 
       for (const [modalType, save] of Object.entries(settingSaveMap)) {
@@ -1144,6 +1317,8 @@ export const useBeaverStore = defineStore('beaver', {
           break
         case "Hadoop/Spark":
           setExpandedIdAndKeys(this.servicesHadoopSparkSparkDefaults.full_path)
+        case "Kafka":
+          setExpandedIdAndKeys(this.servicesKafkaBroker.full_path)
       }
 
       this.isOpenServiceSettingModal = false
@@ -1311,6 +1486,16 @@ export const useBeaverStore = defineStore('beaver', {
       this.assignXmlFileSource(this.servicesHadoopMapredSite, servicesHadoopMapredSiteXmlResult)
       // console.log("servicesHadoopMapredSite", this.servicesHadoopMapredSite)
     },
+    initKafkaBrokerEnv(data: Array<OriginalData>) {
+      const serviceKafkaBrokerEnvResult = this.getPathFile(data, ["services", "kafka", "broker.env"])
+      this.assignEnvFileSource(this.servicesKafkaBroker, serviceKafkaBrokerEnvResult)
+      // console.log("servicesKafkaBroker", this.servicesKafkaBroker)
+    },
+    initKafkaZookeeperEnv(data: Array<OriginalData>) {
+      const serviceKafkaZookeeperEnvResult = this.getPathFile(data, ["services", "kafka", "zookeeper.env"])
+      this.assignEnvFileSource(this.servicesKafkaZookeeper, serviceKafkaZookeeperEnvResult)
+      // console.log("servicesKafkaZookeeper", this.servicesKafkaZookeeper)
+    },
     getInitSettingViewResult(data: Array<OriginalData>) {
       const copyOriginData = this.deepCloneData(data)
 
@@ -1322,6 +1507,8 @@ export const useBeaverStore = defineStore('beaver', {
       this.initHiveHiveSite(copyOriginData)
       this.initHadoopHdfsSite(copyOriginData)
       this.initHadoopMapredSite(copyOriginData)
+      this.initKafkaBrokerEnv(copyOriginData)
+      this.initKafkaZookeeperEnv(copyOriginData)
     },
     async getEditorViewData() {
       this.isLoadingIndicator = true
@@ -1572,6 +1759,25 @@ export const useBeaverStore = defineStore('beaver', {
 
       return errorKeys.length > 0
     },
+    servicesKafkaHasError(): boolean {
+      let errorKeys: Array<string> = []
+
+      const errors = [
+        this.servicesKafkaBroker.errors,
+        this.servicesKafkaZookeeper.errors,
+        this.servicesKafkaConnect.errors
+      ]
+
+      errors.forEach((item: any) => {
+        for (const [key, value] of Object.entries(item) as any) {
+          if (value.isError) {
+            errorKeys.push(key)
+          }
+        }
+      })
+
+      return errorKeys.length > 0
+    },
     servicesHadoopHiveHiveSiteHasError(): boolean {
       let errorKeys: Array<string> = []
 
@@ -1633,6 +1839,8 @@ export const useBeaverStore = defineStore('beaver', {
           return this.servicesPrometheusHasError
         case "Grafana":
           return this.servicesGrafanaHasError
+        case "Kafka":
+          return this.servicesKafkaHasError
         default:
           return false
       }

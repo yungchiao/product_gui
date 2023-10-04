@@ -32,7 +32,7 @@
                   class="text-lg font-normal w-1/4 text-left"
                   :class="[mainStore.clusterConfigHasError ? 'text-alert' : 'text-gray-500']"
                 >Hadoop</p>
-                <div class="text-left text-sm font-medium text-gray-700">
+                <div class="w-3/4 text-left text-sm font-medium text-gray-700">
                   <p
                     :class="[mainStore.clusterConfig.errors.datanode.isError ? 'text-alert' : '']"
                   >Data Node 數量: {{ mainStore.clusterConfig.ob.HADOOP.hdfs.datanode.replicas }}</p>
@@ -44,7 +44,7 @@
                   class="text-lg font-normal w-1/4 text-left ml-2"
                   :class="[mainStore.servicesHadoopSparkDefaultsHasError ? 'text-alert' : 'text-gray-500']"
                 >Spark</p>
-                <div class="text-left text-sm font-medium text-gray-700">
+                <div class="w-3/4 text-left text-sm font-medium text-gray-700">
                   <p
                     :class="[mainStore.servicesHadoopSparkSparkDefaults.errors.driverMemory.isError ? 'text-alert' : '']"
                   >Driver Memory: {{ mainStore.settingsReviewList['spark.driver.memory'] }}</p>
@@ -54,7 +54,7 @@
                   <p
                     :class="[mainStore.servicesHadoopSparkSparkDefaults.errors.executorMemory.isError ? 'text-alert' : '']"
                   >Executor Memory: {{ mainStore.settingsReviewList['spark.executor.memory'] }}</p>
-                  <p>Spark Master: {{ mainStore.settingsReviewList['spark.master'] }}</p>
+                  <p class="break-all">Spark Master: {{ mainStore.settingsReviewList['spark.master'] }}</p>
                   <p>Event Log: {{ mainStore.settingsReviewList['spark.eventLog.enabled'] }}</p>
                 </div>
               </div>
@@ -64,7 +64,7 @@
                   class="text-lg font-normal w-1/4 text-left ml-2"
                   :class="[mainStore.servicesHadoopHiveHiveSiteHasError ? 'text-alert' : 'text-gray-500']"
                 >Hive</p>
-                <div class="text-left text-sm font-medium text-gray-700">
+                <div class="w-3/4 text-left text-sm font-medium text-gray-700">
                   <p
                     :class="[mainStore.servicesHiveHiveSite.errors.userName.isError ? 'text-alert' : '']"
                   >ConnectionUserName: {{ mainStore.settingsReviewList['javax.jdo.option.ConnectionUserName'] }}</p>
@@ -82,7 +82,7 @@
                   class="text-lg font-normal w-1/4 text-left ml-2"
                   :class="[mainStore.servicesHadoopYarnSiteHasError ? 'text-alert' : 'text-gray-500']"
                 >Yarn</p>
-                <div class="text-left text-sm font-medium text-gray-700">
+                <div class="w-3/4 text-left text-sm font-medium text-gray-700">
                   <p
                     :class="[mainStore.servicesHadoopYarnSite.errors.cpuVcores.isError ? 'text-alert' : '']"
                   >Node Manager Cpu Cores: {{ mainStore.settingsReviewList['yarn.nodemanager.resource.cpu-vcores'] }}</p>
@@ -101,7 +101,7 @@
                     (mainStore.servicesHadoopHdfsSiteHasError || mainStore.servicesHadoopMapredSiteHasError)
                       ? 'text-alert' : 'text-gray-500']"
                 >HDFS</p>
-                <div class="text-left text-sm font-medium text-gray-700">
+                <div class="w-3/4 text-left text-sm font-medium text-gray-700">
                   <p
                     :class="[mainStore.servicesHadoopHdfsSite.errors.dfsReplication.isError ? 'text-alert' : '']"
                   >dfs.replication: {{ mainStore.settingsReviewList['dfs.replication'] }}</p>
@@ -119,7 +119,7 @@
                   class="text-lg font-normal w-1/4 text-left"
                   :class="[mainStore.servicesGrafanaHasError ? 'text-alert' : 'text-gray-500']"
                 >Grafana</p>
-                <div class="text-left text-sm font-medium text-gray-700">
+                <div class="w-3/4 text-left text-sm font-medium text-gray-700">
                   <p>enabled: {{ mainStore.clusterConfig.ob.GRAFANA.enable }}</p>
                   <p
                     :class="[mainStore.servicesGrafana.errors.type.isError ? 'text-alert' : '']"
@@ -136,7 +136,7 @@
                   class="text-lg font-normal w-1/4 text-left"
                   :class="[mainStore.servicesPrometheusHasError ? 'text-alert' : 'text-gray-500']"
                 >Promethues</p>
-                <div class="text-left text-sm font-medium text-gray-700">
+                <div class="w-3/4 text-left text-sm font-medium text-gray-700">
                   <p>enabled: {{ mainStore.clusterConfig.ob.PROMETHEUS.enable }}</p>
                   <p
                     :class="[mainStore.servicesPrometheus.errors.scrapeInterval.isError ? 'text-alert' : '']"
@@ -144,6 +144,28 @@
                   <p
                     :class="[mainStore.servicesPrometheus.errors.evaluationInterval.isError ? 'text-alert' : '']"
                   >evaluation_interval: {{ mainStore.settingsReviewList['evaluation_interval'] }}</p>
+                </div>
+              </div>
+
+              <div class="py-5 px-3 flex bg-gray-50">
+                <p
+                  class="text-lg font-normal w-1/4 text-left"
+                  :class="[mainStore.servicesPrometheusHasError ? 'text-alert' : 'text-gray-500']"
+                >Kafka</p>
+                <div class="w-3/4 text-left text-sm font-medium text-gray-700">
+                  <p>enabled: {{ mainStore.clusterConfig.ob.KAFKA.enable }}</p>
+                  <p>kafka Broker Nodes: {{ mainStore.settingsReviewList['kafkaBrokerNodes'] }}</p>
+                  <p class="break-all">kafka Zookeeper Connect String: {{ mainStore.settingsReviewList['kafkaZookeeperConnectString'] }}</p>
+                  <p class="break-all">kafka Listener Security Protocol Map: {{ mainStore.settingsReviewList['kafkaListenerSecurityProtocolMap'] }}</p>
+                  <p>Tick Time: {{ mainStore.settingsReviewList['kafkaTicktime'] }}</p>
+                  <p>Sync Limit: {{ mainStore.settingsReviewList['kafkaSyncLimit'] }}</p>
+                  <p>Init Limit: {{ mainStore.settingsReviewList['kafkaInitLimit'] }}</p>
+                  <p>Max Client CNXNS: {{ mainStore.settingsReviewList['kafkaMaxClientCnxns'] }}</p>
+                  <p>Auto Purge Snap Retain Count: {{ mainStore.settingsReviewList['kafkaAutoPurgeSnapRetainCount'] }}</p>
+                  <p>Auto Purge Interval: {{ mainStore.settingsReviewList['kafkaAutoPurgeInterval'] }}</p>
+                  <p>Connect: {{ mainStore.settingsReviewList['kafkaConnect'] }}</p>
+                  <p>Rest: {{ mainStore.settingsReviewList['kafkaRest'] }}</p>
+                  <p>Schema Registry: {{ mainStore.settingsReviewList['kafkaSchemaRegistry'] }}</p>
                 </div>
               </div>
             </DialogDescription>

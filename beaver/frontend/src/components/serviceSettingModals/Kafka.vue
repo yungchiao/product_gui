@@ -11,10 +11,10 @@
       </div>
       <TextInput
         class="w-1/2 text-left"
-        :defVal="''"
+        :defVal="mainStore.servicesKafkaBroker.ob.KAFKA_ZOOKEEPER_CONNECT.value"
         :isError="false"
         :errorMessage="''"
-        @changed=""
+        @changed="mainStore.updateServicesKafkaZookeeperConnect"
       />
     </div>
     <div class="flex items-center mb-4">
@@ -24,10 +24,10 @@
       </div>
       <Textarea
         class="w-1/2 text-left"
-        :defVal="''"
+        :defVal="mainStore.servicesKafkaBroker.ob.KAFKA_LISTENER_SECURITY_PROTOCOL_MAP.value"
         :isError="false"
         :errorMessage="''"
-        @changed=""
+        @changed="mainStore.updateServicesKafkaListenerSecurityProtocolMap"
       />
     </div>
     <div class="flex items-center mb-4">
@@ -37,10 +37,10 @@
       </div>
       <TextInput
         class="w-1/2 text-left"
-        :defVal="''"
+        :defVal="mainStore.servicesKafkaZookeeper.ob.ZOOKEEPER_TICK_TIME.value"
         :isError="false"
         :errorMessage="''"
-        @changed=""
+        @changed="mainStore.updateServicesKafkaTicktime"
       />
     </div>
     <div class="flex items-center mb-4">
@@ -50,10 +50,10 @@
       </div>
       <TextInput
         class="w-1/2 text-left"
-        :defVal="''"
+        :defVal="mainStore.servicesKafkaZookeeper.ob.ZOOKEEPER_SYNC_LIMIT.value"
         :isError="false"
         :errorMessage="''"
-        @changed=""
+        @changed="mainStore.updateServicesKafkaSyncLimit"
       />
     </div>
     <div class="flex items-center mb-4">
@@ -63,10 +63,10 @@
       </div>
       <TextInput
         class="w-1/2 text-left"
-        :defVal="''"
+        :defVal="mainStore.servicesKafkaZookeeper.ob.ZOOKEEPER_INIT_LIMIT.value"
         :isError="false"
         :errorMessage="''"
-        @changed=""
+        @changed="mainStore.updateServicesKafkaInitLimit"
       />
     </div>
     <div class="flex items-center mb-4">
@@ -76,10 +76,10 @@
       </div>
       <TextInput
         class="w-1/2 text-left"
-        :defVal="''"
+        :defVal="mainStore.servicesKafkaZookeeper.ob.ZOOKEEPER_MAX_CLIENT_CNXNS.value"
         :isError="false"
         :errorMessage="''"
-        @changed=""
+        @changed="mainStore.updateServicesKafkaMaxClientCnxns"
       />
     </div>
     <div class="flex items-center mb-4">
@@ -89,10 +89,10 @@
       </div>
       <TextInput
         class="w-1/2 text-left"
-        :defVal="''"
+        :defVal="mainStore.servicesKafkaZookeeper.ob.ZOOKEEPER_AUTOPURGE_SNAP_RETAIN_COUNT.value"
         :isError="false"
         :errorMessage="''"
-        @changed=""
+        @changed="mainStore.updateServicesKafkaAutoPurgeSnapRetainCount"
       />
     </div>
     <div class="flex items-center">
@@ -102,10 +102,10 @@
       </div>
       <TextInput
         class="w-1/2 text-left"
-        :defVal="''"
+        :defVal="mainStore.servicesKafkaZookeeper.ob.ZOOKEEPER_AUTOPURGE_PURGE_INTERVAL.value"
         :isError="false"
         :errorMessage="''"
-        @changed=""
+        @changed="mainStore.updateServicesKafkaAutoPurgeInterval"
       />
     </div>
   </div>
@@ -118,8 +118,8 @@
       <p class="text-left text-sm text-gray-500"></p>
     </div>
     <Switcher
-      :defVal="false"
-      @changed=""
+      :defVal="mainStore.clusterConfig.ob.KAFKA.connect.enable"
+      @changed="mainStore.updateServicesKafkaConnect"
     />
   </div>
 
@@ -131,8 +131,8 @@
       <p class="text-left text-sm text-gray-500"></p>
     </div>
     <Switcher
-      :defVal="false"
-      @changed=""
+      :defVal="mainStore.clusterConfig.ob.KAFKA.rest.enable"
+      @changed="mainStore.updateServicesKafkaRest"
     />
   </div>
 
@@ -144,8 +144,8 @@
       <p class="text-left text-sm text-gray-500"></p>
     </div>
     <Switcher
-      :defVal="false"
-      @changed=""
+      :defVal="mainStore.clusterConfig.ob.KAFKA.schema_registry.enable"
+      @changed="mainStore.updateServicesKafkaSchemaRegistry"
     />
   </div>
 

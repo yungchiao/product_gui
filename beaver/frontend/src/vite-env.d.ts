@@ -7,3 +7,4 @@ declare module '*.vue' {
 }
 
 declare module 'conf-cfg-ini'
+declare module 'dotenv-parser-serializer'
