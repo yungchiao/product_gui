@@ -22,10 +22,18 @@
   @cancel="mainStore.isOpenServiceSettingReview = false"
 />
 
+<AlertPopup
+  :isOpen="mainStore.isOpenAlertModal"
+  :title="mainStore.curAlertTitle"
+  :description="mainStore.curAlertDescription"
+  @confirm="mainStore.alertConfirm"
+  @cancel="mainStore.isOpenAlertModal = false"
+/>
+
 <div>
   <TabGroup
     :selectedIndex="mainStore.tabSelectedIndex"
-    @change="mainStore.updateCurTabIndex"
+    @change="mainStore.checkBeforeChangeView"
   >
     <TabList
       class="
@@ -54,16 +62,21 @@
                 py-2 px-3 rounded-md flex"
               :class="[
                 [selected ? 'bg-gray-900' : ''],
-                [tab.isEnabled ? 'text-white' : 'text-gray-500 pointer-events-none']
+                [tab.isEnabled ? 'text-white' : 'text-gray-500 pointer-events-none'],
+                [tab.id === 'startView' && mainStore.isSetConfiguration ? 'text-lime-400' : '']
               ]"
             >
+              <CheckCircleIcon
+                v-if="tab.id === 'startView' && mainStore.isSetConfiguration"
+                class="text-lime-400 w-4 h-4"
+              />
               <p class="leading-snug">{{ tab.name }}</p>
             </button>
           </Tab>
         </div>
       </div>
       <div
-        v-if="mainStore.getCurRoute === 'serviceSetting' || mainStore.getCurRoute === 'editorView'"
+        v-if="mainStore.currRoute === 'serviceSetting' || mainStore.currRoute === 'editorView'"
         class="flex items-center"
       >
         
@@ -101,8 +114,8 @@ import {
 } from '@headlessui/vue'
 import SharableLinkWindow from './SharableLinkWindow.vue'
 import ServiceSettingReview from './ServiceSettingReview.vue'
-import { SimpleNotification, LoadingIndicator } from '../../../../common/frontend/src/components'
-import { ArrowDownTrayIcon, ShareIcon } from '@heroicons/vue/20/solid'
+import { SimpleNotification, LoadingIndicator, AlertPopup } from '../../../../common/frontend/src/components'
+import { ArrowDownTrayIcon, ShareIcon, CheckCircleIcon } from '@heroicons/vue/20/solid'
 
 const mainStore = useBeaverStore()
 
@@ -115,7 +128,7 @@ const getRoute = computed(() => route.name)
 watch(getRoute, (val) => {
   if (val) {
     const editorTabIdx = mainStore.tabList.findIndex((item: any) => item.id === val)
-    mainStore.updateCurTabIndex(editorTabIdx)
+    mainStore.updateCurView(editorTabIdx)
 
     if (val === "serviceSetting") {
       mainStore.updateCurEditFile(mainStore.originalData)

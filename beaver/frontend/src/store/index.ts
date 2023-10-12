@@ -22,6 +22,23 @@ import {
 import getValidator, { type ErrorDetail } from '../../../../common/frontend/src/validator'
 import DateUtil from '../../../../common/frontend/src/utils/index'
 
+// 全域tabID
+const START_VIEW_ID = "startView"
+
+// alertPopup component專用 //
+// 警告的類型
+type AlertTypes = "resetConfiguration" | ""
+
+// 警告類型對應的tabIndex(選用)
+type TabIndexOfAlertTypeMap = {
+  resetConfiguration: 0
+}
+
+// 觸發警告的行為: 警告類型
+type AlertModalTypeMap = {
+  reopenStartView: "resetConfiguration"
+}
+
 type ServiceSettingModalComponentMap = {
   "HadoopSpark": typeof HadoopSpark,
   "HadoopHive": typeof HadoopHive,
@@ -34,8 +51,10 @@ type ServiceSettingModalComponentMap = {
 
 let _notificationCloseTimeoutId: number = NaN
 
+type TabItemIds = "startView" | "serviceSetting" | "editorView"
+
 type TabItem = {
-  id: "startView" | "serviceSetting" | "editorView",
+  id: TabItemIds,
   name: "開始" | "服務設定" | "Beaver 進階設定",
   isEnabled: boolean
 }
@@ -275,6 +294,13 @@ type SettingsReviewList = {
 
 type Beaver = {
   router: Router,
+  alertModalTypeMap: AlertModalTypeMap,
+  tabIndexOfAlertTypeMap: TabIndexOfAlertTypeMap,
+  isOpenAlertModal: boolean,
+  alertType: AlertTypes,
+  curAlertTitle: string,
+  curAlertDescription: string,
+  isSetConfiguration: boolean,
   isLoadingIndicator: boolean,
   tabSelectedIndex: number,
   isNotificationVisible: boolean,
@@ -333,6 +359,17 @@ type Beaver = {
 export const useBeaverStore = defineStore('beaver', {
   state: (): Beaver => ({
     router: useRouter(),
+    alertModalTypeMap: {
+      reopenStartView: "resetConfiguration"
+    },
+    tabIndexOfAlertTypeMap: {
+      resetConfiguration: 0
+    },
+    alertType: "",
+    isOpenAlertModal: false,
+    curAlertTitle: "",
+    curAlertDescription: "",
+    isSetConfiguration: false,
     isLoadingIndicator: false,
     tabSelectedIndex: 0,
     isNotificationVisible: false,
@@ -1251,12 +1288,48 @@ export const useBeaverStore = defineStore('beaver', {
         }
       }
     },
+    confirmResetConfiguration() {
+      this.updateCurView(this.currTabIndexOfAlertType)
+      this.isSetConfiguration = false
+      this.tabList.forEach(
+        item => item.id !== START_VIEW_ID ?
+          item.isEnabled = false :
+          item.isEnabled = true
+        )
+    },
+    alertConfirm() {
+      switch (this.alertType) {
+        case "resetConfiguration":
+          this.confirmResetConfiguration()
+      }
+    },
     updateExpandedKeys(val: Array<string | number | null | undefined>) {
       this.expandedKeys = val
     },
-    updateCurTabIndex(val: number) {
+    getCurAlertType(val: TabItemIds): AlertTypes {
+      switch (val) {
+        case START_VIEW_ID:
+          if (this.isSetConfiguration) {
+            return this.alertModalTypeMap.reopenStartView
+          }
+        default:
+          return ""
+      }
+    },
+    checkBeforeChangeView(val: number) {
+      const tabId = this.tabList[val].id
+      this.alertType = this.getCurAlertType(tabId)
+      this.getAlertModalTypeContents(this.alertType)
+      this.isOpenAlertModal = this.currAlertModalOpenState
+
+      if (!this.isOpenAlertModal) {
+        this.updateCurView(val)
+      }
+    },
+    updateCurView(val: number) {
+      this.isOpenAlertModal = false
       this.tabSelectedIndex = val
-      this.router.push({ path: `/main/${this.getCurRoute}` })
+      this.router.push({ path: `/main/${this.currRoute}` })
     },
     updateMenuTreeSearchVal(val: string) {
       this.menuTreeSearchVal = val
@@ -1276,9 +1349,12 @@ export const useBeaverStore = defineStore('beaver', {
       this.configurationRes.errors!.referenceImageStream.isError = val.length === 0
       this.configurationRes.errors!.referenceImageStream.errorRes = "欄位不得為空值"
     },
+    updateConfigurationResImagePullSecrets(val: string) {
+      this.configurationRes.imagePullSecrets = val
+    },
     setCurTabPos(name: string) {
       const targetIdx = this.tabList.findIndex((item: any) => item.id === name)
-      this.updateCurTabIndex(targetIdx)
+      this.updateCurView(targetIdx)
     },
     jumpToTargetPos(name: string) {
       this.setCurTabPos("editorView")
@@ -1317,8 +1393,10 @@ export const useBeaverStore = defineStore('beaver', {
           break
         case "Hadoop/Spark":
           setExpandedIdAndKeys(this.servicesHadoopSparkSparkDefaults.full_path)
+          break
         case "Kafka":
           setExpandedIdAndKeys(this.servicesKafkaBroker.full_path)
+          break
       }
 
       this.isOpenServiceSettingModal = false
@@ -1530,13 +1608,14 @@ export const useBeaverStore = defineStore('beaver', {
           this.setCurTabPos("serviceSetting")
 
           this.tabList.forEach(item => {
-            if (item.id !== "startView") {
+            if (item.id !== START_VIEW_ID) {
               item.isEnabled = true
             }
           })
 
           this.isLoadingIndicator = false
           this.isOpenConfigSet = false
+          this.isSetConfiguration = true
         } else {
           this.isLoadingIndicator = false
           this.displayNotification(true, "alert", "叢集設定有誤，請確認您具有權限，或是設定值有無錯誤", true, 5000)
@@ -1601,7 +1680,7 @@ export const useBeaverStore = defineStore('beaver', {
           this.getInitSettingViewResult(this.originalData)
 
           this.tabList.forEach(item => {
-            if (item.id !== "startView") {
+            if (item.id !== START_VIEW_ID) {
               item.isEnabled = true
             }
           })
@@ -1681,14 +1760,37 @@ export const useBeaverStore = defineStore('beaver', {
       }
       this.isLoadingIndicator = false
       return false
+    },
+    getAlertModalTypeContents(type: AlertTypes) {
+      switch (type) {
+        case "resetConfiguration":
+          this.curAlertTitle = "提醒訊息"
+          this.curAlertDescription = "回去會重設整個設定包; 可以考慮到進階設定修改"
+      }
     }
   },
   getters: {
-    getCurTabName(): string {
+    currTabIndexOfAlertType(): number {
+      return this.alertType === "" ?
+        this.tabSelectedIndex :
+        this.tabIndexOfAlertTypeMap[this.alertType]
+    },
+    currAlertModalOpenState(): boolean {
+      switch (this.alertType) {
+        case "resetConfiguration":
+          return this.isResetConfiguration
+        default:
+          return this.isOpenAlertModal
+      }
+    },
+    isResetConfiguration(): boolean {
+      return this.alertType === "resetConfiguration" && this.isSetConfiguration
+    },
+    currTabName(): string {
       return this.tabList[this.tabSelectedIndex].id
     },
-    getCurRoute(): string {
-      const target = viewStacks.find(item => item.displayName === this.getCurTabName)
+    currRoute(): string {
+      const target = viewStacks.find(item => item.displayName === this.currTabName)
 
       if (target) {
         return target.path
@@ -1844,6 +1946,6 @@ export const useBeaverStore = defineStore('beaver', {
         default:
           return false
       }
-    },
+    }
   }
 })
