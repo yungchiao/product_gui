@@ -292,6 +292,13 @@ type SettingsReviewList = {
   "kafkaAutoPurgeInterval": ""
 }
 
+type EditorStates = {
+  fileFullPath: string,
+  fileContent: string,
+  fileLang: string | undefined,
+  themeStyle: "github" | "chrome" | "monokai"
+}
+
 type Beaver = {
   router: Router,
   alertModalTypeMap: AlertModalTypeMap,
@@ -318,11 +325,7 @@ type Beaver = {
   curEditorSelectedKeys: string,
   editorLangs: Array<EditorLangs>,
   editorThemes: Array<EditorThemes>,
-  editorStates: {
-    file: string,
-    lang: string | undefined,
-    theme: string
-  },
+  editorStates: EditorStates,
   editorLangIndex: number,
   editorThemeIndex: number,
   tabList: Readonly<Array<TabItem>>,
@@ -409,9 +412,10 @@ export const useBeaverStore = defineStore('beaver', {
     customAutoCompleteList: [],
     curEditorSelectedKeys: "",
     editorStates: {
-      file: "",
-      lang: "yaml",
-      theme: "monokai"
+      fileFullPath: "",
+      fileContent: "",
+      fileLang: "",
+      themeStyle: "monokai"
     },
     editorLangIndex: 0,
     editorThemeIndex: 0,
@@ -888,10 +892,10 @@ export const useBeaverStore = defineStore('beaver', {
         data.forEach((item: any) => {
           if (item.name === file.name) {
             item.content = file.content
-            const needToUpdateCurEditFile = item.full_path === this.curEditorSelectedKeys
-  
+            const needToUpdateCurEditFile = this.editorStates.fileFullPath === item.full_path
+
             if (needToUpdateCurEditFile) {
-              this.editorStates.file = item.content
+              this.editorStates.fileContent = item.content
             }
           } else {
             if (item.children) {
@@ -1437,19 +1441,20 @@ export const useBeaverStore = defineStore('beaver', {
             }
   
             if (item && item.full_path === val[0]) {
-              this.editorStates.file = item.content
-              this.editorStates.lang = getCurFileSuffix(val)
+              this.editorStates.fileFullPath = item.full_path
+              this.editorStates.fileContent = item.content
+              this.editorStates.fileLang = getCurFileSuffix(val)
             }
           })
         }
   
         searchMappingFile(this.originalData)
       } else {
-        this.editorStates.file = ""
-        this.editorStates.lang = ""
+        this.editorStates.fileFullPath = ""
+        this.editorStates.fileLang = ""
       }
     },
-    updateCurEditFile(data: any) {
+    updateCurEditFile(data: Array<OriginalData>) {
       data.forEach((item: any) => {
         if (
           this.curEditorSelectedKeys !== item.full_path &&
@@ -1460,19 +1465,19 @@ export const useBeaverStore = defineStore('beaver', {
         }
 
         if (this.curEditorSelectedKeys === item.full_path) {
-          item.content = this.editorStates.file
+          item.content = this.editorStates.fileContent
         }
       })
     },
-    setEditTheme(val: { name: string, index: number }) {
-      this.editorStates.theme = val.name
+    setEditTheme(val: { name: EditorStates['themeStyle'], index: number }) {
+      this.editorStates.themeStyle = val.name
       this.setEditThemeIndex(val.index)
     },
     setEditThemeIndex(val: number) {
       this.editorLangIndex = val
     },
     setEditFileLang(val: { name: string, index: number }) {
-      this.editorStates.lang = val.name
+      this.editorStates.fileLang = val.name
       this.setEditLangIndex(val.index)
     },
     setEditLangIndex(val: number) {
