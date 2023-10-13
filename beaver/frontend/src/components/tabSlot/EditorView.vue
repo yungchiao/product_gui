@@ -15,8 +15,14 @@
 
       <a-input-search class="mb-5" v-model:value="mainStore.menuTreeSearchVal" placeholder="搜尋檔案名稱..." />
       <div class="w-full h-[76vh] overflow-auto pr-6">
-        <a-directory-tree show-icon :expanded-keys="mainStore.expandedKeys" :auto-expand-parent="autoExpandParent"
-          :tree-data="data" :selectedKeys="[mainStore.curEditorSelectedKeys]" @expand="onExpand" @select="mainStore.setEditFile">
+        <a-directory-tree
+          :expanded-keys="mainStore.expandedKeys"
+          :auto-expand-parent="autoExpandParent"
+          :tree-data="data"
+          :selectedKeys="[mainStore.curEditorSelectedKeys]"
+          @expand="onExpand"
+          @select="mainStore.setEditFile"
+        >
           <template #title="{ title }">
             <span v-if="title?.indexOf(searchValue) > -1">
               {{ title.substr(0, title?.indexOf(searchValue)) }}
@@ -26,15 +32,17 @@
             <span v-else>{{ title }}</span>
           </template>
 
-          <template #switcherIcon="{ expanded, children }">
-            <div v-if="(children?.length > 0)" class="h-full flex items-center justify-center">
-              <PlayIcon class="text-gray-300 h-3 w-3 duration-150" :class="[expanded ? 'rotate-90' : '']" />
-            </div>
-          </template>
-
-          <template #icon="{ children }">
-            <div v-if="(children?.length === 0)" class="h-full flex items-center justify-center">
-              <ExclamationCircleIcon class="w-4 h-4 text-red-700" />
+          <template #icon="{ children, expanded }">
+            <div class="h-full flex items-center justify-center">
+              <PlayIcon
+                v-if="children?.length > 0"
+                class=" h-3 w-3 duration-150"
+                :class="[expanded ? 'rotate-90 text-gray-600' : 'text-gray-300']"
+              />
+              <ExclamationCircleIcon
+                v-if="children?.length === 0"
+                class="w-4 h-4 text-red-700"
+              />
             </div>
           </template>
         </a-directory-tree>
@@ -290,10 +298,14 @@ p {
 }
 
 .ant-tree .ant-tree-node-content-wrapper {
-  @apply py-2 px-3;
+  @apply p-2 w-auto;
 }
 
 .ant-tree-title {
   @apply text-base my-2 whitespace-nowrap;
+}
+
+.ant-tree-switcher {
+  @apply hidden;
 }
 </style>
