@@ -57,7 +57,7 @@
           <div class="flex items-center mr-14">
             <p class="mr-3 font-normal text-lg">佈景主題</p>
             <div class="shadow-sm border px-3 py-1.5 border-gray-300 text-sm font-medium rounded-md">
-              <select class="outline-none" v-model="mainStore.editorStates.theme">
+              <select class="outline-none" v-model="mainStore.editorStates.themeStyle">
                 <option v-for="theme in mainStore.editorThemes" :value="theme.name">{{ theme.name }}</option>
               </select>
             </div>
@@ -102,9 +102,9 @@
               />
               <p>Copy</p>
             </button>
-            <VAceEditor v-model:value="mainStore.editorStates.file" class="w-full h-full border border-black overflow-auto"
-              :lang="mainStore.editorStates.lang"
-              :theme="mainStore.editorStates.theme"
+            <VAceEditor v-model:value="mainStore.editorStates.fileContent" class="w-full h-full border border-black overflow-auto"
+              :lang="mainStore.editorStates.fileLang"
+              :theme="mainStore.editorStates.themeStyle"
               :commands="{
                 name: 'searchCommond',
                 bindKey: { win: 'Ctrl-F', mac: 'Command-F' },
@@ -146,7 +146,7 @@ const { toClipboard } = useClipboard()
 const isCopySuccess = ref<boolean>(false)
 const copyCurEditFile = async () => {
   try {
-    await toClipboard(mainStore.editorStates.file)
+    await toClipboard(mainStore.editorStates.fileContent)
     isCopySuccess.value = true
   } catch(e) {
     console.log("copy error", e)
