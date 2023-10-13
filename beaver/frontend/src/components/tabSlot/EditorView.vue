@@ -248,7 +248,17 @@ const searchValue = computed(() => mainStore.menuTreeSearchVal)
 const expandedId = computed(() => mainStore.expandedId)
 const autoExpandParent = ref<boolean>(true);
 
-const onExpand = (keys: string[]) => mainStore.updateExpandedKeys(keys)
+const onExpand = (keys: string[]) => {
+  mainStore.updateExpandedKeys(keys)
+
+  const currSelectFilePath = keys[keys.length - 1]
+  const currSelectTarget = currSelectFilePath.split("/")
+  const splitCurrTarget = currSelectTarget[currSelectTarget.length - 1].split(".")
+  const isTargetFolder = splitCurrTarget.length > 1
+
+  autoExpandParent.value = isTargetFolder
+}
+
 const expanded = (val: string) => {
   return flatDataList
     .map((item: { [key: string]: any }) => {
