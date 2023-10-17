@@ -13,10 +13,10 @@
     </div>
     <TextInput
       class="w-1/2 text-left"
-      :defVal="mainStore.servicesHadoopSparkSparkDefaults.ob['spark.driver.memory']"
-      :isError="mainStore.servicesHadoopSparkSparkDefaults.errors.driverMemory.isError"
-      :errorMessage="mainStore.servicesHadoopSparkSparkDefaults.errors.driverMemory.errorRes"
-      @changed="mainStore.updateServicesSparkSparkDefaultDriverMemory"
+      :defVal="servicesHadoopSparkSparkDefaults.ob['spark.driver.memory']"
+      :isError="servicesHadoopSparkSparkDefaults.errors.driverMemory.isError"
+      :errorMessage="servicesHadoopSparkSparkDefaults.errors.driverMemory.errorRes"
+      @changed="updateServicesSparkSparkDefaultDriverMemory"
     />
   </div>
 
@@ -29,10 +29,10 @@
     </div>
     <TextInput
       class="w-1/2 text-left"
-      :defVal="mainStore.servicesHadoopSparkSparkDefaults.ob['spark.executor.cores']"
-      :isError="mainStore.servicesHadoopSparkSparkDefaults.errors.executorCores.isError"
-      :errorMessage="mainStore.servicesHadoopSparkSparkDefaults.errors.executorCores.errorRes"
-      @changed="mainStore.updateServicesSparkSparkDefaultsExecutorCores"
+      :defVal="servicesHadoopSparkSparkDefaults.ob['spark.executor.cores']"
+      :isError="servicesHadoopSparkSparkDefaults.errors.executorCores.isError"
+      :errorMessage="servicesHadoopSparkSparkDefaults.errors.executorCores.errorRes"
+      @changed="updateServicesSparkSparkDefaultsExecutorCores"
     />
   </div>
 
@@ -51,10 +51,10 @@
     </div>
     <TextInput
       class="w-1/2 text-left"
-      :defVal="mainStore.servicesHadoopSparkSparkDefaults.ob['spark.executor.memory']"
-      :isError="mainStore.servicesHadoopSparkSparkDefaults.errors.executorMemory.isError"
-      :errorMessage="mainStore.servicesHadoopSparkSparkDefaults.errors.executorMemory.errorRes"
-      @changed="mainStore.updateServicesSparkSparkDefaultsExecutorMemory"
+      :defVal="servicesHadoopSparkSparkDefaults.ob['spark.executor.memory']"
+      :isError="servicesHadoopSparkSparkDefaults.errors.executorMemory.isError"
+      :errorMessage="servicesHadoopSparkSparkDefaults.errors.executorMemory.errorRes"
+      @changed="updateServicesSparkSparkDefaultsExecutorMemory"
     />
   </div>
 
@@ -71,10 +71,10 @@
     </div>
     <Dropdown
       class="text-left"
-      :list="mainStore.sparkMasterList"
-      :selectedIndex="mainStore.sparkMasterListActiveIndex"
+      :list="sparkMasterList"
+      :selectedIndex="sparkMasterListActiveIndex"
       :isDisabled="true"
-      @changed="mainStore.updateServicesSparkSparkDefaultsSparkMaster"
+      @changed="updateServicesSparkSparkDefaultsSparkMaster"
     />
   </div>
 
@@ -90,8 +90,8 @@
       </p>
     </div>
     <Switcher
-      :defVal="mainStore.servicesHadoopSparkSparkDefaults.ob['spark.eventLog.enabled'] === 'false' ? false : true"
-      @changed="mainStore.updateServicesSparkSparkDefaultsEventLog"
+      :defVal="servicesHadoopSparkSparkDefaults.ob['spark.eventLog.enabled'] === 'false' ? false : true"
+      @changed="updateServicesSparkSparkDefaultsEventLog"
     />
   </div>
 
@@ -101,9 +101,32 @@
 </template>
 
 <script lang="ts" setup>
+import { storeToRefs } from 'pinia'
 import { TextInput, Switcher, Dropdown } from '../../../../../common/frontend/src/components'
 import { useBeaverStore } from '../../store'
 
 const mainStore = useBeaverStore()
+const {
+  servicesHadoopSparkSparkDefaults,
+  sparkMasterList,
+  sparkMasterListActiveIndex
+} = storeToRefs(mainStore)
+const {
+  updateServicesSparkSparkDefaultDriverMemory,
+  updateServicesSparkSparkDefaultsExecutorCores,
+  updateServicesSparkSparkDefaultsExecutorMemory,
+  updateServicesSparkSparkDefaultsSparkMaster,
+  updateServicesSparkSparkDefaultsEventLog
+} = mainStore
+
+updateServicesSparkSparkDefaultDriverMemory(
+  servicesHadoopSparkSparkDefaults.value.ob['spark.driver.memory']
+)
+updateServicesSparkSparkDefaultsExecutorCores(
+  servicesHadoopSparkSparkDefaults.value.ob['spark.executor.cores']
+)
+updateServicesSparkSparkDefaultsExecutorMemory(
+  servicesHadoopSparkSparkDefaults.value.ob['spark.executor.memory']
+)
 
 </script>

@@ -9,10 +9,10 @@
     </div>
     <TextInput
       class="w-1/2 text-left"
-      :defVal="mainStore.servicesGrafana.ob.datasources[0].type"
-      :isError="mainStore.servicesGrafana.errors.type.isError"
-      :errorMessage="mainStore.servicesGrafana.errors.type.errorRes"
-      @changed="mainStore.updateServicesGrafanaDatasourcesType"
+      :defVal="servicesGrafana.ob.datasources[0].type"
+      :isError="servicesGrafana.errors.type.isError"
+      :errorMessage="servicesGrafana.errors.type.errorRes"
+      @changed="updateServicesGrafanaDatasourcesType"
     />
   </div>
 
@@ -28,10 +28,10 @@
     </div>
     <TextInput
       class="w-1/2 text-left"
-      :defVal="mainStore.servicesGrafana.ob.datasources[0].access"
-      :isError="mainStore.servicesGrafana.errors.access.isError"
-      :errorMessage="mainStore.servicesGrafana.errors.access.errorRes"
-      @changed="mainStore.updateServicesGrafanaDatasourcesAccess"
+      :defVal="servicesGrafana.ob.datasources[0].access"
+      :isError="servicesGrafana.errors.access.isError"
+      :errorMessage="servicesGrafana.errors.access.errorRes"
+      @changed="updateServicesGrafanaDatasourcesAccess"
     />
   </div>
 
@@ -51,9 +51,9 @@
     </div>
     <Switcher
       class="w-1/2 text-left"
-      :defVal="mainStore.servicesGrafana.ob.datasources[0].editable"
+      :defVal="servicesGrafana.ob.datasources[0].editable"
       :isEnabled="true"
-      @changed="mainStore.updateServicesGrafanaDatasourcesEditable"
+      @changed="updateServicesGrafanaDatasourcesEditable"
     />
   </div>
 
@@ -63,9 +63,23 @@
 </template>
 
 <script lang="ts" setup>
+import { storeToRefs } from 'pinia'
 import { TextInput, Switcher } from '../../../../../common/frontend/src/components'
 import { useBeaverStore } from '../../store'
 
 const mainStore = useBeaverStore()
+const { servicesGrafana } = storeToRefs(mainStore)
+const {
+  updateServicesGrafanaDatasourcesType,
+  updateServicesGrafanaDatasourcesAccess,
+  updateServicesGrafanaDatasourcesEditable
+} = mainStore
+
+updateServicesGrafanaDatasourcesType(
+  servicesGrafana.value.ob.datasources[0].type
+)
+updateServicesGrafanaDatasourcesAccess(
+  servicesGrafana.value.ob.datasources[0].access
+)
 
 </script>

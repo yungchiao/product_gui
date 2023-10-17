@@ -13,10 +13,10 @@
     </div>
     <TextInput
       class="w-1/2 text-left"
-      :defVal="mainStore.servicesHadoopHdfsSite.keys['dfs.replication']"
-      :isError="mainStore.servicesHadoopHdfsSite.errors.dfsReplication.isError"
-      :errorMessage="mainStore.servicesHadoopHdfsSite.errors.dfsReplication.errorRes"
-      @changed="mainStore.updateServicesHadoopHdfsSiteDfsReplication"
+      :defVal="servicesHadoopHdfsSite.keys['dfs.replication']"
+      :isError="servicesHadoopHdfsSite.errors.dfsReplication.isError"
+      :errorMessage="servicesHadoopHdfsSite.errors.dfsReplication.errorRes"
+      @changed="updateServicesHadoopHdfsSiteDfsReplication"
     />
   </div>
 
@@ -33,10 +33,10 @@
     </div>
     <TextInput
       class="w-1/2 text-left"
-      :defVal="mainStore.servicesHadoopMapredSite.keys['yarn.app.mapreduce.am.resource.mb']"
-      :isError="mainStore.servicesHadoopMapredSite.errors.mapreduceAmResourceMb.isError"
-      :errorMessage="mainStore.servicesHadoopMapredSite.errors.mapreduceAmResourceMb.errorRes"
-      @changed="mainStore.updateServicesHadoopMapredSiteYarnAppMapreduceAmResourceMb"
+      :defVal="servicesHadoopMapredSite.keys['yarn.app.mapreduce.am.resource.mb']"
+      :isError="servicesHadoopMapredSite.errors.mapreduceAmResourceMb.isError"
+      :errorMessage="servicesHadoopMapredSite.errors.mapreduceAmResourceMb.errorRes"
+      @changed="updateServicesHadoopMapredSiteYarnAppMapreduceAmResourceMb"
     />
   </div>
 
@@ -53,10 +53,10 @@
     </div>
     <TextInput
       class="w-1/2 text-left"
-      :defVal="mainStore.servicesHadoopMapredSite.keys['mapreduce.map.memory.mb']"
-      :isError="mainStore.servicesHadoopMapredSite.errors.mapreduceMapMemoryMb.isError"
-      :errorMessage="mainStore.servicesHadoopMapredSite.errors.mapreduceMapMemoryMb.errorRes"
-      @changed="mainStore.updateServicesHadoopMapredSiteMapreduceMapMemoryMb"
+      :defVal="servicesHadoopMapredSite.keys['mapreduce.map.memory.mb']"
+      :isError="servicesHadoopMapredSite.errors.mapreduceMapMemoryMb.isError"
+      :errorMessage="servicesHadoopMapredSite.errors.mapreduceMapMemoryMb.errorRes"
+      @changed="updateServicesHadoopMapredSiteMapreduceMapMemoryMb"
     />
   </div>
 
@@ -66,9 +66,29 @@
 </template>
 
 <script lang="ts" setup>
+import { storeToRefs } from 'pinia'
 import { TextInput } from '../../../../../common/frontend/src/components'
 import { useBeaverStore } from '../../store'
 
 const mainStore = useBeaverStore()
+const {
+  servicesHadoopHdfsSite,
+  servicesHadoopMapredSite
+} = storeToRefs(mainStore)
+const {
+  updateServicesHadoopHdfsSiteDfsReplication,
+  updateServicesHadoopMapredSiteYarnAppMapreduceAmResourceMb,
+  updateServicesHadoopMapredSiteMapreduceMapMemoryMb
+} = mainStore
+
+updateServicesHadoopHdfsSiteDfsReplication(
+  servicesHadoopHdfsSite.value.keys['dfs.replication']
+)
+updateServicesHadoopMapredSiteYarnAppMapreduceAmResourceMb(
+  servicesHadoopMapredSite.value.keys['yarn.app.mapreduce.am.resource.mb']
+)
+updateServicesHadoopMapredSiteMapreduceMapMemoryMb(
+  servicesHadoopMapredSite.value.keys['mapreduce.map.memory.mb']
+)
 
 </script>

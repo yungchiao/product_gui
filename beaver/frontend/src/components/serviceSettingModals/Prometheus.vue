@@ -10,10 +10,10 @@
     </div>
     <TextInput
       class="w-1/2 text-left"
-      :defVal="mainStore.servicesPrometheus.ob.global.scrape_interval"
-      :isError="mainStore.servicesPrometheus.errors.scrapeInterval.isError"
-      :errorMessage="mainStore.servicesPrometheus.errors.scrapeInterval.errorRes"
-      @changed="mainStore.updateServicesPrometheusGlobalScrapeInterval"
+      :defVal="servicesPrometheus.ob.global.scrape_interval"
+      :isError="servicesPrometheus.errors.scrapeInterval.isError"
+      :errorMessage="servicesPrometheus.errors.scrapeInterval.errorRes"
+      @changed="updateServicesPrometheusGlobalScrapeInterval"
     />
   </div>
 
@@ -28,10 +28,10 @@
     </div>
     <TextInput
       class="w-1/2 text-left"
-      :defVal="mainStore.servicesPrometheus.ob.global.evaluation_interval"
-      :isError="mainStore.servicesPrometheus.errors.evaluationInterval.isError"
-      :errorMessage="mainStore.servicesPrometheus.errors.evaluationInterval.errorRes"
-      @changed="mainStore.updateServicesPrometheusGlobalEvaluationInterval"
+      :defVal="servicesPrometheus.ob.global.evaluation_interval"
+      :isError="servicesPrometheus.errors.evaluationInterval.isError"
+      :errorMessage="servicesPrometheus.errors.evaluationInterval.errorRes"
+      @changed="updateServicesPrometheusGlobalEvaluationInterval"
     />
   </div>
 
@@ -41,9 +41,22 @@
 </template>
 
 <script lang="ts" setup>
+import { storeToRefs } from 'pinia'
 import { TextInput } from '../../../../../common/frontend/src/components'
 import { useBeaverStore } from '../../store'
 
 const mainStore = useBeaverStore()
+const { servicesPrometheus } = storeToRefs(mainStore)
+const {
+  updateServicesPrometheusGlobalScrapeInterval,
+  updateServicesPrometheusGlobalEvaluationInterval
+} = mainStore
+
+updateServicesPrometheusGlobalScrapeInterval(
+  servicesPrometheus.value.ob.global.scrape_interval
+)
+updateServicesPrometheusGlobalEvaluationInterval(
+  servicesPrometheus.value.ob.global.evaluation_interval
+)
 
 </script>
