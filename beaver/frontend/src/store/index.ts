@@ -1683,6 +1683,7 @@ export const useBeaverStore = defineStore('beaver', {
           this.originalData = res.data.children[0].children
           this.getEditorViewTreeMenuData(this.originalData)
           this.getInitSettingViewResult(this.originalData)
+          this.isSetConfiguration = true
 
           this.tabList.forEach(item => {
             if (item.id !== START_VIEW_ID) {
