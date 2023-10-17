@@ -216,6 +216,7 @@
 
 <script lang="ts" setup>
 import { storeToRefs } from 'pinia'
+import { onMounted } from 'vue'
 import { TextInput, Switcher } from '../../../../../common/frontend/src/components'
 import ServiceSettingModule from '../ServiceSettingModule.vue'
 import ServiceSettingModal from '../ServiceSettingModal.vue'
@@ -261,8 +262,11 @@ const {
   setClusterKafkaEnable,
   setServicesKafkaBrokerNodes,
   setClusterGrafanaEnable,
-  setServicesGrafanaDatasourcesType
+  setServicesGrafanaDatasourcesType,
+  validateServiceSettingViewData
 } = mainStore
+
+onMounted(() => validateServiceSettingViewData())
 
 initXmlFileValue(
   servicesHadoopYarnSite.value,
