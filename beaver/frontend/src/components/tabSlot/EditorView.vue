@@ -111,7 +111,7 @@
                 exec: editorTextSearch
               }"
               @init="initCustomEditor"
-              @change="mainStore.updateCurEditFile(mainStore.originalData)"
+              @change="mainStore.updateChangedFileInEditor(mainStore.originalData)"
             />
           </div>
           <div class="w-1/4 ml-5">
