@@ -1579,6 +1579,33 @@ export const useBeaverStore = defineStore('beaver', {
       this.assignEnvFileSource(this.servicesKafkaZookeeper, serviceKafkaZookeeperEnvResult)
       // console.log("servicesKafkaZookeeper", this.servicesKafkaZookeeper)
     },
+    validateServiceSettingViewData() {
+      // Grafana
+      this.updateServicesGrafanaDatasourcesType(this.servicesGrafana.ob.datasources[0].type)
+      this.updateServicesGrafanaDatasourcesAccess(this.servicesGrafana.ob.datasources[0].access)
+
+      // HDFS
+      this.updateServicesHadoopHdfsSiteDfsReplication(this.servicesHadoopHdfsSite.keys['dfs.replication'])
+      this.updateServicesHadoopMapredSiteYarnAppMapreduceAmResourceMb(this.servicesHadoopMapredSite.keys['yarn.app.mapreduce.am.resource.mb'])
+      this.updateServicesHadoopMapredSiteMapreduceMapMemoryMb(this.servicesHadoopMapredSite.keys['mapreduce.map.memory.mb'])
+
+      // Hive
+      this.updateServicesHiveHiveSiteJavaxJdoOptoinConnectionUserName(this.servicesHiveHiveSite.keys['javax.jdo.option.ConnectionUserName'])
+      this.updateServicesHiveHiveSiteJavaxJdoOptoinConnectionPassword(this.servicesHiveHiveSite.keys['javax.jdo.option.ConnectionPassword'])
+
+      // Spark
+      this.updateServicesSparkSparkDefaultDriverMemory(this.servicesHadoopSparkSparkDefaults.ob['spark.driver.memory'])
+      this.updateServicesSparkSparkDefaultsExecutorCores(this.servicesHadoopSparkSparkDefaults.ob['spark.executor.cores'])
+      this.updateServicesSparkSparkDefaultsExecutorMemory(this.servicesHadoopSparkSparkDefaults.ob['spark.executor.memory'])
+
+      // Yarn
+      this.updateServicesHadoopYarnSiteNodemanagerResourceCpuVcores(this.servicesHadoopYarnSite.keys['yarn.nodemanager.resource.cpu-vcores'])
+      this.updateServicesHadoopYarnSiteNodemanagerResourceMemoryMb(this.servicesHadoopYarnSite.keys['yarn.nodemanager.resource.memory-mb'])
+
+      // Prometheus
+      this.updateServicesPrometheusGlobalScrapeInterval(this.servicesPrometheus.ob.global.scrape_interval)
+      this.updateServicesPrometheusGlobalEvaluationInterval(this.servicesPrometheus.ob.global.evaluation_interval)
+    },
     getInitSettingViewResult(data: Array<OriginalData>) {
       const copyOriginData = this.deepCloneData(data)
 
