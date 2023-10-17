@@ -131,7 +131,7 @@ watch(getRoute, (val) => {
     mainStore.updateCurView(editorTabIdx)
 
     if (val === "serviceSetting") {
-      mainStore.updateCurEditFile(mainStore.originalData)
+      mainStore.updateChangedFileInEditor(mainStore.originalData)
       mainStore.getInitSettingViewResult(mainStore.originalData)
     }
   }

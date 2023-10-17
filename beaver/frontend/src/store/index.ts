@@ -887,7 +887,7 @@ export const useBeaverStore = defineStore('beaver', {
         { indentation: '  ', collapseContent: true }
       )
     },
-    updateChangedFile(file: { name: string, content: string }) {
+    updateChangedFileInServiceSetting(file: { name: string, content: string }) {
       const updateFile = (data: any, file: { name: string, content: string }) => {
         data.forEach((item: any) => {
           if (item.name === file.name) {
@@ -914,7 +914,7 @@ export const useBeaverStore = defineStore('beaver', {
         content: this.confParser.encode(this.servicesHadoopSparkSparkDefaults.ob)
       }
 
-      this.updateChangedFile(file)
+      this.updateChangedFileInServiceSetting(file)
       this.updateHadoopSparkModalReview()
     },
     setServicesSparkSparkDefaultsDriverMemory(val: string) {
@@ -975,8 +975,8 @@ export const useBeaverStore = defineStore('beaver', {
         name: "mapred-site.xml",
         content: this.buildXmlFile(this.servicesHadoopMapredSite.array)
       }
-      this.updateChangedFile(hdfsFile)
-      this.updateChangedFile(mapredFile)
+      this.updateChangedFileInServiceSetting(hdfsFile)
+      this.updateChangedFileInServiceSetting(mapredFile)
       this.updateHadoopHdfsModalReview()
     },
     updateServicesHadoopHdfsSiteDfsReplication(val: string) {
@@ -1003,7 +1003,7 @@ export const useBeaverStore = defineStore('beaver', {
         name: "yarn-site.xml",
         content: this.buildXmlFile(this.servicesHadoopYarnSite.array)
       }
-      this.updateChangedFile(file)
+      this.updateChangedFileInServiceSetting(file)
       this.updateHadoopYarnModalReview()
     },
     setServicesHadoopYarnSiteNodemanagerResourceCpuVcores(val: string) {
@@ -1046,7 +1046,7 @@ export const useBeaverStore = defineStore('beaver', {
         name: "hive-site.xml",
         content: this.buildXmlFile(this.servicesHiveHiveSite.array)
       }
-      this.updateChangedFile(file)
+      this.updateChangedFileInServiceSetting(file)
       this.updateHadoopHiveModalReview()
     },
     updateServicesHiveHiveSiteJavaxJdoOptoinConnectionUserName(val: string) {
@@ -1081,7 +1081,7 @@ export const useBeaverStore = defineStore('beaver', {
         name: "prometheus.yaml",
         content: this.servicesPrometheus.doc.toString()
       }
-      this.updateChangedFile(file)
+      this.updateChangedFileInServiceSetting(file)
       this.updatePrometheusModalReview()
     },
     updateServicesPrometheusGlobalScrapeInterval(val: string) {
@@ -1112,7 +1112,7 @@ export const useBeaverStore = defineStore('beaver', {
         name: "datasource.yaml",
         content: this.servicesGrafana.doc.toString()
       }
-      this.updateChangedFile(file)
+      this.updateChangedFileInServiceSetting(file)
       this.updateGrafanaModalReview()
     },
     updateServicesGrafanaDatasourcesType(val: string) {
@@ -1158,9 +1158,9 @@ export const useBeaverStore = defineStore('beaver', {
         content: this.clusterConfig.doc.toString()
       }
 
-      this.updateChangedFile(clusterFile)
-      this.updateChangedFile(brokerFile)
-      this.updateChangedFile(zookeeperFile)
+      this.updateChangedFileInServiceSetting(clusterFile)
+      this.updateChangedFileInServiceSetting(brokerFile)
+      this.updateChangedFileInServiceSetting(zookeeperFile)
       this.updateKafkaModalReview()
     },
     setServicesKafkaBrokerNodes(val: number) {
@@ -1170,7 +1170,7 @@ export const useBeaverStore = defineStore('beaver', {
         name: "cluster-config.yaml",
         content: this.clusterConfig.doc.toString()
       }
-      this.updateChangedFile(file)
+      this.updateChangedFileInServiceSetting(file)
       this.updateKafkaModalReview()
     },
     updateServicesKafkaZookeeperConnect(val: string) {
@@ -1217,7 +1217,7 @@ export const useBeaverStore = defineStore('beaver', {
         name: "cluster-config.yaml",
         content: this.clusterConfig.doc.toString()
       }
-      this.updateChangedFile(file)
+      this.updateChangedFileInServiceSetting(file)
     },
     setClusterGrafanaEnable(val: boolean) {
       this.clusterConfig.ob.GRAFANA.enable = val
@@ -1226,7 +1226,7 @@ export const useBeaverStore = defineStore('beaver', {
         name: "cluster-config.yaml",
         content: this.clusterConfig.doc.toString()
       }
-      this.updateChangedFile(file)
+      this.updateChangedFileInServiceSetting(file)
     },
     setClusterKafkaEnable(val: boolean) {
       this.clusterConfig.ob.KAFKA.enable = val
@@ -1239,7 +1239,7 @@ export const useBeaverStore = defineStore('beaver', {
         name: "cluster-config.yaml",
         content: this.clusterConfig.doc.toString()
       }
-      this.updateChangedFile(file)
+      this.updateChangedFileInServiceSetting(file)
     },
     setClusterConfigHadoopYarnNodeManager(val: number) {
       this.clusterConfig.ob.HADOOP.yarn.node_manager.replicas = val
@@ -1258,7 +1258,7 @@ export const useBeaverStore = defineStore('beaver', {
         name: "cluster-config.yaml",
         content: this.clusterConfig.doc.toString()
       }
-      this.updateChangedFile(file)
+      this.updateChangedFileInServiceSetting(file)
     },
     openServiceSettingModal(name: string, des: string, component: any) {
       this.isOpenServiceSettingModal = true
@@ -1454,17 +1454,17 @@ export const useBeaverStore = defineStore('beaver', {
         this.editorStates.fileLang = ""
       }
     },
-    updateCurEditFile(data: Array<OriginalData>) {
+    updateChangedFileInEditor(data: Array<OriginalData>) {
       data.forEach((item: any) => {
         if (
-          this.curEditorSelectedKeys !== item.full_path &&
+          this.editorStates.fileFullPath !== item.full_path &&
           item.children &&
           item.children.length > 0
         ) {
-          this.updateCurEditFile(item.children)
+          this.updateChangedFileInEditor(item.children)
         }
 
-        if (this.curEditorSelectedKeys === item.full_path) {
+        if (this.editorStates.fileFullPath === item.full_path) {
           item.content = this.editorStates.fileContent
         }
       })
