@@ -12,10 +12,10 @@
     </div>
     <TextInput
       class="w-1/2 text-left"
-      :defVal="mainStore.servicesHiveHiveSite.keys['javax.jdo.option.ConnectionUserName']"
-      :isError="mainStore.servicesHiveHiveSite.errors.userName.isError"
-      :errorMessage="mainStore.servicesHiveHiveSite.errors.userName.errorRes"
-      @changed="mainStore.updateServicesHiveHiveSiteJavaxJdoOptoinConnectionUserName"
+      :defVal="servicesHiveHiveSite.keys['javax.jdo.option.ConnectionUserName']"
+      :isError="servicesHiveHiveSite.errors.userName.isError"
+      :errorMessage="servicesHiveHiveSite.errors.userName.errorRes"
+      @changed="updateServicesHiveHiveSiteJavaxJdoOptoinConnectionUserName"
     />
   </div>
 
@@ -28,10 +28,10 @@
     </div>
     <TextInput
       class="w-1/2 text-left"
-      :defVal="mainStore.servicesHiveHiveSite.keys['javax.jdo.option.ConnectionPassword']"
-      :isError="mainStore.servicesHiveHiveSite.errors.password.isError"
-      :errorMessage="mainStore.servicesHiveHiveSite.errors.password.errorRes"
-      @changed="mainStore.updateServicesHiveHiveSiteJavaxJdoOptoinConnectionPassword"
+      :defVal="servicesHiveHiveSite.keys['javax.jdo.option.ConnectionPassword']"
+      :isError="servicesHiveHiveSite.errors.password.isError"
+      :errorMessage="servicesHiveHiveSite.errors.password.errorRes"
+      @changed="updateServicesHiveHiveSiteJavaxJdoOptoinConnectionPassword"
     />
   </div>
 
@@ -51,9 +51,9 @@
     </div>
     <Dropdown
       class="w-1/2 text-left"
-      :list="mainStore.executionEngineList"
-      :selectedIndex="mainStore.executionEngineListActiveIndex"
-      @changed="mainStore.updateServicesHiveHiveSiteExecutionEngine"
+      :list="executionEngineList"
+      :selectedIndex="executionEngineListActiveIndex"
+      @changed="updateServicesHiveHiveSiteExecutionEngine"
     />
   </div>
 
@@ -63,9 +63,27 @@
 </template>
 
 <script lang="ts" setup>
+import { storeToRefs } from 'pinia'
 import { TextInput, Dropdown } from '../../../../../common/frontend/src/components'
 import { useBeaverStore } from '../../store'
 
 const mainStore = useBeaverStore()
+const {
+  servicesHiveHiveSite,
+  executionEngineList,
+  executionEngineListActiveIndex
+} = storeToRefs(mainStore)
+const {
+  updateServicesHiveHiveSiteJavaxJdoOptoinConnectionUserName,
+  updateServicesHiveHiveSiteJavaxJdoOptoinConnectionPassword,
+  updateServicesHiveHiveSiteExecutionEngine
+} = mainStore
+
+updateServicesHiveHiveSiteJavaxJdoOptoinConnectionUserName(
+  servicesHiveHiveSite.value.keys['javax.jdo.option.ConnectionUserName']
+)
+updateServicesHiveHiveSiteJavaxJdoOptoinConnectionPassword(
+  servicesHiveHiveSite.value.keys['javax.jdo.option.ConnectionPassword']
+)
 
 </script>
