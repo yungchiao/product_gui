@@ -248,7 +248,6 @@ const {
   updateHadoopHiveModalReview,
   updateServicesHadoopYarnSiteNodemanagerResourceCpuVcores,
   setUploadExecutionEngineListActiveIndex,
-  setUploadMasterListActiveIndex,
   saveServiceSettingModalChange,
   jumpToTargetPos,
   setClusterConfigHadoopHdfsDataNode,
@@ -319,6 +318,5 @@ updateHadoopYarnModalReview()
 updateHadoopHiveModalReview()
 
 setUploadExecutionEngineListActiveIndex()
-setUploadMasterListActiveIndex()
 
 </script>

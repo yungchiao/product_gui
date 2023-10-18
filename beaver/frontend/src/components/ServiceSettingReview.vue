@@ -30,67 +30,70 @@
               <div class="py-5 px-3 flex bg-gray-50 items-center">
                 <p
                   class="text-lg font-normal w-1/4 text-left"
-                  :class="[mainStore.clusterConfigHasError ? 'text-alert' : 'text-gray-500']"
+                  :class="[clusterConfigHasError ? 'text-alert' : 'text-gray-500']"
                 >Hadoop</p>
                 <div class="w-3/4 text-left text-sm font-medium text-gray-700">
                   <p
-                    :class="[mainStore.clusterConfig.errors.datanode.isError ? 'text-alert' : '']"
-                  >Data Node 數量: {{ mainStore.clusterConfig.ob.HADOOP.hdfs.datanode.replicas }}</p>
+                    :class="[clusterConfig.errors.datanode.isError ? 'text-alert' : '']"
+                  >Data Node 數量: {{ clusterConfig.ob.HADOOP.hdfs.datanode.replicas }}</p>
                 </div>
               </div>
 
               <div class="py-5 px-3 flex">
                 <p
                   class="text-lg font-normal w-1/4 text-left ml-2"
-                  :class="[mainStore.servicesHadoopSparkDefaultsHasError ? 'text-alert' : 'text-gray-500']"
+                  :class="[servicesHadoopSparkDefaultsHasError ? 'text-alert' : 'text-gray-500']"
                 >Spark</p>
                 <div class="w-3/4 text-left text-sm font-medium text-gray-700">
                   <p
-                    :class="[mainStore.servicesHadoopSparkSparkDefaults.errors.driverMemory.isError ? 'text-alert' : '']"
-                  >Driver Memory: {{ mainStore.settingsReviewList['spark.driver.memory'] }}</p>
+                    :class="[servicesHadoopSparkSparkDefaults.errors.driverMemory.isError ? 'text-alert' : '']"
+                  >Driver Memory: {{ settingsReviewList['spark.driver.memory'] }}</p>
                   <p
-                    :class="[mainStore.servicesHadoopSparkSparkDefaults.errors.executorCores.isError ? 'text-alert' : '']"
-                  >Executor Cores: {{ mainStore.settingsReviewList['spark.executor.cores'] }}</p>
+                    :class="[servicesHadoopSparkSparkDefaults.errors.executorCores.isError ? 'text-alert' : '']"
+                  >Executor Cores: {{ settingsReviewList['spark.executor.cores'] }}</p>
                   <p
-                    :class="[mainStore.servicesHadoopSparkSparkDefaults.errors.executorMemory.isError ? 'text-alert' : '']"
-                  >Executor Memory: {{ mainStore.settingsReviewList['spark.executor.memory'] }}</p>
-                  <p class="break-all">Spark Master: {{ mainStore.settingsReviewList['spark.master'] }}</p>
-                  <p>Event Log: {{ mainStore.settingsReviewList['spark.eventLog.enabled'] }}</p>
+                    :class="[servicesHadoopSparkSparkDefaults.errors.executorMemory.isError ? 'text-alert' : '']"
+                  >Executor Memory: {{ settingsReviewList['spark.executor.memory'] }}</p>
+                  <p
+                    class="break-all"
+                    :class="[servicesHadoopSparkSparkDefaults.errors.sparkMaster.isError ? 'text-alert' : '']"
+                  >Spark Master: {{ settingsReviewList['spark.master'] }}</p>
+                  <p>Event Log: {{ settingsReviewList['spark.eventLog.enabled'] }}</p>
                 </div>
               </div>
 
               <div class="py-5 px-3 flex bg-gray-50">
                 <p
                   class="text-lg font-normal w-1/4 text-left ml-2"
-                  :class="[mainStore.servicesHadoopHiveHiveSiteHasError ? 'text-alert' : 'text-gray-500']"
+                  :class="[servicesHadoopHiveHiveSiteHasError ? 'text-alert' : 'text-gray-500']"
                 >Hive</p>
                 <div class="w-3/4 text-left text-sm font-medium text-gray-700">
                   <p
-                    :class="[mainStore.servicesHiveHiveSite.errors.userName.isError ? 'text-alert' : '']"
-                  >ConnectionUserName: {{ mainStore.settingsReviewList['javax.jdo.option.ConnectionUserName'] }}</p>
+                    :class="[servicesHiveHiveSite.errors.userName.isError ? 'text-alert' : '']"
+                  >ConnectionUserName: {{ settingsReviewList['javax.jdo.option.ConnectionUserName'] }}</p>
                   <p
-                    :class="[mainStore.servicesHiveHiveSite.errors.password.isError ? 'text-alert' : '']"
-                  >ConnectionPassword: {{ mainStore.settingsReviewList['javax.jdo.option.ConnectionPassword'] }}</p>
+                    :class="[servicesHiveHiveSite.errors.password.isError ? 'text-alert' : '']"
+                  >ConnectionPassword: {{ settingsReviewList['javax.jdo.option.ConnectionPassword'] }}</p>
                   <p
-                    :class="[mainStore.servicesHiveHiveSite.errors.executionEngine.isError ? 'text-alert' : '']"
-                  >Execution Engine: {{ mainStore.settingsReviewList['hive.execution.engine'] }}</p>
+                    :class="[servicesHiveHiveSite.errors.executionEngine.isError ? 'text-alert' : '']"
+                  >Execution Engine: {{ settingsReviewList['hive.execution.engine'] }}</p>
                 </div>
               </div>
 
               <div class="py-5 px-3 flex">
                 <p
                   class="text-lg font-normal w-1/4 text-left ml-2"
-                  :class="[mainStore.servicesHadoopYarnSiteHasError ? 'text-alert' : 'text-gray-500']"
+                  :class="[servicesHadoopYarnSiteHasError ? 'text-alert' : 'text-gray-500']"
                 >Yarn</p>
                 <div class="w-3/4 text-left text-sm font-medium text-gray-700">
                   <p
-                    :class="[mainStore.servicesHadoopYarnSite.errors.cpuVcores.isError ? 'text-alert' : '']"
-                  >Node Manager Cpu Cores: {{ mainStore.settingsReviewList['yarn.nodemanager.resource.cpu-vcores'] }}</p>
+                    :class="[servicesHadoopYarnSite.errors.cpuVcores.isError ? 'text-alert' : '']"
+                  >Node Manager Cpu Cores: {{ settingsReviewList['yarn.nodemanager.resource.cpu-vcores'] }}</p>
                   <p
-                    :class="[mainStore.servicesHadoopYarnSite.errors.memoryMb.isError ? 'text-alert' : '']"
-                  >Node Manager Memories(MB): {{ mainStore.settingsReviewList['yarn.nodemanager.resource.memory-mb'] }}</p>
-                  <p>Max Allocation Memory(MB): {{ mainStore.settingsReviewList['yarn.scheduler.maximum-allocation-mb'] }}</p>
-                  <p>Min Allocation Memory(MB): {{ mainStore.settingsReviewList['yarn.scheduler.minimum-allocation-mb'] }}</p>
+                    :class="[servicesHadoopYarnSite.errors.memoryMb.isError ? 'text-alert' : '']"
+                  >Node Manager Memories(MB): {{ settingsReviewList['yarn.nodemanager.resource.memory-mb'] }}</p>
+                  <p>Max Allocation Memory(MB): {{ settingsReviewList['yarn.scheduler.maximum-allocation-mb'] }}</p>
+                  <p>Min Allocation Memory(MB): {{ settingsReviewList['yarn.scheduler.minimum-allocation-mb'] }}</p>
                 </div>
               </div>
 
@@ -98,74 +101,74 @@
                 <p
                   class="text-lg font-normal w-1/4 text-left ml-2"
                   :class="[
-                    (mainStore.servicesHadoopHdfsSiteHasError || mainStore.servicesHadoopMapredSiteHasError)
+                    (servicesHadoopHdfsSiteHasError || servicesHadoopMapredSiteHasError)
                       ? 'text-alert' : 'text-gray-500']"
                 >HDFS</p>
                 <div class="w-3/4 text-left text-sm font-medium text-gray-700">
                   <p
-                    :class="[mainStore.servicesHadoopHdfsSite.errors.dfsReplication.isError ? 'text-alert' : '']"
-                  >dfs.replication: {{ mainStore.settingsReviewList['dfs.replication'] }}</p>
+                    :class="[servicesHadoopHdfsSite.errors.dfsReplication.isError ? 'text-alert' : '']"
+                  >dfs.replication: {{ settingsReviewList['dfs.replication'] }}</p>
                   <p
-                    :class="[mainStore.servicesHadoopMapredSite.errors.mapreduceAmResourceMb.isError ? 'text-alert' : '']"
-                  >yarn.app.mapreduce.am.resource.mb: {{ mainStore.settingsReviewList['yarn.app.mapreduce.am.resource.mb'] }}</p>
+                    :class="[servicesHadoopMapredSite.errors.mapreduceAmResourceMb.isError ? 'text-alert' : '']"
+                  >yarn.app.mapreduce.am.resource.mb: {{ settingsReviewList['yarn.app.mapreduce.am.resource.mb'] }}</p>
                   <p
-                    :class="[mainStore.servicesHadoopMapredSite.errors.mapreduceMapMemoryMb.isError ? 'text-alert' : '']"
-                  >mapreduce.map.memory.mb: {{ mainStore.settingsReviewList['mapreduce.map.memory.mb'] }}</p>
+                    :class="[servicesHadoopMapredSite.errors.mapreduceMapMemoryMb.isError ? 'text-alert' : '']"
+                  >mapreduce.map.memory.mb: {{ settingsReviewList['mapreduce.map.memory.mb'] }}</p>
                 </div>
               </div>
 
               <div class="py-5 px-3 flex">
                 <p
                   class="text-lg font-normal w-1/4 text-left"
-                  :class="[mainStore.servicesGrafanaHasError ? 'text-alert' : 'text-gray-500']"
+                  :class="[servicesGrafanaHasError ? 'text-alert' : 'text-gray-500']"
                 >Grafana</p>
                 <div class="w-3/4 text-left text-sm font-medium text-gray-700">
-                  <p>enabled: {{ mainStore.clusterConfig.ob.GRAFANA.enable }}</p>
+                  <p>enabled: {{ clusterConfig.ob.GRAFANA.enable }}</p>
                   <p
-                    :class="[mainStore.servicesGrafana.errors.type.isError ? 'text-alert' : '']"
-                  >type: {{ mainStore.settingsReviewList['datasourcesType'] }}</p>
+                    :class="[servicesGrafana.errors.type.isError ? 'text-alert' : '']"
+                  >type: {{ settingsReviewList['datasourcesType'] }}</p>
                   <p
-                    :class="[mainStore.servicesGrafana.errors.access.isError ? 'text-alert' : '']"
-                  >access: {{ mainStore.settingsReviewList['datasourcesAccess'] }}</p>
-                  <p>editable: {{ mainStore.settingsReviewList['datasourcesEditable'] }}</p>
+                    :class="[servicesGrafana.errors.access.isError ? 'text-alert' : '']"
+                  >access: {{ settingsReviewList['datasourcesAccess'] }}</p>
+                  <p>editable: {{ settingsReviewList['datasourcesEditable'] }}</p>
                 </div>
               </div>
 
               <div class="py-5 px-3 flex bg-gray-50">
                 <p
                   class="text-lg font-normal w-1/4 text-left"
-                  :class="[mainStore.servicesPrometheusHasError ? 'text-alert' : 'text-gray-500']"
+                  :class="[servicesPrometheusHasError ? 'text-alert' : 'text-gray-500']"
                 >Promethues</p>
                 <div class="w-3/4 text-left text-sm font-medium text-gray-700">
-                  <p>enabled: {{ mainStore.clusterConfig.ob.PROMETHEUS.enable }}</p>
+                  <p>enabled: {{ clusterConfig.ob.PROMETHEUS.enable }}</p>
                   <p
-                    :class="[mainStore.servicesPrometheus.errors.scrapeInterval.isError ? 'text-alert' : '']"
-                  >scrape_interval: {{ mainStore.settingsReviewList['scrape_interval'] }}</p>
+                    :class="[servicesPrometheus.errors.scrapeInterval.isError ? 'text-alert' : '']"
+                  >scrape_interval: {{ settingsReviewList['scrape_interval'] }}</p>
                   <p
-                    :class="[mainStore.servicesPrometheus.errors.evaluationInterval.isError ? 'text-alert' : '']"
-                  >evaluation_interval: {{ mainStore.settingsReviewList['evaluation_interval'] }}</p>
+                    :class="[servicesPrometheus.errors.evaluationInterval.isError ? 'text-alert' : '']"
+                  >evaluation_interval: {{ settingsReviewList['evaluation_interval'] }}</p>
                 </div>
               </div>
 
               <div class="py-5 px-3 flex bg-gray-50">
                 <p
                   class="text-lg font-normal w-1/4 text-left"
-                  :class="[mainStore.servicesPrometheusHasError ? 'text-alert' : 'text-gray-500']"
+                  :class="[servicesPrometheusHasError ? 'text-alert' : 'text-gray-500']"
                 >Kafka</p>
                 <div class="w-3/4 text-left text-sm font-medium text-gray-700">
-                  <p>enabled: {{ mainStore.clusterConfig.ob.KAFKA.enable }}</p>
-                  <p>kafka Broker Nodes: {{ mainStore.settingsReviewList['kafkaBrokerNodes'] }}</p>
-                  <p class="break-all">kafka Zookeeper Connect String: {{ mainStore.settingsReviewList['kafkaZookeeperConnectString'] }}</p>
-                  <p class="break-all">kafka Listener Security Protocol Map: {{ mainStore.settingsReviewList['kafkaListenerSecurityProtocolMap'] }}</p>
-                  <p>Tick Time: {{ mainStore.settingsReviewList['kafkaTicktime'] }}</p>
-                  <p>Sync Limit: {{ mainStore.settingsReviewList['kafkaSyncLimit'] }}</p>
-                  <p>Init Limit: {{ mainStore.settingsReviewList['kafkaInitLimit'] }}</p>
-                  <p>Max Client CNXNS: {{ mainStore.settingsReviewList['kafkaMaxClientCnxns'] }}</p>
-                  <p>Auto Purge Snap Retain Count: {{ mainStore.settingsReviewList['kafkaAutoPurgeSnapRetainCount'] }}</p>
-                  <p>Auto Purge Interval: {{ mainStore.settingsReviewList['kafkaAutoPurgeInterval'] }}</p>
-                  <p>Connect: {{ mainStore.settingsReviewList['kafkaConnect'] }}</p>
-                  <p>Rest: {{ mainStore.settingsReviewList['kafkaRest'] }}</p>
-                  <p>Schema Registry: {{ mainStore.settingsReviewList['kafkaSchemaRegistry'] }}</p>
+                  <p>enabled: {{ clusterConfig.ob.KAFKA.enable }}</p>
+                  <p>kafka Broker Nodes: {{ settingsReviewList['kafkaBrokerNodes'] }}</p>
+                  <p class="break-all">kafka Zookeeper Connect String: {{ settingsReviewList['kafkaZookeeperConnectString'] }}</p>
+                  <p class="break-all">kafka Listener Security Protocol Map: {{ settingsReviewList['kafkaListenerSecurityProtocolMap'] }}</p>
+                  <p>Tick Time: {{ settingsReviewList['kafkaTicktime'] }}</p>
+                  <p>Sync Limit: {{ settingsReviewList['kafkaSyncLimit'] }}</p>
+                  <p>Init Limit: {{ settingsReviewList['kafkaInitLimit'] }}</p>
+                  <p>Max Client CNXNS: {{ settingsReviewList['kafkaMaxClientCnxns'] }}</p>
+                  <p>Auto Purge Snap Retain Count: {{ settingsReviewList['kafkaAutoPurgeSnapRetainCount'] }}</p>
+                  <p>Auto Purge Interval: {{ settingsReviewList['kafkaAutoPurgeInterval'] }}</p>
+                  <p>Connect: {{ settingsReviewList['kafkaConnect'] }}</p>
+                  <p>Rest: {{ settingsReviewList['kafkaRest'] }}</p>
+                  <p>Schema Registry: {{ settingsReviewList['kafkaSchemaRegistry'] }}</p>
                 </div>
               </div>
             </DialogDescription>
@@ -176,7 +179,7 @@
               >取消</button>
               <button
                 class="py-2 px-24 text-sm font-medium text-white rounded-md"
-                :class="[mainStore.servicesSettingHasError ? 'bg-gray-500 pointer-events-none' : 'bg-yellow-600']"
+                :class="[servicesSettingHasError ? 'bg-gray-500 pointer-events-none' : 'bg-yellow-600']"
                 @click="download"
               >下載</button>
             </div>
@@ -189,6 +192,7 @@
 </template>
 
 <script lang="ts" setup>
+import { storeToRefs } from 'pinia'
 import { toRefs } from 'vue'
 import {
   TransitionRoot,
@@ -201,6 +205,26 @@ import {
 import { useBeaverStore } from '../store'
 
 const mainStore = useBeaverStore()
+const {
+  settingsReviewList,
+  clusterConfigHasError,
+  clusterConfig,
+  servicesHadoopSparkDefaultsHasError,
+  servicesHadoopSparkSparkDefaults,
+  servicesHadoopHiveHiveSiteHasError,
+  servicesHiveHiveSite,
+  servicesHadoopYarnSiteHasError,
+  servicesHadoopYarnSite,
+  servicesHadoopHdfsSiteHasError,
+  servicesHadoopMapredSiteHasError,
+  servicesHadoopHdfsSite,
+  servicesHadoopMapredSite,
+  servicesGrafanaHasError,
+  servicesGrafana,
+  servicesPrometheusHasError,
+  servicesPrometheus,
+  servicesSettingHasError
+} = storeToRefs(mainStore)
 
 const props = defineProps({
   isOpen: {

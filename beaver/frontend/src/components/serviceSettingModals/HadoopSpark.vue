@@ -69,11 +69,11 @@
         協調以分配資源或容器。
       </p>
     </div>
-    <Dropdown
-      class="text-left"
-      :list="sparkMasterList"
-      :selectedIndex="sparkMasterListActiveIndex"
-      :isDisabled="true"
+    <TextInput
+      class="w-1/2 text-left"
+      :defVal="servicesHadoopSparkSparkDefaults.ob['spark.master']"
+      :isError="servicesHadoopSparkSparkDefaults.errors.sparkMaster.isError"
+      :errorMessage="servicesHadoopSparkSparkDefaults.errors.sparkMaster.errorRes"
       @changed="updateServicesSparkSparkDefaultsSparkMaster"
     />
   </div>
@@ -102,15 +102,11 @@
 
 <script lang="ts" setup>
 import { storeToRefs } from 'pinia'
-import { TextInput, Switcher, Dropdown } from '../../../../../common/frontend/src/components'
+import { TextInput, Switcher } from '../../../../../common/frontend/src/components'
 import { useBeaverStore } from '../../store'
 
 const mainStore = useBeaverStore()
-const {
-  servicesHadoopSparkSparkDefaults,
-  sparkMasterList,
-  sparkMasterListActiveIndex
-} = storeToRefs(mainStore)
+const { servicesHadoopSparkSparkDefaults } = storeToRefs(mainStore)
 const {
   updateServicesSparkSparkDefaultDriverMemory,
   updateServicesSparkSparkDefaultsExecutorCores,
