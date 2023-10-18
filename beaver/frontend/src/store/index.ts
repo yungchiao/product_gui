@@ -1609,6 +1609,11 @@ export const useBeaverStore = defineStore('beaver', {
       this.initKafkaBrokerEnv(copyOriginData)
       this.initKafkaZookeeperEnv(copyOriginData)
     },
+    resetEditorStates() {
+      this.editorStates.fileFullPath = ""
+      this.editorStates.fileContent = ""
+      this.editorStates.fileLang = ""
+    },
     async getEditorViewData() {
       this.isLoadingIndicator = true
 
@@ -1626,6 +1631,7 @@ export const useBeaverStore = defineStore('beaver', {
           console.log("originData", this.originalData)
           this.getEditorViewTreeMenuData(this.originalData)
           this.getInitSettingViewResult(this.originalData)
+          this.resetEditorStates()
           this.setCurTabPos("serviceSetting")
 
           this.tabList.forEach(item => {
@@ -1699,6 +1705,7 @@ export const useBeaverStore = defineStore('beaver', {
           this.originalData = res.data.children[0].children
           this.getEditorViewTreeMenuData(this.originalData)
           this.getInitSettingViewResult(this.originalData)
+          this.resetEditorStates()
           this.isSetConfiguration = true
 
           this.tabList.forEach(item => {
