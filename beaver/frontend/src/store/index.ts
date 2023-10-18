@@ -234,10 +234,6 @@ type ExecutionEngineList = {
   name: "mr" | "tez" | "spark"
 }
 
-type SparkMasterList = {
-  name: "yarn"
-}
-
 type ConfFileSource = {
   ob: any,
   full_path: string
@@ -247,7 +243,8 @@ type ServicesHadoopSparkSparkDefaultsErrors = {
   errors: {
     executorCores: ErrorDetail,
     driverMemory: ErrorDetail,
-    executorMemory: ErrorDetail
+    executorMemory: ErrorDetail,
+    sparkMaster: ErrorDetail
   }
 }
 
@@ -353,8 +350,6 @@ type Beaver = {
   servicesHiveHiveSite: ServicesHiveHiveSite,
   executionEngineList: Readonly<Array<ExecutionEngineList>>,
   executionEngineListActiveIndex: number,
-  sparkMasterList: Readonly<Array<SparkMasterList>>,
-  sparkMasterListActiveIndex: number,
   settingsReviewList: SettingsReviewList,
   servicesHadoopSparkSparkDefaults: ServicesHadoopSparkSparkDefaults
 }
@@ -486,10 +481,6 @@ export const useBeaverStore = defineStore('beaver', {
       { name: "spark" }
     ],
     executionEngineListActiveIndex: 0,
-    sparkMasterList: [
-      { name: "yarn" }
-    ],
-    sparkMasterListActiveIndex: 0,
     // yaml
     clusterConfig: {
       doc: {},
@@ -637,6 +628,10 @@ export const useBeaverStore = defineStore('beaver', {
           errorRes: ""
         },
         executorMemory: {
+          isError: false,
+          errorRes: ""
+        },
+        sparkMaster: {
           isError: false,
           errorRes: ""
         }
@@ -949,18 +944,11 @@ export const useBeaverStore = defineStore('beaver', {
       this.servicesHadoopSparkSparkDefaults.errors.executorMemory.isError = errors.length > 0
       this.servicesHadoopSparkSparkDefaults.errors.executorMemory.errorRes = errors.map((e) => e.errorRes).join(",")
     },
-    setSparkMasterListActiveIndex(val: number) {
-      this.sparkMasterListActiveIndex = val
-    },
-    setUploadMasterListActiveIndex() {
-      const idx = this.sparkMasterList
-        .findIndex((item: { name: string }) => item.name === this.servicesHadoopSparkSparkDefaults.ob['spark.master'])
-
-      this.setSparkMasterListActiveIndex(idx)
-    },
-    updateServicesSparkSparkDefaultsSparkMaster(val: { name: string, index: number }) {
-      this.setSparkMasterListActiveIndex(val.index)
-      this.servicesHadoopSparkSparkDefaults.ob["spark.master"] = val.name
+    updateServicesSparkSparkDefaultsSparkMaster(val: string) {
+      this.servicesHadoopSparkSparkDefaults.ob["spark.master"] = val
+      const errors = getValidator("RequiredField").validate(val)
+      this.servicesHadoopSparkSparkDefaults.errors.sparkMaster.isError = errors.length > 0
+      this.servicesHadoopSparkSparkDefaults.errors.sparkMaster.errorRes = errors.map((e) => e.errorRes).join(",")
     },
     updateServicesSparkSparkDefaultsEventLog(val: boolean) {
       this.servicesHadoopSparkSparkDefaults.ob["spark.eventLog.enabled"] = val
@@ -1597,6 +1585,7 @@ export const useBeaverStore = defineStore('beaver', {
       this.updateServicesSparkSparkDefaultDriverMemory(this.servicesHadoopSparkSparkDefaults.ob['spark.driver.memory'])
       this.updateServicesSparkSparkDefaultsExecutorCores(this.servicesHadoopSparkSparkDefaults.ob['spark.executor.cores'])
       this.updateServicesSparkSparkDefaultsExecutorMemory(this.servicesHadoopSparkSparkDefaults.ob['spark.executor.memory'])
+      this.updateServicesSparkSparkDefaultsSparkMaster(this.servicesHadoopSparkSparkDefaults.ob['spark.master'])
 
       // Yarn
       this.updateServicesHadoopYarnSiteNodemanagerResourceCpuVcores(this.servicesHadoopYarnSite.keys['yarn.nodemanager.resource.cpu-vcores'])
