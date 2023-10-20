@@ -49,27 +49,17 @@ COPY ./beaver/backend/beaver_entrypoint.py .
 COPY --from=frontend src/beaver/frontend/dist ./static
 # deploy related internal text files
 COPY ./beaver/backend/mcctl ./mcctl
-COPY ./beaver/backend/sample ./sample
+# for Beaver 2.1+
+COPY ./beaver/backend/sample2 ./sample2
 COPY ./beaver/backend/beaver_api ./beaver_api
-# install beaver(mcctl) library
-# RUN pip3 install ./mcctl/mcctl-2.0.0-py3-none-any.whl
-
-# copy helm (CANCELED)
-# COPY ./beaver/backend/cli/helm/helm /usr/local/bin/helm
-# # copy the open-shift cli shit (CANCELED)
-# COPY ./beaver/backend/cli/openshift/oc /usr/local/bin/oc
-# COPY ./beaver/backend/cli/openshift/kubectl /usr/local/bin/kubectl
-# copy the kubectl config
-# COPY ./beaver/backend/cli/openshift/config /usr/local/bin/kubeconfig
 
 # default values w/o K8S integration
 ENV K8S_ENALBED="false"
 ENV K8S_DOMAIN_NAME="csc.ivan-beaver-test.cfhlab.studio"
-ENV K8S_NAMESPACE="beaver-ui"
-ENV K8S_REFERENCE_IMAGE_STREAM="image-registry.openshift-image-registry.svc:5000/beaver/"
-# # set KUBECONFIG for kubectl. refer to: https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/#set-the-kubeconfig-environment-variable
-# ENV KUBECONFIG=/usr/local/bin/kubeconfig
-# RUN echo ${KUBECONFIG}
+ENV K8S_NAMESPACE="yoda"
+ENV K8S_REFERENCE_IMAGE_STREAM="404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/beaver/"
+# default pull secrets, should match the cluster-config.yaml inside `sample2`
+ENV K8S_IMAGE_PULL_SECRETS=lab-ecr,beaver-dockercfg-m7zpj
 
 # start gunicorn
 # the default PORT to be listened is 8080 by Cloud Run
