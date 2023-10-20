@@ -119,6 +119,7 @@
     </div>
     <Switcher
       :defVal="clusterConfig.ob.KAFKA.connect.enable"
+      :enabledColor="'bg-yellow-600'"
       @changed="updateServicesKafkaConnect"
     />
   </div>
@@ -132,6 +133,7 @@
     </div>
     <Switcher
       :defVal="clusterConfig.ob.KAFKA.rest.enable"
+      :enabledColor="'bg-yellow-600'"
       @changed="updateServicesKafkaRest"
     />
   </div>
@@ -145,6 +147,7 @@
     </div>
     <Switcher
       :defVal="clusterConfig.ob.KAFKA.schema_registry.enable"
+      :enabledColor="'bg-yellow-600'"
       @changed="updateServicesKafkaSchemaRegistry"
     />
   </div>

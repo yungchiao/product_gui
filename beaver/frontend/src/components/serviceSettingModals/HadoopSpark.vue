@@ -91,6 +91,7 @@
     </div>
     <Switcher
       :defVal="servicesHadoopSparkSparkDefaults.ob['spark.eventLog.enabled'] === 'false' ? false : true"
+      :enabledColor="'bg-yellow-600'"
       @changed="updateServicesSparkSparkDefaultsEventLog"
     />
   </div>
