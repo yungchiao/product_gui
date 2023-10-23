@@ -17,7 +17,7 @@
   </div>
 
   <div class="flex">
-    <div class="border border-gray-500 pt-6 px-7 max-w-[38rem] mr-20">
+    <div class="border border-gray-500 pt-5 px-5 w-[45%] mr-10">
       <p class="text-3xl mb-2">常用設定</p>
       <div>
         <div class="flex flex-col mb-12">
@@ -31,7 +31,7 @@
               @changed="setClusterConfigHadoopHdfsDataNode"
             />
           </div>
-          <p class="text-sm text-gray-500 whitespace-nowrap font-medium">*預計啟動和 Data Node 數量相同的 Node Manager, 如需調整, 請至進階設定</p>
+          <p class="text-sm text-gray-500 font-medium">*預計啟動和 Data Node 數量相同的 Node Manager, 如需調整, 請至進階設定</p>
         </div>
         <div class="flex items-center">
           <Switcher
@@ -86,10 +86,10 @@
       </div>
     </div>
 
-    <div>
+    <div class="w-[55%]">
       <div class="flex mb-14">
         <ServiceSettingModule
-          class="mr-12"
+          class="mr-6 w-1/2"
           :moduleName="'Yarn'"
           :isEnabled="clusterConfig.ob.HADOOP.yarn.enable"
           @changed="setClusterYarnEnable"
@@ -100,7 +100,7 @@
           )"
         >
           <template #moduleContent>
-            <div class="flex flex-col justify-between w-[86%] my-10">
+            <div class="flex flex-col justify-between w-full my-10">
               <p class="text-sm font-medium text-gray-700 mb-1">Yarn Node Manager CPU 核心數</p>
               <TextInput
                 class="rounded-3xl w-full !max-w-[72%]"
@@ -111,7 +111,7 @@
                 @changed="setServicesHadoopYarnSiteNodemanagerResourceCpuVcores"
               />
             </div>
-            <div class="flex flex-col justify-between w-[86%] my-10">
+            <div class="flex flex-col justify-between w-full my-10">
               <p class="text-sm font-medium text-gray-700 mb-1">Yarn Node Manager 記憶體 (MB)</p>
               <TextInput
                 class="rounded-3xl w-full !max-w-[72%]"
@@ -125,7 +125,7 @@
           </template>
         </ServiceSettingModule>
         <ServiceSettingModule
-          class="mb-5"
+          class="mb-5 w-1/2"
           :moduleName="'Prometheus'"
           :isEnabled="clusterConfig.ob.PROMETHEUS.enable"
           @changed="setClusterPrometheusEnable"
@@ -136,7 +136,7 @@
           )"
         >
           <template #moduleContent>
-            <div class="flex justify-between w-[86%] my-10">
+            <div class="flex justify-between w-full my-10">
               <p class="text-sm">
                 <span class="text-gray-700 font-medium">Scrape Interval</span>
                 <br />
@@ -157,7 +157,7 @@
 
       <div class="flex">
         <ServiceSettingModule
-          class="mr-12"
+          class="mr-6 w-1/2"
           :moduleName="'Kafka'"
           :isEnabled="clusterConfig.ob.KAFKA.enable"
           @changed="setClusterKafkaEnable"
@@ -168,7 +168,7 @@
           )"
         >
           <template #moduleContent>
-            <div class="flex justify-between w-[86%] my-10">
+            <div class="flex justify-between w-full my-10">
               <p class="text-sm">
                 <span class="text-gray-700 font-medium">Broker Nodes</span>
                 <br />
@@ -184,13 +184,14 @@
           </template>
         </ServiceSettingModule>
         <ServiceSettingModule
+          class="w-1/2"
           :moduleName="'Grafana'"
           :isEnabled="clusterConfig.ob.GRAFANA.enable"
           @changed="setClusterGrafanaEnable"
           @openAdvanceModal="jumpToTargetPos('Grafana')"
         >
           <template #moduleContent>
-            <div class="flex justify-between w-[86%] my-10">
+            <div class="flex justify-between w-full my-10">
               <p class="text-sm">
                 <span class="text-gray-700 font-medium">Type</span>
                 <br />
