@@ -1,6 +1,6 @@
 <template>
 <div class="flex items-start">
-  <div class="border border-gray-700 min-w-[25rem] pt-[1rem] pb-[1rem] px-8">
+  <div class="border border-gray-700 w-full py-4 px-5">
     <Disclosure v-slot="{ open }">
       <DisclosureButton class="py-2 flex items-center justify-between w-full">
         <div class="w-5/6 flex justify-between items-center">
@@ -33,7 +33,7 @@
       <DisclosurePanel>
         <slot name="moduleContent"></slot>
         <button
-          class="text-lg font-normal text-white rounded py-5 px-28 duration-300"
+          class="text-lg font-normal text-white rounded py-5 w-full duration-300"
           :class="[isEnabled ? 'bg-yellow-600 cursor-pointer' : 'bg-gray-500 pointer-events-none']"
           @click="openAdvanceModal"
         >
