@@ -19,7 +19,7 @@
         <p>建立新 Whale 設定包</p>
       </router-link>
       <button
-        @click="mainStore.uploadUserFile"
+        @click="(e:any) => mainStore.uploadUserFile(e.file)"
         class="relative bg-gray-50 flex items-center justify-center rounded-md shadow-xl text-gray-700 py-3 px-5 text-base font-medium">
         <ArrowUpTrayIcon class="w-5 mr-2" />
         <p>編輯既有 Whale 設定包</p>
@@ -49,8 +49,9 @@
         :sortedType="mainStore.lister.sortedType"
         :productColor="'text-blue-500'"
         @download="mainStore.downloadListerItem"
-        @copy="void"
+        @copy="mainStore.duplicateItem"
         @remove="onTryDeleting"
+        @delete="mainStore.removeListerItem"
         @searchChanged="mainStore.listerSearch"
         @sort="mainStore.listerSort"
       />
@@ -101,7 +102,7 @@ const onFileInput = async (newFile: any, oldFile: any) => {
 
   if (newFile) {
     isUploading.value = true
-    await handleFileUpload(newFile)
+    await handleFileUpload(newFile.file)
     isUploading.value = false
   }
 }

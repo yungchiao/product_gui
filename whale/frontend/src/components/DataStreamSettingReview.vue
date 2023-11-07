@@ -225,7 +225,7 @@
             <div class="w-full flex justify-center">
               <button
                   v-if="authStore.hasUserDocFeature"
-                  class="border border-gray-300 text-sm mx-3 py-4 w-1/3 shadow-sm rounded-md text-gray-700 bg-sky-400"
+                  class="border border-gray-300 text-sm mx-3 py-4 w-1/4 shadow-sm rounded-md text-gray-700 bg-sky-400"
                   @click="$emit('triggerSave')">儲存</button>
               <button
                 @click="cancel"
@@ -287,7 +287,7 @@ const props = defineProps({
 
 const { isOpen, canGenerate } = toRefs(props)
 
-const emits = defineEmits(["download", "cancel"])
+const emits = defineEmits(["download", "cancel", "triggerSave"])
 const download = () => emits("download")
 const cancel = () => emits("cancel")
 

@@ -86,18 +86,7 @@ export const useAuthStore = defineStore("auth", {
     },
 
     async saveUserDoc(docId: any, description: string): Promise<Boolean> {
-      console.debug(`try to save doc ${docId} with description ${description}`)
-      const resp: AxiosResponse<UserDocResponse> = await axios.post("v1/whale/code_snippet/save", {
-        snippet_id: docId,
-        description: description
-      });
-      if (resp.status !== 200) {
-        return Promise.reject("error on save user doc");
-      }
-      if (resp.data.result !== "ok") {
-        return Promise.reject(resp.data.reason);
-      }
-      return Promise.resolve(true)
+      throw new Error("forbidden. check out the main store instead")
     },
 
     async deleteUserDoc( docId: any ): Promise<Boolean> {

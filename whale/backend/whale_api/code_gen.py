@@ -3,12 +3,15 @@ from pathlib import Path
 import json
 
 from flask import Blueprint, Flask, request, current_app, send_file
+from werkzeug import Response
 from api.clients import DocFileNameBuilder
+from api.datastudio import save_doc_by_request
 
 DEFAULT_JINJA_TEMPLATE = "whale_1.0.jinja"
 # per whale_1.0.jinja
 CUSTOM_CODE_BLOCK_START = "# === your dataframe logic === 編寫串流商業邏輯"
 CUSTOM_CODE_BLOCK_END = "# === your dataframe logic end ==="
+DEFAULT_MOUNT_PATH = "/home/jovyan/whale/"
 
 whale_bp = Blueprint("whale_code_gen", __name__)
 
@@ -533,6 +536,51 @@ def upload_conf_archive():
                 'sources': sources,
                 'sinks': sinks
             }
+
+@whale_bp.route("/code_snippet/save", methods=["POST"])
+def generate_and_save_whale_archive():
+
+    # gets the event name from the request body
+    event_name = request.json.get("event_name")
+    # gets the sources from the request body
+    sources = request.json.get("sources")
+    # gets the sinks from the request body
+    sinks = request.json.get("sinks")
+    # gets the code body from the request body
+    code = request.json.get("code", None)
+    # (optional) gets the description from the request body
+    desc = request.json.get('description', '')
+
+    # guard these values
+    if not event_name:
+        return {"result": "failed", "reason": "event_name is required"}, 400
+    if not sources:
+        return {"result": "failed", "reason": "sources is required"}, 400
+    if not sinks:
+        return {"result": "failed", "reason": "sinks is required"}, 400
+
+    logger.info("generating package for event %s", event_name)
+    path_archive = create_package(event_name, sources, sinks, code)
+    logger.info("package created at %s", path_archive)
+
+    # read the file from path_archive
+    with open(path_archive, "rb") as f:
+        data = f.read()
+        
+        def get_data(id):
+            return data
+                    
+        # modify request.params[snippet_id] to event_name
+        dfn = DocFileNameBuilder()
+        out_name = dfn.build(product_name="WHL",
+                             name=event_name,
+                             file_extension=None)
+        # explicitly set the snippet_id
+        request.json.update({'snippet_id': out_name})
+        resp = save_doc_by_request(request, DEFAULT_MOUNT_PATH, get_data )
+
+    return resp
+    
 
 
 if __name__ == "__main__":

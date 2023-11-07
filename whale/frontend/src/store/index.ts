@@ -7,6 +7,7 @@ import getValidator, { type ErrorDetail } from '../../../../common/frontend/src/
 import DateUtil from '../../../../common/frontend/src/utils/index'
 import ItemManager from '../components/common/ItemManager'
 import { useAuthStore } from './auth'
+import { saveAs } from 'file-saver'
 
 import {
   SinkElasticSearch,
@@ -24,6 +25,7 @@ import {
 
 import { ListManager } from '../../../../common/frontend/src/components/userDataList'
 import { type HeaderCol, type ListerItem } from '../../../../common/frontend/src/components/userDataList/type'
+import JSZip from 'jszip';
 
 type TableItem = ListerItem<ListerHeaderColKeys>
 type ListerHeaderColKeys = "id" | "name" | "description" | "date"
@@ -922,8 +924,20 @@ export const useWhaleStore = defineStore('whale', {
         )
       })
     },
-    removeListerItem(_item: TableItem) {
+    async removeListerItem(_item: TableItem) {
       const targetIdx = this.listerItems.findIndex(item => item.name === _item.name)
+
+      console.log(`start to delete ${_item.id}`)
+      if(!_item.id) return;
+
+      const useStore = useAuthStore()
+      const isOK = await useStore.deleteUserDoc(_item.id);
+      
+      if(!isOK) {
+        this.displayNotification(true, "alert", "刪除失敗", true, 5000)
+        return;
+      }
+
       // 刪除指定位置
       this.lister.listManager.removeItemAt(targetIdx)
       // 承上，items改變，更新filterItems
@@ -933,13 +947,56 @@ export const useWhaleStore = defineStore('whale', {
         this.lister.listManager.sortBy(this.lister.sortedType, this.lister.isAsc)
       }
     },
-    copyListerItem(index: number) {
-      // do something
-      this.lister.listManager.copyItem(index)
+    async duplicateItem(index: number){
+      let item = this.lister.listManager.filterItems[index]
+      if(!item) return;
+
+      console.log(`download source item=${item.id}`)
+      const useStore = useAuthStore()
+      const data:any = await useStore.downloadUserDocContent(item.id)
+      if(data.data.content.config_map.file){
+        let base64FileContent = data.data.content.config_map.file
+        
+        const c = `data:application/zip;base64,${base64FileContent}`
+        let blobData = await (await fetch(c)).blob()
+        // reference : https://stackoverflow.com/questions/16245767/creating-a-blob-from-a-base64-string-in-javascript
+        let zipFile = new File([blobData], `${item.name}.zip`, {type: "application/zip"})
+
+        try{
+
+          const res = await this.uploadUserFile(zipFile)
+          if(res) 
+            this.displayNotification(true, "normal", "副本建立成功", true, 3000)
+          else
+            this.displayNotification(true, "alert", "沒有副本", true, 5000)
+
+        }catch(e){
+          this.displayNotification(true, "alert", "部分副本內容無法顯示", true, 5000)
+        }
+
+      }else{
+
+        this.displayNotification(true, "alert", "找不到副本", true, 5000)
+      }
+
     },
-    downloadListerItem(index: number) {
-      // do something
-      this.lister.listManager.downloadItem(index)
+    async downloadListerItem(index: number) {
+      let item = this.lister.listManager.filterItems[index]
+      if(!item) return;
+
+      console.log(`downloading item=${item.id}`)
+      const useStore = useAuthStore()
+      const data:any = await useStore.downloadUserDocContent(item.id)
+      console.log(`done. data=${data.data.content.config_map.file}`)
+      if(data.data.content.config_map.file /* is base64 file content(zip) */){
+        const zip = new JSZip();
+        zip.generateAsync({type:"base64"}).then((content) => {
+          let fileUrl = "data:application/zip;base64," + data.data.content.config_map.file
+          saveAs(fileUrl, `${data.data.content.config_map.file_name}.zip`)
+        });
+
+      }
+      
     },
     createNewSettings() {
       this.curUserActionType = "create"
@@ -2606,13 +2663,25 @@ export const useWhaleStore = defineStore('whale', {
         return false
       }
     },
-    async uploadUserFile(files: any): Promise<boolean> {
+    async saveGeneratedFile(docDescription:string) {
+      const params = {
+        event_name: this.dataStreamEventName,
+        sources: this.getSourceTemplateItems,
+        sinks: this.getSinkTemplateItems,
+        code: this.userCode,
+        description: docDescription
+      }
+      let resp = await axios.post("v1/whale/code_snippet/save", params );
+      return resp.status == 200;
+
+    },
+    async uploadUserFile(file: any): Promise<boolean> {
       this.curUserActionType = 'upload'
 
       try {
         const fd = new FormData()
-        fd.append("file", files.file)
-        console.log(`try to upload ${files}`)
+        fd.append("file", file)
+        console.log(`try to upload ${file}`)
         const res = await axios.post("v1/whale/upload", fd, {
           timeout: 120 * 1000,
           headers: { "Content-Type": "multipart/form-data" }
