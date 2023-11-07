@@ -1,13 +1,18 @@
 <template>
-<div class="w-full">
-  <div class="flex justify-between items-end mb-4">
+<div class="relative w-full p-4">
+  <div class="
+    bg-white absolute pointer-events-none z-0
+    w-full h-full left-1/2 top-1/2 -translate-x-1/2
+    -translate-y-1/2 opacity-70 rounded-md"
+  ></div>
+  <div class="relative flex justify-between items-end mb-4 z-10">
     <div>
       <p class="text-lg text-gray-900 mb-1 font-medium">您的檔案紀錄</p>
       <p class="text-sm text-gray-500 font-normal">您儲存的專案設定都會在這個列表</p>
     </div>
-    <div class="flex relative w-2/5">
+    <div class="flex relative w-2/5 rounded overflow-hidden">
       <TextInput
-        class="!w-full !max-w-full"
+        class="!w-full !max-w-full bg-white"
         placeholder="search..."
         :defVal="searchVal"
         @changed="searchChange"
@@ -19,7 +24,7 @@
     </div>
   </div>
 
-  <div class="w-full overflow-auto max-h-[20rem] border border-gray-200 rounded-lg shadow">
+  <div class="relative z-10 bg-white w-full overflow-auto max-h-[20rem] border border-gray-200 rounded-lg shadow">
     <table class="text-left table-auto w-full">
       <thead class="text-gray-500 text-xs border-b border-gray-200 overflow-auto h-[3rem]">
         <tr>
