@@ -110,6 +110,7 @@ class DataStudioUserDoc(Doc):
         content = DocContent(config_map=config_map, pod_default=pod_default)
         doc = DataStudioUserDoc(content=content)
         doc.description = pod_default.description
+        doc.is_text = d.get('is_text', True)
         return doc
 
     # override the repr super function
@@ -148,10 +149,15 @@ class DataStudioDocClient(DocApiClient):
         assert file_obj
         logger.info(
             f"creating doc details... id={doc.content.config_map.id} filename={file_name}")
-
-        response = requests.post(URL_config_map,
-                                 files={'file': (file_name, file_obj)},
-                                 timeout=self.timeout)
+        
+        if doc.is_text:
+            response = requests.post(URL_config_map,
+                                    files={'file': (file_name, file_obj)},
+                                    timeout=self.timeout)
+        else:
+            response = requests.post(URL_config_map,
+                                     files={'binary_file': (file_name, file_obj, 'application/octet-stream')},
+                                     timeout=self.timeout)
 
         returned_uid = response.json().get('metadata').get('uid')
         # doc.config_map_uid = returned_uid
@@ -354,7 +360,19 @@ class DataStudioDocClient(DocApiClient):
                 logger.info(f"done getting config map. response={response}")
                 config_map_details = response.json()
                 # set the file content by key(file_name)
-                doc.content.config_map.file = config_map_details.get('data').get(doc.content.config_map.file_name)
+
+                if config_map_details.get('data') is not None:
+                    doc.content.config_map.file = config_map_details.get('data').get(doc.content.config_map.file_name)
+                    doc.is_text = True
+                else:
+                    doc.content.config_map.file = config_map_details.get('binary_data').get(doc.content.config_map.file_name)
+                    doc.is_text = False
+
+                if doc.content.config_map.file is None:
+                    logger.info(f"file content should not be None. file_name={doc.content.config_map.file_name}")
+                    response.raise_for_status()
+                    return None
+
 
             return doc
 
@@ -518,8 +536,13 @@ def save_doc_by_request(req: request, default_mount_path:str, get_content_func: 
         logger.info(f"Code body not found with id={snippet_id}")
         return "File not found", 400
     
-    # wrap snippet_content to bytes
-    file_obj = bytes(snippet_content, 'utf-8')
+    # determine if snippet_content is plain-text or bytes:
+    if isinstance(snippet_content, bytes):
+        file_obj = snippet_content
+    else:
+        # wrap snippet_content to bytes
+        file_obj = bytes(snippet_content, 'utf-8')
+
 
     mount_path = default_mount_path.rstrip("/") +  "/" + str(snippet_id).lstrip('/') 
     logger.info(f"mount_path={mount_path}")
@@ -533,7 +556,8 @@ def save_doc_by_request(req: request, default_mount_path:str, get_content_func: 
         'file_content': snippet_content,
         'description':create_description(os.getenv("DOC_API_PRODUCT_NAME"), params.get('description', 'undefined')),
         'labels': labels if labels else get_default_product_labels(),
-        'mountPath': mount_path 
+        'mountPath': mount_path,
+        'is_text': isinstance(snippet_content, str) 
     })
 
     # use DataStudioDocClient

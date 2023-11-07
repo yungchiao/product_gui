@@ -22,9 +22,6 @@
                                     <p class="text-sm text-gray-500">
                                         之後可以在 Jupyte Notebook 之中使用
                                     </p>
-                                    <p class="text-xs text-gray-400">
-                                        ( {{ props.docId }} )
-                                    </p>
                                 </div>
 
                                 <div class="mt-2">
@@ -120,7 +117,7 @@ function navigateToDocList() {
 
 async function triggerSave() {
     isSaving.value = true;
-    const result = await userStore.saveUserDoc(props.docId, docDescription.value)
+    const result = await mainStore.saveGeneratedFile(docDescription.value)
     if (!result) {
         mainStore.displayNotification(true, "alert", "儲存失敗了", true, 3000);
         isSaving.value = false;

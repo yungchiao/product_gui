@@ -28,7 +28,7 @@ class Doc():
     
     """
 
-    def __init__(self, content: any, id: any = None, description: any = None):
+    def __init__(self, content: any, id: any = None, description: any = None, is_text: bool = True):
         self.content = content
         if id is None:
             self.id = self.ordered_id = get_uid()
@@ -36,6 +36,7 @@ class Doc():
             self.id = id
             self.ordered_id = get_uid()
         self.description = description
+        self.is_text = is_text
 
 
 
