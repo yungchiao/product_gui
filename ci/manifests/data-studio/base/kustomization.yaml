@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../tumblebug-ui/overlays/data-studuio
+  - ../../automlab-ui/overlays/data-studuio
+  - ../../mole-ui/overlays/data-studuio
+  - ../../whale-ui/overlays/data-studuio
+  - ./serviceAccount.yaml
+ 
+patchesStrategicMerge:
+  #  add product ui on side menu
+  - ./patches/configmap_centraldashboard-config.yaml
+
+namespace: kubeflow
+commonLabels:
+  data-studio: "0.9"
+  tumblebug: "1.0"
