@@ -6,12 +6,7 @@ resources:
   - ../../mole-ui/overlays/data-studuio
   - ../../whale-ui/overlays/data-studuio
   - ./serviceAccount.yaml
- 
-patchesStrategicMerge:
-  #  add product ui on side menu
-  - ./patches/configmap_centraldashboard-config.yaml
 
 namespace: kubeflow
 commonLabels:
-  data-studio: "0.9"
-  tumblebug: "1.0"
+  DataStudio/version: "0.9"
