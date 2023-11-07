@@ -34,7 +34,7 @@
       </button>
     </div>
 
-    <div class="text-neutral-200 border-t border-t-white inline-block pt-4">
+    <div class="text-neutral-200 border-t border-t-white inline-block pt-4 mb-6">
       Whale 是 Lab 開發的串流資料處理框架，透過框架設計，您可以用<br />
       Spark DataFrame 撰寫資料邏輯，而不需擔心實際串流資料的流程。<br />
       透過 Whale UI，您可以使用視覺化介面設定：資料來源與目標，讓您專<br />
@@ -43,7 +43,6 @@
     <div class="w-3/4">
       <UserDataList
         v-if="authStore.hasUserDocFeature"
-        class="bg-white"
         :headerCols="mainStore.lister.headerCols"
         :list="mainStore.listerfilterItems"
         :searchVal="mainStore.lister.searchVal"

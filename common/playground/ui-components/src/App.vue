@@ -595,18 +595,20 @@
 
       <!-- ProjectSettingList -->
       <template v-if="selectedTarget.name === 'ProjectSettingList'">
-        <UserDataList
-          :list="lister.filterItems"
-          :headerCols="lister.headerCols"
-          :searchVal="lister.searchVal"
-          :sortedType="lister.sortedType"
-          :productColor="'text-sky-500'"
-          @download="lister.downloadItem"
-          @edit="lister.copyItem"
-          @remove="lister.removeItem"
-          @searchChanged="lister.search"
-          @sort="lister.sort"
-        />
+        <div class="bg-black p-6">
+          <UserDataList
+            :list="lister.filterItems"
+            :headerCols="lister.headerCols"
+            :searchVal="lister.searchVal"
+            :sortedType="lister.sortedType"
+            :productColor="'text-sky-500'"
+            @download="lister.downloadItem"
+            @edit="lister.copyItem"
+            @remove="lister.removeItem"
+            @searchChanged="lister.search"
+            @sort="lister.sort"
+          />
+        </div>
       </template>
     </div>
   </div>
