@@ -14,7 +14,7 @@ spec:
           x-forwarded-prefix: /tb
     match: # 修正: OKD 測試發現的設定問題, 多一個 `-` 導致 service 路徑不生效
     - uri:
-        prefix: /tb/
+        prefix: /tb
     rewrite:
       uri: /  # 在 forward 前，改變 uri
     route:
