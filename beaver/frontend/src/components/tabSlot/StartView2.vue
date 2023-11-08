@@ -26,7 +26,7 @@
                         <h1 class="text-4xl font-bold tracking-tight text-gray-900 sm:text-6xl">Beaver Config Editor
                         </h1>
                         <p class="mt-6 text-lg leading-8 text-gray-600">
-                            Beaver Config Editor 源自 Beaver 2.0 的工作流程；目的是協助您編輯日益複雜的叢集設定，
+                            Beaver Config Editor 源自 Beaver 2.1 的工作流程；目的是協助您編輯日益複雜的叢集設定，
                             對於各種服務和應用程式的相互關係，用視覺呈現讓您快速理解，避免錯誤，透過簡單的操作介面，讓您可以快速產生叢集設定包，也能分享給其他人使用。
                         </p>
                         <div class="mt-10 flex items-center justify-center gap-x-6">
@@ -62,7 +62,7 @@
                         <div class="mt-16 flow-root sm:mt-24">
                             <a href="http://beaver.cfhlab.studio"
                                 class="text-gray-400 underline decoration-dashed underline-offset-4" target="_blank">Beaver
-                                2.0 - 彈指即成的資料叢集建立工具</a>
+                                2.1 - 彈指即成的資料叢集建立工具</a>
                         </div>
                     </div>
 
