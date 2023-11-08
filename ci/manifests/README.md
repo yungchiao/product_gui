@@ -37,17 +37,17 @@
 
 * Tumblebug UI   
     ```shell
-    kustomize build tumblebug-ui/base/ -n kubeflow
+    kustomize build tumblebug-web-app/base/ -n kubeflow
     ```
 * AutoMLab UI   
     ```shell
-    kustomize build automlab-ui/base/ -n kubeflow
+    kustomize build automlab-web-app/base/ -n kubeflow
     ```
 * Mole UI   
     ```shell
-    kustomize build mole-ui/base/ -n kubeflow
+    kustomize build mole-web-app/base/ -n kubeflow
     ```
 * Whale UI   
     ```shell
-    kustomize build whale-ui/base/ -n kubeflow
+    kustomize build whale-web-app/base/ -n kubeflow
     ```
