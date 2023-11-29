@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
       - name: whale-ui
-        image: docker.io/rshiue/product-gui-whale:da62410
+        image: docker.io/rshiue/product-gui-whale:9bed0cf
         imagePullPolicy: Always
         ports:
         - containerPort: 8080      
@@ -43,18 +43,18 @@ spec:
           value: whl
         - name: DS_DEPLOYMENT
           value: "true"
-        # livenessProbe:
-        #   httpGet:
-        #     path: /healthz
-        #     port: 8080
-        #   failureThreshold: 2
-        #   initialDelaySeconds: 10
-        #   periodSeconds: 5
-        # readinessProbe:
-        #   httpGet:
-        #     path: /healthz
-        #     port: 8080
-        #   initialDelaySeconds: 15
-        #   failureThreshold: 3
-        #   periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          failureThreshold: 2
+          initialDelaySeconds: 10
+          periodSeconds: 5
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          initialDelaySeconds: 15
+          failureThreshold: 3
+          periodSeconds: 10
       serviceAccountName: data-studio-ui-runner

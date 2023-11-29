@@ -45,17 +45,17 @@ spec:
           value: tb
         - name: DS_DEPLOYMENT
           value: "true"
-        # livenessProbe:
-        #   httpGet:
-        #     path: /healthz
-        #     port: 8080
-        #   failureThreshold: 2
-        #   initialDelaySeconds: 10
-        #   periodSeconds: 5
-        # startupProbe:
-        #   httpGet:
-        #     path: /healthz
-        #     port: 8080
-        #   failureThreshold: 2
-        #   periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          failureThreshold: 2
+          initialDelaySeconds: 10
+          periodSeconds: 5
+        startupProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          failureThreshold: 2
+          periodSeconds: 10
       serviceAccountName: data-studio-ui-runner
