@@ -1,10 +1,8 @@
 <template>
 <div
-  class="w-screen h-[92.7vh] bg-cover pl-[10vw] pt-[18vh]"
-  :style="{ 'backgroundImage': `url(${whaleImg})` }"
->
+  class="bg-white pb-14 pt-7 px-14 rounded-lg">
   <div>
-    <div class="text-white mb-8">
+    <div class="text-product-700 mb-8">
       <p class="text-6xl mb-4">Whale UI</p>
       <p class="text-3xl">協助您輕鬆設定 Whale 串流資料</p>
     </div>
@@ -12,7 +10,7 @@
     <div class="flex mb-16">
       <router-link
         to="/main/dataStreamView"
-        class="bg-blue-700 flex items-center justify-center rounded-md shadow-xl text-white py-3 px-12 text-base font-medium mr-8"
+        class="bg-blue-700 flex items-center justify-center rounded-md shadow-xs text-white py-3 px-12 text-base font-medium mr-8"
         @click="mainStore.createNewSettings"
       >
         <DocumentPlusIcon class="w-5 mr-2" />
@@ -20,7 +18,7 @@
       </router-link>
       <button
         @click="(e:any) => mainStore.uploadUserFile(e.file)"
-        class="relative bg-gray-50 flex items-center justify-center rounded-md shadow-xl text-gray-700 py-3 px-5 text-base font-medium">
+        class="relative bg-gray-50 flex items-center justify-center rounded-md shadow-xs text-gray-700 py-3 px-5 text-base font-medium border-solid border-2">
         <ArrowUpTrayIcon class="w-5 mr-2" />
         <p>編輯既有 Whale 設定包</p>
         <SingleFileUpload
@@ -34,7 +32,7 @@
       </button>
     </div>
 
-    <div class="text-neutral-200 border-t border-t-white inline-block pt-4 mb-6">
+    <div class="text-gray-700 border-t border-t-gray-700 inline-block pt-4 mb-6">
       Whale 是 Lab 開發的串流資料處理框架，透過框架設計，您可以用<br />
       Spark DataFrame 撰寫資料邏輯，而不需擔心實際串流資料的流程。<br />
       透過 Whale UI，您可以使用視覺化介面設定：資料來源與目標，讓您專<br />
@@ -69,7 +67,6 @@
 
 <script lang="ts" setup>
 import { ref } from 'vue'
-import whaleImg from '../../assets/whale.jpg'
 import { DocumentPlusIcon, ArrowUpTrayIcon } from '@heroicons/vue/24/outline'
 import { SingleFileUpload } from '../../../../../common/frontend/src/components'
 import { UserDataList } from '../../../../../common/frontend/src/components/userDataList'
