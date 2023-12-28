@@ -574,7 +574,7 @@ def generate_and_save_whale_archive():
         dfn = DocFileNameBuilder()
         out_name = dfn.build(product_name="WHL",
                              name=event_name,
-                             file_extension=None)
+                             file_extension="zip")
         # explicitly set the snippet_id
         request.json.update({'snippet_id': out_name})
         resp = save_doc_by_request(request, DEFAULT_MOUNT_PATH, get_data )
