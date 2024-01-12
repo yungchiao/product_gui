@@ -408,7 +408,7 @@ class DataStudioDocClient(DocApiClient):
         The url under the hood is: `http://data-studio-api-server-kubeflow.apps-crc.testing/namespace/demo/poddefaults?labelSelector=lab-prod-name%3DAUTOMLAB&limit=2`
 
         """
-        url = self.generate_endpoints().get('poddefault_list')
+        url = self.generate_endpoints(True).get('poddefault_list') # ensure the namespace is up to date.
         logger.info(f"listing docs(pod-defaults)... url={url}")
         merged_params = {"labelSelector": f"{DEFAULT_LABEL_FOR_PRODUCT_NAME}={os.getenv('DOC_API_PRODUCT_NAME')}"}
         if kwargs:
