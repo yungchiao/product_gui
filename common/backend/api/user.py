@@ -47,6 +47,13 @@ def list_user_docs():
     """
     client = get_client()
 
+    # gets the namespace from query string
+    ns = request.args.get('ns')
+    if ns is not None:
+        logger.info(f"list_user_docs by ns={ns} ... updated selected namespace")
+        session['selected_namespace'] = ns
+        client.namespace = ns
+
     # by default, the list is filtered by product name
     if client.product_name is not None:
         collection = client.list(labelSelector=f"{DEFAULT_LABEL_FOR_PRODUCT_NAME}={client.product_name}")
@@ -76,7 +83,7 @@ def create_user_doc():
         'file_name': file_name,
         'description': create_description(client.product_name, description),
         'file': file_object.read(),
-        'namespace': client.host,
+        'namespace': client.namespace,
         'product_name': client.product_name,
         'labels': get_default_product_labels()
     })
