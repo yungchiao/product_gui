@@ -23,6 +23,7 @@ export const useAuthStore = defineStore("auth", {
     features: [] as UserResponse["features"],
     userDocs: [] as Array<unknown>,
     displayDocs: [] as Array<any>,
+    selectedNamespace: "kubeflow-user"
   }),
   getters: {
 
@@ -31,7 +32,8 @@ export const useAuthStore = defineStore("auth", {
   },
   actions: {
     async setNamespace(n: string): Promise<void> {
-      console.debug("set namespace to " + n)
+      console.debug("set namespace to " + n);
+      this.selectedNamespace = n || 'kubeflow-user';
       await axios.post("v1/user/ns/" + n);
     },
     
@@ -60,7 +62,7 @@ export const useAuthStore = defineStore("auth", {
      * 
      */
     async loadUserDoc(): Promise<UserDocResponse> {
-      const resp: AxiosResponse<UserDocResponse> = await axios.get("/v1/user/doc/list");
+      const resp: AxiosResponse<UserDocResponse> = await axios.get("/v1/user/doc/list", { params: { ns: this.selectedNamespace } });
       if (resp.status !== 200) {
         this.userDocs = [];
         return Promise.reject("error on load user doc");
