@@ -21,7 +21,14 @@ spec:
       - name: tumblebug-ui
         # https://gitlab.com/cathay-lab-ui-team/product-gui/-/tags/tb-ds-intg-user-repo
         # fixes multi-user git repo resolution issue.
-        image: docker.io/rshiue/product-gui-tumblebug:da62410
+        image: default-route-openshift-image-registry.apps-crc.testing/kubeflow/product-gui-tumblebug:1dfd26e
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "500m"
+          limits:
+            memory: "128Mi"
+            cpu: "500m"
         imagePullPolicy: Always
         ports:
         - containerPort: 8080      

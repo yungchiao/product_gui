@@ -19,7 +19,14 @@ spec:
     spec:
       containers:
       - name: automlab-ui
-        image: docker.io/rshiue/product-gui-automlab:da62410
+        image: default-route-openshift-image-registry.apps-crc.testing/kubeflow/product-gui-automlab:1dfd26e
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "500m"
+          limits:
+            memory: "128Mi"
+            cpu: "500m"
         imagePullPolicy: Always
         ports:
         - containerPort: 8080      
