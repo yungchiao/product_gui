@@ -21,7 +21,7 @@ spec:
       - name: tumblebug-ui
         # https://gitlab.com/cathay-lab-ui-team/product-gui/-/tags/tb-ds-intg-user-repo
         # fixes multi-user git repo resolution issue.
-        image: default-route-openshift-image-registry.apps-crc.testing/kubeflow/product-gui-tumblebug:1dfd26e
+        image: 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/product-gui-tumblebug:1dfd26e
         resources:
           requests:
             memory: "128Mi"

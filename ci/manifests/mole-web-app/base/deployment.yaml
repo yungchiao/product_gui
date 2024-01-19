@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
       - name: mole-ui
-        image: default-route-openshift-image-registry.apps-crc.testing/kubeflow/product-gui-mole:1dfd26e
+        image: 404906229455.dkr.ecr.ap-northeast-1.amazonaws.com/product-gui-mole:1dfd26e
         resources:
           requests:
             memory: "128Mi"
