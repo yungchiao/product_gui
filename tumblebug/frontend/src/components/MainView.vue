@@ -6,8 +6,8 @@
           <!-- TB Logo -->
           <div class="absolute left-0 flex-shrink-0 lg:static flex flex-row place-items-center">
               <img class="h-8 w-8" src="../assets/logo_32.png" v-bind:alt="version"/>
-            <p class="text-product-200 pl-4 text-2xl drop-shadow">Tumblebug GUI <span class="text-xs">{{ "(" + version + ")"}}</span>
-              <span class="text-sm font-bold"> | user id: {{ userAuthStore.user }}</span></p>
+            <p class="text-product-200 pl-4 text-2xl drop-shadow">Tumblebug GUI <span class="hidden text-xs">{{ "(" + version + ")"}}</span>
+              <span class="hidden text-sm font-bold"> | user id: {{ userAuthStore.user }}</span></p>
           </div>
 
           <!-- Tailwind csss 範例的 header menu -->

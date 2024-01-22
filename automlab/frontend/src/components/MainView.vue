@@ -14,8 +14,8 @@
           <img class="w-8 h-8" src="../assets/logo.png">
           <p class="text-product-200 pl-4 text-2xl drop-shadow">
             AutoMLab GUI
-            <span class="text-xs">{{ "(" + version + ")"}}</span>
-            <span class="text-sm font-bold"> | user id: {{ userAuthStore.user }}</span>
+            <span class="hidden text-xs">{{ "(" + version + ")"}}</span>
+            <span class="hidden text-sm font-bold"> | user id: {{ userAuthStore.user }}</span>
           </p>
         </div>
 

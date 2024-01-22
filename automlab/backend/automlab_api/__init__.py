@@ -2,6 +2,7 @@ import os
 from flask import Blueprint, Flask, current_app
 from api.config import Config
 from api.base_app import create_app as create_base_app
+from api.kubeflow.crud_backend import authn
 from api.settings import is_ds_deployment
 from .code_gen import bp as code_gen_bp, get_code_gen_engine
 import logging
@@ -9,11 +10,13 @@ import logging
 probe_bp = Blueprint("app_probe", __name__)
 
 @probe_bp.route("/healthz")
+@authn.no_authentication
 def healthz():
     """To AutoMLab, there is nothing specific to check. So we just return 200."""
     return "OK", 200
 
 @probe_bp.route("/ready")
+@authn.no_authentication
 def ready():
     """We check the code-gen engine is ready or not."""
     if get_code_gen_engine() is None:

@@ -1,6 +1,7 @@
 from api.base_app import create_app
 from api.config import Config
 from flask import Blueprint, Flask
+from api.kubeflow.crud_backend import authn
 
 from api.settings import is_ds_deployment
 from .code_gen import bp as bp_code_gen
@@ -12,6 +13,7 @@ probe_bp = Blueprint("app_probe", __name__)
 
 @probe_bp.route("/healthz")
 @probe_bp.route("/ready")
+@authn.no_authentication
 def healthz():
     """To Mole, there is nothing specific to check. So we just return 200."""
     return "OK", 200

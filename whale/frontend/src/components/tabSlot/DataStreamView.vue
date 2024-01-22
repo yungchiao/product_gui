@@ -53,7 +53,7 @@
   @close="isOpenSaveDoc = false"
   @navigate-to-list="mainStore.resetAndNavigateToHome()"/>
 
-<div class="py-12 px-10">
+<div class="py-12 px-10 bg-white rounded-lg">
   <div class="flex items-start">
     <div class="flex flex-col mb-10 mr-[10vw]">
       <div class="mb-10">
