@@ -2700,6 +2700,9 @@ export const useWhaleStore = defineStore('whale', {
 
           if (sources && sinks && event_name) {
             this.setDataStreamEventName(event_name)
+            // must remove the previous items before adding new ones.
+            this.eventSources.itemManager.removeAllItem()
+            this.eventSinks.itemManager.removeAllItem()
             this.handleUploadSources(sources)
             this.handleUploadSinks(sinks)
             this.userCode = code
