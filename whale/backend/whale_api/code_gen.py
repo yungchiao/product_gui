@@ -175,6 +175,9 @@ def generate():
     sinks = request.json.get("sinks")
     # gets the code body from the request body
     code = request.json.get("code", None)
+    # gets the master url of spark driver
+    master_spark_url = request.json.get("master_spark_url", "local")
+    logger.debug(f"master url of spark driver: {master_spark_url}")
 
     # guard these values
     if not event_name:
@@ -185,7 +188,7 @@ def generate():
         return {"result": "failed", "reason": "sinks is required"}, 400
 
     logger.info("generating package for event %s", event_name)
-    path_archive = create_package(event_name, sources, sinks, code)
+    path_archive = create_package(event_name, sources, sinks, code, master_spark_url=master_spark_url)
     logger.info("package created at %s", path_archive)
 
     return send_file(path_or_file=path_archive,
@@ -227,7 +230,7 @@ def get_file_name_by_config(conf):
     return get_path_by_config(conf).split("/")[-1].split(".")[0]
 
 
-def render_code_snippet(event_name, sources, sinks) -> str:
+def render_code_snippet(event_name, sources, sinks, master_spark_url='local') -> str:
     """render the code snippet based on the sources and sinks"""
 
     # raise an exception if event_name or sources or sinks is not provided
@@ -287,10 +290,10 @@ def render_code_snippet(event_name, sources, sinks) -> str:
     return create_main_program_file(event_name=event_name,
                                     sinks=sinks,
                                     sources=sources,
-                                    meta=meta)
+                                    meta=meta,
+                                    master_spark_url=master_spark_url)
 
-
-def create_package(event_name, sources, sinks, custom_code=None):
+def create_package(event_name, sources, sinks, custom_code=None, master_spark_url="local"):
     """Generates a file structure in local file system, containing 3 folders:
     1. a folder named `whale`, as a root directory
     2. a folder under `whale`, named `whale_configs`
@@ -338,7 +341,8 @@ def create_package(event_name, sources, sinks, custom_code=None):
                 f.write(
                     render_code_snippet(event_name=event_name,
                                         sinks=sinks,
-                                        sources=sources))
+                                        sources=sources,
+                                        master_spark_url=master_spark_url))
             else:
                 f.write(custom_code)
         # create a subfolder, `event_name`
@@ -416,6 +420,10 @@ def read_package(archive):
         if event_id is None:
             raise Exception(f"event_name not found in {archive}")
         
+        master_url = find_master_url_from_text(main_program)
+        if master_url is None:
+            raise Exception(f"master_spark_url not found in {main_program}")
+        
         event_name = Path(tmpdirname) / "whale_configs" / Path(event_id)
         logger.info(f"extracting event_name={event_name} from {archive}...")
 
@@ -438,7 +446,7 @@ def read_package(archive):
                                         sinks.append(content)
                                         logger.debug(f"found sink config")
 
-        return event_name.name, main_program, sources, sinks
+        return event_name.name, main_program, sources, sinks, master_url
 
 def find_event_name_from_file_name(filename:str) -> str:
     """Finds the eventName from fileName. 
@@ -456,7 +464,28 @@ def find_event_name_from_file_name(filename:str) -> str:
     else:
         return None
     
+def find_master_url_from_text(doc: str) -> str:
+    """extract url from incoming doc.
+    
+    e.g. 
+    GIVEN `.master("local")` 
+    THEN return `local`
 
+    GIVEN `.master("http://example.com:8080")` 
+    THEN return `http://example.com:8080`
+
+    
+    GIVEN `.master("foo.b/main")` 
+    THEN return `foo.b/main`
+
+    """
+    import re
+    m = re.search(r'\.master\("(.*)"\)', doc)
+    if m:
+        return m.group(1)
+    else:
+        return None
+    
 
 def extract_custom_code_from_text(doc: str):
     """extract a block of text from the incoming doc, which is surrounded by `CUSTOM_CODE_BLOCK_START` and `CUSTOM_CODE_BLOCK_END` 
@@ -513,10 +542,10 @@ def upload_conf_archive():
             file.save(saved_file)
             # read the archive
             try:
-                event_name, main_program, sources, sinks = read_package(
+                event_name, main_program, sources, sinks, master_url = read_package(
                     saved_file)
                 logger.info(
-                    f"read archive {saved_file} successfully, event_name={event_name}, #sources={len(sources)}, #sinks={len(sinks)}"
+                    f"read archive {saved_file} successfully, event_name={event_name}, #sources={len(sources)}, #sinks={len(sinks)}, master_url={master_url}"
                 )
             except AssertionError as e:
                 logger.error(e)
@@ -534,7 +563,8 @@ def upload_conf_archive():
                 'event_name': event_name,
                 'code': main_program,
                 'sources': sources,
-                'sinks': sinks
+                'sinks': sinks,
+                'master_url': master_url
             }
 
 @whale_bp.route("/code_snippet/save", methods=["POST"])
@@ -550,6 +580,8 @@ def generate_and_save_whale_archive():
     code = request.json.get("code", None)
     # (optional) gets the description from the request body
     desc = request.json.get('description', '')
+    # (optional) gets the master url of spark driver
+    master_spark_url = request.json.get('master_spark_url', 'local')
 
     # guard these values
     if not event_name:
@@ -560,7 +592,7 @@ def generate_and_save_whale_archive():
         return {"result": "failed", "reason": "sinks is required"}, 400
 
     logger.info("generating package for event %s", event_name)
-    path_archive = create_package(event_name, sources, sinks, code)
+    path_archive = create_package(event_name, sources, sinks, code, master_spark_url=master_spark_url)
     logger.info("package created at %s", path_archive)
 
     # read the file from path_archive
@@ -696,7 +728,7 @@ if __name__ == "__main__":
     """
 
     archive = create_package("foobar", [json.loads(source1)],
-                             [json.loads(sink1)])
+                             [json.loads(sink1)], custom_code=None, master_spark_url="local")
 
     # show the path of the archive
     print(archive)

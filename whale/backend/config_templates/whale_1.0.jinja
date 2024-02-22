@@ -19,7 +19,7 @@ from whale.config.merger.config_merger import ConfigMerger
 
 # create spark session
 spark  = SparkSession.builder\
-                  .master("local")\
+                  .master("{{ master_spark_url }}")\
                   .enableHiveSupport()\
                   .getOrCreate()
 
