@@ -994,7 +994,7 @@ export const useWhaleStore = defineStore('whale', {
         const zip = new JSZip();
         zip.generateAsync({type:"base64"}).then((content) => {
           let fileUrl = "data:application/zip;base64," + data.data.content.config_map.file
-          saveAs(fileUrl, `${data.data.content.config_map.file_name}.zip`)
+          saveAs(fileUrl, `${data.data.content.config_map.file_name}`)
         });
 
       }
@@ -2675,7 +2675,8 @@ export const useWhaleStore = defineStore('whale', {
         sources: this.getSourceTemplateItems,
         sinks: this.getSinkTemplateItems,
         code: this.userCode,
-        description: docDescription
+        description: docDescription,
+        master_spark_url: this.masterUrlSpark
       }
       let resp = await axios.post("v1/whale/code_snippet/save", params );
       return resp.status == 200;
