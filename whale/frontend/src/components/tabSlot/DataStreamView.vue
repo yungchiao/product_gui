@@ -77,6 +77,25 @@
       </div>
 
       <div>
+        <div class="mb-5">
+          <p class="mb-5 text-lg text-gray-900 font-medium">
+            Spark 主節點(Driver) 設定
+            <span class="ml-2 text-gray-500 font-normal text-sm">收納所有運算結果的電腦單元</span>
+          </p>
+
+          <div class="bg-gray-200 w-[50%] h-[1px]"></div>
+
+          <div class="py-6 pl-6">
+            <p>Master URL  <span class="ml-2 text-gray-500 font-normal text-sm">伺服器位址，例如： local, yarn 等</span></p>
+            <input type="text" v-model="mainStore.masterUrlSpark" @input="onUrlChange"
+              class="max-w-lg pl-2 h-10 outline-none border border-1 border-gray-300 
+              text-left w-full shadow sm:max-w-xs sm:text-l rounded-md text-gray-700"
+              placeholder="URL to the driver"
+              data-cy="projectNameInput" />
+          </div>
+        </div>
+
+
         <div>
           <p class="mb-5 text-lg text-gray-900 font-medium">
             串流資料來源
@@ -168,6 +187,9 @@ const onTriggerSave = (evt:unknown) => isOpenSaveDoc.value = true ;
 const isOpenCodeResult = ref<boolean>(false)
 const closeDailog = (val: boolean) => isOpenCodeResult.value = val
 
+const onUrlChange = (e: any): void => {
+  mainStore.setMasterUrlSpark(e.target.value);
+}
 
 
 watch(userAction, (val) => {
