@@ -217,6 +217,10 @@ def generate():
     # KeyTable.ID and Time removed.
     # convert_to_list_of_str_repr_in_dict(params, Keys.KEY_TABLE_TARGET_ID_COLUMN_NAMES.value)
     convert_to_list_of_str_repr_in_dict(params, Keys.PROFILING_REFERENCE_PROFILE_TABLES.value)
+    # issue4942 - positive sampling rate should render None if value is 0.
+    if str(params.get(Keys.LABEL_TABLE_POSITIVE_SAMPLING_RATE.value)) == "0" :
+        params[Keys.LABEL_TABLE_POSITIVE_SAMPLING_RATE.value] = None
+    
 
     td = TbCodeData(params)
     file_name_builder = DocFileNameBuilder()
@@ -344,7 +348,8 @@ def build_parameter_value_map(parsed_map:Dict) -> Dict:
     
     try:
         g = lookup("positive_sampling_rate", parsed_map)
-        map[Keys.LABEL_TABLE_POSITIVE_SAMPLING_RATE.value] = next(g)
+        obj = next(g)
+        map[Keys.LABEL_TABLE_POSITIVE_SAMPLING_RATE.value] = obj if obj is not None else 0
     except StopIteration:
         vm["exceptions"].append( f"{Keys.LABEL_TABLE_POSITIVE_SAMPLING_RATE.value} ")
     
