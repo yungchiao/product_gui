@@ -71,7 +71,8 @@ custom_spark_conf={
     "spark.executor.memory": "{{ spark_env_num_ram_for_executor }}",
     "spark.executor.cores": "{{spark_env_num_cpu_core_for_executor}}",
     "spark.dynamicAllocation.enabled": {{spark_env_resource_dynamical_allocation}},
-    "spark.dynamicAllocation.maxExecutors" : "{{ spark_env_num_executors }}"
+    "spark.dynamicAllocation.maxExecutors" : "{{ spark_env_num_executors }}",
+    "spark.shuffle.service.enabled" : True
 }
 
 runner = FeatureSelectionRunner(feature_selection_config=feature_selection_runner_config, spark_config=custom_spark_conf)
