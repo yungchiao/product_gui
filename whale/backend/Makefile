@@ -17,6 +17,7 @@ clean-all: clean-venv
 copy-templates:	
 	mkdir -p ./static
 	cp -R ./config_templates ./static/config_templates
+	cp ./config_templates/whale_1.0.jinja ./static/whale_1.0.jinja
 
 run-dev: copy-templates
 	pip install -e .

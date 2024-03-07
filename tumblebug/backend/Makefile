@@ -4,6 +4,7 @@ install-commons:
 
 test: install-commons
 	pip install -e .
+	pip install pytest
 	python3 -m pytest -s --log-cli-level=INFO --verbose
 
 

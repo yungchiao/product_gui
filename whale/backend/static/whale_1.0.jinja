@@ -1,0 +1,71 @@
+import os,sys
+import os.path
+from pyspark.sql import SparkSession
+
+# whale config merger 功能
+from whale.config.merger.config_merger import ConfigMerger
+
+# 匯入需要的功能
+{% if meta.has_kafka_source %}from whale.source.kafka_source import KafkaSource{% endif %}
+{% if meta.has_hive_source %}from whale.source.hive_source import HiveSource{% endif %}
+{% if meta.has_kafka_cdc_source %}from whale.source.kafka_cdc_source import KafkaCdcSource{% endif %}
+{% if meta.has_kafka_sink %}from whale.sink.kafka_sink import KafkaSink{% endif %}
+{% if meta.has_mongo_sink %}from whale.sink.mongo_sink import MongoSink{% endif %}
+{% if meta.has_es_sink %}from whale.sink.es_sink import EsSink{% endif %}
+
+# 請確認您有加入必要的 jar files, 例子:
+#   exampleJars = [os.path.join('./jars/jars', x) for x in os.listdir('./jars/jars')]
+#   sparkSession.build.config("spark.jars", ",".join(exampleJars))
+
+# create spark session
+spark  = SparkSession.builder\
+                  .master("{{ master_spark_url }}")\
+                  .enableHiveSupport()\
+                  .getOrCreate()
+
+# load Whale config, 帶入 whale_configs folder 層路徑後並選擇 run 指定的 event (範例為 'credict_card_open'), 此舉會合併 'credit_card_open' 下所有 source, sink 中的 .json file 成ㄧ dictionary
+configs = ConfigMerger("whale_configs").run("{{ event_name }}")
+
+# === your dataframe logic === 編寫串流商業邏輯
+
+###  例子 - source ###
+# 呼叫 whale source 端 api
+{% if meta.has_kafka_source %}kafka_instance = KafkaSource(spark, configs){% endif %}
+{% if meta.has_hive_source %}hive_instance = HiveSource(spark, configs){% endif %}
+{% if meta.has_kafka_cdc_source %}kafka_cdc_instance = KafkaCdcSource(spark, configs){% endif %}
+{% for kafka_source_name in meta.kafka_source_names %}
+# {{ kafka_source_name }}_df = kafka_instance.load_table("{{ kafka_source_name }}")
+{% endfor %}
+{% for hive_source_name in meta.hive_source_names %}
+# {{ hive_source_name }}_df = hive_instance.load_table("{{ hive_source_name }}")
+{% endfor %}
+
+
+### 例子: 使用者撰寫 spark dataframe 程式邏輯 ### 
+# 假設程式邏輯為過濾出 column 'id' > 1 的資料
+# json_source_df_filter = json_source_df.filter("id > 1")
+
+### 呼叫 whale sink 端 api
+{% if meta.has_kafka_sink %}kafka_sink_instance = KafkaSink(configs){% endif %}
+{% if meta.has_mongo_sink %}mongo_sink_instance = MongoSink(configs){% endif %}
+{% if meta.has_es_sink %}es_sink_instance = EsSink(configs){% endif %}
+
+###  例子 - sink ###
+{% for kafka_sink_name in meta.kafka_sink_names %}
+# kafka_sink_instance.start(YOUR_DATA_FRAME, "{{ kafka_sink_name }}")
+{% endfor %}
+
+{% for mongo_sink_name in meta.mongo_sink_names %}
+# mongo_sink_instance.start(YOUR_DATA_FRAME, "{{ mongo_sink_name }}")
+{% endfor %}
+
+{% for es_sink_name in meta.es_sink_names %}
+# es_sink_instance.start(YOUR_DATA_FRAME, "{{ es_sink_name }}")
+{% endfor %}
+
+
+
+### 使串流操作持續進行
+# spark.streams.awaitAnyTermination()
+
+# === your dataframe logic end ===

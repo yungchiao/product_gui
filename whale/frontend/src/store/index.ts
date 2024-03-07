@@ -448,6 +448,7 @@ type Whale = {
   notificationType: "normal" | "alert",
   exampleCode: string,
   userCode: string,
+  masterUrlSpark: string,
   dataStreamEventName: string,
   dataStreamEventNameIsError: boolean,
   dataStreamEventNameErrorRes: string,
@@ -527,6 +528,7 @@ export const useWhaleStore = defineStore('whale', {
     notificationType: "normal",
     exampleCode: "",
     userCode: "",
+    masterUrlSpark: "local",
     dataStreamEventName: "",
     dataStreamEventNameIsError: false,
     dataStreamEventNameErrorRes: "",
@@ -992,7 +994,7 @@ export const useWhaleStore = defineStore('whale', {
         const zip = new JSZip();
         zip.generateAsync({type:"base64"}).then((content) => {
           let fileUrl = "data:application/zip;base64," + data.data.content.config_map.file
-          saveAs(fileUrl, `${data.data.content.config_map.file_name}.zip`)
+          saveAs(fileUrl, `${data.data.content.config_map.file_name}`)
         });
 
       }
@@ -1014,6 +1016,9 @@ export const useWhaleStore = defineStore('whale', {
       const errors = getValidator("RequiredField").validate(val)
       this.dataStreamEventNameIsError = errors.length > 0
       this.dataStreamEventNameErrorRes = errors.map((e) => e.errorRes).join(",")
+    },
+    setMasterUrlSpark(val: string){
+      this.masterUrlSpark = val;
     },
     eventModalUpdateMap() {
       switch (this.curEditComponentName) {
@@ -2628,7 +2633,8 @@ export const useWhaleStore = defineStore('whale', {
         event_name: this.dataStreamEventName,
         sources: this.getSourceTemplateItems,
         sinks: this.getSinkTemplateItems,
-        code: this.userCode
+        code: this.userCode,
+        master_spark_url: this.masterUrlSpark
       }
 
       try {
@@ -2669,7 +2675,8 @@ export const useWhaleStore = defineStore('whale', {
         sources: this.getSourceTemplateItems,
         sinks: this.getSinkTemplateItems,
         code: this.userCode,
-        description: docDescription
+        description: docDescription,
+        master_spark_url: this.masterUrlSpark
       }
       let resp = await axios.post("v1/whale/code_snippet/save", params );
       return resp.status == 200;
@@ -2690,13 +2697,17 @@ export const useWhaleStore = defineStore('whale', {
         if (res.data.result === "ok") {
           console.log("OK upload completed")
           console.log("upload res", res.data)
-          const { sources, sinks, event_name, code } = res.data
+          const { sources, sinks, event_name, code, master_url } = res.data
 
           if (sources && sinks && event_name) {
             this.setDataStreamEventName(event_name)
+            // must remove the previous items before adding new ones.
+            this.eventSources.itemManager.removeAllItem()
+            this.eventSinks.itemManager.removeAllItem()
             this.handleUploadSources(sources)
             this.handleUploadSinks(sinks)
             this.userCode = code
+            this.setMasterUrlSpark(master_url)
             this.router.push({ path: "/main/dataStreamView" })
           }
 
@@ -2750,6 +2761,7 @@ export const useWhaleStore = defineStore('whale', {
           event_name: this.dataStreamEventName,
           sources: this.getSourceTemplateItems,
           sinks: this.getSinkTemplateItems,
+          master_spark_url: this.masterUrlSpark
         }
         const res = await axios.post("v1/whale/generate_code", params)
 

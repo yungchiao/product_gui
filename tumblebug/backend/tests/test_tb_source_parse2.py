@@ -118,12 +118,6 @@ class TestTbCodeParsing:
         # Assert
         assert next(lookup("spark.spark.driver.memory", m)) == "168GB"
 
-        assert next(lookup("spark.executor.instances", m)) == "888"
-
-        # with pytest.raises(StopIteration):
-        #     v = next(lookup(["YOU_SHOULD_NOT_FIND_THIS"], m))
-
-
         # assert excluded_tables == "1"
         assert next(lookup("spark.executor.instances", m)) == "888"
         assert next(lookup("spark.executor.memory", m)) == "92GB"
