@@ -1,6 +1,6 @@
 <template>
 <div>
-  <p class="text-3xl font-bold text-product-300 mb-6">歡迎使用 Mole GUI</p>
+  <p class="text-3xl font-bold text-product-300 mb-6">歡迎使用 Mole GUI 1.0（To Be Update）</p>
   <div class="bg-white pb-14 pt-7 px-14 rounded-lg">
     <div class="grid grid-cols-1 gap-4 items-start lg:grid-cols-3 lg:gap-16 relative pt-12">
       <slot name="forwardBackwardButtonGroup"></slot>
