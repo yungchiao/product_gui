@@ -11,7 +11,7 @@ node_modules
 dist
 dist-ssr
 *.local
-
+venv
 # Editor directories and files
 .metals
 .vscode/*
@@ -44,3 +44,4 @@ tumblebug/frontend/cypress/e2e/2-advanced-examples/viewport.cy.js
 tumblebug/frontend/cypress/e2e/2-advanced-examples/waiting.cy.js
 tumblebug/frontend/cypress/e2e/2-advanced-examples/window.cy.js
 tumblebug/frontend/cypress/screenshots/*
+
